@@ -1,6 +1,9 @@
 SwiftPic Changelog
 ******************
 
+[1.0.7] 2026-12-24
+- Opens Windows icons (ICO), the largest size in the file is shown
+
 [1.0.6] 2026-12-24
 First public release. Changes compared with JPEGView 1.3.46:
 - New interface: toolbar, menus with icons, settings window, light and dark theme

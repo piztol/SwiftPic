@@ -34,6 +34,7 @@ const unsigned int MAX_HEIF_FILE_SIZE = 1024 * 1024 * 50;
 
 #ifdef _WIN64
 const unsigned int MAX_PSD_FILE_SIZE = 1024 * 1024 * 500;
+const unsigned int MAX_ICO_FILE_SIZE = 1024 * 1024 * 50;
 #else
 const unsigned int MAX_PSD_FILE_SIZE = 1024 * 1024 * 100;
 #endif

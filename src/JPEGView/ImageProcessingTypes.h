@@ -40,6 +40,7 @@ enum EImageFormat {
 	IF_HEIF,
 	IF_AVIF,
 	IF_PSD,
+	IF_ICO,
 	IF_CLIPBOARD,
 	IF_CameraRAW,
 	IF_JPEG_Embedded, // JPEG embedded in another file, e.g. camera raw

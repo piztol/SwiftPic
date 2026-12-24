@@ -712,6 +712,8 @@ EImageFormat GetImageFormat(LPCTSTR sFileName) {
 			return IF_HEIF;
 		} else if (_tcsicmp(sEnding, _T("PSD")) == 0) {
 			return IF_PSD;
+		} else if (_tcsicmp(sEnding, _T("ICO")) == 0) {
+			return IF_ICO;
 		} else if (IsInFileEndingList(CSettingsProvider::This().FileEndingsRAW(), sEnding)) {
 			return IF_CameraRAW;
 		}

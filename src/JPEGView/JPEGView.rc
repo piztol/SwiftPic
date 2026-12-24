@@ -314,8 +314,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,0,6,0
- PRODUCTVERSION 1,0,6,0
+ FILEVERSION 1,0,7,0
+ PRODUCTVERSION 1,0,7,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -332,12 +332,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Luke.W"
             VALUE "FileDescription", "SwiftPic"
-            VALUE "FileVersion", "1.0.6.0"
+            VALUE "FileVersion", "1.0.7.0"
             VALUE "InternalName", "SwiftPic"
             VALUE "LegalCopyright", "Copyright 2026 Luke.W. Based on JPEGView, Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M (sylikc)"
             VALUE "OriginalFilename", "SwiftPic.exe"
             VALUE "ProductName", "SwiftPic"
-            VALUE "ProductVersion", "1.0.6.0"
+            VALUE "ProductVersion", "1.0.7.0"
         END
     END
     BLOCK "VarFileInfo"

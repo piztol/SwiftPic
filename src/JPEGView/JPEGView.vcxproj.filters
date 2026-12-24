@@ -300,6 +300,9 @@
     <ClCompile Include="PSDWrapper.cpp">
       <Filter>Source Files\Image Types</Filter>
     </ClCompile>
+    <ClCompile Include="ICOWrapper.cpp">
+      <Filter>Source Files\Image Types</Filter>
+    </ClCompile>
     <ClCompile Include="RAWWrapper.cpp">
       <Filter>Source Files\Image Types</Filter>
     </ClCompile>
@@ -579,6 +582,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="PSDWrapper.h">
+      <Filter>Header Files\Image Types</Filter>
+    </ClInclude>
+    <ClInclude Include="ICOWrapper.h">
       <Filter>Header Files\Image Types</Filter>
     </ClInclude>
     <ClInclude Include="RAWWrapper.h">

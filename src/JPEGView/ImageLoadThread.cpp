@@ -17,6 +17,7 @@
 #include "RAWWrapper.h"
 #include "WEBPWrapper.h"
 #include "PSDWrapper.h"
+#include "ICOWrapper.h"
 #include "MaxImageDef.h"
 
 
@@ -326,6 +327,14 @@ void CImageLoadThread::ProcessRequest(CRequestBase& request) {
 			DeleteCachedJxlDecoder();
 			DeleteCachedAvifDecoder();
 			ProcessReadPSDRequest(&rq);
+			break;
+		case IF_ICO:
+			DeleteCachedGDIBitmap();
+			DeleteCachedWebpDecoder();
+			DeleteCachedPngDecoder();
+			DeleteCachedJxlDecoder();
+			DeleteCachedAvifDecoder();
+			rq.Image = IcoReader::ReadImage(rq.FileName, rq.OutOfMemory);
 			break;
 		case IF_CameraRAW:
 			DeleteCachedGDIBitmap();
