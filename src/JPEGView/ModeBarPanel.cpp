@@ -1,0 +1,144 @@
+#include "StdAfx.h"
+#include "ModeBarPanel.h"
+#include "HelpersGUI.h"
+#include "UITheme.h"
+#include "NLS.h"
+
+// All sizes are for a screen scaling of 100 %
+static const int BUTTON_HEIGHT = 32;
+static const int TAB_HEIGHT = 44;
+static const int BAR_PADDING = 8;
+static const int SEGMENT_PADDING = 3;
+
+static UITheme::EIcon s_icons[CModeBarPanel::NUM_BUTTONS];
+
+CModeBarPanel::CModeBarPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, bool bFooter) : CPanel(hWnd, pNotifyMouseCapture) {
+	m_bFooter = bFooter;
+	m_nHeight = HelpersGUI::ScaleToScreen(bFooter ? SIDE_FOOTER_HEIGHT : SIDE_HEADER_HEIGHT);
+	m_segmentRect = CRect(0, 0, 0, 0);
+
+	if (bFooter) {
+		AddIconButton(ID_btnUndo, UITheme::Icon_Undo, NULL, _T("Undo"));
+		AddIconButton(ID_btnRedo, UITheme::Icon_Redo, NULL, _T("Redo"));
+		AddIconButton(ID_btnCompare, UITheme::Icon_Eye, NULL, _T("Hold to see the original image"));
+		AddButton(ID_btnReset, CNLS::GetString(_T("Reset")));
+		GetButton(ID_btnReset)->SetFlat(true);
+		GetButton(ID_btnReset)->SetTooltip(CNLS::GetString(_T("Reset"))); // the text can be too long for the button
+		AddButton(ID_btnCopy, CNLS::GetString(_T("Copy")));
+		GetButton(ID_btnCopy)->SetTooltip(CNLS::GetString(_T("Copy the edited image to the clipboard")));
+		AddButton(ID_btnOverwrite, CNLS::GetString(_T("Save")));
+		GetButton(ID_btnOverwrite)->SetTooltip(CNLS::GetString(_T("Save and overwrite the original file")));
+		AddButton(ID_btnSave, CNLS::GetString(_T("Save as")));
+		GetButton(ID_btnSave)->SetPrimary(true);
+	} else {
+		AddIconButton(ID_btnBack, UITheme::Icon_Close, NULL, _T("Back to viewing"));
+		AddIconButton(ID_btnAdjust, UITheme::Icon_Adjust, _T("Adjust"), _T("Adjust brightness, contrast and color"));
+		AddIconButton(ID_btnCrop, UITheme::Icon_Crop, _T("Crop"), _T("Crop, rotate and mirror"));
+		AddIconButton(ID_btnAnnotate, UITheme::Icon_Annotate, _T("Annotate"), _T("Annotate image (lines, arrows, shapes, text, mosaic)"));
+		AddIconButton(ID_btnInfo, UITheme::Icon_Info, _T("Info"), _T("Image information"));
+		for (int nID = ID_btnAdjust; nID <= ID_btnInfo; nID++) {
+			GetButton(nID)->SetSegment(true);
+			GetButton(nID)->SetLabel((LPCTSTR)m_labels[nID]);
+			GetButton(nID)->SetLabelBelow(true);
+		}
+	}
+}
+
+void CModeBarPanel::AddIconButton(int nID, UITheme::EIcon eIcon, LPCTSTR sLabel, LPCTSTR sTooltip) {
+	s_icons[nID] = eIcon;
+	CString sTooltipText((sTooltip != NULL) ? CNLS::GetString(sTooltip) : (sLabel != NULL) ? CNLS::GetString(sLabel) : _T(""));
+	AddUserPaintButton(nID, (LPCTSTR)sTooltipText, &PaintIconBtn, NULL, &s_icons[nID]);
+	if (sLabel != NULL) {
+		m_labels[nID] = CNLS::GetString(sLabel);
+	}
+}
+
+CRect CModeBarPanel::PanelRect() {
+	CRect clientRect;
+	::GetClientRect(m_hWnd, &clientRect);
+	int nLeft = clientRect.right - Scale(SIDE_PANEL_WIDTH);
+	int nTop = m_bFooter ? clientRect.bottom - m_nHeight : 0;
+	return CRect(nLeft, nTop, clientRect.right, nTop + m_nHeight);
+}
+
+void CModeBarPanel::RepositionAll() {
+	CRect panelRect = PanelRect();
+	int nPadding = Scale(BAR_PADDING), nGap = Scale(4), nButtonHeight = Scale(BUTTON_HEIGHT);
+
+	if (m_bFooter) {
+		// first row: undo and redo, reset
+		int nTop = panelRect.top + Scale(4);
+		int nIconWidth = Scale(32);
+		int nX = panelRect.left + nPadding;
+		for (int nID = ID_btnUndo; nID <= ID_btnRedo; nID++) {
+			GetButton(nID)->SetPosition(CRect(nX, nTop, nX + nIconWidth, nTop + nButtonHeight));
+			nX += nIconWidth + Scale(2);
+		}
+		int nRight = panelRect.right - nPadding;
+		int nResetWidth = min(GetButton(ID_btnReset)->GetMinSize().cx, nRight - nX - nIconWidth);
+		GetButton(ID_btnReset)->SetPosition(CRect(nRight - nResetWidth, nTop, nRight, nTop + nButtonHeight));
+		nRight -= nResetWidth + Scale(2);
+		GetButton(ID_btnCompare)->SetPosition(CRect(nRight - nIconWidth, nTop, nRight, nTop + nButtonHeight));
+
+		// second row: copy, save, save as over the full width
+		nTop = panelRect.bottom - nPadding - nButtonHeight - Scale(2);
+		int nWidth = panelRect.Width() - 2 * nPadding - 2 * nGap;
+		int nMinWidth = 0;
+		for (int nID = ID_btnCopy; nID <= ID_btnSave; nID++) {
+			nMinWidth += GetButton(nID)->GetMinSize().cx;
+		}
+		bool bEqual = true;
+		for (int nID = ID_btnCopy; nID <= ID_btnSave; nID++) {
+			bEqual = bEqual && GetButton(nID)->GetMinSize().cx <= nWidth / 3;
+		}
+		nX = panelRect.left + nPadding;
+		for (int nID = ID_btnCopy; nID <= ID_btnSave; nID++) {
+			int nButtonWidth = bEqual ? nWidth / 3 : ::MulDiv(GetButton(nID)->GetMinSize().cx, nWidth, nMinWidth);
+			int nEnd = (nID == ID_btnSave) ? panelRect.right - nPadding : nX + nButtonWidth;
+			GetButton(nID)->SetPosition(CRect(nX, nTop, nEnd, nTop + nButtonHeight));
+			nX = nEnd + nGap;
+		}
+	} else {
+		int nTabHeight = Scale(TAB_HEIGHT), nSegmentPadding = Scale(SEGMENT_PADDING);
+		int nTop = panelRect.top + (panelRect.Height() - nTabHeight) / 2;
+		int nRight = panelRect.right - nPadding;
+		int nCloseTop = panelRect.top + (panelRect.Height() - nButtonHeight) / 2;
+		GetButton(ID_btnBack)->SetPosition(CRect(nRight - nButtonHeight, nCloseTop, nRight, nCloseTop + nButtonHeight));
+		nRight -= nButtonHeight + nGap;
+		int nX = panelRect.left + nPadding;
+		m_segmentRect = CRect(nX, nTop - nSegmentPadding, nRight, nTop + nTabHeight + nSegmentPadding);
+		nX += nSegmentPadding;
+		int nTabWidth = (m_segmentRect.Width() - 2 * nSegmentPadding) / 4;
+		for (int nID = ID_btnAdjust; nID <= ID_btnInfo; nID++) {
+			GetButton(nID)->SetPosition(CRect(nX, nTop, nX + nTabWidth, nTop + nTabHeight));
+			nX += nTabWidth;
+		}
+	}
+}
+
+void CModeBarPanel::OnPaint(CDC & dc, const CPoint& offset) {
+	RepositionAll();
+	PaintBackground(dc, offset);
+
+	if (!m_bFooter) {
+		const UITheme::Palette& colors = UITheme::Colors();
+		CRect segmentRect(m_segmentRect);
+		segmentRect.OffsetRect(offset);
+		COLORREF trackColor = UITheme::IsDark() ? colors.Field : colors.Hover;
+		UITheme::FillRoundRect(dc, segmentRect, (float)Scale(9), trackColor, trackColor);
+	}
+
+	for (ControlsIterator iter = m_controls.begin(); iter != m_controls.end(); iter++) {
+		if (iter->second->IsShown()) {
+			iter->second->OnPaint(dc, offset);
+		}
+	}
+}
+
+void CModeBarPanel::PaintIconBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, *(UITheme::EIcon*)pContext, rect, dc.GetTextColor());
+}
+
+void CModeBarPanel::OnDPIScaleChanged() {
+	m_nHeight = HelpersGUI::ScaleToScreen(m_bFooter ? SIDE_FOOTER_HEIGHT : SIDE_HEADER_HEIGHT);
+}

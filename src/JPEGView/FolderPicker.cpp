@@ -1,0 +1,199 @@
+// The file dialogs of Windows need Vista or newer, the rest of the program targets older versions.
+// This file is therefore compiled without the precompiled header.
+#define _WIN32_WINNT 0x0600
+#include <windows.h>
+#include <shobjidl.h>
+#include <string>
+#include <vector>
+#include "FolderPicker.h"
+
+static bool ShowAndGetPath(IFileDialog* pDialog, HWND hWnd, TCHAR* sFileName, size_t nSize) {
+	bool bSelected = false;
+	IShellItem* pItem = NULL;
+	if (SUCCEEDED(pDialog->Show(hWnd)) && SUCCEEDED(pDialog->GetResult(&pItem))) {
+		LPWSTR sPath = NULL;
+		if (SUCCEEDED(pItem->GetDisplayName(SIGDN_FILESYSPATH, &sPath))) {
+			bSelected = wcslen(sPath) < nSize && wcscpy_s(sFileName, nSize, sPath) == 0;
+			::CoTaskMemFree(sPath);
+		}
+		pItem->Release();
+	}
+	return bSelected;
+}
+
+static void SetInitialFile(IFileDialog* pDialog, LPCWSTR sInitialFile) {
+	if (sInitialFile == NULL || *sInitialFile == 0) {
+		return;
+	}
+	std::wstring sPath(sInitialFile);
+	size_t nPos = sPath.find_last_of(L'\\');
+	if (nPos != std::wstring::npos) {
+		std::wstring sFolder = sPath.substr(0, nPos + 1);
+		IShellItem* pFolder = NULL;
+		if (SUCCEEDED(::SHCreateItemFromParsingName(sFolder.c_str(), NULL, IID_PPV_ARGS(&pFolder)))) {
+			pDialog->SetFolder(pFolder);
+			pFolder->Release();
+		}
+		sPath = sPath.substr(nPos + 1);
+	}
+	pDialog->SetFileName(sPath.c_str());
+}
+
+static void SetFilter(IFileDialog* pDialog, LPCWSTR sFilter) {
+	std::vector<std::wstring> parts;
+	std::wstring sPart;
+	for (LPCWSTR p = sFilter; *p != 0; p++) {
+		if (*p == L'|') {
+			parts.push_back(sPart);
+			sPart.clear();
+		} else {
+			sPart += *p;
+		}
+	}
+	std::vector<COMDLG_FILTERSPEC> specs;
+	for (size_t i = 0; i + 1 < parts.size(); i += 2) {
+		COMDLG_FILTERSPEC spec = { parts[i].c_str(), parts[i + 1].c_str() };
+		specs.push_back(spec);
+	}
+	if (!specs.empty()) {
+		pDialog->SetFileTypes((UINT)specs.size(), &specs[0]);
+	}
+}
+
+bool OpenFileDialog(HWND hWnd, LPCTSTR sInitialFile, LPCTSTR sFilter, TCHAR* sFileName, size_t nSize) {
+	IFileOpenDialog* pDialog = NULL;
+	if (FAILED(::CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&pDialog)))) {
+		return false;
+	}
+	DWORD nOptions = 0;
+	pDialog->GetOptions(&nOptions);
+	pDialog->SetOptions(nOptions | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST);
+	SetFilter(pDialog, sFilter);
+	SetInitialFile(pDialog, sInitialFile);
+	bool bSelected = ShowAndGetPath(pDialog, hWnd, sFileName, nSize);
+	pDialog->Release();
+	return bSelected;
+}
+
+// Quality and expected file size below the file type
+class CSaveOptionsControls {
+public:
+	CSaveOptionsControls(IFileDialog* pDialog, UINT nType, ISaveDialogOptions* pOptions) : m_pDialog(pDialog), m_pCustomize(NULL), m_pOptions(pOptions), m_nTimer(0) {
+		if (pOptions == NULL || FAILED(pDialog->QueryInterface(IID_PPV_ARGS(&m_pCustomize)))) {
+			m_pCustomize = NULL;
+			return;
+		}
+		m_nType = nType;
+		m_nQuality = (pOptions->Quality > 0) ? pOptions->Quality : pOptions->DefaultQuality(nType);
+		m_pCustomize->StartVisualGroup(ID_GroupQuality, pOptions->QualityLabel.c_str());
+		m_pCustomize->AddComboBox(ID_Quality);
+		m_pCustomize->EndVisualGroup();
+		m_pCustomize->StartVisualGroup(ID_GroupSize, pOptions->SizeLabel.c_str());
+		m_pCustomize->AddText(ID_Size, L"-");
+		m_pCustomize->EndVisualGroup();
+		FillQualities();
+		sm_pThis = this;
+		m_nTimer = ::SetTimer(NULL, 0, 150, &TimerProc);
+	}
+
+	~CSaveOptionsControls() {
+		if (m_pCustomize != NULL) {
+			::KillTimer(NULL, m_nTimer);
+			sm_pThis = NULL;
+			m_pCustomize->Release();
+		}
+	}
+
+	// Call after the dialog has been closed with OK
+	void StoreQuality() {
+		if (m_pCustomize != NULL && m_pOptions->HasQuality(m_nType)) {
+			ReadQuality();
+			m_pOptions->Quality = (m_nQuality == m_pOptions->DefaultQuality(m_nType)) ? 0 : m_nQuality;
+		}
+	}
+
+private:
+	enum { ID_GroupQuality = 101, ID_Quality, ID_GroupSize, ID_Size };
+
+	IFileDialog* m_pDialog;
+	IFileDialogCustomize* m_pCustomize;
+	ISaveDialogOptions* m_pOptions;
+	UINT_PTR m_nTimer;
+	UINT m_nType;
+	int m_nQuality;
+	std::wstring m_sSize;
+	static CSaveOptionsControls* sm_pThis;
+
+	// The ID of an item is the quality
+	void FillQualities() {
+		m_pCustomize->RemoveAllControlItems(ID_Quality);
+		int nDefault = m_pOptions->DefaultQuality(m_nType);
+		for (int nQuality = 100; nQuality > 0; nQuality--) {
+			if ((nQuality % 10 == 0 && nQuality >= 50) || nQuality == 95 || nQuality == nDefault || nQuality == m_nQuality) {
+				std::wstring sText = std::to_wstring(nQuality);
+				if (nQuality == nDefault) sText += L" (" + m_pOptions->DefaultText + L")";
+				m_pCustomize->AddControlItem(ID_Quality, nQuality, sText.c_str());
+			}
+		}
+		m_pCustomize->SetSelectedControlItem(ID_Quality, m_nQuality);
+		m_pCustomize->SetControlState(ID_Quality, m_pOptions->HasQuality(m_nType) ? CDCS_ENABLEDVISIBLE : CDCS_VISIBLE);
+	}
+
+	void ReadQuality() {
+		DWORD nItem = 0;
+		if (SUCCEEDED(m_pCustomize->GetSelectedControlItem(ID_Quality, &nItem)) && nItem > 0) {
+			m_nQuality = (int)nItem;
+		}
+	}
+
+	void Update() {
+		ReadQuality();
+		UINT nType = m_nType;
+		if (SUCCEEDED(m_pDialog->GetFileTypeIndex(&nType)) && nType != m_nType) {
+			// the default quality is not the same for all types
+			if (m_pOptions->HasQuality(nType) && m_nQuality == m_pOptions->DefaultQuality(m_nType)) {
+				m_nQuality = m_pOptions->DefaultQuality(nType);
+			}
+			m_nType = nType;
+			FillQualities();
+		}
+		std::wstring sSize = m_pOptions->GetSizeText(m_nType, m_nQuality);
+		if (sSize != m_sSize) {
+			m_sSize = sSize;
+			m_pCustomize->SetControlLabel(ID_Size, sSize.c_str());
+		}
+	}
+
+	static void CALLBACK TimerProc(HWND, UINT, UINT_PTR, DWORD) {
+		if (sm_pThis != NULL) sm_pThis->Update();
+	}
+};
+
+CSaveOptionsControls* CSaveOptionsControls::sm_pThis = NULL;
+
+bool SaveFileDialog(HWND hWnd, LPCTSTR sTitle, LPCTSTR sInitialFile, LPCTSTR sDefaultExtension, LPCTSTR sFilter, UINT& nFilterIndex, TCHAR* sFileName, size_t nSize,
+	ISaveDialogOptions* pOptions) {
+	IFileSaveDialog* pDialog = NULL;
+	if (FAILED(::CoCreateInstance(CLSID_FileSaveDialog, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&pDialog)))) {
+		return false;
+	}
+	DWORD nOptions = 0;
+	pDialog->GetOptions(&nOptions);
+	pDialog->SetOptions(nOptions | FOS_FORCEFILESYSTEM | FOS_OVERWRITEPROMPT | FOS_NOREADONLYRETURN | FOS_PATHMUSTEXIST);
+	if (sTitle != NULL) {
+		pDialog->SetTitle(sTitle);
+	}
+	SetFilter(pDialog, sFilter);
+	pDialog->SetFileTypeIndex(nFilterIndex);
+	pDialog->SetDefaultExtension(sDefaultExtension); // also lets the dialog change the extension when another type is selected
+	SetInitialFile(pDialog, sInitialFile);
+	bool bSelected;
+	{
+		CSaveOptionsControls controls(pDialog, nFilterIndex, pOptions);
+		bSelected = ShowAndGetPath(pDialog, hWnd, sFileName, nSize);
+		if (bSelected) controls.StoreQuality();
+	}
+	pDialog->GetFileTypeIndex(&nFilterIndex);
+	pDialog->Release();
+	return bSelected;
+}

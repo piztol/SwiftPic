@@ -1,0 +1,363 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "atlres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (United States) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "#include ""atlres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDR_MAINFRAME           ICON                    "res\\SwiftPic.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Translations, the name is STRINGS_ and the language code
+//
+
+STRINGS_ZH_TW    TRANSLATION "Languages\\strings_zh-tw.txt"
+STRINGS_ZH       TRANSLATION "Languages\\strings_zh.txt"
+
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_MAINDLG DIALOG 0, 0, 0, 0
+STYLE DS_SETFONT | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+FONT 8, "MS Shell Dlg"
+BEGIN
+END
+
+IDD_SLIDESHOWDLG DIALOG 0, 0, 0, 0
+STYLE DS_SETFONT | WS_VISIBLE
+FONT 8, "MS Shell Dlg"
+BEGIN
+END
+
+IDD_ABOUT DIALOGEX 8, 7, 243, 142
+STYLE DS_SETFONT | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "",IDC_CLOSE,133,120,104,15
+    LTEXT           "",IDC_JPEGVIEW,64,7,163,9,NOT WS_GROUP
+    LTEXT           "Copyright 2026 Luke.W\nBased on JPEGView, Copyright\n2006-2018 David Kleiner, 2020-2023 Kevin M",IDC_COPYRIGHT,64,17,163,18,NOT WS_GROUP
+    ICON            IDR_MAINFRAME,IDC_ICONJPEGVIEW,12,6,64,64
+    CONTROL         "",IDC_LICENSE,"RichEdit20W",WS_TABSTOP | 0x804,64,68,168,42
+    LTEXT           "",IDC_SIMDMODE,64,36,163,10,NOT WS_GROUP
+    LTEXT           "",IDC_NUMCORES,64,49,163,10,NOT WS_GROUP
+END
+
+IDD_DEFAULT_VIEWER DIALOGEX 0, 0, 300, 200
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "",IDOK,100,180,63,14
+    PUSHBUTTON      "",IDCANCEL,170,180,63,14
+END
+
+IDD_SETTINGS DIALOGEX 0, 0, 400, 300
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_CLIPCHILDREN
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+END
+
+IDD_SET_CROP_SIZE DIALOGEX 0, 0, 200, 122
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 9, "Segoe UI", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_LBL_X,14,14,60,10,NOT WS_GROUP
+    EDITTEXT        IDC_EDT_X,78,10,60,17,ES_NUMBER
+    LTEXT           "",IDC_LBL_PIXEL,144,14,46,10,NOT WS_GROUP
+    LTEXT           "",IDC_LBL_Y,14,36,60,10,NOT WS_GROUP
+    EDITTEXT        IDC_EDT_Y,78,32,60,17,ES_NUMBER
+    LTEXT           "",IDC_LBL_PIXEL2,144,36,46,10,NOT WS_GROUP
+    CONTROL         "",IDC_RB_SCREEN,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,14,56,172,12
+    CONTROL         "",IDC_RB_IMAGE,"Button",BS_AUTORADIOBUTTON,14,72,172,12
+    DEFPUSHBUTTON   "",IDC_BTN_CLOSE,122,94,64,17,WS_GROUP
+END
+
+IDD_RENAME DIALOGEX 0, 0, 290, 82
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 9, "Segoe UI", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_LBL_RENAME,14,11,262,10,NOT WS_GROUP
+    EDITTEXT        IDC_EDT_RENAME,14,25,262,17,ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "",IDOK,142,54,64,17
+    PUSHBUTTON      "",IDCANCEL,212,54,64,17
+END
+
+IDD_MESSAGE DIALOGEX 0, 0, 200, 80
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 9, "Segoe UI", 0, 0, 0x1
+BEGIN
+END
+
+IDD_COLORPICKER DIALOGEX 0, 0, 312, 166
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 9, "Segoe UI", 0, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_CP_AREA,"Static",SS_LEFT | NOT WS_VISIBLE,14,12,148,116
+    CONTROL         "",IDC_CP_HUE,"Static",SS_LEFT | NOT WS_VISIBLE,172,12,12,116
+    CONTROL         "",IDC_CP_PREVIEW,"Static",SS_LEFT | NOT WS_VISIBLE,198,12,100,18
+    LTEXT           "Hex",IDC_STATIC,198,39,20,10,NOT WS_GROUP
+    EDITTEXT        IDC_CP_HEX,220,35,78,17,ES_AUTOHSCROLL
+    LTEXT           "R",IDC_STATIC,198,58,24,10,NOT WS_GROUP
+    EDITTEXT        IDC_CP_RED,198,68,31,17,ES_NUMBER
+    LTEXT           "G",IDC_STATIC,232,58,24,10,NOT WS_GROUP
+    EDITTEXT        IDC_CP_GREEN,232,68,31,17,ES_NUMBER
+    LTEXT           "B",IDC_STATIC,267,58,24,10,NOT WS_GROUP
+    EDITTEXT        IDC_CP_BLUE,267,68,31,17,ES_NUMBER
+    CONTROL         "",IDC_CP_SWATCHES,"Static",SS_LEFT | NOT WS_VISIBLE,198,92,106,38
+    DEFPUSHBUTTON   "",IDOK,164,139,64,17
+    PUSHBUTTON      "",IDCANCEL,234,139,64,17
+END
+
+IDD_RESIZE DIALOGEX 0, 0, 309, 104
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_RS_ED_PERCENTS,87,7,88,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_RS_ED_WIDTH,87,23,88,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_RS_ED_HEIGHT,87,39,88,14,ES_AUTOHSCROLL | ES_NUMBER
+    DEFPUSHBUTTON   "OK",IDOK,167,83,63,14
+    PUSHBUTTON      "Cancel",IDCANCEL,239,83,63,14
+    LTEXT           "New size:",IDC_RS_LABEL_NEW_PERCENTS,7,8,69,12
+    LTEXT           "New height:",IDC_RS_LABEL_NEW_HEIGHT,7,40,69,12
+    LTEXT           "New width:",IDC_RS_LABEL_NEW__WIDTH,7,24,69,12
+    LTEXT           "%",IDC_RS_LABEL_PERCENTS,184,9,25,9
+    LTEXT           "Pixel",IDC_RS_PIXELS,184,25,69,12
+    LTEXT           "Pixel",IDC_RS_PIXELS2,184,42,69,12
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO
+BEGIN
+    IDD_MAINDLG, DIALOG
+    BEGIN
+    END
+
+    IDD_ABOUT, DIALOG
+    BEGIN
+    END
+
+    IDD_SET_CROP_SIZE, DIALOG
+    BEGIN
+    END
+
+    IDD_RESIZE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 302
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 97
+    END
+
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+POPUPMENU MENU
+BEGIN
+    POPUP "PopupMenu"
+    BEGIN
+        MENUITEM "Stop slideshow\t0xff", IDM_STOP_MOVIE
+        MENUITEM "Open image...",               IDM_OPEN
+        MENUITEM "Save processed image...",     IDM_SAVE
+        MENUITEM "Reload image",                IDM_RELOAD
+        MENUITEM "Open containing folder in Explorer", IDM_EXPLORE
+        MENUITEM "Print image...",              IDM_PRINT
+        MENUITEM "Copy to clipboard",           IDM_COPY
+        MENUITEM "Paste from clipboard",        IDM_PASTE
+        POPUP "Display order"
+        BEGIN
+            MENUITEM "Modification date",           IDM_SORT_MOD_DATE
+            MENUITEM "File name",                   IDM_SORT_NAME
+            MENUITEM "File size",                   IDM_SORT_SIZE
+            MENUITEM "Random",                      IDM_SORT_RANDOM
+            MENUITEM SEPARATOR
+            MENUITEM "Ascending",                   IDM_SORT_ASCENDING
+            MENUITEM "Descending",                  IDM_SORT_DESCENDING
+        END
+        POPUP "Slideshow"
+        BEGIN
+            MENUITEM "Start slideshow",             IDM_SLIDESHOW_START
+            POPUP "Seconds per image"
+            BEGIN
+                MENUITEM "1",                           IDM_SLIDESHOW_1
+                MENUITEM "2",                           IDM_SLIDESHOW_2
+                MENUITEM "3",                           IDM_SLIDESHOW_3
+                MENUITEM "4",                           IDM_SLIDESHOW_4
+                MENUITEM "5",                           IDM_SLIDESHOW_5
+                MENUITEM "7",                           IDM_SLIDESHOW_7
+                MENUITEM "10",                          IDM_SLIDESHOW_10
+                MENUITEM "20",                          IDM_SLIDESHOW_20
+            END
+            MENUITEM SEPARATOR
+            POPUP "Transition Effect"
+            BEGIN
+                MENUITEM "None",                        IDM_EFFECT_NONE
+                MENUITEM "Blend",                       IDM_EFFECT_BLEND
+                MENUITEM "Slide",                       IDM_EFFECT_SLIDE
+            END
+        END
+        POPUP "Zoom"
+        BEGIN
+            MENUITEM "Fit to screen",               IDM_FIT_TO_SCREEN
+            MENUITEM "400 %",                       IDM_ZOOM_400
+            MENUITEM "200 %",                       IDM_ZOOM_200
+            MENUITEM "100 %\t0x3a98",               IDM_ZOOM_100
+            MENUITEM "50 %",                        IDM_ZOOM_50
+            MENUITEM "25 %",                        IDM_ZOOM_25
+        END
+        POPUP "Auto zoom mode"
+        BEGIN
+            MENUITEM "Fit to screen (no zoom)",     IDM_AUTO_ZOOM_FIT_NO_ZOOM
+            MENUITEM "Fit to screen",               IDM_AUTO_ZOOM_FIT
+        END
+        MENUITEM "Always on top",               IDM_ALWAYS_ON_TOP
+        MENUITEM "Settings...",                 IDM_SETTINGS
+        MENUITEM "About SwiftPic...",           IDM_ABOUT
+        MENUITEM "Exit\t0xffff",                IDM_EXIT
+    END
+END
+
+SELECTIONMENU MENU
+BEGIN
+    POPUP "SelectionMenu"
+    BEGIN
+        MENUITEM "Copy Selection to Clipboard", IDM_COPY_SEL
+        MENUITEM "Zoom to Selection",           IDM_ZOOM_SEL
+    END
+END
+
+CROPMODEMENU MENU
+BEGIN
+    POPUP "CropModeMenu"
+    BEGIN
+            MENUITEM "Free",                        IDM_CROPMODE_FREE
+            MENUITEM "Same as Image",               IDM_CROPMODE_IMAGE
+            MENUITEM "Fixed size...",               IDM_CROPMODE_FIXED_SIZE
+            MENUITEM SEPARATOR
+            MENUITEM "1 : 1",                       IDM_CROPMODE_1_1
+            MENUITEM "5 : 4",                       IDM_CROPMODE_5_4
+            MENUITEM "4 : 3",                       IDM_CROPMODE_4_3
+            MENUITEM "7 : 5",                       IDM_CROPMODE_7_5
+            MENUITEM "3 : 2",                       IDM_CROPMODE_3_2
+            MENUITEM "16 : 10",                     IDM_CROPMODE_16_10
+            MENUITEM "16 : 9",                      IDM_CROPMODE_16_9
+            MENUITEM "__",                          IDM_CROPMODE_USER
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,6,0
+ PRODUCTVERSION 1,0,6,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Luke.W"
+            VALUE "FileDescription", "SwiftPic"
+            VALUE "FileVersion", "1.0.6.0"
+            VALUE "InternalName", "SwiftPic"
+            VALUE "LegalCopyright", "Copyright 2026 Luke.W. Based on JPEGView, Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M (sylikc)"
+            VALUE "OriginalFilename", "SwiftPic.exe"
+            VALUE "ProductName", "SwiftPic"
+            VALUE "ProductVersion", "1.0.6.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE
+BEGIN
+    IDR_MAINFRAME           "SwiftPic"
+END
+
+#endif    // English (United States) resources
+/////////////////////////////////////////////////////////////////////////////
+
+

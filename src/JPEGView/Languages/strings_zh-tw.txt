@@ -1,0 +1,451 @@
+﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
+//! LICENSE: This localization file is part of JPEGView <https://github.com/sylikc/jpegview> and distributed under the same license.  See <https://github.com/sylikc/jpegview/blob/master/LICENSE.txt> for more info.
+
+//! Standard  Filename Convention: 'strings_%languagecode%.txt' where %languagecode% is the ISO 639-1 language code e.g. 'en' for English (See <https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes>)
+//! Alternate Filename Convention: 'strings_%languagecode%-%countrycode%.txt' where %countrycode% is the ISO 3166-1 country code e.g. 'US' for United States (See <https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes>)
+//!    Use the alternate filename convention only when the standard filename already exist (e.g. specifying a country-specific dialect for an existing language)
+
+////////////////////
+// ::: Translation Info ::: //
+//: ISO 639-1 code: zh
+//: ISO 3166-1 code: tw
+//: Language: Chinese, Traditional (繁體中文)
+//: Translator(s) - Name <Contact Info/URL>: 風逸蘭
+//: Last Updated:
+//: Additional Notes:
+//Update:2023/03/09 - Based on the simplified Chinese version converted chs -> cht
+////////////////////
+
+////////////////////
+// ::: Instructions / Help ::: (help for translators only, does not need to be translated) //
+
+//? Line Format:    English string<tab>Translated string<newline>
+//? * Lines beginning with "//" (comments) are ignored
+//? * Blank lines are ignored
+//? * Lines without a <tab> are ignored
+//? * Lines with no text after the <tab> are ignored
+//? * Multiple tabs are permitted between English and Translated string, e.g. this is valid:    English string<tab><tab><tab>Translated string<newline>
+
+//? NOTE: %s %d have special meanings in the strings, so make sure they appear somewhere in the translated string!
+
+//? For the strings below which are short and have no context:
+//?   "in"        in context: is shorthand for "inch"
+//?   "cm"        in context: is shorthand for "centimeter"
+//?   "C - R"     in context: is "Cyan Red" colors
+//?   "M - G"     in context: is "Magenta Green" colors
+//?   "Y - B"     in context: is "Yellow Blue" colors
+//?   "yes"/"no"  in context: is for showing EXIF flags
+//?   "on"/"off"  in context: is for showing a setting active or not
+//?   "Filter"    in context: is used in Resize image, "sampling filter"
+//?   "Box"       in context: is used in Resize image sampling filter "Box filter"
+////////////////////
+
+// ::: Program Strings ::: (sorted alphabetically) //
+Adjust	調整
+Adjust brightness, contrast and color	調整亮度、對比度和顏色
+Annotate	標註
+Choose zoom factor	選擇縮放比例
+Copy image	複製圖片
+Crop	裁剪
+Crop, rotate and mirror	裁剪、旋轉和鏡像
+File	檔案
+Image information	圖片資訊
+More commands and settings	更多功能和設定
+Rotate left	向左旋轉
+Rotate right	向右旋轉
+Save as...	另存新檔...
+Settings	設定
+Show in folder	在資料夾中顯示
+Zoom in	放大
+Zoom of new images	新圖片的縮放方式
+Zoom out	縮小
+About SwiftPic (32-bit version)...	關於SwiftPic（32位版本）...
+About SwiftPic (64-bit version)...	關於SwiftPic（64位版本）...
+Actual size of image	圖片實際大小
+All Files	所有文件
+Amount	數量
+Applications	應用程序
+Apply	套用
+Ascending	升序
+Auto zoom mode	自動縮放模式
+Blend	混合
+Bottom	下
+Brightness	亮度
+Can't rename file	無法重命名文件
+Cancel	取消
+Clipboard Image	剪貼板的圖片
+Close	關閉
+Confirm	確認
+Contrast	對比度
+Current image	當前圖片
+Decoding this format requires the Microsoft Visual C++ Redistributable.	解碼此格式需要 Microsoft Visual C++ Redistributable。
+Delete	刪除
+Delete image file	刪除圖片文件
+Descending	降序
+Display image (EXIF) information	顯示圖片 EXIF 信息
+Edit	編輯
+Error	錯誤
+Error saving file	保存文件錯誤
+Error while writing the following registry key	寫入以下註冊表鍵項出錯
+Error writing file to disk!	寫入文件到硬盤錯誤！
+Extension	擴展名
+File name	文件名
+File size	文件大小
+File type	文件類型
+Fit image to screen	圖片適應屏幕
+Fit to screen	適合屏幕
+Fit to screen (no zoom)	適合屏幕（無縮放）
+Full screen mode	全屏模式
+Goto next image	下一張圖片
+Height	高度
+Image Pixels	圖片像素
+Images	圖片
+Keep parameters	保持參數
+Landscape	橫
+Left	左
+Local density correction	局部密度校正
+Navigation	導航
+New	新增
+New height:	新的高度：
+New name contains backslash character!	新名中包含反斜線字符！
+New size:	新的大小：
+New width:	新的寬度：
+Next image	下一張圖片
+No image loaded!	未加載圖片！
+None	無
+Not enough memory available	沒有足夠的可用內存
+Number of CPU cores used	所使用的CPU核心數量
+OK	確定
+Open new image or slideshow file	打開新的圖片或幻燈片文件
+Paste from clipboard	從剪貼板粘貼
+Pasting image from clipboard failed!	從剪貼板粘貼圖片失敗！
+Pixels	像素
+Portrait	豎
+Press ESC to exit...	按下ESC退出...
+Previous image	上一張圖片
+Print	打印
+Random	隨機
+Reason:	原因：
+Rename	重命名
+Renaming file failed!	重命名失敗！
+Reset	重置
+Resize Image	重新調整圖片大小
+Right	右
+Right mouse button: Context menu	鼠標右鍵：上下文菜單
+Rotate image 90 deg clockwise	順時針旋轉90度
+SIMD mode used	SIMD 模式下使用
+Same as Image	與原圖相同
+Saturation	飽和度
+Save	保存
+Screen Pixels	屏幕像素
+Select file to display in 'File Open' dialog	選擇要在“打開文件”對話框中顯示的文件
+Set Fixed Crop Size	設定固定裁剪尺寸
+Show grid lines	顯示網格
+Show next image	顯示下一張圖片
+Show previous image	顯示上一張圖片
+Size:	大小：
+Slideshow	幻燈片
+Software:	軟體:
+Source:	紙張來源：
+The directory '%s' does not contain any image files!	目錄'%s'沒有圖片文件！
+The file '%s' could not be read!	無法讀取文件'%s'！
+The file '%s' does not contain a list of file names!	文件'%s'不包含文件名列表！
+The file is read-only!	只讀文件！
+The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	新的圖片大小太大-寬度或高度大於65536或是總像素數太大！
+The operation failed because not enough memory is available!	操作失敗，沒有足夠的可用內存！
+Top	上
+Transition Effect	過度效果
+Width	寬度
+Window mode	窗口模式
+cm	厘米
+in	英寸
+no	否
+off	關閉
+on	打開
+user-defined	自訂
+yes	是
+
+// Adjust panel
+Lighting	光線
+Detail	細節
+Rename...	重新命名...
+New file name:	新檔名：
+
+// Crop panel and bar at the top of the window
+Back to viewing	返回看圖
+Mosaic	馬賽克
+Move	移動
+Pen	畫筆
+Perspective	透視
+Ratio	比例
+Resize	改尺寸
+Straighten	拉直
+Swap width and height	寬高互換
+
+// Shortcuts page of the settings window
+Open image	開啟圖片
+Print image	列印圖片
+Paste image	貼上圖片
+Browse	瀏覽
+First image	第一張
+Last image	最後一張
+Resume slideshow	繼續播放投影片
+View and window	檢視和視窗
+Switch between fit to window and 100%	在符合視窗和 100% 之間切換
+Fit to window	符合視窗
+Full screen or window	全螢幕或視窗
+Show or hide toolbar	顯示或隱藏工具列
+Open settings	開啟設定
+About SwiftPic	關於 SwiftPic
+Do nothing	不執行任何動作
+
+// Settings window
+Search settings	搜尋設定
+Settings...	設定...
+After restart	重新啟動後生效
+On	開
+Off	關
+Search results	搜尋結果
+No settings found	沒有找到相關設定
+Choose color...	選擇顏色...
+Current window size and position	現在的視窗大小和位置
+Restore the default values of all settings in this window?	把這個視窗裡的所有設定還原為預設值？
+Same as Windows	跟隨 Windows
+General	常規
+Appearance	外觀
+Browsing and mouse	瀏覽與滑鼠
+Shortcuts	快捷鍵
+Advanced	進階
+Full screen	全螢幕
+Window	視窗
+Automatic	自動
+Two thirds of the screen	螢幕的三分之二
+Maximized	最大化
+Fit to image	貼合圖片
+Same as last time	和上次一樣
+Light	淺色
+Dark	深色
+Modern	新樣式
+Short	精簡
+80%	80%
+100%	100%
+Path	完整路徑
+Fit, never enlarge	適應視窗，不放大
+Fit	適應視窗
+Fill	填滿視窗
+JPEG	JPEG
+PNG	PNG
+WebP	WebP
+TIFF	TIFF
+BMP	BMP
+Same as theme	跟隨主題
+Black	黑色
+Dark gray	深灰
+Gray	灰色
+White	白色
+Startup	啟動
+Language	介面語言
+Start in	啟動時用
+Window size at startup	視窗啟動大小
+Windows	視窗數量
+Use only one window	只開一個視窗
+Other images are opened in the window that is already open	再開啟圖片時，在已有的視窗裡顯示
+System	系統
+Default image viewer	預設看圖程式
+Choose...	選擇格式...
+Restore all defaults	全部還原預設
+Restore...	還原...
+Style	樣式
+Color theme	顏色主題
+Context menu	右鍵選單
+Information	資訊
+Colors	顏色
+Background around the image	圖片四周的背景色
+Order in the folder	瀏覽順序
+Sort images by	圖片排序方式
+Sort in ascending order	從小到大、從舊到新排列
+Mouse	滑鼠
+Change the image with the mouse wheel	用滾輪切換圖片
+Zoom with Ctrl and the mouse wheel	縮放改用 Ctrl 加滾輪
+Transition effect	過場效果
+Quality	畫質
+Saving	儲存
+JPEG quality	JPEG 品質
+0 to 100, higher values give larger files	0 到 100，越高檔案越大
+Restore	還原
+Keyboard and mouse	鍵盤和滑鼠
+All shortcuts	全部快捷鍵
+Show	檢視
+Restore default	還原預設值
+
+// ::: Popup Menu Strings ::: (unsorted to preserve context) //
+Open image...	打開圖片...
+Save processed image...	保存處理後的圖片...
+Reload image	重新加載圖片
+Open containing folder in Explorer	打開圖片所在文件夾
+Print image...	打印圖片...
+Copy to clipboard	複製到剪貼板
+Display order	顯示順序
+Modification date	修改日期
+Fast	快
+Normal	一般
+Movie	視頻
+Mirror horizontally	水平翻轉
+Mirror vertically	垂直翻轉
+Auto correction	自動校正
+Zoom	縮放
+About SwiftPic...	關於SwiftPic...
+Exit	退出
+Copy Selection to Clipboard	複製選擇內容到剪貼板
+Free	自由
+Fixed size...	固定大小...
+Zoom to Selection	縮放到選擇內容
+
+// ::: INFO: Out-of-date Translations [17] ::: (Not in use anymore, safe to delete) //
+//Actual size of image (Space)	圖片的實際大小
+//However this will fail if the current user has no administration privileges.	但是，如果當前用戶沒有管理員權限，本操作將失敗。
+//Insufficient rights to remove the restrictions. Continue?	權限不足以移除限制。是否繼續？
+//JPEGView can try to remove the restrictions automatically.	JPEGView可以自動嘗試移除限制。
+//No file or folder name was provided as command line parameter!	沒有提供文件或文件夾名作為命令行參數！
+//PgDn or Right	PgDn或Right
+//PgUp or Left	PgUp或Left
+//Rename:	重命名：
+//Rotate the following file lossless by 270 deg?\n%filename%	您想要以下文件無損旋轉270度嗎?\n%filename%
+//Rotate the following file lossless by 90 deg?\n%filename%	您想要以下文件無損旋轉90度嗎?\n%filename%
+//The file '%s' could not be %s.	文件 '%s' 無法是 %s。
+//To use JPEGView, associate JPG, JPEG and BMP files with JPEGView.	要使用JPEGView請將JPG, JPEG, BMP文件與JPEGView關聯。
+//Windows 8 blocks JPEGView from changing the default program for these file endings.	Windows8限制JPEGView對這些文件擴展名變更為默認程序。
+//[new entry]	[新增項目]
+//copied	已復制
+//renamed	已重命名
+//up/down	向上/向下
+
+// ::: INFO: Missing Translations [4] ::: (Summary to assist translators: All missing strings which require translation) - Auto-generated by script //
+//! Exif Date Time:
+//! Same as Image
+//! Software:
+//! user-defined
+
+// ::: INFO: Same Translations [2] ::: (Summary to assist translators: All strings which are known not to need translation [String == Translation]) - Auto-generated by script //
+//! Box
+//! Lanczos/Bicubic
+
+// ::: STATUS: Last Checked/Updated by Script ::: 2023-10-07T05:14:21.946511+00:00 //
+//! Translation Progress: 99%
+//! * Total (Strings + Menu) = 429
+//! * Done = 425
+//! * Missing = 4 (1%)
+Save and overwrite the original file	儲存並覆蓋原檔案
+Overwrite the original file? This cannot be undone.	要覆蓋原檔案嗎？此操作無法復原。
+Unsharp mask	銳利化遮色片
+Move to	移動到
+Copy to	複製到
+Info	資訊
+Histogram	直方圖
+Overwrite the original file	覆寫原始檔案
+Save as	另存新檔
+View	檢視
+Copy	複製
+Copy the edited image to the clipboard	把編輯後的圖片複製到剪貼簿
+The image was copied to the clipboard as shown	已將圖片目前的樣子複製到剪貼簿
+The selected area was copied to the clipboard as shown	已將裁剪框內目前的樣子複製到剪貼簿
+The image could not be copied to the clipboard	複製到剪貼簿失敗，請再試一次
+Do you want to save the changes to this image?	要儲存對這張圖片的修改嗎？
+"Save" overwrites the original file. This cannot be undone.	「儲存」會覆蓋原始檔案，無法復原。
+Current size:	目前尺寸：
+Select Color	選擇顏色
+Select an area to copy it or to zoom into it	框選區域，可複製或放大
+The settings cannot be saved.	無法儲存設定。
+Changes are saved immediately.	變更會立即儲存。
+Hold to see the original image	按住檢視原圖
+Outline	空心
+Filled	實心
+Original	原比例
+More	更多
+Click again to swap width and height	再按一次可互換寬高
+Turn left	左轉
+Turn right	右轉
+Flip H	左右翻轉
+Flip V	上下翻轉
+Rotate and flip	旋轉和翻轉
+Apply crop	套用裁剪
+Highlights	亮部
+Shadows	陰影
+Temperature	色溫
+Tint	色調
+Sharpen	銳利化
+Zoom to 100 % to judge the sharpness	放大到 100% 查看銳利化效果
+Show on a map	在地圖上查看
+Date modified	修改時間
+Date taken	拍攝時間
+%.1f megapixels	%.0f 萬像素
+Altitude %.0f m	海拔 %.0f 公尺
+With flash	已開閃光燈
+Without flash	未開閃光燈
+Shutter	快門
+Aperture	光圈
+ISO	ISO
+Focal length	焦距
+Copied: %s	已複製：%s
+Exposure bias %+.2f EV	曝光補償 %+.2f EV
+Discard	不儲存
+Reload the image?	重新載入圖片？
+Your unsaved changes will be lost.	未儲存的修改會遺失。
+Reload	重新載入
+Delete this file?	刪除這個檔案？
+Permanently delete this file?	永久刪除這個檔案？
+Apply the crop before switching?	切換前要套用裁剪嗎？
+Sharpen:	銳化：
+Low	低
+Medium	中
+Drag up or down on the image to correct converging lines.	在圖片上向上或向下拖曳，校正傾斜匯聚的線條。
+Crop black edges	裁掉黑邊
+Keep aspect ratio	保持長寬比
+Very thin line, very fine mosaic	極細線、極細馬賽克
+Thin line, fine mosaic	細線、細馬賽克
+Medium line, medium mosaic	中等線條、中等馬賽克
+Thick line, coarse mosaic	粗線、粗馬賽克
+Very thick line, very coarse mosaic	極粗線、極粗馬賽克
+Without background	不填滿
+With background in the selected color	用所選顏色填滿
+Font	字型
+Text size in pixels of the image	文字大小（圖片像素）
+Plain	無背景
+Pause slideshow	暫停投影片
+Stop	停止
+To correct only one side, drag left or right near that side.	只校正一側時，在靠近該側的位置左右拖曳。
+Overwrite	覆寫
+Start slideshow	開始幻燈片
+Seconds per image	每張秒數
+Always on top	視窗永遠在最上層
+Sort order and slideshow	排序和幻燈片
+Open Windows settings	開啟 Windows 設定
+No program	沒有程式
+These programs open your images now:	這些格式目前由以下程式開啟：
+See which programs open your images and change it	檢視並變更開啟圖片的程式
+Click "Open Windows settings" below. The page of SwiftPic opens.	按下方的「開啟 Windows 設定」，會開啟 SwiftPic 的設定頁。
+Click the program shown below a format, for example .jpg.	按某個格式（例如 .jpg）下方顯示的程式。
+Choose SwiftPic and click "Set default". Repeat this for other formats.	選擇 SwiftPic，再按「設定預設值」。其他格式依此操作。
+Start slideshow, seconds per image	開始幻燈片，數字為每張秒數
+Delete file	刪除檔案
+Delete file permanently	永久刪除檔案
+Click	按一下
+Double-click	按兩下
+Wheel	滾輪
+Drag	拖曳
+Ctrl+Drag	Ctrl+拖曳
+Move the enlarged image	移動放大後的圖片
+Program	程式
+Show this list	顯示此清單
+Close panel, stop slideshow or exit	關閉面板、停止幻燈片或結束
+Show each image for a shorter time	縮短每張圖片的顯示時間
+Show each image for a longer time	延長每張圖片的顯示時間
+%d s	%d 秒
+Quality:	品質：
+Estimated size:	預計大小：
+default	預設
+Calculating...	正在計算...
+Show the images in this folder	顯示此資料夾中的圖片
+SwiftPic is a small and fast image viewer and editor.	SwiftPic 是一款小巧快速的看圖和圖片編輯工具。
+Stop slideshow	停止幻燈片
+Slide	滑入

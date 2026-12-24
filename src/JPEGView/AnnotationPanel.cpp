@@ -1,0 +1,378 @@
+#include "StdAfx.h"
+#include "AnnotationPanel.h"
+#include "Helpers.h"
+#include "HelpersGUI.h"
+#include "NLS.h"
+
+#define ANNOTATION_PANEL_BORDER 8
+#define ANNOTATION_PANEL_BUTTON_SIZE_MODERN 32
+#define ANNOTATION_PANEL_GAPY 6
+#define ANNOTATION_PANEL_GAPGROUPS 10
+#define ANNOTATION_PANEL_MARGIN 30
+
+// Sizes for the modern style
+static const int PADDING_X = 20;
+static const int PADDING_TOP = 10;
+static const int OPTION_HEIGHT = 30;
+static const int OPTION_GAP = 8;
+static const int GROUP_GAP = 16;
+static const int TOOL_HEIGHT = 50;
+static const int TOOL_SIZE_NO_LABEL = 36;
+static const int TOOL_COLUMNS = 3;
+static const int TOOL_COLUMNS_COMPACT = 5;
+static const int DELETE_HEIGHT = 36;
+// Order of the tools on the panel in modern style, the most frequently used tools are first
+static const CAnnotationPanel::ETool TOOLS_MODERN[CAnnotationPanel::NUM_TOOLS] = {
+	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Line, CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Ellipse,
+	CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Text, CAnnotationPanel::TOOL_Mosaic
+};
+
+static const unsigned int DEFAULT_COLORS[CAnnotationPanel::NUM_COLORS] = {
+	0xE81224, 0xFFC800, 0x16C60C, 0x0078D7, 0xB146C2, 0x000000, 0xFFFFFF, 0xB146C2
+};
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+// CAnnotationPanel
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, CPanel* pImageProcPanel)
+: CPanel(hWnd, pNotifyMouseCapture, true) {
+	m_pImageProcPanel = pImageProcPanel;
+	m_clientRect = CRect(0, 0, 0, 0);
+	OnDPIScaleChanged();
+	m_eFillKind = Fill_None;
+	m_bUserColorSet = false;
+	m_sDelete = CNLS::GetString(_T("Delete"));
+	memcpy(m_colors, DEFAULT_COLORS, sizeof(m_colors));
+
+	struct {
+		LPCTSTR Tooltip;
+		LPCTSTR Label;
+		LPCTSTR Key;
+		PaintHandler* Paint;
+	} tools[NUM_TOOLS] = {
+		{ _T("Select, move or change an annotation"), _T("Move"), _T("V"), &PaintSelectBtn },
+		{ _T("Freehand line"), _T("Pen"), _T("P"), &PaintPenBtn },
+		{ _T("Highlighter"), _T("Highlighter"), _T("H"), &PaintHighlighterBtn },
+		{ _T("Line"), _T("Line"), _T("L"), &PaintLineBtn },
+		{ _T("Arrow"), _T("Arrow"), _T("A"), &PaintArrowBtn },
+		{ _T("Rectangle"), _T("Rectangle"), _T("R"), &PaintRectangleBtn },
+		{ _T("Ellipse"), _T("Ellipse"), _T("E"), &PaintEllipseBtn },
+		{ _T("Text"), _T("Text"), _T("T"), &PaintTextBtn },
+		{ _T("Mosaic (make area unrecognizable)"), _T("Mosaic"), _T("M"), &PaintMosaicBtn }
+	};
+	for (int i = 0; i < NUM_TOOLS; i++) {
+		CString sTooltip = CString(CNLS::GetString(tools[i].Tooltip)) + _T(" (") + tools[i].Key + _T(")");
+		AddUserPaintButton(ID_btnTool + i, (LPCTSTR)sTooltip, tools[i].Paint);
+		m_toolLabels[i] = CNLS::GetString(tools[i].Label);
+	}
+	AddGap(ID_gap1, ANNOTATION_PANEL_GAPGROUPS);
+	for (int i = 0; i < NUM_COLORS; i++) {
+		if (i == NUM_COLORS - 1) {
+			AddUserPaintButton(ID_btnColor + i, CNLS::GetString(_T("User defined color...")), &PaintUserColorBtn, NULL, this);
+		} else {
+			AddUserPaintButton(ID_btnColor + i, CNLS::GetString(_T("Color")), &PaintColorBtn, NULL, &(m_colors[i]));
+		}
+	}
+	AddGap(ID_gap2, ANNOTATION_PANEL_GAPGROUPS);
+	static const struct { LPCTSTR Tooltip; float DotRadius; } WIDTHS[NUM_WIDTHS] = {
+		{ _T("Very thin line, very fine mosaic"), 0.05f },
+		{ _T("Thin line, fine mosaic"), 0.085f },
+		{ _T("Medium line, medium mosaic"), 0.13f },
+		{ _T("Thick line, coarse mosaic"), 0.19f },
+		{ _T("Very thick line, very coarse mosaic"), 0.26f }
+	};
+	for (int i = 0; i < NUM_WIDTHS; i++) {
+		AddUserPaintButton(ID_btnWidth + i, CNLS::GetString(WIDTHS[i].Tooltip), &PaintWidthBtn, NULL, (void*)&(WIDTHS[i].DotRadius));
+	}
+	AddUserPaintButton(ID_btnOutline, CNLS::GetString(_T("Without background")), &PaintOutlineBtn, NULL, this);
+	GetBtnOutline()->SetLabel(CNLS::GetString(_T("Outline")));
+	AddUserPaintButton(ID_btnFill, CNLS::GetString(_T("With background in the selected color")), &PaintFillBtn, NULL, this);
+	GetBtnFill()->SetLabel(CNLS::GetString(_T("Filled")));
+	AddUserPaintButton(ID_btnFont, CNLS::GetString(_T("Font")), &PaintFontBtn, NULL, this);
+	AddUserPaintButton(ID_btnTextSize, CNLS::GetString(_T("Text size in pixels of the image")), &PaintTextSizeBtn, NULL, this);
+	ShowTextOptions(false, _T(""), _T(""));
+	ShowFillChoice(Fill_None, false);
+	AddGap(ID_gap3, ANNOTATION_PANEL_GAPGROUPS);
+	AddUserPaintButton(ID_btnDelete, (LPCTSTR)(CString(CNLS::GetString(_T("Delete selected annotation"))) + _T(" (Del)")), &PaintDeleteBtn, NULL, this);
+}
+
+void CAnnotationPanel::AddGap(int nID, int nGap) {
+	m_controls[nID] = new CGapCtrl(this, nGap);
+}
+
+CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
+	CRect clientRect;
+	::GetClientRect(m_hWnd, &clientRect);
+	CSize size(Scale(SIDE_PANEL_WIDTH), max(0, clientRect.Height() - Scale(SIDE_HEADER_HEIGHT) - Scale(SIDE_FOOTER_HEIGHT)));
+	const int nLeft = Scale(PADDING_X), nInnerWidth = size.cx - 2 * nLeft;
+	const int nHeight = Scale(OPTION_HEIGHT), nGap = Scale(OPTION_GAP);
+
+	// Tools: with labels if the window is high enough
+	int nRowsWithLabels = (NUM_TOOLS + TOOL_COLUMNS - 1) / TOOL_COLUMNS;
+	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 3 * nHeight + 2 * nGap + Scale(GROUP_GAP) + Scale(DELETE_HEIGHT) + Scale(PADDING_TOP);
+	bool bLabels = nNeeded <= size.cy;
+	int nColumns = bLabels ? TOOL_COLUMNS : TOOL_COLUMNS_COMPACT;
+	int nToolWidth = nInnerWidth / nColumns;
+	int nToolHeight = bLabels ? Scale(TOOL_HEIGHT) : Scale(TOOL_SIZE_NO_LABEL);
+	for (int i = 0; i < NUM_TOOLS; i++) {
+		CButtonCtrl* pButton = GetBtnTool(TOOLS_MODERN[i]);
+		pButton->SetLabel(bLabels ? (LPCTSTR)m_toolLabels[TOOLS_MODERN[i]] : _T(""));
+		pButton->SetLabelBelow(bLabels);
+		CPoint pos(nLeft + (i % nColumns) * nToolWidth, Scale(PADDING_TOP) + (i / nColumns) * nToolHeight);
+		positions[ID_btnTool + TOOLS_MODERN[i]] = CRect(pos, CSize(nToolWidth, nToolHeight));
+	}
+	int nY = Scale(PADDING_TOP) + ((NUM_TOOLS + nColumns - 1) / nColumns) * nToolHeight + Scale(GROUP_GAP);
+
+	// Options: colors, line width, outline or filled. Below them the button to delete the selected annotation.
+	int nColorWidth = nInnerWidth / NUM_COLORS;
+	for (int i = 0; i < NUM_COLORS; i++) {
+		positions[ID_btnColor + i] = CRect(CPoint(nLeft + i * nColorWidth, nY), CSize(nColorWidth, nHeight));
+	}
+	nY += nHeight + nGap;
+	for (int i = 0; i < NUM_WIDTHS; i++) {
+		positions[ID_btnWidth + i] = CRect(CPoint(nLeft + i * (nInnerWidth / NUM_WIDTHS), nY), CSize(nInnerWidth / NUM_WIDTHS, nHeight));
+	}
+	int nSizeWidth = Scale(84);
+	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nGap, nHeight));
+	positions[ID_btnTextSize] = CRect(CPoint(nLeft + nInnerWidth - nSizeWidth, nY), CSize(nSizeWidth, nHeight));
+	nY += nHeight + nGap;
+	positions[ID_btnOutline] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth / 2, nHeight));
+	positions[ID_btnFill] = CRect(CPoint(nLeft + nInnerWidth / 2, nY), CSize(nInnerWidth / 2, nHeight));
+	nY += nHeight + Scale(GROUP_GAP);
+	positions[ID_btnDelete] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth, Scale(DELETE_HEIGHT)));
+	return size;
+}
+
+void CAnnotationPanel::ShowFillChoice(EFillKind eKind, bool bFilled) {
+	if (eKind != Fill_None) {
+		m_eFillKind = eKind;
+		GetBtnOutline()->SetLabel(CNLS::GetString((eKind == Fill_Text) ? _T("Plain") : _T("Outline")));
+	}
+	GetBtnOutline()->SetShow(eKind != Fill_None);
+	GetBtnFill()->SetShow(eKind != Fill_None);
+	GetBtnOutline()->SetActive(!bFilled);
+	GetBtnFill()->SetActive(bFilled);
+}
+
+void CAnnotationPanel::ShowTextOptions(bool bShow, LPCTSTR sFont, LPCTSTR sSize) {
+	m_sFont = sFont;
+	m_sTextSize = sSize;
+	GetControl(ID_btnFont)->SetShow(bShow);
+	GetControl(ID_btnTextSize)->SetShow(bShow);
+	for (int i = 0; i < NUM_WIDTHS; i++) {
+		GetBtnWidth(i)->SetShow(!bShow);
+	}
+}
+
+void CAnnotationPanel::OnDPIScaleChanged() {
+	m_nButtonSize = (int)(ANNOTATION_PANEL_BUTTON_SIZE_MODERN * m_fDPIScale);
+}
+
+void CAnnotationPanel::PaintBackground(CDC & dc, const CPoint& offset) {
+	CRect rect = PanelRect();
+	rect.OffsetRect(offset);
+	UITheme::DrawPanelBackground(dc, rect, UITheme::Shape_DockedRight);
+}
+CRect CAnnotationPanel::PanelRect() {
+	CRect clientRect;
+	::GetClientRect(m_hWnd, &clientRect);
+	std::map<int, CRect> positions;
+	CSize size = CalculateLayoutModern(positions);
+	m_clientRect = CRect(CPoint(clientRect.right - size.cx, clientRect.bottom - Scale(SIDE_FOOTER_HEIGHT) - size.cy), size);
+	return m_clientRect;
+}
+
+void CAnnotationPanel::RequestRepositioning() {
+	RepositionAll();
+}
+
+void CAnnotationPanel::RepositionAll() {
+	PanelRect();
+	std::map<int, CRect> positions;
+	CalculateLayoutModern(positions);
+	std::map<int, CRect>::iterator iter;
+	for (iter = positions.begin(); iter != positions.end(); iter++) {
+		CRect rect = iter->second;
+		rect.OffsetRect(m_clientRect.TopLeft());
+		m_controls[iter->first]->SetPosition(rect);
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+// Painting of buttons
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+// Fills a rectangle with the current text color, the text color is set by the button control
+static void FillWithButtonColor(CDC& dc, const CRect& rect) {
+	CBrush brush;
+	brush.CreateSolidBrush(dc.GetTextColor());
+	dc.FillRect(&rect, brush);
+}
+
+static void DrawButtonLetter(CDC& dc, const CRect& rect, LPCTSTR sLetter) {
+	CFont font;
+	font.CreatePointFont((int)(1500 * rect.Width() / 300 / HelpersGUI::ScreenScaling * HelpersGUI::GetPointSizeScaling(dc)), _T("Times New Roman"), dc, true, false);
+	HFONT oldFont = dc.SelectFont(font);
+	dc.DrawText(sLetter, 1, (LPRECT)&rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
+	dc.SelectFont(oldFont);
+}
+
+void CAnnotationPanel::PaintSelectBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Select, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintPenBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Pen, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintHighlighterBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Highlighter, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintLineBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Line, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintArrowBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Arrow, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintRectangleBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Rectangle, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintEllipseBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Ellipse, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintTextBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Text, rect, dc.GetTextColor());
+	return;
+}
+
+void CAnnotationPanel::PaintMosaicBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Mosaic, rect, dc.GetTextColor());
+	return;
+}
+
+static COLORREF ToColorRef(unsigned int nColor) {
+	return RGB((nColor >> 16) & 0xFF, (nColor >> 8) & 0xFF, nColor & 0xFF);
+}
+
+static int ColorDistance(COLORREF a, COLORREF b) {
+	return abs(GetRValue(a) - GetRValue(b)) + abs(GetGValue(a) - GetGValue(b)) + abs(GetBValue(a) - GetBValue(b));
+}
+
+// Radius of the circles showing a color
+static float GetColorRadius(const CRect& rect) {
+	return min(rect.Width(), rect.Height()) * 0.40f;
+}
+
+void CAnnotationPanel::PaintColorBtn(void* pContext, const CRect& rect, CDC& dc) {
+	const UITheme::Palette& colors = UITheme::Colors();
+	COLORREF color = ToColorRef(*(unsigned int*)pContext);
+	float fCenterX = (rect.left + rect.right) * 0.5f, fCenterY = (rect.top + rect.bottom) * 0.5f;
+	float fRadius = GetColorRadius(rect);
+	if (ColorDistance(color, colors.Panel) < 150) {
+		// white on a light panel or black on a dark one
+		UITheme::FillCircle(dc, fCenterX, fCenterY, fRadius, colors.TextDim);
+		fRadius -= 1.8f * HelpersGUI::ScreenScaling;
+	}
+	UITheme::FillCircle(dc, fCenterX, fCenterY, fRadius, color);
+}
+
+void CAnnotationPanel::PaintUserColorBtn(void* pContext, const CRect& rect, CDC& dc) {
+	CAnnotationPanel* pThis = (CAnnotationPanel*)pContext;
+	const UITheme::Palette& colors = UITheme::Colors();
+	float fCenterX = (rect.left + rect.right) * 0.5f, fCenterY = (rect.top + rect.bottom) * 0.5f;
+	float fRadius = GetColorRadius(rect), fLine = 2.2f * HelpersGUI::ScreenScaling;
+	bool bActive = pThis->GetBtnColor(NUM_COLORS - 1)->IsActive();
+	COLORREF backColor = bActive ? colors.Selected : pThis->GetBtnColor(NUM_COLORS - 1)->IsHighlighted() ? colors.Hover : colors.Panel;
+	// a ring with all colors, the selected color is shown within the ring
+	UITheme::DrawColorRing(dc, fCenterX, fCenterY, fRadius, fRadius - 1.6f * fLine);
+	if (pThis->m_bUserColorSet) {
+		UITheme::FillCircle(dc, fCenterX, fCenterY, fRadius - 2.4f * fLine, ToColorRef(pThis->m_colors[NUM_COLORS - 1]));
+	}
+}
+
+// Button like a drop down list: text at the left, arrow at the right
+static void PaintListButton(CDC& dc, const CRect& rect, const CString& sText, bool bHighlighted) {
+	const UITheme::Palette& colors = UITheme::Colors();
+	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(6), bHighlighted ? colors.Hover : colors.Field, colors.Control);
+	int nArrow = HelpersGUI::ScaleToScreen(26);
+	CRect arrowRect(rect.right - nArrow, rect.CenterPoint().y - nArrow / 2, rect.right, rect.CenterPoint().y - nArrow / 2 + nArrow);
+	UITheme::DrawIcon(dc, UITheme::Icon_ChevronDown, arrowRect, colors.TextDim);
+	CRect textRect(rect.left + HelpersGUI::ScaleToScreen(10), rect.top, arrowRect.left, rect.bottom);
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(colors.Text);
+	dc.DrawText(sText, sText.GetLength(), &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+}
+
+void CAnnotationPanel::PaintFontBtn(void* pContext, const CRect& rect, CDC& dc) {
+	CAnnotationPanel* pThis = (CAnnotationPanel*)pContext;
+	PaintListButton(dc, rect, pThis->m_sFont, pThis->GetControl(ID_btnFont)->IsHighlighted());
+}
+
+void CAnnotationPanel::PaintTextSizeBtn(void* pContext, const CRect& rect, CDC& dc) {
+	CAnnotationPanel* pThis = (CAnnotationPanel*)pContext;
+	PaintListButton(dc, rect, pThis->m_sTextSize, pThis->GetControl(ID_btnTextSize)->IsHighlighted());
+}
+
+void CAnnotationPanel::PaintWidthBtn(void* pContext, const CRect& rect, CDC& dc) {
+	// a dot is easier to distinguish from the line tool than a line
+	UITheme::FillCircle(dc, (rect.left + rect.right) * 0.5f, (rect.top + rect.bottom) * 0.5f, rect.Height() * *(const float*)pContext, dc.GetTextColor());
+}
+
+void CAnnotationPanel::PaintOutlineBtn(void* pContext, const CRect& rect, CDC& dc) {
+	EFillKind eKind = ((CAnnotationPanel*)pContext)->m_eFillKind;
+	UITheme::DrawIcon(dc, (eKind == Fill_Text) ? UITheme::Icon_Text : (eKind == Fill_Ellipse) ? UITheme::Icon_Ellipse : UITheme::Icon_Rectangle, rect, dc.GetTextColor());
+}
+
+void CAnnotationPanel::PaintFillBtn(void* pContext, const CRect& rect, CDC& dc) {
+	COLORREF color = dc.GetTextColor();
+	if (((CAnnotationPanel*)pContext)->m_eFillKind == Fill_Text) {
+		// a light letter on a dark square
+		int nHalf = (int)(min(rect.Width(), rect.Height()) * 0.30f + 0.5f);
+		CPoint center = rect.CenterPoint();
+		UITheme::FillRoundRect(dc, CRect(center.x - nHalf, center.y - nHalf, center.x + nHalf, center.y + nHalf), nHalf * 0.35f, color, color);
+		CRect letterRect(rect);
+		letterRect.DeflateRect(rect.Width() / 7, rect.Height() / 7);
+		UITheme::DrawIcon(dc, UITheme::Icon_Text, letterRect, UITheme::Colors().Panel);
+		return;
+	}
+	PaintOutlineBtn(pContext, rect, dc);
+	float fCenterX = (rect.left + rect.right) * 0.5f, fCenterY = (rect.top + rect.bottom) * 0.5f;
+	float fUnit = min(rect.Width(), rect.Height()) * 0.58f / 24;
+	// covers the inner part of the icons
+	CRect inner((int)(fCenterX - 8 * fUnit + 0.5f), (int)(fCenterY - 6 * fUnit + 0.5f), (int)(fCenterX + 8 * fUnit + 0.5f), (int)(fCenterY + 6 * fUnit + 0.5f));
+	UITheme::FillRoundRect(dc, inner, ((CAnnotationPanel*)pContext)->m_eFillKind == Fill_Ellipse ? inner.Height() * 0.5f : fUnit * 1.5f, color, color);
+}
+
+void CAnnotationPanel::PaintDeleteBtn(void* pContext, const CRect& rect, CDC& dc) {
+	// a wide button with a border: icon and text, centered
+	CButtonCtrl* pButton = ((CAnnotationPanel*)pContext)->GetBtnDelete();
+	const CString& sText = ((CAnnotationPanel*)pContext)->m_sDelete;
+	const UITheme::Palette& colors = UITheme::Colors();
+	COLORREF textColor = dc.GetTextColor();
+	COLORREF fillColor = (pButton->IsHighlighted() && !pButton->IsGrayed()) ? colors.Hover : colors.Field;
+	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(7), fillColor, colors.Control);
+	CSize textSize;
+	dc.GetTextExtent(sText, sText.GetLength(), &textSize);
+	int nIconSize = rect.Height(), nGap = HelpersGUI::ScaleToScreen(3);
+	int nLeft = rect.left + (rect.Width() - (nIconSize - nGap + textSize.cx)) / 2 - nGap;
+	UITheme::DrawIcon(dc, UITheme::Icon_Delete, CRect(CPoint(nLeft, rect.top), CSize(nIconSize, nIconSize)), textColor);
+	CRect textRect(nLeft + nIconSize - nGap, rect.top, rect.right, rect.bottom);
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(textColor);
+	dc.DrawText(sText, sText.GetLength(), &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	return;
+}
+

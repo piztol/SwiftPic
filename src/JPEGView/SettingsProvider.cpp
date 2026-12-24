@@ -1,0 +1,206 @@
+#include "StdAfx.h"
+#include "SettingsProvider.h"
+#include "SettingsItems.h"
+#include "NLS.h"
+#include "UITheme.h"
+#include <shlobj.h>
+
+static LPCTSTR KEY_STICKY_WINDOW_RECT = _T("StickyWindowRect");
+
+CSettingsProvider* CSettingsProvider::sm_instance;
+
+CSettingsProvider& CSettingsProvider::This() {
+	if (sm_instance == NULL) {
+		sm_instance = new CSettingsProvider();
+	}
+	return *sm_instance;
+}
+
+CSettingsProvider::CSettingsProvider(void) {
+	// parse command line to find the process startup path
+	LPTSTR pCmdLine = ::GetCommandLine();
+	LPTSTR pStart = pCmdLine;
+	bool bQuot = false;
+	if (pCmdLine[0] == _T('"')) {
+		pStart++;
+		bQuot = true;
+	}
+	LPTSTR pEnd = pStart;
+	int nLastIdx = -1;
+	int nIdx = 0;
+	while (((bQuot && *pEnd != _T('"')) || (!bQuot && *pEnd != _T(' '))) && *pEnd != 0) {
+		if (*pEnd == _T('\\')) {
+			nLastIdx = nIdx;
+		}
+		pEnd++;
+		nIdx++;
+	}
+
+	if (nIdx > 0 && nLastIdx > 0) {
+		m_sEXEPath = CString(pStart, nLastIdx+1);
+	} else {
+		m_sEXEPath = _T(".\\");
+	}
+
+	// The parent key is also used to register the file types, it can exist without any settings
+	m_sRegistryKey = CString(_T("Software\\")) + Helpers::SettingsName() + _T("\\Settings");
+	ImportOldSettings();
+	ReadSettings();
+
+	m_eCPUAlgorithm = Helpers::ProbeCPU();
+	m_nNumCores = min(4, Helpers::NumCoresPerPhysicalProc());
+	m_sFileEndingsRAW = _T("*.pef;*.dng;*.crw;*.nef;*.cr2;*.mrw;*.rw2;*.orf;*.x3f;*.arw;*.kdc;*.nrw;*.dcr;*.sr2;*.raf;*.kc2;*.erf;*.3fr;*.raw;*.mef;*.mos;*.mdc;*.cr3");
+
+}
+
+float* CSettingsProvider::ColorCorrectionAmounts() {
+	static float AMOUNTS[6] = { 0.2f, 0.1f, 0.35f, 0.1f, 0.3f, 0.15f }; // red, green, blue, cyan, magenta, yellow
+	return AMOUNTS;
+}
+
+CImageProcessingParams CSettingsProvider::LandscapeModeParams(const CImageProcessingParams& templParams) {
+	return CImageProcessingParams(templParams.Contrast, templParams.Gamma, templParams.Saturation, templParams.Sharpen,
+		templParams.ColorCorrectionFactor, 0.5, // contrast correction
+		1.0, 0.75, 0.4, // lighten shadows, darken highlights, deep shadows
+		templParams.CyanRed, templParams.MagentaGreen, templParams.YellowBlue);
+}
+
+COLORREF CSettingsProvider::ColorBackground() {
+	return m_bAutoBackgroundColor ? UITheme::Colors().Canvas : m_colorBackground;
+}
+
+// The default values must be the same as in SettingsItems.cpp
+void CSettingsProvider::ReadSettings() {
+	m_sLanguage = GetString(_T("Language"), _T("auto"));
+	m_sUITheme = GetString(_T("UITheme"), _T("auto"));
+	m_bShowFullScreen = GetBool(_T("ShowFullScreen"), false);
+	m_bSingleInstance = GetBool(_T("SingleInstance"), false);
+	m_nJPEGSaveQuality = min(100, max(0, _ttoi(GetString(_T("JPEGSaveQuality"), _T("92")))));
+	// Value of the last use, offered in the menu
+	m_nSlideshowSeconds = min(60, max(1, _ttoi(GetString(_T("SlideshowSeconds"), _T("3")))));
+	CString sEffect = GetString(_T("SlideshowTransition"), _T("Blend"));
+	m_eTransitionEffect = (sEffect.CompareNoCase(_T("None")) == 0) ? Helpers::TE_None :
+		(sEffect.CompareNoCase(_T("Slide")) == 0) ? Helpers::TE_Slide : Helpers::TE_Blend;
+	m_bShowThumbnails = GetBool(_T("ShowThumbnails"), false);
+	m_bIsSortedAscending = GetBool(_T("FileSortAscending"), true);
+	m_bNavigateMouseWheel = GetBool(_T("NavigateWithMouseWheel"), false);
+
+	CString sColor = GetString(_T("BackgroundColor"), _T("auto"));
+	int nRed, nGreen, nBlue;
+	m_bAutoBackgroundColor = _stscanf(sColor, _T(" %d %d %d"), &nRed, &nGreen, &nBlue) != 3;
+	m_colorBackground = m_bAutoBackgroundColor ? 0 : RGB(nRed, nGreen, nBlue);
+
+	CString sSorting = GetString(_T("FileDisplayOrder"), _T(""));
+	m_eSorting = (sSorting.CompareNoCase(_T("LastModDate")) == 0) ? Helpers::FS_LastModTime :
+		(sSorting.CompareNoCase(_T("Random")) == 0) ? Helpers::FS_Random :
+		(sSorting.CompareNoCase(_T("FileSize")) == 0) ? Helpers::FS_FileSize : Helpers::FS_FileName;
+
+	CString sZoom = GetString(_T("AutoZoomMode"), _T(""));
+	m_eAutoZoomMode = (sZoom.CompareNoCase(_T("Fit")) == 0) ? Helpers::ZM_FitToScreen :
+		Helpers::ZM_FitToScreenNoZoom;
+
+	CString sWindow = GetString(_T("DefaultWindowRect"), _T("image"));
+	m_defaultWindowRect = GetRect(_T("DefaultWindowRect"));
+	m_stickyWindowRect = GetRect(KEY_STICKY_WINDOW_RECT);
+	m_bDefaultMaximized = sWindow.CompareNoCase(_T("max")) == 0;
+	m_bDefaultWndToImage = sWindow.CompareNoCase(_T("image")) == 0;
+	m_bStickyWindowSize = sWindow.CompareNoCase(_T("sticky")) == 0;
+	m_bExplicitWindowRect = m_bStickyWindowSize ? !m_stickyWindowRect.IsRectEmpty() : !m_defaultWindowRect.IsRectEmpty();
+}
+
+// Takes over the settings of earlier versions, which were stored in an INI file, or of JPEGView, from which this
+// program is derived. Only done once, when this program has not stored any settings yet.
+void CSettingsProvider::ImportOldSettings() {
+	CRegKey key;
+	if (key.Open(HKEY_CURRENT_USER, m_sRegistryKey, KEY_READ) == ERROR_SUCCESS) {
+		return;
+	}
+	if (key.Create(HKEY_CURRENT_USER, m_sRegistryKey) != ERROR_SUCCESS) {
+		return;
+	}
+
+	CString sFolder = Helpers::JPEGViewAppDataPath();
+	CString sOldFile = sFolder + _T("SwiftPic.ini");
+	LPCTSTR sSection = _T("SwiftPic");
+	if (::GetFileAttributes(sFolder) == INVALID_FILE_ATTRIBUTES) {
+		TCHAR sAppData[MAX_PATH];
+		if (FAILED(::SHGetFolderPath(NULL, CSIDL_APPDATA, NULL, SHGFP_TYPE_CURRENT, sAppData))) {
+			return;
+		}
+		CString sSource = CString(sAppData) + _T("\\JPEGView\\");
+		if (::GetFileAttributes(sSource) == INVALID_FILE_ATTRIBUTES || !::CreateDirectory(sFolder, NULL)) {
+			return;
+		}
+		sOldFile = sSource + _T("JPEGView.ini");
+		sSection = _T("JPEGView");
+	}
+	if (::GetFileAttributes(sOldFile) == INVALID_FILE_ATTRIBUTES) {
+		return;
+	}
+	for (int i = 0; i <= SettingsItems::NUM_ITEMS; i++) {
+		LPCTSTR sKey = (i < SettingsItems::NUM_ITEMS) ? SettingsItems::GetItem(i).Key : KEY_STICKY_WINDOW_RECT;
+		TCHAR sValue[256];
+		if (sKey != NULL && ::GetPrivateProfileString(sSection, sKey, _T(""), sValue, _countof(sValue), sOldFile) > 0) {
+			key.SetStringValue(sKey, sValue);
+		}
+	}
+}
+
+bool CSettingsProvider::ChangeSetting(LPCTSTR sKey, LPCTSTR sValue) {
+	CRegKey key;
+	if (key.Create(HKEY_CURRENT_USER, m_sRegistryKey) != ERROR_SUCCESS) {
+		return false;
+	}
+	LONG nResult = (sValue == NULL) ? key.DeleteValue(sKey) : key.SetStringValue(sKey, sValue);
+	return nResult == ERROR_SUCCESS || (sValue == NULL && nResult == ERROR_FILE_NOT_FOUND);
+}
+
+void CSettingsProvider::SaveSlideshowSeconds(int nSeconds) {
+	CString sValue;
+	sValue.Format(_T("%d"), nSeconds);
+	ChangeSetting(_T("SlideshowSeconds"), sValue);
+}
+
+void CSettingsProvider::SaveShowThumbnails(bool bShow) {
+	m_bShowThumbnails = bShow;
+	ChangeSetting(_T("ShowThumbnails"), bShow ? _T("true") : _T("false"));
+}
+
+void CSettingsProvider::SaveSlideShowTransitionEffect(Helpers::ETransitionEffect eEffect) {
+	m_eTransitionEffect = eEffect;
+	ChangeSetting(_T("SlideshowTransition"), (eEffect == Helpers::TE_None) ? _T("None") : (eEffect == Helpers::TE_Slide) ? _T("Slide") : _T("Blend"));
+}
+
+void CSettingsProvider::SaveStickyWindowRect(CRect rect) {
+	if (rect != m_stickyWindowRect && !rect.IsRectEmpty()) {
+		CString sRect;
+		sRect.Format(_T("%d %d %d %d"), rect.left, rect.top, rect.right, rect.bottom);
+		ChangeSetting(KEY_STICKY_WINDOW_RECT, sRect);
+	}
+}
+
+CString CSettingsProvider::GetString(LPCTSTR sKey, LPCTSTR sDefault) {
+	CRegKey key;
+	TCHAR sValue[256];
+	ULONG nChars = _countof(sValue);
+	if (key.Open(HKEY_CURRENT_USER, m_sRegistryKey, KEY_READ) == ERROR_SUCCESS &&
+		key.QueryStringValue(sKey, sValue, &nChars) == ERROR_SUCCESS) {
+		return CString(sValue);
+	}
+	return CString(sDefault);
+}
+
+bool CSettingsProvider::GetBool(LPCTSTR sKey, bool bDefault) {
+	CString sValue = GetString(sKey, _T(""));
+	return (sValue.CompareNoCase(_T("true")) == 0) ? true : (sValue.CompareNoCase(_T("false")) == 0) ? false : bDefault;
+}
+
+CRect CSettingsProvider::GetRect(LPCTSTR sKey) {
+	CRect rect(0, 0, 0, 0);
+	int nLeft, nTop, nRight, nBottom;
+	if (_stscanf(GetString(sKey, _T("")), _T(" %d %d %d %d "), &nLeft, &nTop, &nRight, &nBottom) == 4) {
+		rect = CRect(nLeft, nTop, nRight, nBottom);
+		rect.NormalizeRect();
+	}
+	return rect;
+}

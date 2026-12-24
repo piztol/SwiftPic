@@ -1,0 +1,5 @@
+# ignore all subdirectories (all temp stuff)
+**/
+!/vcpkg-triplets/
+!/vcpkg-ports/
+!/vcpkg-ports/*/

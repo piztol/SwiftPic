@@ -1,0 +1,155 @@
+#include "StdAfx.h"
+#include "FileExtensionsRegistry.h"
+#include "Helpers.h"
+#include "SettingsProvider.h"
+#include "NLS.h"
+#include "FileList.h"
+
+///////////////////////////////////////////////////////////////////////////////////
+// Helpers
+///////////////////////////////////////////////////////////////////////////////////
+
+// Auto closing registry key on destructor
+class auto_hkey {
+public:
+	auto_hkey(HKEY hKey) {
+		m_hKey = hKey;
+	}
+	~auto_hkey() {
+		RegCloseKey(m_hKey);
+	}
+private:
+	HKEY m_hKey;
+};
+
+// Gets a string value from the registry, given an open key and the name of the string value to get.
+// If the name is NULL, the default value for the key is returned.
+static bool GetRegistryStringValue(HKEY key, LPCTSTR name, CString & outValue) {
+	DWORD type;
+	const int buffsize = 512;
+	TCHAR buff[buffsize];
+	DWORD size = buffsize * sizeof(TCHAR);
+	bool bOk = RegQueryValueEx(key, name, NULL, &type, (LPBYTE)&buff, &size) == ERROR_SUCCESS;
+	bOk = bOk && (type == REG_SZ || type == REG_EXPAND_SZ);
+	if (bOk) outValue = buff;
+	return bOk;
+}
+
+// Checks if a registry key relative to HKEY_CURRENT_USER has the specified string value.
+// If expectedValue is NULL, it is just checked if the keyName exists.
+static bool ExistsAndHasStringValue(LPCTSTR path, LPCTSTR keyName, LPCTSTR expectedValue) {
+	HKEY key;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER, path, 0, KEY_READ, &key) == ERROR_SUCCESS) {
+		CString value;
+		bool bOk = GetRegistryStringValue(key, keyName, value);
+		bOk = bOk && (expectedValue == NULL || _tcsicmp(value, expectedValue) == 0);
+		RegCloseKey(key);
+		return bOk;
+	}
+	return false;
+}
+
+// Sets a string value in the registry, given an open key and the name of the string value to set.
+// If the name is NULL, the default value for the key is set.
+static bool SetRegistryStringValue(HKEY key, LPCTSTR name, LPCTSTR stringValue) {
+	return RegSetValueEx(key, name, 0, REG_SZ, (const BYTE *)stringValue, ((int)_tcslen(stringValue) + 1) * sizeof(TCHAR)) == ERROR_SUCCESS;
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+// Class definition
+///////////////////////////////////////////////////////////////////////////////////
+
+bool CFileExtensionsRegistration::Register() {
+	// ProgId
+	CString startupCommand;
+	startupCommand.Format(_T("\"%sSwiftPic.exe\" \"%%1\""), CSettingsProvider::This().GetEXEPath());
+	if (!WriteStringValue(_T("Software\\Classes\\SwiftPicImageFile\\shell\\open\\command"), NULL, startupCommand)) {
+		return false;
+	}
+
+	// Set as RegisteredApplications and declare capabilities
+	if (!WriteStringValue(_T("Software\\RegisteredApplications"), _T("SwiftPic"), _T("Software\\SwiftPic\\Capabilities"))) {
+		return false;
+	}
+	if (!WriteStringValue(_T("Software\\SwiftPic\\Capabilities"), _T("ApplicationDescription"), 
+		CNLS::GetString(_T("SwiftPic is a small and fast image viewer and editor.")))) {
+		return false;
+	}
+	if (!WriteStringValue(_T("Software\\SwiftPic\\Capabilities"), _T("ApplicationName"), _T("SwiftPic"))) {
+		return false;
+	}
+	
+	// Declare all supported file endings, without the ones of earlier versions
+	::RegDeleteKey(HKEY_CURRENT_USER, _T("Software\\SwiftPic\\Capabilities\\FileAssociations"));
+	CString fileEndings = CFileList::GetSupportedFileEndings();
+	int length = fileEndings.GetLength();
+	LPTSTR buffer = fileEndings.GetBuffer(length + 1);
+	LPCTSTR fileEnding = buffer;
+	for (int i = 0; i <= length; i++) {
+		if (buffer[i] == _T(';') || buffer[i] == 0) {
+			fileEnding++; // strip the *
+			buffer[i] = 0;
+			if (!WriteStringValue(_T("Software\\SwiftPic\\Capabilities\\FileAssociations"), fileEnding, _T("SwiftPicImageFile"))) {
+				return false;
+			}
+			fileEnding = &(buffer[i + 1]); 
+		}
+	}
+	fileEndings.ReleaseBuffer();
+
+	return true;
+}
+
+// Not defined in the headers for the WINVER that is used
+MIDL_INTERFACE("1f76a169-f994-40ac-8fc8-0959e8874710")
+IApplicationAssociationRegistrationUI_ : public IUnknown
+{
+public:
+	virtual HRESULT STDMETHODCALLTYPE LaunchAdvancedAssociationUI(
+		/* [string][in] */ __RPC__in_string LPCWSTR pszAppRegistryName) = 0;
+
+};
+
+void CFileExtensionsRegistration::LaunchApplicationAssociationDialog() {
+	const GUID CLSID_ApplicationAssociationRegistrationUI_ = { 0x1968106d, 0xf3b5, 0x44cf, { 0x89, 0x0e, 0x11, 0x6f, 0xcb, 0x9e, 0xce, 0xf1 } };
+
+	if ((INT_PTR)::ShellExecute(NULL, _T("open"), _T("ms-settings:defaultapps?registeredAppUser=SwiftPic"), NULL, NULL, SW_SHOWNORMAL) > 32) {
+		return;
+	}
+
+	IApplicationAssociationRegistrationUI_ *applicationAssociationRegistrationUI = NULL;
+
+	::CoCreateInstance(CLSID_ApplicationAssociationRegistrationUI_,
+		NULL,
+		CLSCTX_INPROC_SERVER,
+		__uuidof(IApplicationAssociationRegistrationUI_),
+		(LPVOID*)&applicationAssociationRegistrationUI);
+
+	if (applicationAssociationRegistrationUI) {
+		applicationAssociationRegistrationUI->AddRef();
+		applicationAssociationRegistrationUI->LaunchAdvancedAssociationUI(L"SwiftPic");
+		applicationAssociationRegistrationUI->Release();
+	}
+}
+
+bool CFileExtensionsRegistration::WriteStringValue(LPCTSTR path, LPCTSTR keyName, LPCTSTR value) {
+	if (!ExistsAndHasStringValue(path, keyName, value)) {
+		HKEY key;
+		if (RegOpenKeyEx(HKEY_CURRENT_USER, path, 0, KEY_WRITE, &key) != ERROR_SUCCESS) {
+			if (RegCreateKeyEx(HKEY_CURRENT_USER, path, 0, NULL, 0, KEY_WRITE | KEY_READ, NULL, &key, NULL) != ERROR_SUCCESS) {
+				m_lastFailedRegistryKey = path;
+				return false;
+			}
+		}
+
+		bool canWrite = SetRegistryStringValue(key, keyName, value);
+		if (!canWrite)
+			m_lastFailedRegistryKey = CString(path) + _T('-') + ((keyName == NULL) ? _T("[Default]") : keyName);
+
+		RegCloseKey(key);
+
+		return canWrite;
+	}
+	// String value already exists and has the correct value
+	return true;
+}

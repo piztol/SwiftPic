@@ -1,0 +1,176 @@
+#pragma once
+
+#include "Helpers.h"
+#include "FileList.h"
+#include "ProcessParams.h"
+#include "HashCompareLPCTSTR.h"
+#include <hash_map>
+
+// Settings of the application
+// The settings that can be changed in the settings window are stored in the registry, in HKEY_CURRENT_USER\Software\SwiftPic\Settings.
+// All others are constants, defined here.
+class CSettingsProvider
+{
+public:
+	// Singleton instance
+	static CSettingsProvider& This();
+
+	// ---- Settings that can be changed in the settings window ----
+
+	LPCTSTR Language() { return m_sLanguage; }
+	bool ShowFullScreen() { return m_bShowFullScreen; }
+	CRect DefaultWindowRect() { return m_defaultWindowRect; }
+	CRect StickyWindowRect() { return m_stickyWindowRect; }
+	bool StickyWindowSize() { return m_bStickyWindowSize; }
+	bool DefaultWndToImage() { return m_bDefaultWndToImage; }
+	bool DefaultMaximized() { return m_bDefaultMaximized; }
+	bool ExplicitWindowRect() { return m_bExplicitWindowRect; }
+	bool SingleInstance() { return m_bSingleInstance; }
+	int SlideshowSeconds() { return m_nSlideshowSeconds; }
+	bool ShowThumbnails() { return m_bShowThumbnails; }
+	int JPEGSaveQuality() { return m_nJPEGSaveQuality; }
+	LPCTSTR UITheme() { return m_sUITheme; }
+	// Color of the window around the image
+	COLORREF ColorBackground();
+	// Color used to fill new areas in the image itself, e.g. the corners after a rotation
+	COLORREF ColorImageBackground() { return m_colorBackground; }
+	Helpers::ESorting Sorting() { return m_eSorting; }
+	bool IsSortedAscending() { return m_bIsSortedAscending; }
+	bool NavigateWithMouseWheel() { return m_bNavigateMouseWheel; }
+	Helpers::EAutoZoomMode AutoZoomMode() { return m_eAutoZoomMode; }
+	Helpers::EAutoZoomMode AutoZoomModeFullscreen() { return m_eAutoZoomMode; }
+
+	// ---- Constants ----
+
+	// Image processing
+	double Contrast() { return 0.0; }
+	double Gamma() { return 1.0; }
+	double Saturation() { return 1.0; }
+	double Sharpen() { return 0.3; }
+	double CyanRed() { return 0.0; }
+	double MagentaGreen() { return 0.0; }
+	double YellowBlue() { return 0.0; }
+	bool HighQualityResampling() { return true; }
+	EFilterType DownsamplingFilter() { return Filter_Downsampling_Best_Quality; }
+	bool AutoContrastCorrection() { return false; }
+	double AutoContrastAmount() { return 0.5; }
+	double AutoBrightnessAmount() { return 0.2; }
+	float* ColorCorrectionAmounts();
+	bool LocalDensityCorrection() { return false; }
+	double BrightenShadows() { return 0.5; }
+	double DarkenHighlights() { return 0.25; }
+	double BrightenShadowsSteepness() { return 0.5; }
+	bool LandscapeMode() { return false; }
+	CImageProcessingParams LandscapeModeParams(const CImageProcessingParams& templParams);
+	// Patterns for files with or without automatic corrections
+	LPCTSTR ACCExclude() { return _T(""); }
+	LPCTSTR ACCInclude() { return _T(""); }
+	LPCTSTR LDCExclude() { return _T(""); }
+	LPCTSTR LDCInclude() { return _T(""); }
+
+	// Editing and saving
+	CSize DefaultFixedCropSize() { return CSize(320, 200); }
+	CSize UserCropAspectRatio() { return CSize(14, 11); }
+	bool RTShowGridLines() { return true; }
+	bool RTAutoCrop() { return true; }
+	bool RTPreserveAspectRatio() { return true; }
+	int WEBPSaveQuality() { return 85; }
+	LPCTSTR DefaultSaveFormat() { return _T("jpg"); }
+	bool SaveWithoutPrompt() { return false; }
+	Helpers::EDeleteConfirmation DeleteConfirmation() { return Helpers::DC_Always; }
+	bool AllowFileDeletion() { return true; }
+
+	// Reading images
+	bool ForceGDIPlus() { return false; }
+	bool AutoRotateEXIF() { return true; }
+	bool UseEmbeddedColorProfiles() { return false; }
+	LPCTSTR FileEndingsRAW() { return m_sFileEndingsRAW; }
+	void AddTemporaryRAWFileEnding(LPCTSTR sEnding) { m_sFileEndingsRAW += CString(_T(";*.")) + sEnding; }
+	bool ReloadWhenDisplayedImageChanged() { return true; }
+	Helpers::CPUType AlgorithmImplementation() { return m_eCPUAlgorithm; }
+	int NumberOfCoresToUse() { return m_nNumCores; }
+
+	// Window and display
+	int DisplayMonitor() { return -1; } // the primary monitor
+	CSize MinimalWindowSize() { return CSize(320, 240); }
+	bool SingleFullScreenInstance() { return true; }
+	bool SkipFileOpenDialogOnStartup() { return false; }
+	bool WindowAlwaysOnTopOnStartup() { return false; }
+	bool ShowNavPanel() { return true; }
+	float ScaleFactorNavPanel() { return 1.0f; }
+	bool ShowEXIFDateInTitle() { return true; }
+	bool ShowFullPathInTitle() { return false; }
+	bool ShowJPEGComments() { return true; }
+	LPCTSTR GPSMapProvider() { return _T("https://www.google.com/maps/search/?api=1&query={lat},{lng}"); }
+	COLORREF ColorGUI() { return RGB(243, 242, 231); }
+	LPCTSTR DefaultGUIFont() { return _T("Default"); }
+	LPCTSTR FileNameFont() { return _T("Default"); }
+
+	// Browsing and slide show
+	double MouseWheelZoomSpeed() { return 1.0; }
+	double ZoomPauseFactor() { return 1.0; } // zooming stops for a moment at 100 %
+	bool ExchangeXButtons() { return true; }
+	int MinimalDisplayTime() { return 0; }
+	bool FlashWindowAlert() { return true; }
+	bool BeepSoundAlert() { return false; }
+	int MaxSlideShowFileListSize() { return 200; } // KB
+	Helpers::ETransitionEffect SlideShowTransitionEffect() { return m_eTransitionEffect; }
+
+
+	// ---- Access to the stored settings by name, used by the settings window ----
+
+	// Gets the text of a setting or the default value if the user has not changed it
+	CString GetSetting(LPCTSTR sKey, LPCTSTR sDefault) { return GetString(sKey, sDefault); }
+	// Changes a setting, NULL removes it. ReloadSettings() must be called afterwards. Returns false if the setting cannot be stored.
+	bool ChangeSetting(LPCTSTR sKey, LPCTSTR sValue);
+	// Reads the stored settings again
+	void ReloadSettings() { ReadSettings(); }
+
+	// Saves the size and position of the window for the next start
+	void SaveStickyWindowRect(CRect rect);
+	void SaveSlideshowSeconds(int nSeconds);
+	void SaveShowThumbnails(bool bShow);
+	void SaveSlideShowTransitionEffect(Helpers::ETransitionEffect eEffect);
+
+	// Gets the path where the EXE is located, including a trailing backslash
+	LPCTSTR GetEXEPath() { return m_sEXEPath; }
+
+private:
+	static CSettingsProvider* sm_instance;
+	CString m_sEXEPath;
+	CString m_sRegistryKey;
+
+	CString m_sLanguage;
+	CString m_sUITheme;
+	bool m_bShowFullScreen;
+	CRect m_defaultWindowRect;
+	CRect m_stickyWindowRect;
+	bool m_bDefaultMaximized;
+	bool m_bDefaultWndToImage;
+	bool m_bStickyWindowSize;
+	bool m_bExplicitWindowRect;
+	bool m_bSingleInstance;
+	int m_nJPEGSaveQuality;
+	int m_nSlideshowSeconds;
+	Helpers::ETransitionEffect m_eTransitionEffect;
+	bool m_bShowThumbnails;
+	bool m_bAutoBackgroundColor;
+	COLORREF m_colorBackground;
+	Helpers::ESorting m_eSorting;
+	bool m_bIsSortedAscending;
+	bool m_bNavigateMouseWheel;
+	Helpers::EAutoZoomMode m_eAutoZoomMode;
+
+	Helpers::CPUType m_eCPUAlgorithm;
+	int m_nNumCores;
+	CString m_sFileEndingsRAW;
+
+	void ReadSettings();
+	void ImportOldSettings();
+
+	CString GetString(LPCTSTR sKey, LPCTSTR sDefault);
+	bool GetBool(LPCTSTR sKey, bool bDefault);
+	CRect GetRect(LPCTSTR sKey);
+
+	CSettingsProvider(void);
+};

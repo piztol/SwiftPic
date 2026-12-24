@@ -1,0 +1,15 @@
+Building SwiftPic
+*****************
+
+You need Visual Studio 2022 or its Build Tools (C++ and ATL), Git, and 64-bit Windows.
+
+1. Get the sources and the Windows Template Library (WTL):
+   git clone https://github.com/piztol/SwiftPic.git
+   cd SwiftPic
+   git submodule update --init deps/WTL-sf
+2. Build the image decoding libraries, needed only once, takes about half an hour and a few GB:
+   powershell -ExecutionPolicy Bypass -File extras\scripts\build-decoders.ps1
+3. Build the program, with Visual Studio (src\JPEGView.sln, Release, x64) or
+   msbuild src\JPEGView.sln /p:Configuration=Release /p:Platform=x64
+
+The program is src\JPEGView\bin\x64\Release\SwiftPic.exe. It needs no other files.

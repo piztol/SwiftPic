@@ -1,0 +1,3396 @@
+// MainDlg.cpp : implementation of the CMainDlg class
+//
+/////////////////////////////////////////////////////////////////////////////
+
+#include "stdafx.h"
+#include "MessageDlg.h"
+#include "resource.h"
+#include <vector>
+#include <math.h>
+#include <limits.h>
+
+#include "MainDlg.h"
+#include "BottomAnchorPanel.h"
+#include "FolderPicker.h"
+#include "FileList.h"
+#include "JPEGProvider.h"
+#include "JPEGImage.h"
+#include "SettingsProvider.h"
+#include "BasicProcessing.h"
+#include "MultiMonitorSupport.h"
+#include "HistogramCorr.h"
+#include "Clipboard.h"
+#include "SaveImage.h"
+#include "SaveOptions.h"
+#include "EditHistory.h"
+#include "ThumbnailPanelCtl.h"
+#include "NLS.h"
+#include "HelpersGUI.h"
+#include "TimerEventIDs.h"
+#include "FileExtensionsRegistry.h"
+#include "AboutDlg.h"
+#include "CropSizeDlg.h"
+#include "ResizeDlg.h"
+#include "DefaultViewerDlg.h"
+#include "ResizeFilter.h"
+#include "EXIFReader.h"
+#include "RawMetadata.h"
+#include "ProcessingThreadPool.h"
+#include "PaintMemDCMgr.h"
+#include "PanelMgr.h"
+#include "ZoomNavigatorCtl.h"
+#include "AdjustPanelCtl.h"
+#include "RenameDlg.h"
+#include "WndButtonPanelCtl.h"
+#include "InfoButtonPanelCtl.h"
+#include "TiltCorrectionPanelCtl.h"
+#include "AnnotationPanelCtl.h"
+#include "CropPanelCtl.h"
+#include "ModeBarCtl.h"
+#include "EXIFDisplayCtl.h"
+#include "NavigationPanelCtl.h"
+#include "SlideshowPanelCtl.h"
+#include "ContextMenus.h"
+#include "MenuPainter.h"
+#include "UITheme.h"
+#include "NavigationPanel.h"
+#include "KeyMap.h"
+#include "JPEGLosslessTransform.h"
+#include "DirectoryWatcher.h"
+#include "PrintImage.h"
+#include "SettingsDlg.h"
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+// Constants
+//////////////////////////////////////////////////////////////////////////////////////////////
+
+static const int MIN_WND_WIDTH = 320;
+static const int MIN_WND_HEIGHT = 240;
+// The window is enlarged when opening the adjust panel if less width remains for the image, for a screen scaling of 100 %
+static const int MIN_IMAGE_WIDTH_WITH_PANEL = 120; // else the side panel is shown over the image
+static const int LAYOUT_ANIMATION_STEPS = 8;
+static const int LAYOUT_ANIMATION_STEP_TIME = 14; // in ms
+static const int MIN_IMAGE_HEIGHT_WITH_PANEL = 80;
+
+static const int NUM_THREADS = 1; // number of readahead threads to use
+static const int READ_AHEAD_BUFFERS = 2; // number of readahead buffers to use (NUM_THREADS+1 is a good choice)
+static const int ZOOM_TIMEOUT = 200; // refinement done after this many milliseconds
+static const int ZOOM_TEXT_TIMEOUT = 1000; // zoom label disappears after this many milliseconds
+static const int TOAST_TIMEOUT = 2200; // short messages disappear after this many milliseconds
+
+
+static const int ZOOM_TEXT_RECT_WIDTH = 70; // zoom label width
+static const int ZOOM_TEXT_RECT_HEIGHT = 25; // zoom label height
+static const int ZOOM_TEXT_RECT_OFFSET = 35; // zoom label offset from right border
+
+static const bool SHOW_TIMING_INFO = false; // Set to true for debugging
+
+static const int NO_REQUEST = 1; // used in GotoImage() method
+static const int NO_REMOVE_KEY_MSG = 2; // used in GotoImage() method
+static const int KEEP_PARAMETERS = 4; // used in GotoImage() method
+static const int NO_UPDATE_WINDOW = 8; // used in GotoImage() method
+
+static const CSize HUGE_SIZE = CSize(99999999, 99999999);
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+// Helpers
+//////////////////////////////////////////////////////////////////////////////////////////////
+
+// Gets default image processing parameters as set in INI file
+static CImageProcessingParams GetDefaultProcessingParams() {
+	CSettingsProvider& sp = CSettingsProvider::This();
+	return CImageProcessingParams(
+		sp.Contrast(),
+		sp.Gamma(),
+		sp.Saturation(),
+		sp.Sharpen(),
+		0.0, 0.5,
+		sp.BrightenShadows(),
+		sp.DarkenHighlights(),
+		sp.BrightenShadowsSteepness(),
+		sp.CyanRed(),
+		sp.MagentaGreen(),
+		sp.YellowBlue());
+}
+
+// Gets hardcoded processing parameters, turning off all processing except sharpening according to INI
+static CImageProcessingParams GetNoProcessingParams() {
+	return CImageProcessingParams(0.0, 1.0, 1.0, CSettingsProvider::This().Sharpen(), 0.0, 0.5, 0.5, 0.25, 0.5, 0.0, 0.0, 0.0); 
+}
+
+// Gets default image processing flags as set in INI file
+static EProcessingFlags GetDefaultProcessingFlags(bool bLandscapeMode) {
+	CSettingsProvider& sp = CSettingsProvider::This();
+	EProcessingFlags eProcFlags = PFLAG_None;
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_HighQualityResampling, sp.HighQualityResampling());
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_AutoContrast, sp.AutoContrastCorrection());
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_LDC, sp.LocalDensityCorrection());
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_LandscapeMode, bLandscapeMode);
+	return eProcFlags;
+}
+
+// Create processing flags from literal boolean values
+static EProcessingFlags CreateProcessingFlags(bool bHQResampling, bool bAutoContrast, 
+											  bool bAutoContrastSection, bool bLDC, bool bKeepParams,
+											  bool bLandscapeMode) {
+	EProcessingFlags eProcFlags = PFLAG_None;
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_HighQualityResampling, bHQResampling);
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_AutoContrast, bAutoContrast);
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_AutoContrastSection, bAutoContrastSection);
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_LDC, bLDC);
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_KeepParams, bKeepParams);
+	eProcFlags = SetProcessingFlag(eProcFlags, PFLAG_LandscapeMode, bLandscapeMode);
+	return eProcFlags;
+}
+
+// Initialize boolean processing values from flag bitfield
+static void InitFromProcessingFlags(EProcessingFlags eFlags, bool& bHQResampling, bool& bAutoContrast, 
+									bool& bAutoContrastSection, bool& bLDC, bool& bLandscapeMode) {
+	bHQResampling = GetProcessingFlag(eFlags, PFLAG_HighQualityResampling);
+	bAutoContrast = GetProcessingFlag(eFlags, PFLAG_AutoContrast);
+	bAutoContrastSection = GetProcessingFlag(eFlags, PFLAG_AutoContrastSection);
+	bLDC = GetProcessingFlag(eFlags, PFLAG_LDC);
+	bLandscapeMode = GetProcessingFlag(eFlags, PFLAG_LandscapeMode);
+}
+
+// Sets the parameters according to the landscape enhancement mode
+static CImageProcessingParams _SetLandscapeModeParams(bool bLandscapeMode, const CImageProcessingParams& params) {
+	if (bLandscapeMode) {
+		return CSettingsProvider::This().LandscapeModeParams(params);
+	} else {
+		return params;
+	}
+}
+
+// Sets the processing flags according to the landscape enhancement mode
+static EProcessingFlags _SetLandscapeModeFlags(EProcessingFlags eFlags) {
+	if (GetProcessingFlag(eFlags, PFLAG_LandscapeMode)) {
+		eFlags = SetProcessingFlag(eFlags, PFLAG_AutoContrast, true);
+		eFlags = SetProcessingFlag(eFlags, PFLAG_LDC, true);
+		return eFlags;
+	} else {
+		return eFlags;
+	}
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+// Public
+//////////////////////////////////////////////////////////////////////////////////////////////
+
+CMainDlg::CMainDlg(bool bForceFullScreen) {
+	CSettingsProvider& sp = CSettingsProvider::This();
+
+	CResizeFilterCache::This(); // Access before multiple threads are created
+
+	// Read the string table for the requested language if one is present
+	CNLS::ReadStringTable(sp.Language());
+
+	m_bLandscapeMode = sp.LandscapeMode();
+	m_pImageProcParams = new CImageProcessingParams(GetDefaultProcessingParams());
+	InitFromProcessingFlags(GetDefaultProcessingFlags(m_bLandscapeMode), m_bHQResampling, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, m_bLandscapeMode);
+
+	// Initialize second parameter set using hard coded values, turning off all corrections except sharpening
+	m_pImageProcParams2 = new CImageProcessingParams(GetNoProcessingParams()); 
+	m_eProcessingFlags2 = PFLAG_HighQualityResampling;
+
+	m_pImageProcParamsKept = new CImageProcessingParams();
+	m_eProcessingFlagsKept = PFLAG_HighQualityResampling;
+	m_dZoomKept = -1;
+	m_offsetKept = CPoint(0, 0);
+	m_bCurrentImageIsSpecialProcessing = false;
+	m_dCurrentInitialLightenShadows = -1;
+
+	m_bKeepParams = false;
+	m_bShowOriginal = false;
+	m_eAutoZoomModeWindowed = sp.AutoZoomMode();
+	m_eAutoZoomModeFullscreen = sp.AutoZoomModeFullscreen();
+
+	m_eTransitionEffect = sp.SlideShowTransitionEffect();
+
+	CHistogramCorr::SetContrastCorrectionStrength((float)sp.AutoContrastAmount());
+	CHistogramCorr::SetBrightnessCorrectionStrength((float)sp.AutoBrightnessAmount());
+
+	m_pFileList = NULL;
+	m_pThumbnailPanelCtl = NULL;
+	m_pEditHistory = NULL;
+	m_pJPEGProvider = NULL;
+	m_pCurrentImage = NULL;
+	m_bOutOfMemoryLastImage = false;
+	m_bExceptionErrorLastImage = false;
+	m_nLastLoadError = HelpersGUI::FileLoad_Ok;
+
+	m_nSlideshowSeconds = sp.SlideshowSeconds();
+	m_nSaveQuality = 0;
+
+	m_eProcFlagsBeforeAnimation = PFLAG_None;
+	m_nRotation = 0;
+	m_nUserRotation = 0;
+	m_pImageProcParamsLoaded = new CImageProcessingParams();
+	m_eProcessingFlagsLoaded = PFLAG_None;
+	m_nRotationLoaded = 0;
+	m_dZoomAtResizeStart = 1.0;
+	m_bZoomMode = false;
+	m_bUserZoom = false;
+	m_bUserPan = false;
+	m_bMovieMode = false;
+	m_bInTrackPopupMenu = false;
+	m_pMenuPainter = NULL;
+	m_bClickOnImage = false;
+	m_bResizeForNewImage = false;
+	m_dZoom = -1.0;
+	m_dRealizedZoom = -1.0;
+	m_dZoomMult = -1.0;
+	m_bDragging = false;
+	m_bDoDragging = false;
+	m_offsets = CPoint(0, 0);
+	m_DIBOffsets = CPoint(0, 0);
+	m_nCapturedX = m_nCapturedY = 0;
+	m_nMouseX = m_nMouseY = 0;
+	m_bAutoFitWndToImage = sp.DefaultWndToImage();
+	m_bFullScreenMode = bForceFullScreen || (sp.ShowFullScreen());
+	m_bLockPaint = true;
+	m_nCurrentTimeout = 0;
+	m_startMouse.x = m_startMouse.y = -1;
+	m_virtualImageSize = CSize(-1, -1);
+	m_bInZooming = false;
+	m_bTemporaryLowQ = false;
+	m_bShowZoomFactor = false;
+	m_bPanMouseCursorSet = false;
+	m_storedWindowPlacement.length = sizeof(WINDOWPLACEMENT);
+	m_nMonitor = 0;
+	m_monitorRect = CRect(0, 0, 0, 0);
+	m_windowRectOnClose = CRect(0, 0, 0, 0);
+	m_bMouseOn = false;
+	m_bKeepParametersBeforeAnimation = false;
+	m_bIsAnimationPlaying = false;
+	m_nLastAnimationOffset = 0;
+	m_nExpectedNextAnimationTickCount = 0;
+	m_bUseLosslessWEBP = false;
+	m_isBeforeFileSelected = true;
+	m_dLastImageDisplayTime = 0.0;
+	m_isUserFitToScreen = false;
+	m_bAlwaysOnTop = false;  // default normal window.  this will be set to true when AlwaysOnTop is toggled if set to startup in INI
+	m_bSelectZoom = false;  // this value is set when LButtonDown happens, to be read by LButtonUp
+
+	m_pPanelMgr = new CPanelMgr();
+	m_pZoomNavigatorCtl = NULL;
+	m_pEXIFDisplayCtl = NULL;
+	m_pWndButtonPanelCtl = NULL;
+	m_pInfoButtonPanelCtl = NULL;
+	m_pTiltCorrectionPanelCtl = NULL;
+	m_pAnnotationPanelCtl = NULL;
+	m_pCropPanelCtl = NULL;
+	m_pModeBarCtl = NULL;
+	m_pBottomAnchor = NULL;
+	m_pAdjustPanelCtl = NULL;
+	m_bEditLayout = false;
+	m_bKeepEditLayout = false;
+	m_bKeepWindowSize = false;
+	m_dEditZoom = m_dViewZoom = -1;
+	m_viewOffsets = CPoint(0, 0);
+	m_bViewUserZoom = false;
+	m_viewImageSize = CSize(0, 0);
+	m_pNavPanelCtl = NULL;
+	m_pCropCtl = new CCropCtl(this);
+	m_pKeyMap = new CKeyMap(); // routine to load the keymap, it's not as simple as just loading one file anymore, but all logic handled by CKeyMap
+	m_pEditHistory = new CEditHistory();
+	m_pPrintImage = new CPrintImage();
+}
+
+CMainDlg::~CMainDlg() {
+	delete m_pDirectoryWatcher;
+	delete m_pFileList;
+	if (m_pJPEGProvider != NULL) delete m_pJPEGProvider;
+	delete m_pImageProcParams;
+	delete m_pImageProcParamsKept;
+	delete m_pZoomNavigatorCtl;
+	delete m_pCropCtl;
+	delete m_pEditHistory;
+	delete m_pPanelMgr; // this will delete all panel controllers and all panels
+	delete m_pBottomAnchor;
+	delete m_pKeyMap;
+	delete m_pPrintImage;
+}
+
+LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {	
+	UITheme::ApplyToTitleBar(m_hWnd);
+	UpdateWindowTitle();
+
+	// set the scaling of the screen (DPI) compared to 96 DPI (design value)
+	HelpersGUI::DisableDialogScaling(m_hWnd);
+	HelpersGUI::SetScreenScaling(HelpersGUI::GetScalingOfWindow(m_hWnd));
+
+	::SetClassLongPtr(m_hWnd, GCLP_HCURSOR, NULL);
+
+	m_pDirectoryWatcher = new CDirectoryWatcher(m_hWnd);
+
+	// determine the monitor rectangle and client rectangle
+	CSettingsProvider& sp = CSettingsProvider::This();
+	m_nMonitor = sp.DisplayMonitor();
+	m_monitorRect = CMultiMonitorSupport::GetMonitorRect(m_nMonitor);
+	// move to correct monitor - but no redraw as Windows does not like that this early
+	::SetWindowPos(m_hWnd, HWND_TOP, m_monitorRect.left, m_monitorRect.top, m_monitorRect.Width(), m_monitorRect.Height(),
+		SWP_NOZORDER | SWP_NOCOPYBITS | SWP_NOACTIVATE | SWP_NOREDRAW);
+	HelpersGUI::SetScreenScaling(HelpersGUI::GetScalingOfWindow(m_hWnd)); // the monitor can have another scaling than the main monitor
+	m_clientRect = m_bFullScreenMode ? m_monitorRect : CMultiMonitorSupport::GetDefaultClientRectInWindowMode();
+
+	// Create the bar at the top of the window that is shown when editing the image. Must be the first panel to get mouse clicks before the modal panels.
+	m_pThumbnailPanelCtl = new CThumbnailPanelCtl(this);
+	m_pPanelMgr->AddPanelController(m_pThumbnailPanelCtl);
+	m_pModeBarCtl = new CModeBarCtl(this);
+	m_pPanelMgr->AddPanelController(m_pModeBarCtl);
+	m_pPanelMgr->AddPanelController(m_pModeBarCtl->GetFooterCtl());
+
+	// The toolbar and other panels are positioned relative to the bottom of the window
+	m_pBottomAnchor = new CBottomAnchorPanel(m_hWnd);
+
+	// Create the panel to adjust the image at the right side of the window
+	m_pAdjustPanelCtl = new CAdjustPanelCtl(this, m_pImageProcParams, &m_bLDC, &m_bAutoContrast);
+	m_pPanelMgr->AddPanelController(m_pAdjustPanelCtl);
+
+	// Create EXIF display panel
+	m_pEXIFDisplayCtl = new CEXIFDisplayCtl(this);
+	m_pPanelMgr->AddPanelController(m_pEXIFDisplayCtl);
+
+
+	// Create rotation panel
+
+	// Create perspective correction panel
+	m_pTiltCorrectionPanelCtl = new CTiltCorrectionPanelCtl(this);
+	m_pPanelMgr->AddPanelController(m_pTiltCorrectionPanelCtl);
+
+	// Create annotation panel
+	m_pAnnotationPanelCtl = new CAnnotationPanelCtl(this, m_pBottomAnchor);
+	m_pPanelMgr->AddPanelController(m_pAnnotationPanelCtl);
+
+	// Create panel to crop, straighten and rotate the image
+	m_pCropPanelCtl = new CCropPanelCtl(this);
+	m_pPanelMgr->AddPanelController(m_pCropPanelCtl);
+
+	// Create navigation panel
+	HelpersGUI::DisableInputMethod(m_hWnd); // there is no text input in this window but letters can be shortcuts
+	m_pSlideshowPanelCtl = new CSlideshowPanelCtl(this, m_pBottomAnchor);
+	m_pPanelMgr->AddPanelController(m_pSlideshowPanelCtl);
+
+	m_pNavPanelCtl = new CNavigationPanelCtl(this, m_pBottomAnchor, &m_bFullScreenMode);
+	m_pPanelMgr->AddPanelController(m_pNavPanelCtl);
+
+	// Create window button panel (on top, right)
+	m_pWndButtonPanelCtl = new CWndButtonPanelCtl(this, m_pBottomAnchor);
+	m_pPanelMgr->AddPanelController(m_pWndButtonPanelCtl);
+
+	// Create info button panel (on top, left)
+	m_pInfoButtonPanelCtl = new CInfoButtonPanelCtl(this, m_pBottomAnchor);
+	m_pPanelMgr->AddPanelController(m_pInfoButtonPanelCtl);
+
+	// Create zoom navigator
+	m_pZoomNavigatorCtl = new CZoomNavigatorCtl(this, m_pBottomAnchor, m_pNavPanelCtl->GetPanel());
+
+	// set icons (for toolbar)
+	HICON hIcon = (HICON)::LoadImage(_Module.GetResourceInstance(), MAKEINTRESOURCE(IDR_MAINFRAME), 
+		IMAGE_ICON, ::GetSystemMetrics(SM_CXICON), ::GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR | LR_SHARED);
+	SetIcon(hIcon, TRUE);
+	HICON hIconSmall = (HICON)::LoadImage(_Module.GetResourceInstance(), MAKEINTRESOURCE(IDR_MAINFRAME), 
+		IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR | LR_SHARED);
+	SetIcon(hIconSmall, FALSE);
+
+	// turn on/off mouse coursor
+	m_bMouseOn = !m_bFullScreenMode;
+	::ShowCursor(m_bMouseOn);
+
+	// intitialize list of files to show with startup file (and folder)
+	m_pFileList = new CFileList(m_sStartupFile, *m_pDirectoryWatcher,
+		sp.Sorting(), sp.IsSortedAscending());
+
+	// create thread pool for processing requests on multiple CPU cores
+	CProcessingThreadPool::This().CreateThreadPoolThreads();
+
+	// create JPEG provider and request first image - do no processing yet if not in fullscreen mode (as we do not know the size yet)
+	m_pJPEGProvider = new CJPEGProvider(m_hWnd, NUM_THREADS, READ_AHEAD_BUFFERS);	
+	m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, CJPEGProvider::FORWARD,
+		m_pFileList->Current(), 0, CreateProcessParams(!m_bFullScreenMode), m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
+	if (m_pCurrentImage != NULL && m_pCurrentImage->IsAnimation()) {
+		StartAnimation();
+	}
+	m_nLastLoadError = GetLoadErrorAfterOpenFile();
+	AfterNewImageLoaded(true, true, false); // synchronize to per image parameters
+
+	if (!m_bFullScreenMode) {
+		// Window mode, set correct window size
+		this->SetWindowLongW(GWL_STYLE, this->GetWindowLongW(GWL_STYLE) | WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+		if (!IsAdjustWindowToImage()) {
+			CRect windowRect = CMultiMonitorSupport::GetDefaultWindowRect();
+			this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+		} else {
+			AdjustWindowToImage(true);
+		}
+		if (sp.DefaultMaximized()) {
+			this->ShowWindow(SW_MAXIMIZE);
+		}
+	} else {
+		PrefetchDIB(m_monitorRect);
+		SetWindowLong(GWL_STYLE, WS_VISIBLE);
+		SetWindowPos(HWND_TOP, &m_monitorRect, SWP_NOZORDER);
+		SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOCOPYBITS | SWP_FRAMECHANGED);
+	}
+
+	if (CSettingsProvider::This().WindowAlwaysOnTopOnStartup()) {
+		// if set by default for startup ... it is false by default, toggle = true
+		ToggleAlwaysOnTop();
+	}
+
+	m_bLockPaint = false;
+	m_isBeforeFileSelected = m_sStartupFile.IsEmpty();
+
+	this->Invalidate(FALSE);
+
+	this->DragAcceptFiles();
+
+	return TRUE;
+}
+
+LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/)
+{
+	static bool s_bFirst = true;
+
+	if (m_bLockPaint) {
+		return 0;
+	}
+
+	// On first paint show 'Open File' dialog if no file passed on command line
+	if (s_bFirst) {
+		s_bFirst = false;
+		if (m_sStartupFile.IsEmpty()) {
+			if (CSettingsProvider::This().SkipFileOpenDialogOnStartup())
+				m_isBeforeFileSelected = false;
+			else {
+				OpenFileWithDialog(true, true);
+				Invalidate(TRUE);
+			}
+		}
+	}
+
+	// Docked panels are hidden and shown again with the modal panels, slideshows and images that cannot be loaded
+	if (GetAreaWithoutDockedPanels() != m_clientRect) {
+		UpdateLayout();
+	}
+
+	CPaintDC dc(m_hWnd);
+	m_dRealizedZoom = 1.0;
+
+	UpdateClientRect();
+	CRect stripRect; // below the image, around the panels docked to the bottom of the window
+	this->GetClientRect(&stripRect);
+	stripRect.right = m_clientRect.right;
+	stripRect.top = m_clientRect.bottom;
+	CRect imageProcessingArea = m_pBottomAnchor->PanelRect();
+	CRectF visRectZoomNavigator(0.0f, 0.0f, 1.0f, 1.0f);
+	CBackgroundImage backgroundZoomNavigator;
+	CBrush backBrush;
+	backBrush.CreateSolidBrush(CSettingsProvider::This().ColorBackground());
+
+#ifdef DEBUG
+	CString a; a.Format(_T("client rect w/h pix: %d %d = %d\n"), m_clientRect.Width(), m_clientRect.Height(), m_clientRect.Width() * m_clientRect.Height());
+	//::OutputDebugString(a);
+#endif
+
+	std::list<CRect> excludedClippingRects;
+
+	// Panels are handled over memory DCs to eliminate flickering
+	CPaintMemDCMgr memDCMgr(dc);
+
+	if (m_pCurrentImage == NULL) {
+		m_pPanelMgr->OnPrePaint(dc);
+		m_pPanelMgr->PrepareMemDCMgr(memDCMgr, excludedClippingRects);
+		memDCMgr.ExcludeFromClippingRegion(dc, excludedClippingRects);
+		if (!stripRect.IsRectEmpty()) dc.FillRect(&stripRect, backBrush);
+		dc.FillRect(&m_clientRect, backBrush);
+	} else {
+		// do this as very first - may changes size of image
+		m_pCurrentImage->VerifyRotation(CRotationParams(m_pCurrentImage->GetRotationParams(), m_nRotation));
+
+		// Find out zoom multiplier if not yet known
+		if (m_dZoomMult < 0.0) {
+			m_dZoomMult = GetZoomMultiplier(m_pCurrentImage, m_clientRect);
+		}
+
+		// find out the new vitual image size and the size of the bitmap to request
+		CSize newSize = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(),
+			m_clientRect.Size(), IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : 
+			   (m_isUserFitToScreen ? Helpers::ZM_FitToScreen : GetAutoZoomMode()), m_dZoom);
+		m_virtualImageSize = newSize;
+		m_dRealizedZoom = (double)newSize.cx / m_pCurrentImage->OrigSize().cx;
+		CPoint unlimitedOffsets = m_offsets;
+		m_offsets = Helpers::LimitOffsets(m_offsets, m_clientRect.Size(), newSize);
+		m_DIBOffsets = m_bZoomMode ? (unlimitedOffsets - m_offsets) : CPoint(0, 0);
+
+		// Clip to client rectangle and request the DIB
+		CSize clippedSize(min(m_clientRect.Width(), newSize.cx), min(m_clientRect.Height(), newSize.cy));
+		CPoint offsetsInImage = m_pCurrentImage->ConvertOffset(newSize, clippedSize, m_offsets);
+
+		void* pDIBData;
+		if (m_pTiltCorrectionPanelCtl->IsVisible()) {
+			pDIBData = m_pTiltCorrectionPanelCtl->GetDIBForPreview(newSize, clippedSize, offsetsInImage, 
+				*m_pImageProcParams, CreateProcessingFlags(false, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, false, m_bLandscapeMode));
+		} else {
+			if (m_pCropPanelCtl->NeedsRotatedDIB()) {
+				pDIBData = m_pCurrentImage->GetDIBRotated(newSize, clippedSize, offsetsInImage, *m_pImageProcParams,
+					CreateProcessingFlags(false, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, false, m_bLandscapeMode), m_pCropPanelCtl->GetAngleInRad(), false);
+			} else {
+				if (m_bShowOriginal) {
+					// while the button to compare is pressed
+					pDIBData = m_pCurrentImage->GetDIB(newSize, clippedSize, offsetsInImage, GetNoProcessingParams(), CreateProcessingFlags(m_bHQResampling, false, false, false, false, false));
+				} else pDIBData = m_pCurrentImage->GetDIB(newSize, clippedSize, offsetsInImage, 
+					*m_pImageProcParams, 
+					CreateProcessingFlags(m_bHQResampling && !m_bTemporaryLowQ && !m_bZoomMode, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, false, m_bLandscapeMode));
+			}
+			if (m_pAnnotationPanelCtl->IsVisible() || m_pCropPanelCtl->IsVisible()) {
+				CPoint dibStart(m_clientRect.left + (m_clientRect.Width() - clippedSize.cx) / 2 + m_DIBOffsets.x, m_clientRect.top + (m_clientRect.Height() - clippedSize.cy) / 2 + m_DIBOffsets.y);
+				if (m_pCropPanelCtl->IsVisible()) {
+					pDIBData = m_pCropPanelCtl->GetDIBWithFrame(pDIBData, newSize, clippedSize, offsetsInImage, dibStart);
+				} else {
+					pDIBData = m_pAnnotationPanelCtl->GetDIBWithAnnotations(pDIBData, newSize, clippedSize, offsetsInImage, dibStart);
+				}
+			}
+		}
+
+		// Zoom navigator - check if visible and create exclusion rectangle
+		if (m_pZoomNavigatorCtl->IsVisible()) {
+			visRectZoomNavigator = m_pZoomNavigatorCtl->GetVisibleRect(newSize, clippedSize, offsetsInImage);
+			excludedClippingRects.push_back(m_pZoomNavigatorCtl->PanelRect());
+		}
+
+		m_pPanelMgr->OnPrePaint(dc);
+		m_pPanelMgr->PrepareMemDCMgr(memDCMgr, excludedClippingRects);
+		memDCMgr.ExcludeFromClippingRegion(dc, excludedClippingRects);
+		if (!stripRect.IsRectEmpty()) dc.FillRect(&stripRect, backBrush);
+
+		// Paint the DIB
+		if (pDIBData != NULL) {
+			BITMAPINFO bmInfo{ 0 };
+			CPoint ptDIBStart = HelpersGUI::DrawDIB32bppWithBlackBorders(dc, bmInfo, pDIBData, backBrush, m_clientRect, clippedSize, m_DIBOffsets);
+			backgroundZoomNavigator.pDIB = pDIBData;
+			backgroundZoomNavigator.Info = bmInfo;
+			backgroundZoomNavigator.Size = clippedSize;
+			backgroundZoomNavigator.Start = ptDIBStart;
+			// The DIB is also blitted into the memory DCs of the panels
+			memDCMgr.BlitImageToMemDC(pDIBData, &bmInfo, ptDIBStart, m_pNavPanelCtl->CurrentBlendingFactor());
+		}
+		if (m_bZoomMode) m_offsets = unlimitedOffsets;
+	}
+
+	// Restore the old clipping region by adding the excluded rectangles again
+	memDCMgr.IncludeIntoClippingRegion(dc, excludedClippingRects);
+
+	// paint zoom navigator
+	CTrapezoid trapezoid = m_pTiltCorrectionPanelCtl->IsVisible() ? m_pTiltCorrectionPanelCtl->GetCurrentTrapezoid(CZoomNavigator::GetNavigatorRect(m_pCurrentImage, m_pBottomAnchor->PanelRect(), m_pNavPanelCtl->PanelRect()).Size()) : CTrapezoid();
+	m_pZoomNavigatorCtl->OnPaint(dc, visRectZoomNavigator, m_pImageProcParams,
+		CreateProcessingFlags(!m_pTiltCorrectionPanelCtl->IsVisible(), m_bAutoContrast, false, m_bLDC, false, m_bLandscapeMode), 
+		0.0, 
+		m_pTiltCorrectionPanelCtl->IsVisible() ? &trapezoid : NULL, backgroundZoomNavigator, backBrush);
+
+	dc.SetBkMode(TRANSPARENT);
+
+	// Display errors and warnings
+	DisplayErrors(m_pCurrentImage, m_clientRect, dc);
+
+	// Now blit the memory DCs of the panels to the screen
+	memDCMgr.PaintMemDCToScreen();
+
+	// Show timing info if requested
+	if (SHOW_TIMING_INFO && m_pCurrentImage != NULL) {
+		TCHAR buff[256];
+		_stprintf_s(buff, 256, _T("Loading: %.2f ms, Last op: %.2f ms, Last resize: %s, Last sharpen: %.2f ms"), m_pCurrentImage->GetLoadTickCount(), 
+			m_pCurrentImage->LastOpTickCount(), CBasicProcessing::TimingInfo(), m_pCurrentImage->GetUnsharpMaskTickCount());
+		dc.SetTextColor(RGB(255, 255, 255));
+		dc.SetBkMode(OPAQUE);
+		dc.TextOut(5, 5, buff);
+		dc.SetBkMode(TRANSPARENT);
+	}
+
+	// Show current zoom factor
+	if (m_bInZooming || m_bShowZoomFactor) {
+		TCHAR buff[32];
+		_stprintf_s(buff, 32, _T("%d %%"), int(m_dZoom*100 + 0.5));
+		dc.SetTextColor(CSettingsProvider::This().ColorGUI());
+		HelpersGUI::SelectDefaultFileNameFont(dc);
+		HelpersGUI::DrawTextBordered(dc, buff, GetZoomTextRect(imageProcessingArea), DT_RIGHT);
+	}
+
+	// let crop controller and panels paint its stuff, the selection can be larger than the area showing the image
+	int nSavedDC = dc.SaveDC();
+	dc.IntersectClipRect(&m_clientRect);
+	m_pCropCtl->OnPaint(dc);
+	dc.RestoreDC(nSavedDC);
+	m_pPanelMgr->OnPostPaint(dc);
+	PaintToast(dc);
+
+	SetCursorForMoveSection();
+
+	return 0;
+}
+
+void CMainDlg::ShowToast(LPCTSTR sText) {
+	m_sToast = sText;
+	::KillTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID);
+	::SetTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID, TOAST_TIMEOUT, NULL);
+	this->Invalidate(FALSE);
+}
+
+void CMainDlg::ShowCopyToast(DWORD nSequenceNumberBefore, bool bSelection) {
+	bool bCopied = ::GetClipboardSequenceNumber() != nSequenceNumberBefore && ::IsClipboardFormatAvailable(CF_DIB);
+	ShowToast(!bCopied ? CNLS::GetString(_T("The image could not be copied to the clipboard")) :
+		bSelection ? CNLS::GetString(_T("The selected area was copied to the clipboard as shown")) :
+		CNLS::GetString(_T("The image was copied to the clipboard as shown")));
+}
+
+void CMainDlg::PaintToast(CDC& dc) {
+	if (m_sToast.IsEmpty()) {
+		return;
+	}
+	const UITheme::Palette& colors = UITheme::Colors();
+	int nPaddingX = HelpersGUI::ScaleToScreen(16), nPaddingY = HelpersGUI::ScaleToScreen(9), nMargin = HelpersGUI::ScaleToScreen(8);
+	int nSavedDC = dc.SaveDC();
+	HelpersGUI::SelectDefaultGUIFont(dc);
+	CRect textRect(0, 0, max(1, m_clientRect.Width() - 2 * (nPaddingX + nMargin)), 0);
+	dc.DrawText(m_sToast, -1, &textRect, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX | DT_CALCRECT);
+	// above the place of the tool bar
+	int nWidth = textRect.Width() + 2 * nPaddingX, nHeight = textRect.Height() + 2 * nPaddingY;
+	int nLeft = m_clientRect.left + (m_clientRect.Width() - nWidth) / 2;
+	int nTop = max(m_clientRect.top + nMargin, m_clientRect.bottom - HelpersGUI::ScaleToScreen(84) - nHeight);
+	CRect rect(nLeft, nTop, nLeft + nWidth, nTop + nHeight);
+	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(8), colors.Text, colors.Text);
+	rect.DeflateRect(nPaddingX, nPaddingY);
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(colors.Panel);
+	dc.DrawText(m_sToast, -1, &rect, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
+	dc.RestoreDC(nSavedDC);
+}
+
+void CMainDlg::PaintToDC(CDC& dc) {
+	COLORREF backColor = CSettingsProvider::This().ColorBackground();
+	if (backColor == 0)
+		backColor = RGB(0, 0, 1); // these f**ing nVidia drivers have a bug when blending pure black
+	CBrush backBrush;
+	backBrush.CreateSolidBrush(backColor);
+	m_dRealizedZoom = 1.0;
+
+	CJPEGImage* pCurrentImage = GetCurrentImage();
+	if (pCurrentImage == NULL) {
+		dc.FillRect(&m_clientRect, backBrush);
+	} else {
+		// do this as very first - may changes size of image
+		pCurrentImage->VerifyRotation(CRotationParams(pCurrentImage->GetRotationParams(), GetRotation()));
+
+		// find out the new virtual image size and the size of the bitmap to request
+		double dZoom = m_dZoom;
+		CSize newSize = Helpers::GetVirtualImageSize(pCurrentImage->OrigSize(), m_clientRect.Size(), GetAutoZoomMode(), dZoom);
+		CPoint offsets = Helpers::LimitOffsets(GetOffsets(), m_clientRect.Size(), newSize);
+		m_dRealizedZoom = (double)newSize.cx / m_pCurrentImage->OrigSize().cx;
+
+		// Clip to client rectangle and request the DIB
+		CSize clippedSize(min(m_clientRect.Width(), newSize.cx), min(m_clientRect.Height(), newSize.cy));
+		CPoint offsetsInImage = pCurrentImage->ConvertOffset(newSize, clippedSize, offsets);
+
+		void* pDIBData = pCurrentImage->GetDIB(newSize, clippedSize, offsetsInImage, 
+				*GetImageProcessingParams(),
+				CreateDefaultProcessingFlags());
+		if (pDIBData != NULL) {
+			BITMAPINFO bmInfo{ 0 };
+			CPoint ptDIBStart = HelpersGUI::DrawDIB32bppWithBlackBorders(dc, bmInfo, pDIBData, backBrush, m_clientRect, clippedSize, CPoint(0, 0));
+		}
+
+		CRect imageProcessingArea = m_pBottomAnchor->PanelRect();
+
+		if (m_pEXIFDisplayCtl->IsVisible()) {
+			m_pEXIFDisplayCtl->OnPrePaintMainDlg(dc);
+			m_pEXIFDisplayCtl->OnPaintPanel(dc, CPoint(0, 0));
+		}
+
+		dc.SetBkMode(TRANSPARENT);
+		DisplayErrors(pCurrentImage, m_clientRect, dc);
+	}
+}
+
+void CMainDlg::BlendBlackRect(CDC & targetDC, CPanel& panel, float fBlendFactor) {
+	int nW = panel.PanelRect().Width(), nH = panel.PanelRect().Height();
+	CDC memDCPanel;
+	memDCPanel.CreateCompatibleDC(targetDC);
+	CBitmap bitmapPanel;
+	bitmapPanel.CreateCompatibleBitmap(targetDC, nW, nH);
+	memDCPanel.SelectBitmap(bitmapPanel);
+	memDCPanel.FillSolidRect(0, 0, nW, nH, RGB(0, 0, 1)); // nVidia workaround: blending pure black has a bug
+	
+	BLENDFUNCTION blendFunc{ 0 };
+	blendFunc.BlendOp = AC_SRC_OVER;
+	blendFunc.SourceConstantAlpha = (unsigned char)(fBlendFactor*255 + 0.5f);
+	blendFunc.AlphaFormat = 0;
+	targetDC.AlphaBlend(panel.PanelRect().left, panel.PanelRect().top, nW, nH, memDCPanel, 0, 0, nW, nH, blendFunc);
+}
+
+void CMainDlg::DisplayErrors(CJPEGImage* pCurrentImage, const CRect& clientRect, CDC& dc) {
+	dc.SetTextColor(GetErrorTextColor());
+	HelpersGUI::SelectDefaultGUIFont(dc);
+	if (m_sStartupFile.IsEmpty() && m_pCurrentImage == NULL) {
+		CRect rectText(clientRect.left, clientRect.CenterPoint().y - HelpersGUI::ScaleToScreen(40), clientRect.right, clientRect.bottom);
+		if (m_isBeforeFileSelected) {
+			dc.DrawText(CNLS::GetString(_T("Select file to display in 'File Open' dialog")), -1, &rectText, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
+		} else {
+			dc.DrawText(CString(CNLS::GetString(_T("No image loaded!"))) + _T("\n\n") + CNLS::GetString(_T("Right mouse button: Context menu")) + _T("\nCtrl-V: ") +
+				CNLS::GetString(_T("Paste from clipboard")) + _T("\nCtrl-O: ") + CNLS::GetString(_T("Open new image or slideshow file")) + _T("\n\n") +
+				CNLS::GetString(_T("Press ESC to exit...")), -1, &rectText, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
+	   }
+	} else if (pCurrentImage == NULL) {
+		HelpersGUI::DrawImageLoadErrorText(dc, clientRect,
+			(m_nLastLoadError == HelpersGUI::FileLoad_SlideShowListInvalid) ? m_sStartupFile :
+			(m_nLastLoadError == HelpersGUI::FileLoad_NoFilesInDirectory) ? m_pFileList->CurrentDirectory() : CurrentFileName(false),
+			m_nLastLoadError,
+			(m_bOutOfMemoryLastImage ? HelpersGUI::FileLoad_OutOfMemory : 0) | (m_bExceptionErrorLastImage ? HelpersGUI::FileLoad_ExceptionError : 0));
+	}
+}
+
+COLORREF CMainDlg::GetErrorTextColor() {
+	// The background color can be set independent of the theme
+	COLORREF backColor = CSettingsProvider::This().ColorBackground();
+	int nLuminance = (GetRValue(backColor) * 299 + GetGValue(backColor) * 587 + GetBValue(backColor) * 114) / 1000;
+	return (nLuminance > 128) ? RGB(32, 32, 32) : RGB(235, 235, 235);
+}
+
+LRESULT CMainDlg::OnSize(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	UpdateLayout();
+	m_nMouseX = m_nMouseY = -1;
+	return 0;
+}
+
+bool CMainDlg::IsEditLayout() {
+	if (m_pCropPanelCtl == NULL || m_pAnnotationPanelCtl == NULL || m_pAdjustPanelCtl == NULL || m_pModeBarCtl == NULL) {
+		return false; // not yet initialized
+	}
+	return m_bKeepEditLayout || m_pCropPanelCtl->IsStarted() || (m_pAnnotationPanelCtl->IsVisible()) ||
+		(m_pAdjustPanelCtl->IsOpen() && !m_bMovieMode) || (m_pEXIFDisplayCtl != NULL && m_pEXIFDisplayCtl->IsActive());
+}
+
+CRect CMainDlg::GetDockedInsets() {
+	CRect insets(0, 0, 0, 0);
+	if (!IsEditLayout()) {
+		if (m_pThumbnailPanelCtl != NULL && m_pThumbnailPanelCtl->IsVisible()) {
+			insets.left = m_pThumbnailPanelCtl->Width();
+		}
+		return insets;
+	}
+	// The same area is reserved in all edit modes, the image does not move when switching between them
+	CRect rect;
+	this->GetClientRect(&rect);
+	int nPanelWidth = HelpersGUI::ScaleToScreen(SIDE_PANEL_WIDTH);
+	if (rect.Width() >= nPanelWidth + HelpersGUI::ScaleToScreen(MIN_IMAGE_WIDTH_WITH_PANEL)) {
+		insets.right = nPanelWidth;
+	}
+	return insets;
+}
+CRect CMainDlg::GetAreaWithoutDockedPanels() {
+	CRect rect, insets = GetDockedInsets();
+	this->GetClientRect(&rect);
+	rect.left = min(rect.right, insets.left);
+	rect.right -= insets.right;
+	rect.top = min(rect.bottom, insets.top);
+	rect.bottom -= insets.bottom;
+	return rect;
+}
+
+bool CMainDlg::IsPointInDockedPanel(CPoint pt) {
+	return m_pThumbnailPanelCtl->IsPointInPanel(pt) || m_pAdjustPanelCtl->IsPointInPanel(pt) || m_pModeBarCtl->IsPointInPanel(pt) || m_pCropPanelCtl->IsPointInPanel(pt) ||
+		(m_pAnnotationPanelCtl->IsPointInPanel(pt)) ||
+		(m_pEXIFDisplayCtl->IsActive() && m_pEXIFDisplayCtl->PanelRect().PtInRect(pt));
+}
+
+void CMainDlg::UpdateClientRect() {
+	if (m_pAdjustPanelCtl != NULL) {
+		CRect insets = GetDockedInsets();
+		HelpersGUI::SetDockedInsets(insets, CSize(insets.left + insets.right, insets.top));
+	}
+	m_clientRect = GetAreaWithoutDockedPanels();
+}
+
+// The window was moved to a monitor with another scaling or the scaling of the monitor was changed
+LRESULT CMainDlg::OnDPIChanged(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/) {
+	HelpersGUI::SetScreenScaling(HIWORD(wParam) / 96.0f);
+	if (m_pInfoButtonPanelCtl == NULL) {
+		return 0; // panels are not yet created
+	}
+	m_pPanelMgr->OnScreenScalingChanged();
+	if (m_bLockPaint) {
+		return 0; // the window is just being created and gets its size later
+	}
+	const RECT* pNewRect = (const RECT*)lParam;
+	if (!m_bFullScreenMode && pNewRect != NULL) {
+		SetWindowPos(NULL, pNewRect->left, pNewRect->top, pNewRect->right - pNewRect->left, pNewRect->bottom - pNewRect->top, SWP_NOZORDER | SWP_NOACTIVATE);
+	}
+	UpdateLayout();
+	return 0;
+}
+
+void CMainDlg::UpdateLayout() {
+	bool bKeepFitToScreen = !m_bResizeForNewImage && fabs(m_dZoom - GetZoomFactorForFitToScreen(false)) < 0.01;
+	UpdateClientRect();
+	this->Invalidate(FALSE);
+	if (m_pNavPanelCtl != NULL) {
+		m_pNavPanelCtl->AdjustMaximalWidth(m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
+	}
+
+	// keep fit to screen
+	if (bKeepFitToScreen) {
+		if (fabs(m_dZoom - GetZoomFactorForFitToScreen(false)) >= 0.00001) {
+			StartLowQTimer(ZOOM_TIMEOUT);
+		}
+		ResetZoomToFitScreen(false, false);
+	}
+}
+
+void CMainDlg::AfterDockedPanelToggled() {
+	bool bEdit = IsEditLayout();
+	if (bEdit == m_bEditLayout || m_pCurrentImage == NULL || IsIconic()) {
+		m_bEditLayout = bEdit;
+		UpdateLayout();
+		return;
+	}
+	m_bEditLayout = bEdit;
+
+	CRect fromRect = GetWholeImageRect();
+	double dShownZoom = m_dRealizedZoom;
+	CSize imageSize = m_pCurrentImage->OrigSize();
+	UpdateClientRect();
+
+	if (bEdit) {
+		m_dViewZoom = m_dZoom;
+		m_viewOffsets = m_offsets;
+		m_bViewUserZoom = m_bUserZoom;
+		m_viewImageSize = imageSize;
+		// keep the size of the image if it fits into the smaller area, else make it smaller
+		m_dZoom = dShownZoom;
+		if (!fromRect.IsRectEmpty() && (fromRect.Width() > m_clientRect.Width() || fromRect.Height() > m_clientRect.Height())) {
+			m_dZoom = min(dShownZoom, GetZoomFactorForFitToScreen(false));
+			m_offsets = CPoint(0, 0);
+		}
+		m_dEditZoom = m_dZoom;
+	} else if (imageSize != m_viewImageSize) {
+		// the image has been cropped, rotated or replaced, show it completely
+		m_dZoom = -1;
+		m_offsets = CPoint(0, 0);
+		m_bUserZoom = m_bUserPan = false;
+	} else if (fabs(m_dZoom - m_dEditZoom) < 0.0001) {
+		// the user has not zoomed, show exactly the same view as before
+		m_dZoom = m_dViewZoom;
+		m_offsets = m_viewOffsets;
+		m_bUserZoom = m_bViewUserZoom;
+	}
+
+	// the virtual image size is needed before the next painting
+	double dZoom = m_dZoom;
+	m_virtualImageSize = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(), m_clientRect.Size(),
+		IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : (m_isUserFitToScreen ? Helpers::ZM_FitToScreen : GetAutoZoomMode()), dZoom);
+	m_dRealizedZoom = (double)m_virtualImageSize.cx / m_pCurrentImage->OrigSize().cx;
+	if (bEdit) {
+		m_dZoom = m_dEditZoom = dZoom;
+	}
+
+	if (m_pNavPanelCtl != NULL) {
+		m_pNavPanelCtl->AdjustMaximalWidth(m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
+	}
+	AnimateImage(fromRect, GetWholeImageRect());
+	this->Invalidate(FALSE);
+}
+
+CRect CMainDlg::GetWholeImageRect() {
+	CSize size = m_virtualImageSize;
+	if (m_pCurrentImage == NULL || size.cx <= 0 || size.cy <= 0 || size.cx > m_clientRect.Width() || size.cy > m_clientRect.Height()) {
+		return CRect(0, 0, 0, 0);
+	}
+	return CRect(CPoint(m_clientRect.left + (m_clientRect.Width() - size.cx) / 2, m_clientRect.top + (m_clientRect.Height() - size.cy) / 2), size);
+}
+
+void CMainDlg::AnimateImage(const CRect& fromRect, const CRect& toRect) {
+	BOOL bAnimate = TRUE;
+	::SystemParametersInfo(0x1042 /* SPI_GETCLIENTAREAANIMATION */, 0, &bAnimate, 0);
+	if (!bAnimate || m_bLockPaint || !IsWindowVisible() || fromRect.IsRectEmpty() || toRect.IsRectEmpty() || fromRect == toRect) {
+		return;
+	}
+	CSize dibSize = toRect.Size();
+	void* pDIBData = m_pCurrentImage->GetDIB(dibSize, dibSize, m_pCurrentImage->ConvertOffset(dibSize, dibSize, CPoint(0, 0)), *m_pImageProcParams,
+		CreateProcessingFlags(m_bHQResampling, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, false, m_bLandscapeMode));
+	if (pDIBData == NULL) {
+		return;
+	}
+	BITMAPINFO bmInfo{ 0 };
+	bmInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+	bmInfo.bmiHeader.biWidth = dibSize.cx;
+	bmInfo.bmiHeader.biHeight = -dibSize.cy;
+	bmInfo.bmiHeader.biPlanes = 1;
+	bmInfo.bmiHeader.biBitCount = 32;
+	bmInfo.bmiHeader.biCompression = BI_RGB;
+
+	CRect clientRect;
+	this->GetClientRect(&clientRect);
+	CClientDC dc(m_hWnd);
+	CDC memDC;
+	memDC.CreateCompatibleDC(dc);
+	CBitmap bitmap;
+	bitmap.CreateCompatibleBitmap(dc, clientRect.Width(), clientRect.Height());
+	HBITMAP hOldBitmap = memDC.SelectBitmap(bitmap);
+	CBrush backBrush;
+	backBrush.CreateSolidBrush(CSettingsProvider::This().ColorBackground());
+	memDC.SetStretchBltMode(HALFTONE);
+	memDC.SetBrushOrg(0, 0);
+	for (int i = 1; i < LAYOUT_ANIMATION_STEPS; i++) {
+		double t = (double)i / LAYOUT_ANIMATION_STEPS;
+		t = t * (2 - t); // decelerate
+		CRect rect(Helpers::RoundToInt(fromRect.left + t * (toRect.left - fromRect.left)), Helpers::RoundToInt(fromRect.top + t * (toRect.top - fromRect.top)),
+			Helpers::RoundToInt(fromRect.right + t * (toRect.right - fromRect.right)), Helpers::RoundToInt(fromRect.bottom + t * (toRect.bottom - fromRect.bottom)));
+		memDC.FillRect(&clientRect, backBrush);
+		::StretchDIBits(memDC, rect.left, rect.top, rect.Width(), rect.Height(), 0, 0, dibSize.cx, dibSize.cy, pDIBData, &bmInfo, DIB_RGB_COLORS, SRCCOPY);
+		dc.BitBlt(0, 0, clientRect.Width(), clientRect.Height(), memDC, 0, 0, SRCCOPY);
+		::GdiFlush();
+		::Sleep(LAYOUT_ANIMATION_STEP_TIME);
+	}
+	memDC.SelectBitmap(hOldBitmap);
+}
+bool CMainDlg::IsAdjustPanelOpen() {
+	return m_pAdjustPanelCtl->IsOpen();
+}
+
+void CMainDlg::ToggleAdjustPanel() {
+	if (m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
+		m_pModeBarCtl->SwitchTo(CModeBarCtl::Mode_Adjust);
+	} else if (m_pCurrentImage != NULL || m_pAdjustPanelCtl->IsOpen()) {
+		m_pAdjustPanelCtl->SetOpen(!m_pAdjustPanelCtl->IsOpen());
+	}
+}
+
+LRESULT CMainDlg::OnGetMinMaxInfo(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (m_pJPEGProvider != NULL) {
+		MINMAXINFO* pMinMaxInfo = (MINMAXINFO*) lParam;
+		CSize minimalSize = CSettingsProvider::This().MinimalWindowSize();
+		pMinMaxInfo->ptMinTrackSize = CPoint(max(0, minimalSize.cx), max(0, minimalSize.cy));
+		return 1;
+	} else {
+		return 0;
+	}
+}
+
+LRESULT CMainDlg::OnAnotherInstanceStarted(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	bHandled = FALSE;
+	COPYDATASTRUCT* pData = (COPYDATASTRUCT*)lParam;
+	if (pData != NULL && pData->dwData == KEY_MAGIC && pData->cbData >= sizeof(TCHAR) &&
+		((m_bFullScreenMode && CSettingsProvider::This().SingleFullScreenInstance()) || CSettingsProvider::This().SingleInstance())) {
+		m_sStartupFile = CString((LPCTSTR)pData->lpData, pData->cbData / sizeof(TCHAR) - 1); // -1: zero terminator
+		::PostMessage(m_hWnd, WM_LOAD_FILE_ASYNCH, 0, KEY_MAGIC);
+		bHandled = TRUE;
+		return KEY_MAGIC;
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnLoadFileAsynch(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	bHandled = lParam == KEY_MAGIC;
+	if (lParam == KEY_MAGIC && ::IsWindowEnabled(m_hWnd)) {
+		if (!m_pAnnotationPanelCtl->QueryLeave()) {
+			return 0; // user wants to continue annotating the current image
+		}
+		m_pPanelMgr->CancelModalPanel();
+		GetNavPanelCtl()->HideNavPanelTemporary(true);
+		StopMovieMode();
+		StopAnimation();
+		MouseOn();
+		if (m_sStartupFile.IsEmpty()) {
+			OpenFile(false, false);
+		} else {
+			OpenFile(m_sStartupFile, false);
+		}
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnClose(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	GetWindowRect(m_windowRectOnClose);
+	bHandled = FALSE;
+	return 0;
+}
+
+LRESULT CMainDlg::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	this->SetCapture();
+	bool isCropping = m_pCropCtl->IsCropping();
+	CPoint pointClicked(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+	bool bEatenByPanel = isCropping ? false : m_pPanelMgr->OnMouseLButton(MouseEvent_BtnDown, pointClicked.x, pointClicked.y);
+
+	if (!bEatenByPanel) {
+		bool bCtrl = (::GetKeyState(VK_CONTROL) & 0x8000) != 0;
+		bool bShift = (::GetKeyState(VK_SHIFT) & 0x8000) != 0;
+
+		bool bDraggingRequired = m_virtualImageSize.cx > m_clientRect.Width() || m_virtualImageSize.cy > m_clientRect.Height();
+		bool bHandleByCropping = isCropping || m_pCropCtl->HitHandle(pointClicked.x, pointClicked.y) != CCropCtl::HH_None;
+		bool bTransformPanelShown = m_pTiltCorrectionPanelCtl->IsVisible();
+		if (bHandleByCropping || !m_pZoomNavigatorCtl->OnMouseLButton(MouseEvent_BtnDown, pointClicked.x, pointClicked.y)) {
+			if (m_pAnnotationPanelCtl->IsVisible() || m_pCropPanelCtl->IsVisible()) {
+				// Only panning is supported while annotating or cropping
+				if (bDraggingRequired) {
+					StartDragging(pointClicked.x, pointClicked.y, false);
+				}
+				SetCursorForMoveSection();
+				return 0;
+			}
+			bool bZoomMode = bShift && !bCtrl && !bTransformPanelShown && !bHandleByCropping;
+			if (bZoomMode) {
+				m_bZoomMode = true;
+				m_dStartZoom = m_dZoom;
+				m_nCapturedX = m_nMouseX; m_nCapturedY = m_nMouseY;
+			} else if ((bCtrl || bHandleByCropping) && !bTransformPanelShown) {
+				// select an area to copy it or to zoom into it, cropping is only possible in the edit mode
+				m_bSelectZoom = bShift;  // if shift, go into select-to-zoom mode (no popup menu)
+				m_pCropCtl->StartCropping(pointClicked.x, pointClicked.y);
+			} else if (bDraggingRequired && !bTransformPanelShown) {
+				StartDragging(pointClicked.x, pointClicked.y, false);
+			} else if (!bTransformPanelShown) {
+				// dragging does nothing when the whole image is visible, a click shows or hides the toolbar
+				m_bClickOnImage = true;
+				m_nCapturedX = pointClicked.x; m_nCapturedY = pointClicked.y;
+			}
+		}
+		SetCursorForMoveSection();
+	}
+
+	m_pCropCtl->ResetStartCropOnNextClick();
+	return 0;
+}
+
+LRESULT CMainDlg::OnLButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (m_bZoomMode) {
+		m_bZoomMode = false;
+		AdjustWindowToImage(false);
+		Invalidate(FALSE);
+	} else if (m_bDragging) {
+		EndDragging();
+	} else if (m_pCropCtl->IsCropping()) {
+		m_pCropCtl->EndCropping(!m_bSelectZoom);
+		if (m_bSelectZoom) {
+			// select to zoom
+			m_bSelectZoom = false;
+			ZoomToSelection();
+			m_pCropCtl->AbortCropping();
+		}
+	} else if (m_bClickOnImage) {
+		if (abs(GET_X_LPARAM(lParam) - m_nCapturedX) + abs(GET_Y_LPARAM(lParam) - m_nCapturedY) <= HelpersGUI::ScaleToScreen(4)) {
+			ToggleNavPanelTemporary();
+		}
+	} else {
+		m_pPanelMgr->OnMouseLButton(MouseEvent_BtnUp, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+	}
+	m_bClickOnImage = false;
+	::ReleaseCapture();
+	if (IsAdjustPanelOpen()) {
+		this->InvalidateRect(m_pModeBarCtl->FooterRect(), FALSE); // a change of a slider can be undone now
+	}
+	return 0;
+}
+
+
+// based on https://www.codeproject.com/Articles/18400/How-to-move-a-dialog-which-does-not-have-a-caption
+// https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-nchittest
+LRESULT CMainDlg::OnNCHitTest(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) {
+	bool bAlt = (::GetKeyState(VK_MENU) & 0x8000) != 0;
+	bool bLButton = ::GetAsyncKeyState(MK_LBUTTON) < 0;
+
+	// only move when alt is held down, double click causes this to expand as well
+	if (!m_bFullScreenMode && bAlt && ::DefWindowProc(m_hWnd, uMsg, wParam, lParam) == HTCLIENT && bLButton) {
+		// don't allow intercepting if we're in full screen mode
+		// (which is really just the window repositioned so the titlebar falls off the screen)
+		return HTCAPTION;
+	}
+
+	bHandled = FALSE;  // if not moving window, considered unhandled, or else all the mouse button code stops working
+	return 0;
+}
+
+LRESULT CMainDlg::OnNCLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
+	m_dZoomAtResizeStart = m_dZoom;
+	bHandled = FALSE; // do not handle message, this would block correct processing by OS
+	return 0;
+}
+
+LRESULT CMainDlg::OnRButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	bHandled = FALSE;
+	return 0;
+}
+
+LRESULT CMainDlg::OnRButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
+	bHandled = FALSE;
+	return 0;
+}
+
+LRESULT CMainDlg::OnMButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (IsPointInDockedPanel(CPoint(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)))) {
+		return 0;
+	}
+	this->SetCapture();
+	StartDragging(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), false);
+	return 0;
+}
+
+LRESULT CMainDlg::OnMButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	EndDragging();
+	::ReleaseCapture();
+	return 0;
+}
+
+LRESULT CMainDlg::OnLButtonDblClk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (!m_bDragging && !m_pCropCtl->IsCropping()) {
+		if (m_pPanelMgr->OnMouseLButton(MouseEvent_BtnDblClk, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam))) {
+			return 0;
+		}
+	}
+	if (!m_pCropCtl->IsCropping() && m_pCurrentImage != NULL) {
+		double dZoom = -1.0;
+		CSize sizeAutoZoom = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(),
+			m_clientRect.Size(), IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : GetAutoZoomMode(), dZoom);
+		if (sizeAutoZoom != m_virtualImageSize) {
+			ExecuteCommand(GetAutoZoomMode() * 10 + IDM_AUTO_ZOOM_FIT_NO_ZOOM);
+		} else {
+			ResetZoomTo100Percents(true);
+		}
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnXButtonDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (!m_pPanelMgr->IsModalPanelShown()) {
+		bool bExchangeXButtons = CSettingsProvider::This().ExchangeXButtons();
+		if (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) {
+			GotoImage(bExchangeXButtons ? POS_Next : POS_Previous);
+		} else {
+			GotoImage(bExchangeXButtons ? POS_Previous : POS_Next);
+		}
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnMouseMove(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	// Turn mouse pointer on when mouse has moved some distance
+	int nOldMouseY = m_nMouseY;
+	int nOldMouseX = m_nMouseX;
+	m_nMouseX = GET_X_LPARAM(lParam);
+	m_nMouseY = GET_Y_LPARAM(lParam);
+	if (!m_bDragging) {
+		if (m_startMouse.x == -1 && m_startMouse.y == -1) {
+			m_startMouse.x = m_nMouseX;
+			m_startMouse.y = m_nMouseY;
+		} else {
+			if (abs(m_nMouseX - m_startMouse.x) + abs(m_nMouseY - m_startMouse.y) > 50) {
+				MouseOn();
+			}
+		}
+	}
+
+	// Do dragging or cropping when needed, else pass event to panel manager and zoom navigator
+	bool bMouseCursorSet = false;
+	if (m_bZoomMode) {
+		int nDX = m_nMouseX - m_nCapturedX;
+		double dFactor = 1 + pow(nDX * nDX, 0.8) / 1500;
+		if (nDX < 0) dFactor = 1.0/dFactor;
+		PerformZoom(m_dStartZoom * dFactor, false, true, false);
+	} else if (m_bDragging) {
+		DoDragging();
+	} else if (m_pCropCtl->IsCropping()) {
+		bMouseCursorSet = m_pCropCtl->DoCropping(m_nMouseX, m_nMouseY);
+	} else if (!m_pPanelMgr->OnMouseMove(m_nMouseX, m_nMouseY)) {
+		m_pZoomNavigatorCtl->OnMouseMove(nOldMouseX, nOldMouseY);
+	}
+	if (!m_bPanMouseCursorSet && !bMouseCursorSet) {
+		if (!m_pPanelMgr->MouseCursorCaptured()) {
+			::SetCursor(::LoadCursor(NULL, IDC_ARROW));
+		}
+	}
+
+	return 0;
+}
+
+LRESULT CMainDlg::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/) {
+	bool bCtrl = (::GetKeyState(VK_CONTROL) & 0x8000) != 0;
+	int nDelta = GET_WHEEL_DELTA_WPARAM(wParam);
+	CPoint mousePos(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+	this->ScreenToClient(&mousePos);
+	if (m_pAdjustPanelCtl->IsPointInPanel(mousePos)) {
+		m_pAdjustPanelCtl->OnMouseWheel(nDelta);
+		return 0;
+	}
+	if (m_pThumbnailPanelCtl->IsPointInPanel(mousePos)) {
+		m_pThumbnailPanelCtl->OnMouseWheel(nDelta);
+		return 0;
+	}
+	if (IsPointInDockedPanel(mousePos)) {
+		if (m_pCropPanelCtl->IsPointInPanel(mousePos)) m_pCropPanelCtl->OnMouseWheel(nDelta);
+		return 0;
+	}
+	if (!bCtrl && CSettingsProvider::This().NavigateWithMouseWheel() && !m_pPanelMgr->IsModalPanelShown()) {
+		if (nDelta < 0) {
+			GotoImage(POS_Next);
+		} else if (nDelta > 0) {
+			GotoImage(POS_Previous);
+		}
+	} else if (m_dZoom > 0) {
+		PerformZoom(CSettingsProvider::This().MouseWheelZoomSpeed() * double(nDelta) / WHEEL_DELTA, true, m_bMouseOn, true);
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	bool bCtrl = (::GetKeyState(VK_CONTROL) & 0x8000) != 0;
+	bool bShift = (::GetKeyState(VK_SHIFT) & 0x8000) != 0;
+	bool bAlt = (::GetKeyState(VK_MENU) & 0x8000) != 0;
+	if (m_pPanelMgr->OnKeyDown((unsigned int)wParam, bShift, bAlt, bCtrl)) {
+		return 1; // a panel has handled the key
+	}
+	bool bHandled = false;
+	if (wParam == VK_ESCAPE && m_pCropCtl->IsCropping()) {
+		bHandled = true;
+		m_pCropCtl->AbortCropping();
+	} else if (wParam == VK_ESCAPE && IsAdjustPanelOpen() && !m_bMovieMode) {
+		bHandled = true;
+		ExecuteCommand(IDM_ADJUST_PANEL);
+	} else if (wParam == VK_ESCAPE && !m_bMovieMode && m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
+		bHandled = true;
+		m_pModeBarCtl->SwitchToView();
+	} else if (wParam >= '1' && wParam <= '9' && !bShift && !bCtrl) {
+		// Start the slideshow
+		bHandled = true;
+		m_nSlideshowSeconds = (int)wParam - '0';
+		StartMovieMode();
+	} else if (wParam == VK_F1) {
+		bHandled = true;
+		ExecuteCommand(IDM_HELP);
+	} else {
+		int nCommand = m_pKeyMap->GetCommandIdForKey((int)wParam, bAlt, bCtrl, bShift);
+		if (nCommand > 0) {
+			bHandled = true;
+			ExecuteCommand(nCommand);
+		}
+	}
+
+	return 1;
+}
+
+LRESULT CMainDlg::OnSysKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (m_pPanelMgr->IsModalPanelShown() && !(wParam == VK_F4 && (m_pAnnotationPanelCtl->IsVisible() || m_pCropPanelCtl->IsVisible()))) {
+		return 1;
+	}
+	bool bShift = (::GetKeyState(VK_SHIFT) & 0x8000) != 0;
+	bool bCtrl = (::GetKeyState(VK_CONTROL) & 0x8000) != 0;
+	bool bAlt = (::GetKeyState(VK_MENU) & 0x8000) != 0; // not pressed for the F10 key
+	if (wParam == VK_F4) {
+		CleanupAndTerminate();
+	} else {
+		int nCommand = m_pKeyMap->GetCommandIdForKey((int)wParam, bAlt, bCtrl, bShift);
+		if (nCommand > 0) {
+			ExecuteCommand(nCommand);
+		}
+	}
+	return 1;
+}
+
+
+LRESULT CMainDlg::OnGetDlgCode(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	// need to request key messages, else the dialog proc eats them all up
+	return DLGC_WANTALLKEYS;
+}
+
+LRESULT CMainDlg::OnThumbnailLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (m_pThumbnailPanelCtl != NULL) m_pThumbnailPanelCtl->OnThumbnailLoaded();
+	return 0;
+}
+
+LRESULT CMainDlg::OnImageLoadCompleted(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	// route to JPEG provider
+	m_pJPEGProvider->OnImageLoadCompleted((int)lParam);
+	return 0;
+}
+
+LRESULT CMainDlg::OnDisplayedFileChangedOnDisk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (CSettingsProvider::This().ReloadWhenDisplayedImageChanged() && m_pCurrentImage != NULL && !m_pCurrentImage->IsClipboardImage() &&
+		m_pFileList != NULL && m_pFileList->CanOpenCurrentFileForReading()) {
+		if (m_pAnnotationPanelCtl->IsVisible()) {
+			m_pAnnotationPanelCtl->OnFileChangedOnDisk(); // reloading now would discard the annotations
+		} else {
+			ReloadImage(false);
+		}
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnActiveDirectoryFilelistChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (CSettingsProvider::This().ReloadWhenDisplayedImageChanged() && m_pFileList != NULL && m_pFileList->CurrentFileExists()) {
+		m_pFileList->Reload();
+		Invalidate(FALSE);
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnDropFiles(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	HDROP hDrop = (HDROP) wParam;
+	if (hDrop != NULL) {
+		CString sFileName;
+		if (!m_pPanelMgr->IsModalPanelShown()) {
+			UINT nLength = ::DragQueryFile(hDrop, 0, NULL, 0);
+			if (nLength > 0) {
+				::DragQueryFile(hDrop, 0, sFileName.GetBuffer(nLength + 1), nLength + 1);
+				sFileName.ReleaseBuffer();
+			}
+		}
+		::DragFinish(hDrop);
+		if (!sFileName.IsEmpty()) {
+			DWORD nAttributes = ::GetFileAttributes(sFileName);
+			if (nAttributes != INVALID_FILE_ATTRIBUTES && (nAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+				sFileName += _T('\\');
+			}
+			OpenFile(sFileName, false);
+		}
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (wParam == ANIMATION_TIMER_EVENT_ID || (wParam == SLIDESHOW_TIMER_EVENT_ID && m_nCurrentTimeout > 0)) {
+		// Remove all timer messages for slideshow and animation events that accumulated in the queue
+		MSG msg;
+		while (::PeekMessage(&msg, this->m_hWnd, WM_TIMER, WM_TIMER, PM_REMOVE)) {
+			if (msg.wParam != SLIDESHOW_TIMER_EVENT_ID && msg.wParam != ANIMATION_TIMER_EVENT_ID) {
+				BOOL bNotUsed;
+				OnTimer(WM_TIMER, msg.wParam, msg.lParam, bNotUsed);
+			}
+			if (msg.wParam == SLIDESHOW_TIMER_EVENT_ID && wParam == ANIMATION_TIMER_EVENT_ID) {
+				// if there are queued slideshow timer events and we process an animation event, the slideshow event has preceedence
+				wParam = SLIDESHOW_TIMER_EVENT_ID;
+			}
+		}
+		// Goto next image if no other messages to process are pending
+		if (!::PeekMessage(&msg, this->m_hWnd, 0, 0, PM_NOREMOVE)) {
+			int nRealDisplayTimeMs = ::GetTickCount() - m_nLastSlideShowImageTickCount;
+			if (m_nCurrentTimeout > 250 && wParam == SLIDESHOW_TIMER_EVENT_ID) {
+				if (m_nCurrentTimeout - nRealDisplayTimeMs > 100) {
+					// restart timer
+					::Sleep(m_nCurrentTimeout - nRealDisplayTimeMs);
+					::KillTimer(this->m_hWnd, SLIDESHOW_TIMER_EVENT_ID);
+					::SetTimer(this->m_hWnd, SLIDESHOW_TIMER_EVENT_ID, m_nCurrentTimeout, NULL);
+				}
+			}
+			GotoImage((wParam == ANIMATION_TIMER_EVENT_ID) ? POS_NextAnimation : POS_NextSlideShow, NO_REMOVE_KEY_MSG);
+			if (wParam == SLIDESHOW_TIMER_EVENT_ID && UseSlideShowTransitionEffect()) {
+				AnimateTransition();
+			}
+			if (wParam != ANIMATION_TIMER_EVENT_ID) {
+				m_nLastSlideShowImageTickCount = ::GetTickCount();
+			}
+		}
+	} else if (wParam == ZOOM_TIMER_EVENT_ID) {
+		::KillTimer(this->m_hWnd, ZOOM_TIMER_EVENT_ID);
+		if (m_bTemporaryLowQ || m_bInZooming) {
+			::SetTimer(this->m_hWnd, ZOOM_TEXT_TIMER_EVENT_ID, ZOOM_TEXT_TIMEOUT, NULL);
+			if (m_bInZooming) m_bShowZoomFactor = true;
+			m_bTemporaryLowQ = false;
+			m_bInZooming = false;
+			if (m_bHQResampling && m_pCurrentImage != NULL) {
+				this->Invalidate(FALSE);
+			}
+		}
+	} else if (wParam == TOAST_TIMER_EVENT_ID) {
+		::KillTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID);
+		m_sToast.Empty();
+		this->Invalidate(FALSE);
+	} else if (wParam == ZOOM_TEXT_TIMER_EVENT_ID) {
+		m_bShowZoomFactor = false;
+		::KillTimer(this->m_hWnd, ZOOM_TEXT_TIMER_EVENT_ID);
+		m_pZoomNavigatorCtl->InvalidateZoomNavigatorRect();
+		CRect imageProcArea = m_pBottomAnchor->PanelRect();
+		this->InvalidateRect(GetZoomTextRect(imageProcArea), FALSE);
+	} else {
+		if (!m_pCropCtl->OnTimer((int)wParam)) {
+			m_pPanelMgr->OnTimer((int)wParam);
+		}
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnContextMenu(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (m_pPanelMgr->IsModalPanelShown()) {
+		return 1;
+	}
+	int nX = GET_X_LPARAM(lParam);
+	int nY = GET_Y_LPARAM(lParam);
+
+	MouseOn();
+
+	CPoint clientPos(nX, nY);
+	this->ScreenToClient(&clientPos);
+	if (IsPointInDockedPanel(clientPos)) {
+		return 1;
+	}
+
+	if (m_pCropCtl->IsCropping()) {
+		m_pCropCtl->ShowCropContextMenu();
+		return 1;
+	}
+
+	if (nX == -1 && nY == -1) {
+		// opened with the menu key of the keyboard
+		CPoint ptCenter = m_clientRect.CenterPoint();
+		this->ClientToScreen(&ptCenter);
+		nX = ptCenter.x;
+		nY = ptCenter.y;
+	}
+
+	ShowMenu(Menu_Main, CPoint(nX, nY));
+	return 1;
+}
+
+void CMainDlg::ShowToolbarMenu(EMenu eMenu, int nButtonID) {
+	if (m_pPanelMgr->IsModalPanelShown() || m_pCropCtl->IsCropping()) {
+		return;
+	}
+	CUICtrl* pButton = m_pNavPanelCtl->GetNavPanel()->GetControl(nButtonID);
+	if (pButton != NULL && pButton->IsShown() && m_pNavPanelCtl->IsVisible() && m_pNavPanelCtl->CurrentBlendingFactor() > 0) {
+		CRect rectButton = pButton->GetPosition();
+		rectButton.InflateRect(0, HelpersGUI::ScaleToScreen(6));
+		this->ClientToScreen(&rectButton);
+		ShowMenu(eMenu, CPoint(rectButton.left, rectButton.top), &rectButton);
+	} else {
+		CPoint pos(m_nMouseX, m_nMouseY);
+		if (!m_clientRect.PtInRect(pos)) {
+			pos = m_clientRect.CenterPoint();
+		}
+		this->ClientToScreen(&pos);
+		ShowMenu(eMenu, pos);
+	}
+}
+
+
+void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
+	HMENU hMenu = ::LoadMenu(_Module.m_hInst, _T("PopupMenu"));
+	if (hMenu == NULL) return;
+
+	HMENU hMenuTrackPopup = ::GetSubMenu(hMenu, 0);
+	HelpersGUI::TranslateMenuStrings(hMenuTrackPopup, m_pKeyMap);
+	CContextMenus menus(hMenuTrackPopup, m_pKeyMap); // must be created before menu entries are deleted
+	
+	HMENU hMenuOrdering = menus.DisplayOrder;
+	::CheckMenuItem(hMenuOrdering,  
+		(m_pFileList->GetSorting() == Helpers::FS_LastModTime) ? IDM_SORT_MOD_DATE :
+		(m_pFileList->GetSorting() == Helpers::FS_FileName) ? IDM_SORT_NAME :
+		(m_pFileList->GetSorting() == Helpers::FS_Random) ? IDM_SORT_RANDOM : IDM_SORT_SIZE
+		, MF_CHECKED);
+	::CheckMenuItem(hMenuOrdering, m_pFileList->IsSortedAscending() ? IDM_SORT_ASCENDING : IDM_SORT_DESCENDING, MF_CHECKED);
+	if (m_pFileList->GetSorting() == Helpers::FS_Random) {
+		::EnableMenuItem(hMenuOrdering, IDM_SORT_ASCENDING, MF_BYCOMMAND | MF_GRAYED);
+		::EnableMenuItem(hMenuOrdering, IDM_SORT_DESCENDING, MF_BYCOMMAND | MF_GRAYED);
+	}
+	HMENU hMenuMovie = menus.Movie;
+	::CheckMenuItem(hMenuMovie, IDM_SLIDESHOW_START + m_nSlideshowSeconds, MF_CHECKED);
+	if (m_bAlwaysOnTop) ::CheckMenuItem(hMenuTrackPopup, IDM_ALWAYS_ON_TOP, MF_CHECKED);
+	::CheckMenuItem(menus.AutoZoomMode, GetAutoZoomMode() * 10 + IDM_AUTO_ZOOM_FIT_NO_ZOOM, MF_CHECKED);
+
+	if (!m_bFullScreenMode) {
+		// The transition effect is only used in full screen mode
+		HMENU hMenuEffect = CContextMenus::FindSubMenu(hMenuMovie, IDM_EFFECT_NONE);
+		for (int i = ::GetMenuItemCount(hMenuMovie) - 1; i >= 0; i--) {
+			bool bLast = ::GetSubMenu(hMenuMovie, i) == hMenuEffect;
+			::DeleteMenu(hMenuMovie, i, MF_BYPOSITION);
+			if (bLast) {
+				::DeleteMenu(hMenuMovie, i - 1, MF_BYPOSITION); // separator
+				break;
+			}
+		}
+	} else {
+		::CheckMenuItem(hMenuMovie, m_eTransitionEffect + IDM_EFFECT_NONE, MF_CHECKED);
+	}
+
+	bool bCanPaste = ::IsClipboardFormatAvailable(CF_DIB);
+	if (!bCanPaste) ::EnableMenuItem(hMenuTrackPopup, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
+
+	if (m_pCurrentImage == NULL) {
+		::EnableMenuItem(hMenuTrackPopup, IDM_SAVE, MF_BYCOMMAND | MF_GRAYED);
+		::EnableMenuItem(hMenuTrackPopup, IDM_RELOAD, MF_BYCOMMAND | MF_GRAYED);
+		//::EnableMenuItem(hMenuTrackPopup, IDM_EXPLORE, MF_BYCOMMAND | MF_GRAYED);  // can still show path to an image which could not be loaded.  If file doesn't exist, nothing happens anyways
+		::EnableMenuItem(hMenuTrackPopup, IDM_PRINT, MF_BYCOMMAND | MF_GRAYED);
+		::EnableMenuItem(hMenuTrackPopup, IDM_COPY, MF_BYCOMMAND | MF_GRAYED);
+	} else {
+		if (m_pCurrentImage->IsClipboardImage()) {
+			::EnableMenuItem(hMenuTrackPopup, IDM_EXPLORE, MF_BYCOMMAND | MF_GRAYED);  // cannot explore clipboard image
+		}
+	}
+	if (m_bMovieMode) {
+		::EnableMenuItem(hMenuTrackPopup, IDM_SAVE, MF_BYCOMMAND | MF_GRAYED);
+		::EnableMenuItem(hMenuTrackPopup, IDM_RELOAD, MF_BYCOMMAND | MF_GRAYED);
+		::EnableMenuItem(hMenuTrackPopup, IDM_PRINT, MF_BYCOMMAND | MF_GRAYED);
+	} else {
+		::DeleteMenu(hMenuTrackPopup, IDM_STOP_MOVIE, MF_BYCOMMAND);
+	}
+
+	HMENU hMenuShown = (eMenu == Menu_Zoom) ? menus.CreateZoomMenu() : (eMenu == Menu_Browse) ? menus.CreateBrowseMenu() : menus.CreateMainMenu();
+
+	if (::GetMenuItemCount(hMenuShown) > 0) {
+		int nMenuCmd = TrackPopupMenu(pos, hMenuShown, pExcludeRect);
+		ExecuteCommand(nMenuCmd);
+	}
+
+	::DestroyMenu(hMenu);
+}
+
+LRESULT CMainDlg::OnMeasureItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	bHandled = m_pMenuPainter != NULL && m_pMenuPainter->OnMeasureItem(m_hWnd, (MEASUREITEMSTRUCT*)lParam);
+	return bHandled;
+}
+
+LRESULT CMainDlg::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	bHandled = m_pMenuPainter != NULL && m_pMenuPainter->OnDrawItem((DRAWITEMSTRUCT*)lParam);
+	return bHandled;
+}
+
+LRESULT CMainDlg::OnMenuChar(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& bHandled) {
+	if (m_pMenuPainter == NULL || !CMenuPainter::IsUsed()) {
+		bHandled = FALSE;
+		return 0;
+	}
+	return m_pMenuPainter->OnMenuChar((HMENU)lParam, (TCHAR)LOWORD(wParam));
+}
+
+LRESULT CMainDlg::OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
+	if (UITheme::Refresh()) {
+		UITheme::ApplyToTitleBar(m_hWnd);
+		this->Invalidate(FALSE);
+	}
+	bHandled = FALSE;
+	return 0;
+}
+
+// Make the text edit control for renaming image colored black/white
+LRESULT CMainDlg::OnCtlColorEdit(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	HDC hDC = (HDC) wParam;
+	if (m_brushEditField.m_hBrush != NULL) m_brushEditField.DeleteObject();
+	m_brushEditField.CreateSolidBrush(UITheme::Colors().Field);
+	::SetTextColor(hDC, UITheme::Colors().Text);
+	::SetBkColor(hDC, UITheme::Colors().Field);
+	return (LRESULT)m_brushEditField.m_hBrush;
+}
+
+LRESULT CMainDlg::OnEraseBackground(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& bHandled) {
+	// prevent erasing background
+	bHandled = TRUE;
+	return TRUE;
+}
+
+LRESULT CMainDlg::OnOK(WORD /*wNotifyCode*/, WORD wID, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
+	// NOP
+	return 0;
+}
+
+LRESULT CMainDlg::OnCancel(WORD /*wNotifyCode*/, WORD wID, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
+	CleanupAndTerminate();
+	return 0;
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+// Static helpers for being called from UI controls
+///////////////////////////////////////////////////////////////////////////////////
+
+void CMainDlg::OnExecuteCommand(void* pContext, int nParameter, CButtonCtrl & sender) {
+	((CMainDlg*)pContext)->ExecuteCommand(nParameter);
+}
+
+bool CMainDlg::IsCurrentImageFitToScreen(void* pContext) {
+	CMainDlg* pThis = (CMainDlg*)pContext;
+	return fabs(pThis->m_dZoom - pThis->GetZoomFactorForFitToScreen(true)) <= 0.01;
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+// Private
+///////////////////////////////////////////////////////////////////////////////////
+
+void CMainDlg::ExecuteCommand(int nCommand) {
+	CSettingsProvider& sp = CSettingsProvider::This();
+	switch (nCommand) {
+		case IDM_HELP:
+			ShowSettings(true);
+			break;
+		case IDM_MINIMIZE:
+			this->ShowWindow(SW_MINIMIZE);
+			break;
+		case IDM_OPEN:
+			OpenFileWithDialog(false, false);
+			break;
+		case IDM_EXPLORE:
+			if (m_pCurrentImage != NULL && m_pCurrentImage->IsClipboardImage()) {
+				// don't try to "Explore" path if clipboard image
+				break;
+			}
+			// otherwise, allowed even for invalid file loads
+			ExploreFile();
+			break;
+		case IDM_SAVE:
+		case IDM_SAVE_ALLOW_NO_PROMPT:
+			if (m_pCurrentImage != NULL) {
+				if (nCommand == IDM_SAVE_ALLOW_NO_PROMPT && sp.SaveWithoutPrompt() && !m_pCurrentImage->IsClipboardImage() && !m_pCurrentImage->IsAnnotated()) {
+					SaveImageNoPrompt(CurrentFileName(false));
+				} else {
+					SaveImage();
+				}
+			}
+			break;
+		case IDM_OVERWRITE:
+			if (m_pCurrentImage != NULL && !m_bMovieMode) {
+				m_pModeBarCtl->Overwrite();
+			}
+			break;
+		case IDM_RELOAD:
+			if (m_pCurrentImage != NULL && m_pModeBarCtl->HasUnsavedChanges()) {
+				MouseOn();
+				if (IDOK != CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Reload the image?")), CNLS::GetString(_T("Your unsaved changes will be lost.")), _T(JPEGVIEW_TITLE), MB_ICONWARNING,
+					{ { IDOK, CNLS::GetString(_T("Reload")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDOK, IDCANCEL)) {
+					break;
+				}
+			}
+			ReloadImage(false);
+			break;
+		case IDM_PRINT:
+			if (m_pCurrentImage != NULL) {
+				StopAnimation(); // stop any running animation
+				if (m_pPrintImage->Print(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, CreateDefaultProcessingFlags(), m_pFileList->Current())) {
+					this->Invalidate(FALSE);
+				}
+			}
+			break;
+		case IDM_COPY:
+			if (m_pCurrentImage != NULL) {
+				DWORD nSequenceNumber = ::GetClipboardSequenceNumber();
+				CClipboard::CopyImageToClipboard(this->m_hWnd, m_pCurrentImage, m_pCurrentImage->IsAnnotated() ? NULL : m_pFileList->Current());
+				ShowCopyToast(nSequenceNumber, false);
+			}
+			break;
+		case IDM_COPY_FULL:
+			if (m_pCurrentImage != NULL) {
+				DWORD nSequenceNumber = ::GetClipboardSequenceNumber();
+				CClipboard::CopyFullImageToClipboard(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, CreateDefaultProcessingFlags(),
+					m_pCurrentImage->IsAnnotated() ? NULL : m_pFileList->Current());
+				ShowCopyToast(nSequenceNumber, false);
+			}
+			break;
+		case IDM_PASTE:
+			if (::IsClipboardFormatAvailable(CF_DIB)) {
+				GotoImage(POS_Clipboard);
+			}
+			break;
+		case IDM_RENAME:
+			RenameCurrentFileWithDialog();
+			break;
+		case IDM_MOVE_TO_RECYCLE_BIN:
+		case IDM_MOVE_TO_RECYCLE_BIN_CONFIRM:
+		case IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE:
+		case IDM_DELETE_PERMANENTLY:
+			MouseOn();
+			if (m_pCurrentImage != NULL && m_pFileList != NULL && !m_pCurrentImage->IsClipboardImage() && sp.AllowFileDeletion()) {
+				LPCTSTR currentFileName = CurrentFileName(false);
+				bool noConfirmation = nCommand == IDM_MOVE_TO_RECYCLE_BIN ||
+					(nCommand == IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE && CFileList::DriveHasRecycleBin(currentFileName));
+				bool bPermanently = nCommand == IDM_DELETE_PERMANENTLY;
+				if (noConfirmation ||
+					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(bPermanently ? _T("Permanently delete this file?") : _T("Delete this file?")), currentFileName, _T(JPEGVIEW_TITLE), MB_ICONWARNING,
+						{ { IDYES, CNLS::GetString(_T("Delete")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, bPermanently ? IDCANCEL : IDYES, IDCANCEL)) {
+					GotoImage(POS_AwayFromCurrent, NO_REQUEST);
+					if (m_pFileList->DeleteFile(currentFileName, bPermanently)) {
+						m_pFileList->Reload();
+						Invalidate();
+						GotoImage(POS_Current);
+					} else {
+						Invalidate();
+						if (m_pFileList->Current() == NULL) GotoImage(POS_First);
+						else GotoImage(POS_Previous);
+					}
+				}
+			}
+			break;
+		case IDM_SHOW_FILEINFO:
+			// a tab of the side panel
+			if (m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
+				m_pModeBarCtl->SwitchToView();
+			} else {
+				m_pModeBarCtl->SwitchTo(CModeBarCtl::Mode_Info);
+			}
+			break;
+		case IDM_NEXT:
+			GotoImage(POS_Next);
+			break;
+		case IDM_PREV:
+			GotoImage(POS_Previous);
+			break;
+		case IDM_FIRST:
+			GotoImage(POS_First);
+			break;
+		case IDM_LAST:
+			GotoImage(POS_Last);
+			break;
+		case IDM_SORT_MOD_DATE:
+		case IDM_SORT_NAME:
+		case IDM_SORT_RANDOM:
+		case IDM_SORT_SIZE:
+			m_pFileList->SetSorting(
+				(nCommand == IDM_SORT_MOD_DATE) ? Helpers::FS_LastModTime : 
+				(nCommand == IDM_SORT_RANDOM) ? Helpers::FS_Random : 
+				(nCommand == IDM_SORT_SIZE) ? Helpers::FS_FileSize : Helpers::FS_FileName, m_pFileList->IsSortedAscending());
+			if (m_pEXIFDisplayCtl->IsActive()) {
+				this->Invalidate(FALSE);
+			}
+			break;
+		case IDM_SORT_ASCENDING:
+		case IDM_SORT_DESCENDING:
+			m_pFileList->SetSorting(m_pFileList->GetSorting(), nCommand == IDM_SORT_ASCENDING);
+			if (m_pEXIFDisplayCtl->IsActive()) {
+				this->Invalidate(FALSE);
+			}
+			break;
+		case IDM_STOP_MOVIE:
+			StopMovieMode();
+			break;
+		case IDM_SLIDESHOW_START:
+			StartMovieMode();
+			break;
+		case IDM_SLIDESHOW_1:
+		case IDM_SLIDESHOW_2:
+		case IDM_SLIDESHOW_3:
+		case IDM_SLIDESHOW_4:
+		case IDM_SLIDESHOW_5:
+		case IDM_SLIDESHOW_7:
+		case IDM_SLIDESHOW_10:
+		case IDM_SLIDESHOW_20:
+			m_nSlideshowSeconds = nCommand - IDM_SLIDESHOW_START;
+			sp.SaveSlideshowSeconds(m_nSlideshowSeconds);
+			if (m_bMovieMode) StartMovieMode();
+			break;
+		case IDM_EFFECT_NONE:
+		case IDM_EFFECT_BLEND:
+		case IDM_EFFECT_SLIDE:
+			m_eTransitionEffect = (Helpers::ETransitionEffect)(nCommand - IDM_EFFECT_NONE);
+			sp.SaveSlideShowTransitionEffect(m_eTransitionEffect);
+			break;
+		case IDM_ROTATE_90:
+		case IDM_ROTATE_270:
+			if (m_pCurrentImage != NULL) {
+				uint32 nRotationDelta = (nCommand == IDM_ROTATE_90) ? 90 : 270;
+				CommitAdjustments();
+				m_nRotation = (m_nRotation + nRotationDelta) % 360;
+				m_nUserRotation = (m_nUserRotation + nRotationDelta) % 360;
+				m_pEditHistory->Rotate(nRotationDelta, GetEditState());
+				if (!IsAdjustWindowToImage()) m_dZoom = -1;
+				m_bUserZoom = false;
+				m_bUserPan = false;
+				AdjustWindowToImage(false);
+				this->Invalidate(FALSE);
+			}
+			break;
+		case IDM_CHANGESIZE:
+			if (m_pCurrentImage != NULL) {
+				MouseOn();
+				CResizeDlg dlgResize(m_pCurrentImage->OrigSize());
+				if (dlgResize.DoModal(m_hWnd) == IDOK) {
+					HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));
+					BeginPixelEdit();
+					EndPixelEdit(m_pCurrentImage->ResizeOriginalPixels(Resize_SharpenLow, dlgResize.GetNewSize()));
+					::SetCursor(hOldCursor);
+					this->Invalidate(FALSE);
+				}
+			}
+			break;
+		case IDM_THUMBNAILS:
+			if (!m_bFullScreenMode && !IsEditLayout()) {
+				m_pThumbnailPanelCtl->SetOpen(!m_pThumbnailPanelCtl->IsOpen());
+			}
+			break;
+		case IDM_UNDO:
+		case IDM_REDO:
+			m_pModeBarCtl->Undo(nCommand == IDM_REDO);
+			break;
+		case IDM_PERSPECTIVE:
+			m_pCropCtl->AbortCropping();
+			// uses the place of the crop panel
+			if (m_pModeBarCtl->SwitchTo(CModeBarCtl::Mode_Crop) && m_pCropPanelCtl->IsStarted()) {
+				GetTiltCorrectionPanelCtl()->SetVisible(true);
+			}
+			break;
+		case IDM_ANNOTATE:
+			m_pCropCtl->AbortCropping();
+			m_pModeBarCtl->SwitchTo(CModeBarCtl::Mode_Annotate);
+			break;
+		case IDM_MIRROR_H:
+		case IDM_MIRROR_V:
+			if (m_pCurrentImage != NULL) {
+				CommitAdjustments();
+				m_pEditHistory->Mirror(nCommand == IDM_MIRROR_H);
+				this->Invalidate(FALSE);
+			}
+			break;
+		case IDM_AUTO_CORRECTION:
+			m_bAutoContrastSection = false;
+			m_bAutoContrast = !m_bAutoContrast;
+			this->Invalidate(FALSE);
+			break;
+		case IDM_FIT_TO_SCREEN:
+		case IDM_FIT_TO_SCREEN_NO_ENLARGE:
+			ResetZoomToFitScreen(nCommand == IDM_FIT_TO_SCREEN, true);
+			break;
+		case IDM_TOGGLE_FIT_TO_SCREEN_100_PERCENTS:
+			if (fabs(m_dZoom - 1) < 0.01) {
+				ResetZoomToFitScreen(true, true);
+			} else {
+				ResetZoomTo100Percents(m_bMouseOn);
+			}
+			break;
+		case IDM_FULL_SCREEN_MODE:
+			m_bFullScreenMode = !m_bFullScreenMode;
+			m_dZoomAtResizeStart = 1.0;
+			if (!m_bFullScreenMode) {
+				CRect windowRect;
+
+				this->SetWindowLongW(GWL_STYLE, this->GetWindowLongW(GWL_STYLE) | WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+
+				HICON hIconSmall = (HICON)::LoadImage(_Module.GetResourceInstance(), MAKEINTRESOURCE(IDR_MAINFRAME), 
+					IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
+				SetIcon(hIconSmall, FALSE);
+				CRect defaultWindowRect = CMultiMonitorSupport::GetDefaultWindowRect();
+				double dZoom = -1;
+				windowRect = sp.ExplicitWindowRect() ?
+					defaultWindowRect :
+					Helpers::GetWindowRectMatchingImageSize(
+						m_hWnd,
+						CSize(MIN_WND_WIDTH, MIN_WND_HEIGHT),
+						defaultWindowRect.Size(),
+						dZoom, m_pCurrentImage, false, true);
+				this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+				this->MouseOn();
+			} else {
+				if (!IsZoomed() && sp.ExplicitWindowRect()) {
+					// Save the old window rect to be able to restore it
+					CRect rect;
+					GetWindowRect(&rect);
+					CMultiMonitorSupport::SetDefaultWindowRect(rect);
+				}
+				HMONITOR hMonitor = ::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST);
+				MONITORINFO monitorInfo;
+				monitorInfo.cbSize = sizeof(MONITORINFO);
+				if (::GetMonitorInfo(hMonitor, &monitorInfo)) {
+					CRect monitorRect(&(monitorInfo.rcMonitor));
+					this->SetWindowLongW(GWL_STYLE, WS_VISIBLE);
+					this->SetWindowPos(HWND_TOP, monitorRect.left, monitorRect.top, monitorRect.Width(), monitorRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+				}
+				this->MouseOn();
+			}
+			m_dZoom = -1;
+			StartLowQTimer(ZOOM_TIMEOUT);
+			this->SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOCOPYBITS | SWP_FRAMECHANGED);
+			break;
+		case IDM_ALWAYS_ON_TOP:
+			ToggleAlwaysOnTop();
+
+			break;
+		case IDM_ZOOM_400:
+			PerformZoom(4.0, false, m_bMouseOn, true);
+			break;
+		case IDM_ZOOM_200:
+			PerformZoom(2.0, false, m_bMouseOn, true);
+			break;
+		case IDM_ZOOM_100:
+			ResetZoomTo100Percents(m_bMouseOn);
+			break;
+		case IDM_ZOOM_50:
+			PerformZoom(0.5, false, m_bMouseOn, true);
+			break;
+		case IDM_ZOOM_25:
+			PerformZoom(0.25, false, m_bMouseOn, true);
+			break;
+		case IDM_ZOOM_INC:
+		case IDM_ZOOM_DEC:
+			PerformZoom((nCommand == IDM_ZOOM_INC) ? 1 : -1, true, m_bMouseOn, true);
+			break;
+		case IDM_AUTO_ZOOM_FIT_NO_ZOOM:
+		case IDM_AUTO_ZOOM_FIT:
+			{
+				Helpers::EAutoZoomMode eAutoZoomMode = (Helpers::EAutoZoomMode)((nCommand - IDM_AUTO_ZOOM_FIT_NO_ZOOM) / 10);
+				if (m_eAutoZoomModeFullscreen == m_eAutoZoomModeWindowed)
+					m_eAutoZoomModeFullscreen = m_eAutoZoomModeWindowed = eAutoZoomMode;
+				else if (m_bFullScreenMode)
+					m_eAutoZoomModeFullscreen = eAutoZoomMode;
+				else
+					m_eAutoZoomModeWindowed = eAutoZoomMode;
+				m_dZoom = -1.0;
+				m_offsets = CPoint(0, 0);
+				this->Invalidate(FALSE);
+				AdjustWindowToImage(false);
+				break;
+			}
+		case IDM_SET_AS_DEFAULT_VIEWER:
+			SetAsDefaultViewer();
+			break;
+		case IDM_ABOUT:
+			{
+				MouseOn();
+				HMODULE hMod = ::LoadLibrary(_T("RICHED32.DLL"));
+				CAboutDlg dlgAbout;
+				dlgAbout.DoModal();
+				::FreeLibrary(hMod);
+			}
+			break;
+		case IDM_EXIT:
+			CleanupAndTerminate();
+			break;
+		case IDM_DEFAULT_ESC:
+			if (m_bMovieMode) {
+				StopMovieMode(); // stop any running slideshow
+			} else if (m_bIsAnimationPlaying) {
+				StopAnimation(); // stop any running animation
+			} else {
+				CleanupAndTerminate();
+			}
+			break;
+		case IDM_ZOOM_SEL:
+			ZoomToSelection();
+			break;
+		case IDM_COPY_SEL:
+			if (m_pCurrentImage != NULL) {
+				DWORD nSequenceNumber = ::GetClipboardSequenceNumber();
+				CClipboard::CopyFullImageToClipboard(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, 
+					CreateDefaultProcessingFlags(),
+					m_pCropCtl->GetImageCropRect(), NULL);
+				ShowCopyToast(nSequenceNumber, true);
+				this->Invalidate(FALSE);
+			}
+			break;
+		case IDM_CROPMODE_FREE:
+			m_pCropCtl->SetCropMode(CCropCtl::CM_Free);
+
+			break;
+		case IDM_CROPMODE_FIXED_SIZE:
+			{
+				CCropSizeDlg dlgSetCropSize;
+				dlgSetCropSize.DoModal(m_hWnd);
+			}
+			m_pCropCtl->SetCropMode(CCropCtl::CM_FixedSize);
+			break;
+		case IDM_CROPMODE_5_4:
+			m_pCropCtl->SetCropRectAR(CSize(5, 4)); // 1.25
+			break;
+		case IDM_CROPMODE_4_3:
+			m_pCropCtl->SetCropRectAR(CSize(4, 3)); // 1.333333333333333333
+			break;
+		case IDM_CROPMODE_7_5:
+			m_pCropCtl->SetCropRectAR(CSize(7, 5)); // 1.4
+			break;
+		case IDM_CROPMODE_3_2:
+			m_pCropCtl->SetCropRectAR(CSize(3, 2)); // 1.5
+			break;
+		case IDM_CROPMODE_16_9:
+			m_pCropCtl->SetCropRectAR(CSize(16, 9)); // 1.777777777777777778
+			break;
+		case IDM_CROPMODE_16_10:
+			m_pCropCtl->SetCropRectAR(CSize(16, 10)); // 1.6
+			break;
+		case IDM_CROPMODE_1_1:
+			m_pCropCtl->SetCropRectAR(CSize(1, 1));
+			break;
+		case IDM_CROPMODE_USER:
+			m_pCropCtl->SetCropRectAR(sp.UserCropAspectRatio());
+			break;
+		case IDM_CROPMODE_IMAGE:
+			m_pCropCtl->SetCropMode(CCropCtl::CM_FixedAspectRatioImage);
+			break;
+		case IDM_MORE_MENU:
+			ShowToolbarMenu(Menu_Main, CNavigationPanel::ID_btnMore);
+			break;
+		case IDM_CROP_MODE:
+			m_pModeBarCtl->SwitchTo(CModeBarCtl::Mode_Crop);
+			break;
+		case IDM_ZOOM_MENU:
+			ShowToolbarMenu(Menu_Zoom, CNavigationPanel::ID_btnZoomValue);
+			break;
+		case IDM_BROWSE_MENU:
+			ShowToolbarMenu(Menu_Browse, CNavigationPanel::ID_btnCounter);
+			break;
+		case IDM_ADJUST_PANEL:
+			ToggleAdjustPanel();
+			break;
+		case IDM_SETTINGS:
+			ShowSettings();
+			break;
+	}
+	if (m_pAdjustPanelCtl != NULL && ::IsWindow(m_hWnd) && m_pAdjustPanelCtl->IsVisible()) {
+		// the command may have changed a state that is shown in the panel
+		this->InvalidateRect(m_pAdjustPanelCtl->PanelRect(), FALSE);
+	}
+}
+
+void CMainDlg::ExploreFile() {
+	ITEMIDLIST* pidl = ILCreateFromPath(CurrentFileName(false));
+	if (pidl) {
+		// https://docs.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shopenfolderandselectitems
+		SHOpenFolderAndSelectItems(pidl, 0, 0, 0);
+		ILFree(pidl);
+	}
+}
+
+bool CMainDlg::OpenFileWithDialog(bool bFullScreen, bool bAfterStartup) {
+	StopMovieMode();
+	StopAnimation();
+	MouseOn();
+	CString sFilter = CString(CNLS::GetString(_T("Images"))) + _T("|") + CFileList::GetSupportedFileEndings() + _T("|") + CNLS::GetString(_T("All Files")) + _T("|*.*|");
+	TCHAR sFileName[MAX_PATH];
+	if (OpenFileDialog(m_hWnd, m_pFileList->Current(), sFilter, sFileName, MAX_PATH)) {
+		m_isBeforeFileSelected = false;
+		OpenFile(sFileName, bAfterStartup);
+		return true;
+	}
+	m_isBeforeFileSelected = false;
+	return false;
+}
+
+void CMainDlg::OpenFile(LPCTSTR sFileName, bool bAfterStartup) {
+	if (!QueryUnsavedChanges()) {
+		return;
+	}
+	StopMovieMode();
+	StopAnimation();
+	// recreate file list based on image opened
+	Helpers::ESorting eOldSorting = m_pFileList->GetSorting();
+	bool oOldAscending = m_pFileList->IsSortedAscending();
+	delete m_pFileList;
+	m_sStartupFile = sFileName;
+	m_pFileList = new CFileList(m_sStartupFile, *m_pDirectoryWatcher, eOldSorting, oOldAscending);
+	// free current image and all read ahead images
+	InitParametersForNewImage();
+	m_pJPEGProvider->NotifyNotUsed(m_pCurrentImage);
+	m_pJPEGProvider->ClearAllRequests();
+	m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, CJPEGProvider::FORWARD,
+		m_pFileList->Current(), 0, CreateProcessParams(!m_bFullScreenMode && (bAfterStartup || IsAdjustWindowToImage())),
+		m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
+	m_nLastLoadError = GetLoadErrorAfterOpenFile();
+	AfterNewImageLoaded(true, false, false);
+	if (m_pCurrentImage != NULL && m_pCurrentImage->IsAnimation()) {
+		StartAnimation();
+	}
+	m_startMouse.x = m_startMouse.y = -1;
+	m_sSaveDirectory = _T("");
+	MouseOff();
+	this->Invalidate(FALSE);
+}
+
+bool CMainDlg::SaveImage(const Annotations::AnnotationList* pAnnotations, CString* pSavedFileName) {
+	if (m_bMovieMode) {
+		return false;
+	}
+
+	MouseOn();
+
+	CString sCurrentFile;
+	if (m_sSaveDirectory.GetLength() == 0) {
+		sCurrentFile = CurrentFileName(false);
+	} else {
+		sCurrentFile = m_sSaveDirectory + CurrentFileName(true);
+	}
+	int nIndexPoint = sCurrentFile.ReverseFind(_T('.'));
+	if (nIndexPoint > 0) {
+		sCurrentFile = sCurrentFile.Left(nIndexPoint);
+		sCurrentFile += (pAnnotations != NULL || m_pCurrentImage->IsAnnotated()) ? _T("_annotated") : _T("_proc");
+	}
+
+	CString sExtension = m_sSaveExtension;
+	if (sExtension.IsEmpty()) {
+		sExtension = CSettingsProvider::This().DefaultSaveFormat();
+	}
+	CString sProposedExtension;
+	if (m_pCurrentImage->IsTransparent() && !CSaveImage::SupportsAlpha(Helpers::GetImageFormat(_T("x.") + sExtension))) {
+		sExtension = sProposedExtension = _T("png"); // keeps the transparency
+	}
+	// NOTE: this list is used in the "Edit with" registry entry in JPEGView.Setup, update that when this updates
+	CString sFilter = CString(_T("JPEG (*.jpg;*.jpeg)|*.jpg;*.jpeg|BMP (*.bmp)|*.bmp|PNG (*.png)|*.png|TIFF (*.tiff;*.tif)|*.tiff;*.tif|WEBP (*.webp)|*.webp|WEBP lossless (*.webp)|*.webp|")) +
+		CNLS::GetString(_T("All Files")) + _T("|*.*|");
+	UINT nFilterIndex = 1;
+	if (sExtension.CompareNoCase(_T("bmp")) == 0) {
+		nFilterIndex = 2;
+	} else if (sExtension.CompareNoCase(_T("png")) == 0) {
+		nFilterIndex = 3;
+	} else if (sExtension.CompareNoCase(_T("tiff")) == 0 || sExtension.CompareNoCase(_T("tif")) == 0) {
+		nFilterIndex = 4;
+	} else if (sExtension.CompareNoCase(_T("webp")) == 0) {
+		nFilterIndex = m_bUseLosslessWEBP ? 6 : 5;
+	}
+	TCHAR sNewFileName[MAX_PATH];
+	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));
+	EProcessingFlags eFlags = CreateDefaultProcessingFlags();
+	__int64 nLosslessSize = 0;
+	WIN32_FILE_ATTRIBUTE_DATA fileData;
+	CRect savedRect = m_pCropPanelCtl->IsVisible() ? m_pCropPanelCtl->GetPixelRect() : CRect(CPoint(0, 0), m_pCurrentImage->OrigSize());
+	if (IsPixelsRotated() && savedRect.Size() == m_pCurrentImage->OrigSize() && CSaveImage::CanSaveLossless(m_pCurrentImage, *m_pImageProcParams, eFlags, pAnnotations) &&
+		::GetFileAttributesEx(m_pFileList->Current(), GetFileExInfoStandard, &fileData)) {
+		nLosslessSize = ((__int64)fileData.nFileSizeHigh << 32) + fileData.nFileSizeLow;
+	}
+	CSaveOptions options(m_pCurrentImage, savedRect, *m_pImageProcParams, eFlags, pAnnotations, m_nSaveQuality, nLosslessSize);
+	this->Invalidate(FALSE); // the samples have replaced the pixels processed for the screen, they are used to fade the toolbar
+	::SetCursor(hOldCursor);
+	if (SaveFileDialog(m_hWnd, NULL, sCurrentFile, sExtension, sFilter, nFilterIndex, sNewFileName, MAX_PATH, &options)) {
+		m_nSaveQuality = options.Quality;
+		m_sSaveDirectory = sNewFileName;
+		m_bUseLosslessWEBP = nFilterIndex == 6;
+		CString sChosenExtension = m_sSaveDirectory.Right(m_sSaveDirectory.GetLength() - m_sSaveDirectory.ReverseFind(_T('.')) - 1);
+		if (sProposedExtension.IsEmpty() || sChosenExtension.CompareNoCase(sProposedExtension) != 0) {
+			m_sSaveExtension = sChosenExtension; // else this is only useful for transparent images
+		}
+		m_sSaveDirectory = m_sSaveDirectory.Left(m_sSaveDirectory.ReverseFind(_T('\\')) + 1);
+		if (pSavedFileName != NULL) {
+			*pSavedFileName = sNewFileName;
+		}
+		if (m_pCropPanelCtl->IsVisible() && !m_pCropPanelCtl->ApplyPending()) {
+			return false;
+		}
+		return SaveImageNoPrompt(sNewFileName, pAnnotations, m_nSaveQuality);
+	}
+	return false;
+}
+
+// The pixels are not in the same order as in the file
+bool CMainDlg::IsPixelsRotated() {
+	return !m_pCurrentImage->IsClipboardImage() && (m_pCurrentImage->IsDestructivelyProcessed() || m_nRotation % 360 != m_nRotationLoaded % 360);
+}
+
+bool CMainDlg::SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::AnnotationList* pAnnotations, int nQuality) {
+	if (m_bMovieMode) {
+		return false;
+	}
+
+	MouseOn();
+
+	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));	
+
+	if (CSaveImage::SaveImage(sFileName, m_pCurrentImage, *m_pImageProcParams, 
+		CreateDefaultProcessingFlags(), true, m_bUseLosslessWEBP, pAnnotations, IsPixelsRotated() ? m_pFileList->Current() : NULL, nQuality)) {
+		m_sSavedEdits = GetEditSignature();
+		m_pFileList->Reload(); // maybe image is stored to current directory - needs reload
+		::SetCursor(hOldCursor);
+		Invalidate();
+		return true;
+	} else {
+		::SetCursor(hOldCursor);
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("Error saving file")), 
+			CNLS::GetString(_T("Error writing file to disk!")), MB_ICONSTOP | MB_OK);
+		return false;
+	}
+}
+
+void CMainDlg::SetAsDefaultViewer() {
+	CDefaultViewerDlg dlgDefaultViewer;
+	dlgDefaultViewer.DoModal(::GetActiveWindow()); // the settings window
+}
+
+
+void CMainDlg::StartDragging(int nX, int nY, bool bDragWithZoomNavigator) {
+	m_startMouse.x = m_startMouse.y = -1;
+	m_bDragging = true;
+	if (bDragWithZoomNavigator) {
+		m_pZoomNavigatorCtl->StartDragging(nX, nY);
+	}
+	m_nCapturedX = nX;
+	m_nCapturedY = nY;
+	SetCursorForMoveSection();
+	m_pNavPanelCtl->StartNavPanelAnimation(true, true);
+}
+
+void CMainDlg::DoDragging() {
+	if (m_bDragging && m_pCurrentImage != NULL) {
+		int nXDelta = m_nMouseX - m_nCapturedX;
+		int nYDelta = m_nMouseY - m_nCapturedY;
+		if (!m_bDoDragging && (nXDelta != 0 || nYDelta != 0)) {
+			m_bDoDragging = true;
+		}
+		if (m_pZoomNavigatorCtl->IsDragging()) {
+			m_pZoomNavigatorCtl->DoDragging(nXDelta, nYDelta);
+		} else {
+			if (PerformPan(nXDelta, nYDelta, false)) {
+				m_nCapturedX = m_nMouseX;
+				m_nCapturedY = m_nMouseY;
+			}
+		}
+	}
+}
+
+void CMainDlg::ToggleNavPanelTemporary() {
+	if (!GetNavPanelCtl()->IsVisible()) {
+		MouseOn();
+		GetNavPanelCtl()->ShowNavPanelTemporary();
+	} else {
+		GetNavPanelCtl()->HideNavPanelTemporary();
+	}
+}
+
+void CMainDlg::EndDragging() {
+	if (!m_bDoDragging && !m_pZoomNavigatorCtl->IsPointInZoomNavigatorThumbnail(CPoint(m_nMouseX, m_nMouseY))) {
+		ToggleNavPanelTemporary();
+	}
+	m_bDragging = false;
+	m_bDoDragging = false;
+	m_pZoomNavigatorCtl->EndDragging();
+	if (m_pCurrentImage != NULL) {
+		m_pCurrentImage->VerifyDIBPixelsCreated();
+	}
+	if (m_DIBOffsets != CPoint(0, 0)) {
+		Invalidate(FALSE);
+	} else {
+		this->InvalidateRect(m_pNavPanelCtl->PanelRect(), FALSE);
+	}
+	SetCursorForMoveSection();
+}
+
+void CMainDlg::GotoImage(EImagePosition ePos) {
+	GotoImage(ePos, 0);
+}
+
+void CMainDlg::GotoImage(EImagePosition ePos, int nFlags) {
+	// not when reloading or after deleting the image
+	if ((ePos == POS_First || ePos == POS_Last || ePos == POS_Next || ePos == POS_Previous || ePos == POS_Clipboard || ePos == POS_File) &&
+		!QueryUnsavedChanges()) {
+		return;
+	}
+
+	// Timer handling for slideshows
+	if (ePos == POS_Next || ePos == POS_NextSlideShow || (ePos == POS_Previous && m_bMovieMode)) {
+		if (m_nCurrentTimeout > 0) {
+			StartSlideShowTimer(m_nCurrentTimeout);
+		}
+		StopAnimation();
+	} else if (ePos != POS_NextAnimation) {
+		StopMovieMode();
+		StopAnimation();
+	}
+
+	m_pCropCtl->CancelCropping(); // cancel any running crop
+
+	int nFrameIndex = 0;
+	bool bCheckIfSameImage = true;
+	m_pFileList->SetCheckpoint();
+	int nOldFrameIndex = (m_pCurrentImage == NULL) ? 0 : m_pCurrentImage->FrameIndex();
+	CJPEGProvider::EReadAheadDirection eDirection = CJPEGProvider::FORWARD;
+	switch (ePos) {
+		case POS_First:
+			m_pFileList->First();
+			break;
+		case POS_Last:
+			m_pFileList->Last();
+			break;
+		case POS_File:
+			m_pFileList->GotoFile(m_sFileToGoto);
+			break;
+		case POS_Next:
+		case POS_NextAnimation:
+			{
+				bool bGotoNextImage = true;
+				nFrameIndex = Helpers::GetFrameIndex(m_pCurrentImage, true, ePos == POS_NextAnimation, bGotoNextImage);
+				if (bGotoNextImage) m_pFileList->Next();
+				break;
+			}
+		case POS_NextSlideShow:
+			m_pFileList->Next();
+			break;
+		case POS_Previous:
+			{
+				bool bGotoPrevImage;
+				nFrameIndex = Helpers::GetFrameIndex(m_pCurrentImage, false, false, bGotoPrevImage);
+				if (bGotoPrevImage) m_pFileList->Prev();
+				eDirection = CJPEGProvider::BACKWARD;
+				break;
+			}
+		case POS_Current:
+		case POS_Clipboard:
+			bCheckIfSameImage = false; // do something even when not moving iterator on filelist
+			break;
+		case POS_AwayFromCurrent:
+			m_pFileList->AwayFromCurrent();
+			break;
+	}
+
+	if (bCheckIfSameImage && nOldFrameIndex == nFrameIndex && !m_pFileList->ChangedSinceCheckpoint()) {
+		if (CSettingsProvider::This().FlashWindowAlert()) {
+			// Flash window to notify user
+			FlashWindow(TRUE);  // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-flashwindow
+		}
+
+		if (CSettingsProvider::This().BeepSoundAlert()) {
+			// Use the system's default beep sound
+			MessageBeep(0xFFFFFFFF);  // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-messagebeep
+		}
+
+		return; // not placed on a new image, don't do anything
+	}
+
+	if (ePos != POS_Current && ePos != POS_NextAnimation && ePos != POS_Clipboard && ePos != POS_AwayFromCurrent && ePos != POS_File) {
+		MouseOff();
+	}
+
+	if (nFlags & KEEP_PARAMETERS) {
+		if (!(m_bUserZoom || IsAdjustWindowToImage())) {
+			m_dZoom = -1;
+		}
+	} else {
+		InitParametersForNewImage();
+	}
+	m_pJPEGProvider->NotifyNotUsed(m_pCurrentImage);
+	if (ePos == POS_Current || ePos == POS_AwayFromCurrent) {
+		m_pJPEGProvider->ClearRequest(m_pCurrentImage, ePos == POS_AwayFromCurrent);
+	}
+	m_pCurrentImage = NULL;
+
+	// do not perform a new image request if flagged
+	if (nFlags & NO_REQUEST) {
+		return;
+	}
+
+	CProcessParams procParams = CreateProcessParams(false);
+	if (nFlags & KEEP_PARAMETERS) {
+		procParams.ProcFlags = SetProcessingFlag(procParams.ProcFlags, PFLAG_KeepParams, true);
+	}
+	if (ePos == POS_Clipboard) {
+		m_pCurrentImage = CClipboard::PasteImageFromClipboard(m_hWnd, procParams.ImageProcParams, procParams.ProcFlags);
+		if (m_pCurrentImage != NULL) {
+			m_pCurrentImage->SetFileDependentProcessParams(_T("_cbrd_"), &procParams);
+			m_nLastLoadError = HelpersGUI::FileLoad_Ok;
+		} else {
+			m_nLastLoadError = HelpersGUI::FileLoad_PasteFromClipboardFailed;
+		}
+	} else {
+		m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, (ePos == POS_AwayFromCurrent) ? CJPEGProvider::NONE : eDirection,  
+			m_pFileList->Current(), nFrameIndex, procParams,
+			m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
+		m_nLastLoadError = (m_pCurrentImage == NULL) ? ((m_pFileList->Current() == NULL) ? HelpersGUI::FileLoad_NoFilesInDirectory : HelpersGUI::FileLoad_LoadError) : HelpersGUI::FileLoad_Ok;
+	}
+	double minimalDisplayTime = CSettingsProvider::This().MinimalDisplayTime();
+	bool bSynchronize = (nFlags & KEEP_PARAMETERS) == 0;
+	AfterNewImageLoaded(bSynchronize, false, minimalDisplayTime > 0);
+
+	// if it is an animation (currently only animated GIF) start movie automatically
+	if (m_pCurrentImage != NULL && m_pCurrentImage->IsAnimation()) {
+		if (m_bIsAnimationPlaying) {
+			AdjustAnimationFrameTime();
+		} else {
+			StartAnimation();
+		}
+	}
+
+	// Sleep if a minimal display time is defined
+	double currentTime = Helpers::GetExactTickCount();
+	if (ePos == POS_Next || ePos == POS_Previous) {
+		double imageTime = currentTime - m_dLastImageDisplayTime;
+		if (minimalDisplayTime > 0 && (imageTime < minimalDisplayTime)) ::Sleep((int)(minimalDisplayTime - imageTime));
+	}
+	m_dLastImageDisplayTime = Helpers::GetExactTickCount();
+
+	// Do that now when using a minimal display time, as it has been skipped in AfterNewImageLoaded() to avoid wrong display during the ::Sleep()
+	if (minimalDisplayTime > 0 && bSynchronize && !m_bIsAnimationPlaying) {
+		AdjustWindowToImage(false);
+	}
+
+	if (((nFlags & NO_UPDATE_WINDOW) == 0) && !(ePos == POS_NextSlideShow && UseSlideShowTransitionEffect())) {
+		this->Invalidate(FALSE);
+		// this will force to wait until really redrawn, preventing to process images but do not show them
+		this->UpdateWindow();
+	}
+
+	// remove key messages accumulated so far
+	if (!(nFlags & NO_REMOVE_KEY_MSG)) {
+		MSG msg;
+		while (::PeekMessage(&msg, this->m_hWnd, WM_KEYFIRST, WM_KEYLAST, PM_REMOVE));
+	}
+}
+
+void CMainDlg::GotoFile(LPCTSTR sFileName) {
+	bool bShown = m_pCurrentImage != NULL && !m_pCurrentImage->IsClipboardImage();
+	if (bShown && m_pFileList->Current() != NULL && _tcsicmp(m_pFileList->Current(), sFileName) == 0) {
+		return;
+	}
+	m_sFileToGoto = sFileName;
+	GotoImage(POS_File);
+}
+
+void CMainDlg::ReloadImage(bool keepParameters, bool updateWindow) {
+	int flags = keepParameters ? KEEP_PARAMETERS : 0;
+	GotoImage(CMainDlg::POS_Current, updateWindow ? flags : flags | NO_UPDATE_WINDOW);
+}
+
+// returns true on success, false if nothing was done
+bool CMainDlg::PerformZoom(double dValue, bool bExponent, bool bZoomToMouse, bool bAdjustWindowToImage) {
+	double dOldZoom = m_dZoom;
+	m_bUserZoom = true;
+	m_isUserFitToScreen = false;
+	if (bExponent) {
+		m_dZoom = m_dZoom * pow(m_dZoomMult, dValue);
+	} else {
+		m_dZoom = dValue;
+	}
+
+	if (m_pCurrentImage == NULL) {
+		m_dZoom = max(Helpers::ZoomMin, min(Helpers::ZoomMax, m_dZoom));
+		return true;
+	}
+
+	double dZoomMin = max(0.0001, min(Helpers::ZoomMin, GetZoomFactorForFitToScreen(false) * 0.5));
+	m_dZoom = max(dZoomMin, min(Helpers::ZoomMax, m_dZoom));
+
+	// always try to snap to 100%... aka if within 1% of 100%, snap exactly to it
+	if (abs(m_dZoom - 1.0) < 0.01) {
+		m_dZoom = 1.0;
+	}
+
+	// only pause on some percent if enabled
+	double pauseAtZoom = CSettingsProvider::This().ZoomPauseFactor();
+	if (pauseAtZoom != 0) {
+		// snap to zoom factor... aka if within 1% of the set zoom factor, snap exactly to it
+		// skip it if the zoom factor is 100% since it's already checked above - save one expensive calculation of abs()
+		if (pauseAtZoom != 1 && abs(m_dZoom - pauseAtZoom) < 0.01) {
+			m_dZoom = pauseAtZoom;
+		}
+
+		if ((dOldZoom - pauseAtZoom) * (m_dZoom - pauseAtZoom) <= 0 && m_bInZooming && !m_bZoomMode) {
+			// make a stop at 100 % (or whatever % is configured)
+			m_dZoom = pauseAtZoom;
+		}
+	}
+
+	// Never create images more than 65535 pixels wide or high - the basic processing cannot handle it
+	int nOldXSize = (int)(m_pCurrentImage->OrigWidth() * dOldZoom + 0.5);
+	int nOldYSize = (int)(m_pCurrentImage->OrigHeight() * dOldZoom + 0.5);
+	int nNewXSize = (int)(m_pCurrentImage->OrigWidth() * m_dZoom + 0.5);
+	int nNewYSize = (int)(m_pCurrentImage->OrigHeight() * m_dZoom + 0.5);
+	if (nNewXSize > 65535 || nNewYSize > 65535) {
+		double dFac = 65535.0/max(nNewXSize, nNewYSize);
+		m_dZoom = m_dZoom*dFac;
+		nNewXSize = (int)(m_pCurrentImage->OrigWidth() * m_dZoom + 0.5);
+		nNewYSize = (int)(m_pCurrentImage->OrigHeight() * m_dZoom + 0.5);
+	}
+
+#ifdef DEBUG
+	CString a; a.Format(_T("dZoom dOldZoom: %f %f\n"), m_dZoom, dOldZoom);
+	::OutputDebugString(a);
+#endif
+
+	// because we've increased/decreased to the maximum zoom allowed,
+	// only actually perform the zoom if the old and new dimensions differ
+	// the float arithmetic doesn't always come up with the same answer, but the new sizes can be directly compared
+	if (nNewXSize == nOldXSize && nNewYSize == nOldYSize) {
+		// because there's rounding errors, it is possible to get stuck zooming out from fractional zoom,
+		// due to the new/old size being the same, but the zoom factor still changing
+		// hence, only reset the zoom value IF when zooming out (aka, it is getting smaller)
+		//
+		// when zooming in, do not set the old zoom value so that it can "escape" the initial few steps where
+		// the zoom ratio has changed, but the size is still the same, due to rounding errors
+		if (bExponent && dValue < 0) {
+			// zooming out
+			// NOTE: this gets triggered on pauseAtZoom
+			m_dZoom = dOldZoom;  // restore previous zoom value
+		}
+		// zooming in does not require restoring the previous zoom value
+		// because the code which checks the 65535 will re-scale the zoom factor to ensure it never exceeds 65535
+
+		return false; // then do nothing
+	}
+
+
+	if (bZoomToMouse) {
+		// zoom to mouse
+		int nCenterX = (m_bZoomMode ? m_nCapturedX : m_nMouseX) - m_clientRect.left;
+		int nCenterY = (m_bZoomMode ? m_nCapturedY : m_nMouseY) - m_clientRect.top;
+		int nOldX = nOldXSize/2 - m_clientRect.Width()/2 + nCenterX - m_offsets.x;
+		int nOldY = nOldYSize/2 - m_clientRect.Height()/2 + nCenterY - m_offsets.y;
+		double dFac = m_dZoom/dOldZoom;
+		m_offsets.x = Helpers::RoundToInt(nNewXSize/2 - m_clientRect.Width()/2 + nCenterX - nOldX*dFac);
+		m_offsets.y = Helpers::RoundToInt(nNewYSize/2 - m_clientRect.Height()/2 + nCenterY - nOldY*dFac);
+	} else {
+		// zoom to center
+		m_offsets.x = (int) (m_offsets.x*m_dZoom/dOldZoom);
+		m_offsets.y = (int) (m_offsets.y*m_dZoom/dOldZoom);
+	}
+
+	m_bInZooming = true;
+	StartLowQTimer(ZOOM_TIMEOUT);
+	if (fabs(dOldZoom - m_dZoom) > 0.0001 || m_bZoomMode) {
+		this->Invalidate(FALSE);
+		if (bAdjustWindowToImage) {
+			AdjustWindowToImage(false);
+		}
+	}
+
+	return true;
+}
+
+bool CMainDlg::PerformPan(int dx, int dy, bool bAbsolute) {
+	if ((m_virtualImageSize.cx > 0 && m_virtualImageSize.cx > m_clientRect.Width()) ||
+		(m_virtualImageSize.cy > 0 && m_virtualImageSize.cy > m_clientRect.Height())) {
+		if (bAbsolute) {
+			m_offsets = CPoint(dx, dy);
+		} else {
+			m_offsets = CPoint(m_offsets.x + dx, m_offsets.y + dy);
+		}
+		m_bUserPan = true;
+
+		this->Invalidate(FALSE);
+		return true;
+	}
+	return false;
+}
+
+void CMainDlg::ZoomToSelection() {
+	CRect zoomRect(m_pCropCtl->GetImageCropRect());
+	if (zoomRect.Width() > 0 && zoomRect.Height() > 0 && m_pCurrentImage != NULL) {
+		float fZoom;
+		CPoint offsets;
+		Helpers::GetZoomParameters(fZoom, offsets, m_pCurrentImage->OrigSize(), m_clientRect.Size(), zoomRect);
+		if (fZoom > 0) {
+			// if PerformZoom returns false, the zoom rect was invalid, don't move the offsets
+			if (PerformZoom(fZoom, false, m_bMouseOn, false)) {
+				m_offsets = offsets;
+				m_bUserPan = true;
+			}
+		}
+	}
+}
+
+double CMainDlg::GetZoomFactorForFitToScreen(bool bAllowEnlarge) {
+	if (m_pCurrentImage != NULL) {
+		double dZoom;
+		Helpers::GetImageRect(m_pCurrentImage->OrigWidth(), m_pCurrentImage->OrigHeight(), 
+			m_clientRect.Width(), m_clientRect.Height(), true, dZoom);
+		double dZoomMax = bAllowEnlarge ? Helpers::ZoomMax : max(1.0, m_dZoomAtResizeStart);
+		return max(0.0001, min(dZoomMax, dZoom));
+	} else {
+		return 1.0;
+	}
+}
+
+void CMainDlg::ResetZoomToFitScreen(bool bAllowEnlarge, bool bAdjustWindowSize) {
+	m_isUserFitToScreen = false;
+	if (m_pCurrentImage != NULL) {
+		if (bAdjustWindowSize && !m_bFullScreenMode && !IsZoomed() && m_bAutoFitWndToImage && !IsEditLayout()) {
+			m_dZoom = bAllowEnlarge ? Helpers::ZoomMax : 1;
+			CRect wndRect = Helpers::GetWindowRectMatchingImageSize(m_hWnd, CSize(MIN_WND_WIDTH, MIN_WND_HEIGHT), HUGE_SIZE, m_dZoom, m_pCurrentImage, false, true);
+			if (m_dZoom <= 1) {
+				m_dZoom = -1;
+			}
+			m_bResizeForNewImage = true;
+			this->SetWindowPos(HWND_TOP, wndRect.left, wndRect.top, wndRect.Width(), wndRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+			UpdateClientRect();
+			m_bResizeForNewImage = false;
+			this->Invalidate(FALSE);
+		} else {
+			double dOldZoom = m_dZoom;
+			m_dZoom = GetZoomFactorForFitToScreen(bAllowEnlarge);
+			if (bAllowEnlarge && !IsAdjustWindowToImage()) {
+				m_isUserFitToScreen = true;
+				m_dZoom = -1;
+			}
+			m_bUserZoom = m_dZoom > 1.0;
+			m_bUserPan = false;
+			if (fabs(dOldZoom - m_dZoom) > 0.01) {
+				this->Invalidate(FALSE);
+			}
+		}
+	}
+}
+
+void CMainDlg::ResetZoomTo100Percents(bool bZoomToMouse) {
+	if (m_pCurrentImage != NULL && fabs(m_dZoom - 1) > 0.01) {
+		// the current design (unless changed) cursor always shows in windowed mode, so always zoom to cursor when not fullscreen
+		PerformZoom(1.0, false, bZoomToMouse || !m_bFullScreenMode, true);
+	}
+}
+
+CProcessParams CMainDlg::CreateProcessParams(bool bNoProcessingAfterLoad) {
+	int nClientWidth = m_clientRect.Width();
+	int nClientHeight = m_clientRect.Height();
+	if (nClientWidth == 0 && nClientHeight == 0) {
+		CRect rect = CMultiMonitorSupport::GetMonitorRect(m_hWnd);
+		nClientWidth = rect.Width();
+		nClientHeight = rect.Height();
+	}
+	Helpers::EAutoZoomMode eAutoZoomMode = GetAutoZoomMode();
+	if (IsAdjustWindowToImage() && !bNoProcessingAfterLoad) {
+		CSize maxClientSize = Helpers::GetMaxClientSize(m_hWnd);
+		nClientWidth = maxClientSize.cx;
+		nClientHeight = maxClientSize.cy;
+		eAutoZoomMode = Helpers::ZM_FitToScreenNoZoom;
+	}
+	if (m_bKeepParams) {
+		double dOldLightenShadows = m_pImageProcParamsKept->LightenShadows;
+		*m_pImageProcParamsKept = *m_pImageProcParams;
+		// when last image was detected as sunset or nightshot, do not take this value for next image
+		if (m_bCurrentImageIsSpecialProcessing && m_pImageProcParams->LightenShadows == m_dCurrentInitialLightenShadows) {
+			m_pImageProcParamsKept->LightenShadows = dOldLightenShadows;
+		}
+		m_eProcessingFlagsKept = CreateProcessingFlags(m_bHQResampling, m_bAutoContrast, false, m_bLDC, m_bKeepParams, m_bLandscapeMode);
+		m_dZoomKept = (m_bUserZoom || IsAdjustWindowToImage()) ? m_dZoom : -1;
+		m_offsetKept = m_bUserPan ? m_offsets : CPoint(0, 0);
+		if (m_isUserFitToScreen && !IsAdjustWindowToImage()) { eAutoZoomMode = Helpers::ZM_FitToScreen; }
+
+		return CProcessParams(nClientWidth, nClientHeight,
+			CMultiMonitorSupport::GetMonitorRect(m_hWnd).Size(),
+			CRotationParams(0),
+			m_nUserRotation,
+			m_dZoomKept,
+			eAutoZoomMode,
+			m_offsetKept,
+			_SetLandscapeModeParams(m_bLandscapeMode, *m_pImageProcParamsKept), 
+			SetProcessingFlag(_SetLandscapeModeFlags(m_eProcessingFlagsKept), PFLAG_NoProcessingAfterLoad, bNoProcessingAfterLoad));
+	} else {
+		m_isUserFitToScreen = false;
+		CSettingsProvider& sp = CSettingsProvider::This();
+		return CProcessParams(nClientWidth, nClientHeight, 
+			CMultiMonitorSupport::GetMonitorRect(m_hWnd).Size(),
+			CRotationParams(0), 0, -1, eAutoZoomMode, CPoint(0, 0),
+			_SetLandscapeModeParams(m_bLandscapeMode, GetDefaultProcessingParams()),
+			SetProcessingFlag(_SetLandscapeModeFlags(GetDefaultProcessingFlags(m_bLandscapeMode)), PFLAG_NoProcessingAfterLoad, bNoProcessingAfterLoad));
+	}
+}
+
+void CMainDlg::ResetParamsToDefault() {
+	CSettingsProvider& sp = CSettingsProvider::This();
+	m_nRotation = 0;
+	m_nUserRotation = 0;
+	m_dZoom = m_dZoomMult = -1.0;
+	m_offsets = CPoint(0, 0);
+	m_bUserZoom = false;
+	m_bUserPan = false;
+	*m_pImageProcParams = GetDefaultProcessingParams();
+	InitFromProcessingFlags(GetDefaultProcessingFlags(m_bLandscapeMode), m_bHQResampling, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, m_bLandscapeMode);
+}
+
+void CMainDlg::ResetAdjustments() {
+	if (m_pCurrentImage == NULL) {
+		return;
+	}
+	m_bLandscapeMode = false;
+	EProcessingFlags eProcFlags = GetDefaultProcessingFlags(false);
+	CImageProcessingParams params = GetDefaultProcessingParams();
+	if (m_pFileList->Current() != NULL) {
+		m_pCurrentImage->GetFileParams(m_pFileList->Current(), eProcFlags, params);
+	}
+	m_bLDC = GetProcessingFlag(eProcFlags, PFLAG_LDC);
+	m_bAutoContrast = GetProcessingFlag(eProcFlags, PFLAG_AutoContrast);
+	m_bAutoContrastSection = false;
+	*m_pImageProcParams = params;
+	this->Invalidate(FALSE);
+}
+
+void CMainDlg::RenameCurrentFileWithDialog() {
+	if (m_pCurrentImage == NULL || m_pCurrentImage->IsClipboardImage() || m_bMovieMode || m_pPanelMgr->IsModalPanelShown() ||
+		m_pFileList->CurrentFileTitle() == NULL || m_pFileList->IsSlideShowList()) {
+		return;
+	}
+	MouseOn();
+	CString sFileTitle(m_pFileList->CurrentFileTitle());
+	CRenameDlg dlgRename(sFileTitle);
+	if (dlgRename.DoModal(m_hWnd) == IDOK && !dlgRename.GetNewFileTitle().IsEmpty() && dlgRename.GetNewFileTitle() != sFileTitle) {
+		RenameCurrentFile(dlgRename.GetNewFileTitle());
+		this->Invalidate(FALSE);
+	}
+}
+
+void CMainDlg::RenameCurrentFile(LPCTSTR sNewFileTitle) {
+	LPCTSTR sCurrentFileName = m_pFileList->Current();
+	if (sCurrentFileName == NULL) {
+		return;
+	}
+
+	DWORD nAttributes = ::GetFileAttributes(sCurrentFileName);
+	if (nAttributes & FILE_ATTRIBUTE_READONLY) {
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The file is read-only!")), CNLS::GetString(_T("Can't rename file")), MB_OK | MB_ICONSTOP);
+		return;
+	}
+	if (_tcschr(sNewFileTitle, _T('\\')) != NULL) {
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("New name contains backslash character!")), CNLS::GetString(_T("Can't rename file")), MB_OK | MB_ICONSTOP);
+		return;
+	}
+
+	CString sNewFileName = sNewFileTitle;
+	if (_tcschr(sNewFileTitle, _T('.')) == NULL) {
+		// no ending given, take the one from original file
+		LPCTSTR sEndingOld = _tcsrchr(sCurrentFileName, _T('.'));
+		if (sEndingOld != NULL) {
+			sNewFileName += sEndingOld;
+		}
+	}
+	LPCTSTR sPosOld = _tcsrchr(sCurrentFileName, _T('\\'));
+	int nNumChrDir = (sPosOld == NULL) ? 0 : (int)(sPosOld - sCurrentFileName);
+	sNewFileName = CString(sCurrentFileName, nNumChrDir) + _T('\\') + sNewFileName;
+
+	// Rename the file
+	if (!::MoveFileEx(sCurrentFileName, sNewFileName, 0)) {
+		CString sError(CNLS::GetString(_T("Renaming file failed!")));
+		DWORD lastError = ::GetLastError();
+		LPTSTR lpMsgBuf = NULL;
+		::FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, NULL, lastError,
+			MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR) &lpMsgBuf, 0, NULL);
+		sError += _T("\n");
+		sError += CNLS::GetString(_T("Reason:")); sError += _T(" ");
+		sError += lpMsgBuf;
+		LocalFree(lpMsgBuf);
+		CMessageDlg::Show(m_hWnd, sError, CNLS::GetString(_T("Can't rename file")), MB_OK | MB_ICONSTOP);
+		return;
+	}
+
+	// Tell that file was renamed to JPEG Provider and file list
+	CString sCurFileName(sCurrentFileName); // copy, ptr will be replaced
+	m_pFileList->FileHasRenamed(sCurFileName, sNewFileName);
+	m_pJPEGProvider->FileHasRenamed(sCurFileName, sNewFileName);
+
+	// Needs to update filename
+	if (m_pEXIFDisplayCtl->IsActive()) {
+		Invalidate(FALSE);
+	}
+	UpdateWindowTitle();
+}
+
+void CMainDlg::StartSlideShowTimer(int nMilliSeconds) {
+	m_nCurrentTimeout = nMilliSeconds;
+	::SetTimer(this->m_hWnd, SLIDESHOW_TIMER_EVENT_ID, nMilliSeconds, NULL);
+	m_pNavPanelCtl->EndNavPanelAnimation();
+	m_nLastSlideShowImageTickCount = ::GetTickCount();
+}
+
+void CMainDlg::StopSlideShowTimer(void) {
+	if (m_nCurrentTimeout > 0) {
+		m_nCurrentTimeout = 0;
+		::KillTimer(this->m_hWnd, SLIDESHOW_TIMER_EVENT_ID);
+	}
+}
+
+void CMainDlg::SetSecondsPerImage(int nSeconds) {
+	if (!m_bMovieMode) {
+		return;
+	}
+	m_nSlideshowSeconds = nSeconds;
+	CSettingsProvider::This().SaveSlideshowSeconds(nSeconds);
+	if (!IsSlideShowPaused()) {
+		StartSlideShowTimer(1000 * nSeconds); // the current image is shown for the new time from now on
+	}
+}
+
+void CMainDlg::PauseSlideShow(bool bPause) {
+	if (m_bMovieMode) {
+		if (bPause) {
+			StopSlideShowTimer();
+		} else {
+			StartSlideShowTimer(1000 * m_nSlideshowSeconds);
+		}
+	}
+}
+
+void CMainDlg::StartMovieMode() {
+	if (!QueryUnsavedChanges()) {
+		return;
+	}
+	m_bMovieMode = true;
+	StartSlideShowTimer(1000 * m_nSlideshowSeconds);
+	AfterNewImageLoaded(false, false, false);
+	Invalidate(FALSE);
+}
+
+void CMainDlg::SetKeepParams(bool bKeep) {
+	if (bKeep == m_bKeepParams) {
+		return;
+	}
+	m_bKeepParams = bKeep;
+	if (m_bKeepParams) {
+		*m_pImageProcParamsKept = *m_pImageProcParams;
+		m_eProcessingFlagsKept = CreateProcessingFlags(m_bHQResampling, m_bAutoContrast, false, m_bLDC, m_bKeepParams, m_bLandscapeMode);
+		m_dZoomKept = (m_bUserZoom || IsAdjustWindowToImage()) ? m_dZoom : -1;
+		m_offsetKept = m_bUserPan ? m_offsets : CPoint(0, 0);
+	}
+}
+
+void CMainDlg::StopMovieMode() {
+	if (m_bMovieMode) {
+		m_bMovieMode = false;
+		StopSlideShowTimer();
+		AfterNewImageLoaded(false, false, false);
+		this->Invalidate(FALSE);
+	}
+}
+
+void CMainDlg::StartLowQTimer(int nTimeout) {
+	m_bTemporaryLowQ = true;
+	::KillTimer(this->m_hWnd, ZOOM_TIMER_EVENT_ID);
+	::SetTimer(this->m_hWnd, ZOOM_TIMER_EVENT_ID, nTimeout, NULL);
+}
+
+void CMainDlg::MouseOff() {
+	if (m_bMouseOn) {
+		if (m_nMouseY < m_clientRect.bottom - m_pBottomAnchor->PanelRect().Height() && 
+			!IsPointInDockedPanel(CPoint(m_nMouseX, m_nMouseY)) &&
+			!m_bInTrackPopupMenu && !m_pSlideshowPanelCtl->IsVisible() && !m_pNavPanelCtl->PanelRect().PtInRect(CPoint(m_nMouseX, m_nMouseY))) {
+			if (m_bFullScreenMode) {
+				// cursor only hides when in full screen mode
+				while (::ShowCursor(FALSE) >= 0);
+			}
+			m_startMouse.x = m_startMouse.y = -1;
+			m_bMouseOn = false;
+		}
+		this->InvalidateRect(m_pNavPanelCtl->PanelRect(), FALSE);
+	}
+}
+
+void CMainDlg::MouseOn() {
+	if (!m_bMouseOn) {
+		::ShowCursor(TRUE);
+		m_bMouseOn = true;
+		if (m_pNavPanelCtl != NULL) { // can be called very early
+			this->InvalidateRect(m_pNavPanelCtl->PanelRect(), FALSE);
+		}
+	}
+}
+
+void CMainDlg::InitParametersForNewImage() {
+	if (!m_bKeepParams) {
+		ResetParamsToDefault();
+	} else if (!(m_bUserZoom || IsAdjustWindowToImage())) {
+		m_dZoom = -1;
+	}
+
+	m_bAutoContrastSection = false;
+	*m_pImageProcParams2 = GetNoProcessingParams();
+	m_eProcessingFlags2 = PFLAG_HighQualityResampling;
+
+	if (!m_bIsAnimationPlaying) {
+		m_bInZooming = m_bTemporaryLowQ = m_bShowZoomFactor = false;
+	}
+}
+
+void CMainDlg::AfterNewImageLoaded(bool bSynchronize, bool bAfterStartup, bool noAdjustWindow) {
+	UpdateWindowTitle();
+	m_pDirectoryWatcher->SetCurrentFile(CurrentFileName(false));
+	if (!m_bIsAnimationPlaying) m_pNavPanelCtl->HideNavPanelTemporary();
+	m_pPanelMgr->AfterNewImageLoaded();
+	m_pCropCtl->AbortCropping();
+	m_sSavedEdits.Empty();
+	if (m_pCurrentImage != NULL) m_pCropCtl->SetImageSize(m_pCurrentImage->OrigSize()); // inform CropCtl of the image size for CropImageAR
+	if (bSynchronize) {
+		// after loading an image, the per image processing parameters must be synchronized with
+		// the current processing parameters
+		bool bLastWasSpecialProcessing = m_bCurrentImageIsSpecialProcessing;
+		m_bCurrentImageIsSpecialProcessing = false;
+		if (m_pCurrentImage != NULL) {
+			m_dCurrentInitialLightenShadows = m_pCurrentImage->GetInitialProcessParams().LightenShadows;
+			m_bCurrentImageIsSpecialProcessing = m_pCurrentImage->GetLightenShadowFactor() != 1.0f;
+			if (!m_bKeepParams) {
+				m_bHQResampling = GetProcessingFlag(m_pCurrentImage->GetInitialProcessFlags(), PFLAG_HighQualityResampling);
+				m_bAutoContrast = GetProcessingFlag(m_pCurrentImage->GetInitialProcessFlags(), PFLAG_AutoContrast);
+				m_bLDC = GetProcessingFlag(m_pCurrentImage->GetInitialProcessFlags(), PFLAG_LDC);
+
+				m_nRotation = m_pCurrentImage->GetInitialRotation();
+				m_dZoom = m_pCurrentImage->GetInititialZoom();
+				m_offsets = m_pCurrentImage->GetInitialOffsets();
+
+				*m_pImageProcParams = m_pCurrentImage->GetInitialProcessParams();
+			} else if (m_bCurrentImageIsSpecialProcessing && m_bKeepParams) {
+				// set this factor, no matter if we keep parameters
+				m_pImageProcParams->LightenShadows = m_pCurrentImage->GetInitialProcessParams().LightenShadows;
+			} else if (bLastWasSpecialProcessing && m_bKeepParams) {
+				// take kept value when last was special processing as the special processing value is not usable
+				m_pImageProcParams->LightenShadows = m_pImageProcParamsKept->LightenShadows;
+			}
+			if (m_bKeepParams) {
+				m_nRotation = m_pCurrentImage->GetInitialRotation() + m_nUserRotation;
+			}
+			*m_pImageProcParamsLoaded = *m_pImageProcParams;
+			m_eProcessingFlagsLoaded = CreateDefaultProcessingFlags();
+			m_nRotationLoaded = m_nRotation;
+		}
+	}
+	if (m_pEditHistory != NULL) m_pEditHistory->Reset(m_pCurrentImage, GetEditState());
+	if (bSynchronize && !bAfterStartup && !m_bIsAnimationPlaying && !noAdjustWindow) {
+		AdjustWindowToImage(false);
+	}
+}
+
+bool CMainDlg::IsImageEdited() {
+	if (m_pCurrentImage == NULL) {
+		return false;
+	}
+	// crop, mirror, resize and annotations change the pixels
+	if (m_pCurrentImage->IsDestructivelyProcessed() || m_pCurrentImage->IsAnnotated() || m_nRotation % 360 != m_nRotationLoaded % 360) {
+		return true;
+	}
+	return AreAdjustmentsChanged();
+}
+
+bool CMainDlg::AreAdjustmentsChanged() {
+	if (m_pCurrentImage == NULL) {
+		return false;
+	}
+	const EProcessingFlags eSavedFlags = (EProcessingFlags)(PFLAG_AutoContrast | PFLAG_LDC);
+	if ((CreateDefaultProcessingFlags() & eSavedFlags) != (m_eProcessingFlagsLoaded & eSavedFlags)) {
+		return true;
+	}
+	const CImageProcessingParams& a = *m_pImageProcParams;
+	const CImageProcessingParams& b = *m_pImageProcParamsLoaded;
+	const double values[][2] = { { a.Contrast, b.Contrast }, { a.Gamma, b.Gamma }, { a.Saturation, b.Saturation }, { a.Sharpen, b.Sharpen },
+		{ a.ColorCorrectionFactor, b.ColorCorrectionFactor }, { a.ContrastCorrectionFactor, b.ContrastCorrectionFactor },
+		// not used without this flag
+		{ m_bLDC ? a.LightenShadows : 0, m_bLDC ? b.LightenShadows : 0 }, { m_bLDC ? a.DarkenHighlights : 0, m_bLDC ? b.DarkenHighlights : 0 },
+		{ a.UnsharpAmount, b.UnsharpAmount }, { (a.UnsharpAmount > 0) ? a.UnsharpRadius : 0, (b.UnsharpAmount > 0) ? b.UnsharpRadius : 0 },
+		{ (a.UnsharpAmount > 0) ? a.UnsharpThreshold : 0, (b.UnsharpAmount > 0) ? b.UnsharpThreshold : 0 },
+		{ a.CyanRed, b.CyanRed }, { a.MagentaGreen, b.MagentaGreen }, { a.YellowBlue, b.YellowBlue } };
+	for (const auto& value : values) {
+		if (fabs(value[0] - value[1]) > 1e-6) {
+			return true;
+		}
+	}
+	return false;
+}
+
+CString CMainDlg::GetEditSignature() {
+	const CImageProcessingParams& p = *m_pImageProcParams;
+	CString sSignature;
+	sSignature.Format(_T("%p %d %d %d %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f"), (void*)m_pCurrentImage,
+		(m_pCurrentImage == NULL) ? 0 : m_pCurrentImage->GetEditId(), m_nRotation % 360,
+		(int)(CreateDefaultProcessingFlags() & (PFLAG_AutoContrast | PFLAG_LDC)),
+		p.Contrast, p.Gamma, p.Saturation, p.Sharpen, p.ColorCorrectionFactor, p.ContrastCorrectionFactor,
+		p.LightenShadows, p.DarkenHighlights, p.LightenShadowSteepness, p.CyanRed, p.MagentaGreen, p.YellowBlue,
+		p.UnsharpAmount, p.UnsharpRadius, p.UnsharpThreshold);
+	return sSignature;
+}
+
+CEditHistory::State CMainDlg::GetEditState() {
+	return CEditHistory::State{ CEditHistory::Adjustments(*m_pImageProcParams, m_bAutoContrast, m_bLDC), m_nRotation, m_nUserRotation };
+}
+
+bool CMainDlg::CommitAdjustments() {
+	// playing an animation changes the processing flags
+	return m_pCurrentImage != NULL && !m_bMovieMode && !m_bIsAnimationPlaying && m_pEditHistory->CommitAdjustments(GetEditState());
+}
+
+void CMainDlg::BeginPixelEdit() {
+	CommitAdjustments();
+	m_pEditHistory->BeginPixelEdit();
+}
+
+void CMainDlg::EndPixelEdit(bool bSuccess) {
+	m_pEditHistory->EndPixelEdit(bSuccess);
+}
+
+bool CMainDlg::CanUndoEdit(bool bRedo) {
+	if (m_pCurrentImage == NULL || m_bMovieMode) {
+		return false;
+	}
+	if (::GetKeyState(VK_LBUTTON) >= 0) {
+		CommitAdjustments(); // not while a slider is dragged
+	}
+	return bRedo ? m_pEditHistory->CanRedo() : m_pEditHistory->CanUndo();
+}
+
+bool CMainDlg::UndoEdit(bool bRedo) {
+	if (::GetKeyState(VK_LBUTTON) < 0 || !CanUndoEdit(bRedo)) {
+		return false;
+	}
+	CEditHistory::State state = GetEditState();
+	CSize oldSize = m_pCurrentImage->OrigSize();
+	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));
+	bool bOk = bRedo ? m_pEditHistory->Redo(state) : m_pEditHistory->Undo(state);
+	::SetCursor(hOldCursor);
+	if (!bOk) {
+		return false;
+	}
+	*m_pImageProcParams = state.adjustments.params;
+	m_bAutoContrast = state.adjustments.bAutoContrast;
+	m_bLDC = state.adjustments.bLDC;
+	m_nRotation = state.nRotation;
+	m_nUserRotation = state.nUserRotation;
+	if (m_pCurrentImage->OrigSize() != oldSize) {
+		m_pCropCtl->AbortCropping();
+		m_pCropCtl->SetImageSize(m_pCurrentImage->OrigSize());
+		if (!IsAdjustWindowToImage()) m_dZoom = -1;
+		m_bUserZoom = false;
+		m_bUserPan = false;
+		AdjustWindowToImage(false);
+	}
+	this->Invalidate(FALSE);
+	return true;
+}
+
+bool CMainDlg::HasUnsavedEdits() {
+	if (m_pCurrentImage == NULL || m_bMovieMode) {
+		return false;
+	}
+	if (m_pCurrentImage->IsAnimation() && !m_pCurrentImage->IsDestructivelyProcessed()) {
+		return false; // playing an animation changes the processing flags
+	}
+	return IsImageEdited() && GetEditSignature() != m_sSavedEdits;
+}
+
+bool CMainDlg::QueryUnsavedChanges() {
+	return m_pModeBarCtl == NULL || m_pCurrentImage == NULL || m_bMovieMode || m_pModeBarCtl->QueryUnsavedChanges();
+}
+
+bool CMainDlg::IsAdjustWindowToImage() {
+	return !m_bFullScreenMode && !::IsZoomed(m_hWnd) && m_bAutoFitWndToImage;
+}
+
+bool CMainDlg::IsImageExactlyFittingWindow() {
+	return (m_pCurrentImage != NULL) && m_pCurrentImage->DIBWidth() == m_clientRect.Width() && m_pCurrentImage->DIBHeight() == m_clientRect.Height();
+}
+
+void CMainDlg::AdjustWindowToImage(bool bAfterStartup) {
+	if (IsAdjustWindowToImage() && (m_pCurrentImage != NULL || bAfterStartup) && !IsEditLayout() && !m_bKeepWindowSize) {
+		// window size shall be adjusted to image size (at least keep aspect ratio)
+		double dZoom = m_dZoom;
+		CRect windowRect = Helpers::GetWindowRectMatchingImageSize(m_hWnd, CSize(MIN_WND_WIDTH, MIN_WND_HEIGHT), HUGE_SIZE, dZoom, m_pCurrentImage, bAfterStartup, dZoom < 0);
+		CRect defaultRect = CMultiMonitorSupport::GetDefaultWindowRect();
+		if (bAfterStartup && CSettingsProvider::This().ExplicitWindowRect()) {
+			windowRect = CRect(defaultRect.TopLeft(), windowRect.Size());
+		}
+		m_bResizeForNewImage = true;
+		this->Invalidate(FALSE);
+		this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+		UpdateClientRect();
+		m_bResizeForNewImage = false;
+	}
+}
+
+CRect CMainDlg::ScreenToDIB(const CSize& sizeDIB, const CRect& rect) {
+	int nOffsetX = (sizeDIB.cx - m_clientRect.Width())/2 - m_clientRect.left;
+	int nOffsetY = (sizeDIB.cy - m_clientRect.Height())/2 - m_clientRect.top;
+
+	CRect rectDIB = CRect(rect.left + nOffsetX, rect.top + nOffsetY, rect.right + nOffsetX, rect.bottom + nOffsetY);
+	
+	CRect rectClipped;
+	rectClipped.IntersectRect(rectDIB, CRect(0, 0, sizeDIB.cx, sizeDIB.cy));
+	return rectClipped;
+}
+
+bool CMainDlg::ScreenToImage(float & fX, float & fY) {
+	if (m_pCurrentImage == NULL) {
+		return false;
+	}
+	int nOffsetX = (m_pCurrentImage->DIBWidth() - m_clientRect.Width())/2 - m_clientRect.left;
+	int nOffsetY = (m_pCurrentImage->DIBHeight() - m_clientRect.Height())/2 - m_clientRect.top;
+
+	fX += nOffsetX;
+	fY += nOffsetY;
+
+	m_pCurrentImage->DIBToOrig(fX, fY);
+
+	return true;
+}
+
+bool CMainDlg::ImageToScreen(float & fX, float & fY) {
+	if (m_pCurrentImage == NULL) {
+		return false;
+	}
+	m_pCurrentImage->OrigToDIB(fX, fY);
+
+	int nOffsetX = (m_pCurrentImage->DIBWidth() - m_clientRect.Width())/2 - m_clientRect.left;
+	int nOffsetY = (m_pCurrentImage->DIBHeight() - m_clientRect.Height())/2 - m_clientRect.top;
+
+	fX -= nOffsetX;
+	fY -= nOffsetY;
+
+	return true;
+}
+
+/// <summary>
+/// Get current filename/filepath
+/// </summary>
+/// <param name="bFileTitle">If true, returns only the filename part.  If false, returns complete filepath</param>
+/// <returns>Returns the filename either just the title or full filepath</returns>
+LPCTSTR CMainDlg::CurrentFileName(bool bFileTitle) {
+	if (m_pCurrentImage != NULL && m_pCurrentImage->IsClipboardImage()) {
+		return CNLS::GetString(_T("Clipboard Image"));
+	}
+
+	if (m_pFileList != NULL) {
+		return bFileTitle ? m_pFileList->CurrentFileTitle() : m_pFileList->Current();
+	} else {
+		return NULL;
+	}
+}
+
+void CMainDlg::SetCursorForMoveSection() {
+	if (!m_pCropCtl->IsCropping()) {
+		if (m_pZoomNavigatorCtl->IsPointInZoomNavigatorThumbnail(CPoint(m_nMouseX, m_nMouseY)) || m_bDragging) {
+			::SetCursor(::LoadCursor(NULL, IDC_SIZEALL));
+			m_bPanMouseCursorSet = true;
+		} else if (m_bPanMouseCursorSet) {
+			::SetCursor(::LoadCursor(NULL, IDC_ARROW));
+			m_bPanMouseCursorSet = false;
+		}
+	}
+}
+
+CRect CMainDlg::GetZoomTextRect(CRect imageProcessingArea) {
+	int nZoomTextRectBottomOffset = (m_clientRect.Width() < HelpersGUI::ScaleToScreen(800)) ? 25 : ZOOM_TEXT_RECT_OFFSET;
+	// The modern style paints a box around the text that must be part of the rectangle
+	int nTextWidth = ZOOM_TEXT_RECT_WIDTH + 25;
+	int nTextHeight = ZOOM_TEXT_RECT_HEIGHT + 15;
+	if (m_pZoomNavigatorCtl->IsVisible()) {
+		CRect thumbRect = m_pZoomNavigatorCtl->PanelRect(); // place the text above the thumbnail
+		int nBottom = thumbRect.top - HelpersGUI::ScaleToScreen(8);
+		return CRect(thumbRect.right - HelpersGUI::ScaleToScreen(nTextWidth), nBottom - HelpersGUI::ScaleToScreen(nTextHeight), thumbRect.right, nBottom);
+	}
+	int nStartX = imageProcessingArea.right - HelpersGUI::ScaleToScreen(nTextWidth + ZOOM_TEXT_RECT_OFFSET);
+	int nEndX = nStartX + HelpersGUI::ScaleToScreen(nTextWidth);
+	return CRect(nStartX, 
+		imageProcessingArea.bottom - HelpersGUI::ScaleToScreen(nTextHeight + nZoomTextRectBottomOffset), 
+		nEndX, imageProcessingArea.bottom - HelpersGUI::ScaleToScreen(nZoomTextRectBottomOffset));
+}
+
+void CMainDlg::ShowSettings(bool bShortcuts) {
+	if (m_bMovieMode) {
+		StopMovieMode();
+	}
+	MouseOn();
+	CSettingsDlg dlgSettings(this, bShortcuts);
+	dlgSettings.DoModal(m_hWnd);
+}
+
+CRect CMainDlg::GetNormalWindowRect() {
+	CRect rect(0, 0, 0, 0);
+	if (!m_bFullScreenMode && !IsZoomed() && !IsIconic()) {
+		GetWindowRect(&rect);
+	}
+	return rect;
+}
+
+void CMainDlg::ApplyChangedSettings(const std::vector<LPCTSTR>& keys) {
+	CSettingsProvider& sp = CSettingsProvider::This();
+	bool bZoomModeChanged = false;
+	for (size_t i = 0; i < keys.size(); i++) {
+		CString sKey(keys[i]);
+		if (sKey == _T("UITheme")) {
+			UITheme::Refresh();
+			UITheme::ApplyToTitleBar(m_hWnd);
+		} else if (sKey == _T("FileDisplayOrder") || sKey == _T("FileSortAscending")) {
+			m_pFileList->SetSorting(sp.Sorting(), sp.IsSortedAscending());
+		} else if (sKey == _T("AutoZoomMode")) {
+			m_eAutoZoomModeWindowed = sp.AutoZoomMode();
+			m_eAutoZoomModeFullscreen = sp.AutoZoomModeFullscreen();
+			bZoomModeChanged = true;
+		}
+	}
+	if (bZoomModeChanged && m_pCurrentImage != NULL && !m_bUserZoom) {
+		m_dZoom = -1.0;
+		m_offsets = CPoint(0, 0);
+		AdjustWindowToImage(false);
+	}
+	this->Invalidate(FALSE);
+}
+
+void CMainDlg::UpdateWindowTitle() {
+	bool bShowFullPathInTitle  = CSettingsProvider::This().ShowFullPathInTitle();
+	LPCTSTR sCurrentFileName = CurrentFileName(!bShowFullPathInTitle);
+
+	if (sCurrentFileName == NULL || m_pCurrentImage == NULL) {
+		this->SetWindowText(_T(JPEGVIEW_TITLE));
+	} else {
+		CString sWindowText =  sCurrentFileName;
+		sWindowText += Helpers::GetMultiframeIndex(m_pCurrentImage);
+		if (CSettingsProvider::This().ShowEXIFDateInTitle()) {
+			CEXIFReader* pEXIF = m_pCurrentImage->GetEXIFReader();
+			CRawMetadata* pRawMetadata = m_pCurrentImage->GetRawMetadata();
+			if (pEXIF != NULL && pEXIF->GetAcquisitionTime().wYear > 1600) {
+				sWindowText += " - " + Helpers::SystemTimeToString(pEXIF->GetAcquisitionTime());
+			} else if (pRawMetadata != NULL && pRawMetadata->GetAcquisitionTime().wYear > 1985) {
+				sWindowText += " - " + Helpers::SystemTimeToString(pRawMetadata->GetAcquisitionTime());
+			}
+		}
+		sWindowText += " - " + CString(JPEGVIEW_TITLE);
+		this->SetWindowText(sWindowText);
+	}
+}
+
+bool CMainDlg::PrepareForModalPanel() {
+	bool bOldShowNavPanel = m_pNavPanelCtl->IsActive();
+	m_pNavPanelCtl->SetActive(false);
+	StopSlideShowTimer();
+	StopMovieMode();
+	StopAnimation();
+	return bOldShowNavPanel;
+}
+
+int CMainDlg::TrackPopupMenu(CPoint pos, HMENU hMenu, const CRect* pExcludeRect, UINT nAlignFlags) {
+	m_bInTrackPopupMenu = true;
+	CMenuPainter menuPainter(hMenu);
+	m_pMenuPainter = &menuPainter;
+	TPMPARAMS params;
+	params.cbSize = sizeof(params);
+	if (pExcludeRect != NULL) params.rcExclude = *pExcludeRect;
+	UINT nFlags = nAlignFlags | TPM_RIGHTBUTTON | TPM_NONOTIFY | TPM_RETURNCMD;
+	if (pExcludeRect != NULL) nFlags |= TPM_BOTTOMALIGN | TPM_VERTICAL;
+	int nMenuCmd = ::TrackPopupMenuEx(hMenu, nFlags, pos.x, pos.y, this->m_hWnd, (pExcludeRect != NULL) ? &params : NULL);
+	m_bInTrackPopupMenu = false;
+	m_pMenuPainter = NULL;
+	return nMenuCmd;
+}
+
+int CMainDlg::GetLoadErrorAfterOpenFile() {
+	if (m_pCurrentImage == NULL) {
+		if (CurrentFileName(false) == NULL) {
+			if (m_pFileList->IsSlideShowList()) {
+				return HelpersGUI::FileLoad_SlideShowListInvalid;
+			}
+			return HelpersGUI::FileLoad_NoFilesInDirectory;
+		}
+		return HelpersGUI::FileLoad_LoadError;
+	}
+	return HelpersGUI::FileLoad_Ok;
+}
+
+void CMainDlg::PrefetchDIB(const CRect& clientRect) {
+	if (m_pCurrentImage == NULL) return;
+
+	CSize newSize = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(), clientRect.Size(), GetAutoZoomMode(), m_dZoom);
+	CSize clippedSize(min(clientRect.Width(), newSize.cx), min(clientRect.Height(), newSize.cy));
+	CPoint offsetsInImage = m_pCurrentImage->ConvertOffset(newSize, clippedSize, Helpers::LimitOffsets(m_offsets, clientRect.Size(), newSize));
+	m_pCurrentImage->GetDIB(newSize, clippedSize, offsetsInImage, *m_pImageProcParams, CreateDefaultProcessingFlags());
+}
+
+double CMainDlg::GetZoomMultiplier(CJPEGImage* pImage, const CRect& clientRect) {
+	double dZoomToFit;
+	CSize fittedSize = Helpers::GetImageRect(pImage->OrigWidth(), pImage->OrigHeight(), 
+		clientRect.Width(), clientRect.Height(), true, dZoomToFit);
+	// Zoom multiplier (zoom step) should be around 1.1 but reach the value 1.0 after an integral number
+	// of zooming steps
+	int n = Helpers::RoundToInt(log(1/dZoomToFit)/log(1.1));
+	return (n == 0) ? 1.1 : exp(log(1/dZoomToFit)/n);
+}
+
+EProcessingFlags CMainDlg::CreateDefaultProcessingFlags(bool bKeepParams) {
+	return CreateProcessingFlags(m_bHQResampling, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, bKeepParams, m_bLandscapeMode);
+}
+
+bool CMainDlg::UseSlideShowTransitionEffect() {
+	return m_bFullScreenMode && m_nCurrentTimeout >= 1000 && m_eTransitionEffect != Helpers::TE_None &&
+		!m_pSlideshowPanelCtl->IsVisible(); // the animation would paint over the buttons
+}
+
+void CMainDlg::AnimateTransition() {
+
+	const int FRAME_TIME = 10, TRANSITION_TIME = 350; // in milliseconds
+
+	// paint to memory DC
+	int nW = m_clientRect.Width(), nH = m_clientRect.Height();
+	CClientDC paintDC(m_hWnd);
+	CDC memDC;
+	memDC.CreateCompatibleDC(paintDC);
+	CBitmap memDCBitmap;
+	memDCBitmap.CreateCompatibleBitmap(paintDC, nW, nH);
+	memDC.SelectBitmap(memDCBitmap);
+	PaintToDC(memDC);
+
+	int nSteps = TRANSITION_TIME / FRAME_TIME;
+
+	BLENDFUNCTION blendFunc{ 0 };
+	blendFunc.BlendOp = AC_SRC_OVER;
+	blendFunc.AlphaFormat = 0;
+	float fAlphaStep = 255.0f / nSteps;
+
+	DWORD lastTime = ::GetTickCount();
+	for (int i = 0; i <= nSteps; i++) {
+		float fFactor = (float)i / nSteps;
+		if (i == nSteps) {
+			paintDC.BitBlt(0, 0, nW, nH, memDC, 0, 0, SRCCOPY);
+		} else if (m_eTransitionEffect == Helpers::TE_Blend) {
+			blendFunc.SourceConstantAlpha = min(255, (int)((fFactor * fFactor * i + 1) * fAlphaStep + 0.5f));
+			paintDC.AlphaBlend(0, 0, nW, nH, memDC, 0, 0, nW, nH, blendFunc);
+		} else {
+			// slides in from the right, getting slower at the end
+			int nVisible = (int)(nW * (1 - (1 - fFactor) * (1 - fFactor)) + 0.5f);
+			paintDC.BitBlt(nW - nVisible, 0, nVisible, nH, memDC, 0, 0, SRCCOPY);
+		}
+		DWORD time = ::GetTickCount();
+		if (time - lastTime < FRAME_TIME) {
+			::Sleep(FRAME_TIME - (time - lastTime));
+		}
+		lastTime = time;
+		
+		// terminate if a key is pressed or context menu shall be shown
+		MSG msg;
+		if (::PeekMessage(&msg, m_hWnd, WM_KEYFIRST, WM_KEYLAST, PM_NOREMOVE)) break;
+		if (::PeekMessage(&msg, m_hWnd, WM_CONTEXTMENU, WM_CONTEXTMENU, PM_NOREMOVE)) break;
+	}
+}
+
+void CMainDlg::CleanupAndTerminate() {
+	if (!QueryUnsavedChanges()) {
+		return; // user has cancelled
+	}
+	StopMovieMode();
+	StopAnimation();
+	delete m_pJPEGProvider; // delete this early to properly shut down the loading threads
+	m_pJPEGProvider = NULL;
+	GetWindowRect(m_windowRectOnClose); // also when closed with a key
+	EndDialog(0);
+}
+	
+void CMainDlg::StartAnimation() {
+	if (m_bIsAnimationPlaying) {
+		return;
+	}
+	m_eProcFlagsBeforeAnimation = CreateDefaultProcessingFlags(m_bKeepParams);
+	m_bKeepParametersBeforeAnimation = IsKeepParams();
+	SetKeepParams(true);
+	m_bAutoContrastSection = false;
+	m_bAutoContrast = false;
+	m_bLDC = false;
+	m_bLandscapeMode = false;
+	m_bIsAnimationPlaying = true;
+	int nNewFrameTime = max(10, m_pCurrentImage->FrameTimeMs());
+	::SetTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID, nNewFrameTime, NULL);
+	m_pNavPanelCtl->EndNavPanelAnimation();
+	m_nLastSlideShowImageTickCount = ::GetTickCount();
+	m_nLastAnimationOffset = 0;
+	m_nExpectedNextAnimationTickCount = ::GetTickCount() + nNewFrameTime;
+}
+
+void CMainDlg::AdjustAnimationFrameTime() {
+	// restart timer with new frame time
+	::KillTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID);
+	m_nLastAnimationOffset += ::GetTickCount() - m_nExpectedNextAnimationTickCount;
+	m_nLastAnimationOffset = min(m_nLastAnimationOffset, max(100, m_pCurrentImage->FrameTimeMs())); // prevent offset from getting too big
+	int nNewFrameTime = max(10, m_pCurrentImage->FrameTimeMs() - max(0, m_nLastAnimationOffset));
+	m_nExpectedNextAnimationTickCount = ::GetTickCount() + max(10, m_pCurrentImage->FrameTimeMs());
+	::SetTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID, nNewFrameTime, NULL);
+}
+
+void CMainDlg::StopAnimation() {
+	if (!m_bIsAnimationPlaying) {
+		return;
+	}
+	SetKeepParams(m_bKeepParametersBeforeAnimation);
+	if (GetProcessingFlag(m_eProcFlagsBeforeAnimation, PFLAG_AutoContrast)) {
+		m_bAutoContrast = true;
+	}
+	if (GetProcessingFlag(m_eProcFlagsBeforeAnimation, PFLAG_LDC)) {
+		m_bLDC = true;
+	}
+	if (GetProcessingFlag(m_eProcFlagsBeforeAnimation, PFLAG_LandscapeMode)) {
+		m_bLandscapeMode = true;
+	}
+	::KillTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID);
+	m_bIsAnimationPlaying = false;
+}
+
+void CMainDlg::ToggleAlwaysOnTop() {
+	// toggle the member variable and call the SetWindowPos to set
+	m_bAlwaysOnTop = !m_bAlwaysOnTop;
+
+	// SetWindowPos - https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowpos
+	this->SetWindowPos(
+		m_bAlwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST,
+		0, 0, 0, 0,
+		SWP_NOMOVE | SWP_NOSIZE  // causes SetWindowPos to ignore the parameters for top/left/width/height
+	);
+
+}
