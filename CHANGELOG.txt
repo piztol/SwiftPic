@@ -1,6 +1,10 @@
 SwiftPic Changelog
 ******************
 
+[1.1.1] 2026-12-25
+- Crop: click the selected ratio again to swap its numbers, for example 16:9 and 9:16; the buttons always show the ratio that is used, also for upright images
+- Crop: new ratio 2:1; the menu with more ratios, fixed size and user-defined ratio was removed
+
 [1.1.0] 2026-12-24
 - New interface languages: French, German, Japanese, Portuguese (Brazil), Russian, Spanish
 - Completed the Chinese translations

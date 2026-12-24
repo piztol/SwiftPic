@@ -69,8 +69,6 @@ public:
 	LPCTSTR LDCInclude() { return _T(""); }
 
 	// Editing and saving
-	CSize DefaultFixedCropSize() { return CSize(320, 200); }
-	CSize UserCropAspectRatio() { return CSize(14, 11); }
 	bool RTShowGridLines() { return true; }
 	bool RTAutoCrop() { return true; }
 	bool RTPreserveAspectRatio() { return true; }

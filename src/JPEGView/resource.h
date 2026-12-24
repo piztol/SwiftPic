@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,1,0,0
-#define SWIFTPIC_VERSION "1.1.0"
+#define SWIFTPIC_VERSION_NUMBER 1,1,1,0
+#define SWIFTPIC_VERSION "1.1.1"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -52,16 +52,6 @@
 #define IDC_SIMDMODE 1006
 #define IDC_NUMCORES 1007
 
-#define IDD_SET_CROP_SIZE 3000
-#define IDC_EDT_X 1001
-#define IDC_EDT_Y 1002
-#define IDC_RB_SCREEN 1003
-#define IDC_RB_IMAGE 1004
-#define IDC_BTN_CLOSE 1005
-#define IDC_LBL_X 1006
-#define IDC_LBL_Y 1007
-#define IDC_LBL_PIXEL 1008
-#define IDC_LBL_PIXEL2 1009
 
 #define IDD_RENAME 3020
 #define IDC_LBL_RENAME 3021
@@ -202,19 +192,16 @@
 #define IDM_BROWSE_MENU		16021		// menu of the image counter in the toolbar
 #define IDM_ZOOM_SEL		20200
 
-// all crop menu IDs must be between IDM_CROPMODE_FREE and IDM_CROPMODE_USER,
+// all crop menu IDs must be between IDM_CROPMODE_FREE and IDM_CROPMODE_IMAGE,
 // because the actual numbers are used for arithmetic comparison in CCropCtl::ShowCropContextMenu()
 #define IDM_CROPMODE_FREE          20300
-#define IDM_CROPMODE_FIXED_SIZE    20400
 #define IDM_CROPMODE_5_4           20450
 #define IDM_CROPMODE_4_3           20500
-#define IDM_CROPMODE_7_5           20550
 #define IDM_CROPMODE_3_2           20600
 #define IDM_CROPMODE_16_9          20700
-#define IDM_CROPMODE_16_10         20800
 #define IDM_CROPMODE_1_1           20801
+#define IDM_CROPMODE_2_1           20802
 #define IDM_CROPMODE_IMAGE         20899
-#define IDM_CROPMODE_USER          20900
 
 
 

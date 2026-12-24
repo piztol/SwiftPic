@@ -184,7 +184,6 @@
     <ClCompile Include="ZoomNavigatorCtl.cpp" />
     <ClCompile Include="AboutDlg.cpp" />
     <ClCompile Include="CropCtl.cpp" />
-    <ClCompile Include="CropSizeDlg.cpp" />
     <ClCompile Include="FolderPicker.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -286,7 +285,6 @@
     <ClInclude Include="ZoomNavigatorCtl.h" />
     <ClInclude Include="AboutDlg.h" />
     <ClInclude Include="CropCtl.h" />
-    <ClInclude Include="CropSizeDlg.h" />
     <ClInclude Include="MainDlg.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>

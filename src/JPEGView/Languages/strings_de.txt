@@ -69,8 +69,6 @@ Fit image to screen	Bild an Fenster anpassen
 Fit to screen	An Fenster anpassen
 Fit to screen (no zoom)	An Fenster anpassen (kein Zoom)
 Full screen mode	Vollbildmodus
-Height	Höhe
-Image Pixels	Bildpixel
 Images	Bilder
 Left	Links
 New height:	Neue Höhe:
@@ -99,12 +97,9 @@ Right	Rechts
 Right mouse button: Context menu	Rechte Maustaste: Kontextmenü
 Rotate image 90 deg clockwise	Bild um 90 Grad nach rechts drehen
 SIMD mode used	SIMD-Modus
-Same as Image	Wie Bild
 Saturation	Sättigung
 Save	Speichern
-Screen Pixels	Bildschirmpixel
 Select file to display in 'File Open' dialog	Datei auswählen, die angezeigt werden soll
-Set Fixed Crop Size	Feste Zuschnittgröße
 Show grid lines	Gitterlinien anzeigen
 Show next image	Nächstes Bild anzeigen
 Show previous image	Vorheriges Bild anzeigen
@@ -117,10 +112,8 @@ The file is read-only!	Die Datei ist schreibgeschützt!
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	Die neue Größe ist zu groß: Breite oder Höhe über 65535 oder zu viele Pixel insgesamt!
 The operation failed because not enough memory is available!	Der Vorgang ist fehlgeschlagen, weil nicht genügend Speicher verfügbar ist!
 Transition Effect	Übergangseffekt
-Width	Breite
 Window mode	Fenstermodus
 no	nein
-user-defined	benutzerdefiniert
 yes	ja
 Lighting	Licht
 Detail	Details
@@ -134,7 +127,6 @@ Perspective	Perspektive
 Ratio	Format
 Resize	Größe
 Straighten	Ausrichten
-Swap width and height	Breite und Höhe tauschen
 Open image	Bild öffnen
 Print image	Bild drucken
 Paste image	Bild einfügen
@@ -226,7 +218,6 @@ About SwiftPic...	Über SwiftPic...
 Exit	Beenden
 Copy Selection to Clipboard	Auswahl in die Zwischenablage kopieren
 Free	Frei
-Fixed size...	Feste Größe...
 Zoom to Selection	Auf Auswahl zoomen
 Save and overwrite the original file	Speichern und Originaldatei überschreiben
 Overwrite the original file? This cannot be undone.	Originaldatei überschreiben? Das kann nicht rückgängig gemacht werden.

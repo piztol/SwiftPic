@@ -114,21 +114,6 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
 END
 
-IDD_SET_CROP_SIZE DIALOGEX 0, 0, 200, 122
-STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
-FONT 9, "Segoe UI", 0, 0, 0x1
-BEGIN
-    LTEXT           "",IDC_LBL_X,14,14,60,10,NOT WS_GROUP
-    EDITTEXT        IDC_EDT_X,78,10,60,17,ES_NUMBER
-    LTEXT           "",IDC_LBL_PIXEL,144,14,46,10,NOT WS_GROUP
-    LTEXT           "",IDC_LBL_Y,14,36,60,10,NOT WS_GROUP
-    EDITTEXT        IDC_EDT_Y,78,32,60,17,ES_NUMBER
-    LTEXT           "",IDC_LBL_PIXEL2,144,36,46,10,NOT WS_GROUP
-    CONTROL         "",IDC_RB_SCREEN,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,14,56,172,12
-    CONTROL         "",IDC_RB_IMAGE,"Button",BS_AUTORADIOBUTTON,14,72,172,12
-    DEFPUSHBUTTON   "",IDC_BTN_CLOSE,122,94,64,17,WS_GROUP
-END
-
 IDD_RENAME DIALOGEX 0, 0, 290, 82
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 FONT 9, "Segoe UI", 0, 0, 0x1
@@ -196,10 +181,6 @@ BEGIN
     END
 
     IDD_ABOUT, DIALOG
-    BEGIN
-    END
-
-    IDD_SET_CROP_SIZE, DIALOG
     BEGIN
     END
 
@@ -292,25 +273,6 @@ BEGIN
     BEGIN
         MENUITEM "Copy Selection to Clipboard", IDM_COPY_SEL
         MENUITEM "Zoom to Selection",           IDM_ZOOM_SEL
-    END
-END
-
-CROPMODEMENU MENU
-BEGIN
-    POPUP "CropModeMenu"
-    BEGIN
-            MENUITEM "Free",                        IDM_CROPMODE_FREE
-            MENUITEM "Same as Image",               IDM_CROPMODE_IMAGE
-            MENUITEM "Fixed size...",               IDM_CROPMODE_FIXED_SIZE
-            MENUITEM SEPARATOR
-            MENUITEM "1 : 1",                       IDM_CROPMODE_1_1
-            MENUITEM "5 : 4",                       IDM_CROPMODE_5_4
-            MENUITEM "4 : 3",                       IDM_CROPMODE_4_3
-            MENUITEM "7 : 5",                       IDM_CROPMODE_7_5
-            MENUITEM "3 : 2",                       IDM_CROPMODE_3_2
-            MENUITEM "16 : 10",                     IDM_CROPMODE_16_10
-            MENUITEM "16 : 9",                      IDM_CROPMODE_16_9
-            MENUITEM "__",                          IDM_CROPMODE_USER
     END
 END
 

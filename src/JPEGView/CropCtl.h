@@ -20,7 +20,6 @@ public:
 
 	enum CropMode {
 		CM_Free,
-		CM_FixedSize,
 		CM_FixedAspectRatio,
 		CM_FixedAspectRatioImage
 	};
@@ -30,22 +29,15 @@ public:
 	bool IsCropping() { return m_bCropping; } // during cropping
 	bool IsDoCropping() { return m_bDoCropping; } // during cropping and cropping rectangle visible
 	
-	// Set aspect ratio of cropping rectangle, 0 is invalid.  Only used when CM_FixedAspectRatio bits are on, both Fixed and Image
+	// Set aspect ratio of cropping rectangle, 0 is invalid.  Only used for CM_FixedAspectRatio
 	void SetCropRectAR(CSize sizeAR);
 	
-	// set the image size for CropCtl to calculate the ImageAR option
-	void SetImageSize(CSize sizeImage);
-
 	// Cropping rectangle in image coordinates (in original size image)
 	CRect GetImageCropRect();
 
 	void SetCropMode(CropMode eMode) { m_eCropMode = eMode; }
 	CropMode GetCropMode() { return m_eCropMode; }
 	CSize GetCropRectAspectRatio() { return m_sizeCropRectAspectRatio; } // only valid for CM_FixedAspectRatio
-
-	// Adds the menu items to select the crop mode, the current mode is checked
-	void FillCropModeMenu(HMENU hMenu);
-
 
 	void OnPaint(CPaintDC& dc); // paints cropping rectangle when in cropping
 	bool OnTimer(int nTimerId);
@@ -68,8 +60,6 @@ public:
 	int ShowCropContextMenu();
 
 private:
-	void UpdateCropModeMenu(HMENU hMenuCropMode); // sets texts and check marks
-
 	CMainDlg* m_pMainDlg;
 	CPoint m_cropStart;
 	CPoint m_cropEnd;
@@ -81,8 +71,7 @@ private:
 	CPoint m_cropMouse;
 	CPoint m_startTrackMousePos;
 	
-	CSize m_sizeCropRectAspectRatio;  // used for comparisons with menu options
-	CSize m_sizeImageAspectRatio;     // set after loading image, only used when m_eCropMode == CM_FixedAspectRatioImage
+	CSize m_sizeCropRectAspectRatio;
 
 	int m_nHandleSize;
 	Handle m_eHitHandle;

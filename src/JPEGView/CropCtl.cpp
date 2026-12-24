@@ -15,27 +15,6 @@
 #include "FileList.h"
 #include <math.h>
 
-// for VS, __cplusplus is always 199711L, must read _MSVC_LANG instead https://learn.microsoft.com/en-us/cpp/preprocessor/predefined-macros?view=msvc-170
-#if _MSVC_LANG >= 201703L  // C++17 and above
-	// C++ inbuilt function for finding GCD differs depending on C++ version
-	// https://www.geeksforgeeks.org/stdgcd-c-inbuilt-function-finding-gcd/
-	// https://stackoverflow.com/questions/26089319/is-there-a-standard-definition-for-cplusplus-in-c14/56483887#56483887
-	// https://en.cppreference.com/w/cpp/preprocessor/replace#Predefined_macros
-
-	#include <numeric>
-	#define GCD(x, y) std::gcd(x, y)
-
-#else  // C++14 and below
-
-	// for older VS versions, the UI improvement using GCD is disabled, so code will still compile
-
-	// If you wanted to keep the UI improvement, you must write your own GCD function here and define it:
-
-	//#define GCD(x, y) somefunction(x, y)
-	// signature for the gcd would be:  int somefunction(int x, int y)
-
-#endif
-
 static const int AUTOSCROLL_TIMEOUT = 20; // autoscroll time in ms
 static const int HANDLE_SIZE = 7; // Handle size in pixels
 static const int HANDLE_HIT_TOLERANCE = 12;
@@ -54,7 +33,6 @@ CCropCtl::CCropCtl(CMainDlg* pMainDlg) {
 	m_bTrackingMode = false;
 	m_bDontStartCropOnNextClick = false;
 	m_sizeCropRectAspectRatio = { 0 };
-	m_sizeImageAspectRatio = { 0 };
 	m_eCropMode = CM_Free;
 	m_nHandleSize = HANDLE_SIZE;
 	m_eHitHandle = HH_None;
@@ -72,24 +50,6 @@ void CCropCtl::SetCropRectAR(CSize sizeAR) {
 	// for Crop AR, do not reduce the fraction.  16 : 10 is more commonly seen than 8 : 5
 	m_sizeCropRectAspectRatio.cx = sizeAR.cx;
 	m_sizeCropRectAspectRatio.cy = sizeAR.cy;
-}
-
-void CCropCtl::SetImageSize(CSize sizeImage) {
-#if _MSVC_LANG >= 201703L
-	int g = GCD(sizeImage.cx, sizeImage.cy);
-#else
-	int g = 1;
-#endif
-
-	if (g == 1) {
-		m_sizeImageAspectRatio.cx = sizeImage.cx;
-		m_sizeImageAspectRatio.cy = sizeImage.cy;
-	} else {
-		// GCD can return 0 if one of the dimensions is 0, but that should not happen, and the program should rightfully crash
-
-		m_sizeImageAspectRatio.cx = sizeImage.cx / g;
-		m_sizeImageAspectRatio.cy = sizeImage.cy / g;
-	}
 }
 
 void CCropCtl::OnPaint(CPaintDC& dc) {
@@ -499,77 +459,4 @@ void CCropCtl::SetMouseCursor(int nX, int nY) {
 			break;
 	}
 	::SetCursor(::LoadCursor(NULL, cursorId));
-}
-
-void CCropCtl::UpdateCropModeMenu(HMENU hMenuCropMode) {
-	CSettingsProvider& sp = CSettingsProvider::This();
-	CSize userCrop = sp.UserCropAspectRatio();
-
-	// set string to the user configured option
-	CString userCropString;
-	userCropString.Format(_T("%d : %d (") + CString(CNLS::GetString(_T("user-defined"))) + _T(")"), userCrop.cx, userCrop.cy);
-	HelpersGUI::SetMenuTextById(hMenuCropMode, IDM_CROPMODE_USER, userCropString);
-
-	// set string to the actual image AR
-	CString sImageAR;
-#if _MSVC_LANG >= 201703L
-	sImageAR.Format(CString(CNLS::GetString(_T("Same as Image"))) + _T(" (%d : %d)"), m_sizeImageAspectRatio.cx, m_sizeImageAspectRatio.cy);
-#else
-	sImageAR = CNLS::GetString(_T("Same as Image"));
-#endif
-	HelpersGUI::SetMenuTextById(hMenuCropMode, IDM_CROPMODE_IMAGE, sImageAR);
-
-	switch (m_eCropMode)
-	{
-		case CM_FixedAspectRatio:
-			if (m_sizeCropRectAspectRatio.cx == 5 && m_sizeCropRectAspectRatio.cy == 4) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_5_4, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == 4 && m_sizeCropRectAspectRatio.cy == 3) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_4_3, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == 7 && m_sizeCropRectAspectRatio.cy == 5) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_7_5, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == 3 && m_sizeCropRectAspectRatio.cy == 2) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_3_2, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == 16 && m_sizeCropRectAspectRatio.cy == 9) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_16_9, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == 16 && m_sizeCropRectAspectRatio.cy == 10) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_16_10, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == 1 && m_sizeCropRectAspectRatio.cy == 1) {
-				::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_1_1, MF_CHECKED);
-			} else if (m_sizeCropRectAspectRatio.cx == userCrop.cx && m_sizeCropRectAspectRatio.cy == userCrop.cy) {
-				::CheckMenuItem(hMenuCropMode, IDM_CROPMODE_USER, MF_CHECKED);
-			}
-			break;
-		case CM_FixedAspectRatioImage:
-			::CheckMenuItem(hMenuCropMode, IDM_CROPMODE_IMAGE, MF_CHECKED);
-			break;
-		case CM_FixedSize:
-			::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_FIXED_SIZE, MF_CHECKED);
-			break;
-		case CM_Free:
-			::CheckMenuItem(hMenuCropMode,  IDM_CROPMODE_FREE, MF_CHECKED);
-			break;
-	}
-}
-
-void CCropCtl::FillCropModeMenu(HMENU hMenu) {
-	HMENU hMenuResource = ::LoadMenu(_Module.m_hInst, _T("CropModeMenu"));
-	if (hMenuResource == NULL) {
-		return;
-	}
-	HMENU hMenuCropMode = ::GetSubMenu(hMenuResource, 0);
-	HelpersGUI::TranslateMenuStrings(hMenuCropMode);
-	UpdateCropModeMenu(hMenuCropMode);
-	int nCount = ::GetMenuItemCount(hMenuCropMode);
-	for (int i = 0; i < nCount; i++) {
-		TCHAR sText[256] = _T("");
-		::GetMenuString(hMenuCropMode, i, sText, 256, MF_BYPOSITION);
-		UINT nState = ::GetMenuState(hMenuCropMode, i, MF_BYPOSITION);
-		if ((nState & MF_SEPARATOR) != 0) {
-			::AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
-		} else {
-			::AppendMenu(hMenu, MF_STRING | (nState & MF_CHECKED), ::GetMenuItemID(hMenuCropMode, i), sText);
-		}
-	}
-	::DestroyMenu(hMenuResource);
 }

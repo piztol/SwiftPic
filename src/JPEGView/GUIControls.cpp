@@ -381,6 +381,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, LPCTSTR sButtonText,
 	m_bFlat = false;
 	m_bSoft = false;
 	m_holdHandler = NULL;
+	m_dSwapProgress = 1;
 }
 
 CButtonCtrl::CButtonCtrl(CPanel* pPanel, PaintHandler* paintHandler, ButtonPressedHandler* buttonPressedHandler,
@@ -402,6 +403,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, PaintHandler* paintHandler, ButtonPress
 	m_bFlat = false;
 	m_bSoft = false;
 	m_holdHandler = NULL;
+	m_dSwapProgress = 1;
 }
 
 void CButtonCtrl::SetActive(bool bActive) {
@@ -427,6 +429,32 @@ void CButtonCtrl::SetText(LPCTSTR sText) {
 		m_sText = sText;
 		m_textSize = GetTextRect(m_pPanel->GetHWND(), m_sText);
 	}
+}
+
+void CButtonCtrl::SetSwapProgress(double dProgress) {
+	m_dSwapProgress = dProgress;
+	::InvalidateRect(m_pPanel->GetHWND(), &m_position, FALSE);
+}
+
+void CButtonCtrl::DrawSwappedText(CDC & dc, const CRect& position) {
+	int nColon = m_sText.Find(_T(':'));
+	CString sLeft = m_sText.Left(nColon), sRight = m_sText.Mid(nColon + 1);
+	CSize left, colon, right;
+	dc.GetTextExtent(sLeft, sLeft.GetLength(), &left);
+	dc.GetTextExtent(_T(":"), 1, &colon);
+	dc.GetTextExtent(sRight, sRight.GetLength(), &right);
+	double dPos = m_dSwapProgress * m_dSwapProgress * (3 - 2 * m_dSwapProgress); // slow at start and end
+	int nX = (position.left + position.right - left.cx - colon.cx - right.cx) / 2;
+	int nArc = (int)(HelpersGUI::ScaleToScreen(8) * sin(dPos * 3.14159265358979) + 0.5); // one number passes above, the other one below
+	auto DrawPart = [&](LPCTSTR sPart, int nFrom, int nTo, int nOffsetY) {
+		CRect rect(position);
+		rect.left = nX + (int)floor(nFrom + (nTo - nFrom) * dPos + 0.5);
+		rect.OffsetRect(0, nOffsetY);
+		dc.DrawText(sPart, -1, &rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_NOCLIP);
+	};
+	DrawPart(sLeft, right.cx + colon.cx, 0, -nArc);
+	DrawPart(_T(":"), right.cx, left.cx, 0);
+	DrawPart(sRight, 0, left.cx + colon.cx, nArc);
 }
 
 void CButtonCtrl::SetLabel(LPCTSTR sLabel) {
@@ -528,7 +556,9 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 	HelpersGUI::SelectDefaultGUIFont(dc);
 	dc.SetBkMode(TRANSPARENT);
 	dc.SetTextColor(textColor);
-	if (bTextButton) {
+	if (bTextButton && m_dSwapProgress < 1 && m_sText.Find(_T(':')) > 0) {
+		DrawSwappedText(dc, position);
+	} else if (bTextButton) {
 		dc.DrawText(m_sText, m_sText.GetLength(), &position, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_WORD_ELLIPSIS | DT_NOPREFIX);
 	} else if (m_paintHandler == NULL) {
 		dc.DrawText(m_sLabel, m_sLabel.GetLength(), &position, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);

@@ -69,8 +69,6 @@ Fit image to screen	Вписать изображение в окно
 Fit to screen	Вписать в окно
 Fit to screen (no zoom)	Вписать в окно (без увеличения)
 Full screen mode	Полноэкранный режим
-Height	Высота
-Image Pixels	Пиксели изображения
 Images	Изображения
 Left	Влево
 New height:	Новая высота:
@@ -99,12 +97,9 @@ Right	Вправо
 Right mouse button: Context menu	Правая кнопка мыши: контекстное меню
 Rotate image 90 deg clockwise	Повернуть изображение на 90° вправо
 SIMD mode used	Режим SIMD
-Same as Image	Как у изображения
 Saturation	Насыщенность
 Save	Сохранить
-Screen Pixels	Пиксели экрана
 Select file to display in 'File Open' dialog	Выберите файл для просмотра
-Set Fixed Crop Size	Фиксированный размер обрезки
 Show grid lines	Показать сетку
 Show next image	Показать следующее изображение
 Show previous image	Показать предыдущее изображение
@@ -117,10 +112,8 @@ The file is read-only!	Файл доступен только для чтени�
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	Новый размер слишком велик: ширина или высота больше 65535 либо слишком много пикселей!
 The operation failed because not enough memory is available!	Операция не выполнена: недостаточно памяти!
 Transition Effect	Эффект перехода
-Width	Ширина
 Window mode	Оконный режим
 no	нет
-user-defined	своё
 yes	да
 Lighting	Свет
 Detail	Детали
@@ -134,7 +127,6 @@ Perspective	Перспектива
 Ratio	Формат
 Resize	Размер
 Straighten	Выровнять
-Swap width and height	Поменять ширину и высоту местами
 Open image	Открыть изображение
 Print image	Печать изображения
 Paste image	Вставить изображение
@@ -226,7 +218,6 @@ About SwiftPic...	О программе SwiftPic...
 Exit	Выход
 Copy Selection to Clipboard	Копировать выделенное в буфер обмена
 Free	Любой
-Fixed size...	Фиксированный размер...
 Zoom to Selection	Увеличить выделенное
 Save and overwrite the original file	Сохранить и заменить исходный файл
 Overwrite the original file? This cannot be undone.	Заменить исходный файл? Это действие нельзя отменить.

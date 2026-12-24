@@ -69,8 +69,6 @@ Fit image to screen	Ajustar la imagen a la ventana
 Fit to screen	Ajustar a la ventana
 Fit to screen (no zoom)	Ajustar a la ventana (sin zoom)
 Full screen mode	Modo de pantalla completa
-Height	Alto
-Image Pixels	Píxeles de la imagen
 Images	Imágenes
 Left	Izquierda
 New height:	Nuevo alto:
@@ -99,12 +97,9 @@ Right	Derecha
 Right mouse button: Context menu	Botón derecho del ratón: menú contextual
 Rotate image 90 deg clockwise	Girar la imagen 90° a la derecha
 SIMD mode used	Modo SIMD utilizado
-Same as Image	Igual que la imagen
 Saturation	Saturación
 Save	Guardar
-Screen Pixels	Píxeles de la pantalla
 Select file to display in 'File Open' dialog	Seleccionar el archivo que se mostrará
-Set Fixed Crop Size	Tamaño de recorte fijo
 Show grid lines	Mostrar la cuadrícula
 Show next image	Mostrar la imagen siguiente
 Show previous image	Mostrar la imagen anterior
@@ -117,10 +112,8 @@ The file is read-only!	¡El archivo es de solo lectura!
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	El nuevo tamaño es demasiado grande: el ancho o el alto supera 65535 o hay demasiados píxeles en total.
 The operation failed because not enough memory is available!	¡La operación falló porque no hay suficiente memoria disponible!
 Transition Effect	Efecto de transición
-Width	Ancho
 Window mode	Modo de ventana
 no	no
-user-defined	personalizado
 yes	sí
 Lighting	Luz
 Detail	Detalle
@@ -134,7 +127,6 @@ Perspective	Perspectiva
 Ratio	Proporción
 Resize	Tamaño
 Straighten	Enderezar
-Swap width and height	Intercambiar ancho y alto
 Open image	Abrir imagen
 Print image	Imprimir imagen
 Paste image	Pegar imagen
@@ -226,7 +218,6 @@ About SwiftPic...	Acerca de SwiftPic...
 Exit	Salir
 Copy Selection to Clipboard	Copiar la selección al portapapeles
 Free	Libre
-Fixed size...	Tamaño fijo...
 Zoom to Selection	Ampliar la selección
 Save and overwrite the original file	Guardar y sobrescribir el archivo original
 Overwrite the original file? This cannot be undone.	¿Sobrescribir el archivo original? Esta acción no se puede deshacer.

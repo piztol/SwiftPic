@@ -11,3 +11,4 @@
 #define ANIMATION_TIMER_EVENT_ID 9 // GIF animation timer ID
 #define TOAST_TIMER_EVENT_ID 10 // hides the short message shown over the image
 #define SLIDESHOW_BAR_TIMER_EVENT_ID 11 // hides the buttons to control a slideshow
+#define CROP_RATIO_TIMER_EVENT_ID 12 // swaps the numbers on the button for the crop ratio

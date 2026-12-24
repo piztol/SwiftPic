@@ -29,7 +29,6 @@
 #include "TimerEventIDs.h"
 #include "FileExtensionsRegistry.h"
 #include "AboutDlg.h"
-#include "CropSizeDlg.h"
 #include "ResizeDlg.h"
 #include "DefaultViewerDlg.h"
 #include "ResizeFilter.h"
@@ -1970,21 +1969,11 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			m_pCropCtl->SetCropMode(CCropCtl::CM_Free);
 
 			break;
-		case IDM_CROPMODE_FIXED_SIZE:
-			{
-				CCropSizeDlg dlgSetCropSize;
-				dlgSetCropSize.DoModal(m_hWnd);
-			}
-			m_pCropCtl->SetCropMode(CCropCtl::CM_FixedSize);
-			break;
 		case IDM_CROPMODE_5_4:
 			m_pCropCtl->SetCropRectAR(CSize(5, 4)); // 1.25
 			break;
 		case IDM_CROPMODE_4_3:
 			m_pCropCtl->SetCropRectAR(CSize(4, 3)); // 1.333333333333333333
-			break;
-		case IDM_CROPMODE_7_5:
-			m_pCropCtl->SetCropRectAR(CSize(7, 5)); // 1.4
 			break;
 		case IDM_CROPMODE_3_2:
 			m_pCropCtl->SetCropRectAR(CSize(3, 2)); // 1.5
@@ -1992,14 +1981,11 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_CROPMODE_16_9:
 			m_pCropCtl->SetCropRectAR(CSize(16, 9)); // 1.777777777777777778
 			break;
-		case IDM_CROPMODE_16_10:
-			m_pCropCtl->SetCropRectAR(CSize(16, 10)); // 1.6
+		case IDM_CROPMODE_2_1:
+			m_pCropCtl->SetCropRectAR(CSize(2, 1));
 			break;
 		case IDM_CROPMODE_1_1:
 			m_pCropCtl->SetCropRectAR(CSize(1, 1));
-			break;
-		case IDM_CROPMODE_USER:
-			m_pCropCtl->SetCropRectAR(sp.UserCropAspectRatio());
 			break;
 		case IDM_CROPMODE_IMAGE:
 			m_pCropCtl->SetCropMode(CCropCtl::CM_FixedAspectRatioImage);
@@ -2875,7 +2861,6 @@ void CMainDlg::AfterNewImageLoaded(bool bSynchronize, bool bAfterStartup, bool n
 	m_pPanelMgr->AfterNewImageLoaded();
 	m_pCropCtl->AbortCropping();
 	m_sSavedEdits.Empty();
-	if (m_pCurrentImage != NULL) m_pCropCtl->SetImageSize(m_pCurrentImage->OrigSize()); // inform CropCtl of the image size for CropImageAR
 	if (bSynchronize) {
 		// after loading an image, the per image processing parameters must be synchronized with
 		// the current processing parameters
@@ -3010,7 +2995,6 @@ bool CMainDlg::UndoEdit(bool bRedo) {
 	m_nUserRotation = state.nUserRotation;
 	if (m_pCurrentImage->OrigSize() != oldSize) {
 		m_pCropCtl->AbortCropping();
-		m_pCropCtl->SetImageSize(m_pCurrentImage->OrigSize());
 		if (!IsAdjustWindowToImage()) m_dZoom = -1;
 		m_bUserZoom = false;
 		m_bUserPan = false;

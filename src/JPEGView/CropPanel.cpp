@@ -24,12 +24,12 @@ CCropPanel::CCropPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, dou
 	m_bCompact = false;
 	m_origin = CPoint(0, 0);
 
-	static const LPCTSTR RATIOS[] = { _T("Free"), _T("Original"), _T("1:1"), _T("4:3"), _T("3:2"), _T("16:9"), _T("5:4"), _T("More") };
+	static const LPCTSTR RATIOS[] = { _T("Free"), _T("Original"), _T("1:1"), _T("5:4"), _T("4:3"), _T("3:2"), _T("16:9"), _T("2:1") };
 	for (int i = 0; i < _countof(RATIOS); i++) {
 		m_labels[ID_btnRatioFree + i] = CNLS::GetString(RATIOS[i]);
 		AddButton(ID_btnRatioFree + i, m_labels[ID_btnRatioFree + i]);
 	}
-	for (int nID = ID_btnRatio4_3; nID <= ID_btnRatio5_4; nID++) {
+	for (int nID = ID_btnRatio5_4; nID <= ID_btnRatio2_1; nID++) {
 		GetButton(nID)->SetTooltip(CNLS::GetString(_T("Click again to swap width and height")));
 	}
 
@@ -54,11 +54,10 @@ CCropPanel::CCropPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, dou
 	GetButton(ID_btnApply)->SetShow(false, false);
 }
 
-void CCropPanel::SetRatio(int nButtonID, LPCTSTR sText) {
-	for (int nID = ID_btnRatioFree; nID <= ID_btnRatioMore; nID++) {
+void CCropPanel::SetRatio(int nButtonID) {
+	for (int nID = ID_btnRatioFree; nID <= ID_btnRatio2_1; nID++) {
 		GetButton(nID)->SetActive(nID == nButtonID);
 	}
-	GetButton(ID_btnRatioMore)->SetText((nButtonID == ID_btnRatioMore) ? sText : (LPCTSTR)m_labels[ID_btnRatioMore]);
 }
 
 void CCropPanel::CalculateLayout() {
@@ -94,7 +93,7 @@ void CCropPanel::CalculateLayout() {
 
 	AddCaption(_T("Ratio")); // must be the first one, the size is shown on the same line
 	const int nRatioGap = Scale(RATIO_GAP), nRatioWidth = (nWidth - (RATIO_COLUMNS - 1) * nRatioGap) / RATIO_COLUMNS;
-	for (int i = 0; i <= ID_btnRatioMore - ID_btnRatioFree; i++) {
+	for (int i = 0; i <= ID_btnRatio2_1 - ID_btnRatioFree; i++) {
 		CPoint pos(nLeft + (i % RATIO_COLUMNS) * (nRatioWidth + nRatioGap), nY + (i / RATIO_COLUMNS) * (Scale(RATIO_HEIGHT) + nRatioGap));
 		GetControl(ID_btnRatioFree + i)->SetPosition(CRect(pos, CSize(nRatioWidth, Scale(RATIO_HEIGHT))));
 	}

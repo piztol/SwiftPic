@@ -69,8 +69,6 @@ Fit image to screen	Ajustar a imagem à janela
 Fit to screen	Ajustar à janela
 Fit to screen (no zoom)	Ajustar à janela (sem zoom)
 Full screen mode	Modo de tela cheia
-Height	Altura
-Image Pixels	Pixels da imagem
 Images	Imagens
 Left	Esquerda
 New height:	Nova altura:
@@ -99,12 +97,9 @@ Right	Direita
 Right mouse button: Context menu	Botão direito do mouse: menu de contexto
 Rotate image 90 deg clockwise	Girar a imagem 90° para a direita
 SIMD mode used	Modo SIMD usado
-Same as Image	Igual à imagem
 Saturation	Saturação
 Save	Salvar
-Screen Pixels	Pixels da tela
 Select file to display in 'File Open' dialog	Selecione o arquivo a ser exibido
-Set Fixed Crop Size	Tamanho de corte fixo
 Show grid lines	Mostrar linhas de grade
 Show next image	Mostrar a próxima imagem
 Show previous image	Mostrar a imagem anterior
@@ -117,10 +112,8 @@ The file is read-only!	O arquivo é somente leitura!
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	O novo tamanho é grande demais: a largura ou a altura passa de 65535 ou há pixels demais no total!
 The operation failed because not enough memory is available!	A operação falhou porque não há memória disponível suficiente!
 Transition Effect	Efeito de transição
-Width	Largura
 Window mode	Modo de janela
 no	não
-user-defined	personalizado
 yes	sim
 Lighting	Luz
 Detail	Detalhe
@@ -134,7 +127,6 @@ Perspective	Perspectiva
 Ratio	Proporção
 Resize	Tamanho
 Straighten	Endireitar
-Swap width and height	Trocar largura e altura
 Open image	Abrir imagem
 Print image	Imprimir imagem
 Paste image	Colar imagem
@@ -226,7 +218,6 @@ About SwiftPic...	Sobre o SwiftPic...
 Exit	Sair
 Copy Selection to Clipboard	Copiar a seleção para a área de transferência
 Free	Livre
-Fixed size...	Tamanho fixo...
 Zoom to Selection	Ampliar a seleção
 Save and overwrite the original file	Salvar e substituir o arquivo original
 Overwrite the original file? This cannot be undone.	Substituir o arquivo original? Esta ação não pode ser desfeita.

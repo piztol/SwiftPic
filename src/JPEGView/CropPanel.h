@@ -10,11 +10,11 @@ public:
 		ID_btnRatioFree,
 		ID_btnRatioImage,
 		ID_btnRatio1_1,
+		ID_btnRatio5_4,
 		ID_btnRatio4_3,
 		ID_btnRatio3_2,
 		ID_btnRatio16_9,
-		ID_btnRatio5_4,
-		ID_btnRatioMore,
+		ID_btnRatio2_1,
 		ID_slAngle,
 		ID_btnRotateLeft,
 		ID_btnRotateRight,
@@ -31,8 +31,8 @@ public:
 
 	CButtonCtrl* GetButton(int nID) { return GetControl<CButtonCtrl*>(nID); }
 
-	// Marks the button for the ratio as selected. If it is the button for more ratios, the given text is shown on this button.
-	void SetRatio(int nButtonID, LPCTSTR sText);
+	// Marks the button for the ratio as selected
+	void SetRatio(int nButtonID);
 	void SetSizeText(LPCTSTR sText) { m_sSize = sText; }
 
 	void CancelMouseCapture() { if (m_pCtrlCaptureMouse != NULL) ReleaseMouse(m_pCtrlCaptureMouse); }

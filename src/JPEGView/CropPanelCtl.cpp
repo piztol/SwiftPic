@@ -5,7 +5,6 @@
 #include "CropPanelCtl.h"
 #include "CropPanel.h"
 #include "CropCtl.h"
-#include "CropSizeDlg.h"
 #include "ModeBarCtl.h"
 #include "NavigationPanelCtl.h"
 #include "TiltCorrectionPanelCtl.h"
@@ -17,6 +16,7 @@
 #include "Clipboard.h"
 #include "KeyMap.h"
 #include "HelpersGUI.h"
+#include "TimerEventIDs.h"
 #include "UITheme.h"
 #include "NLS.h"
 #include <math.h>
@@ -29,7 +29,14 @@ static const double MIN_FRAME_SIZE = 4; // in image pixels
 static const double MIN_ANGLE = 0.05; // smaller angles are treated as no angle
 static const double WHEEL_ANGLE = 0.1;
 static const double EPSILON = 1e-6;
-static const int ID_REVERSE_RATIO = 1; // in ratio menu
+static const int SWAP_DURATION = 280; // time to swap the numbers of the ratio, in ms
+
+static const struct { int nButtonID; int nCommand; CSize Ratio; } RATIO_BUTTONS[] = {
+	{ CCropPanel::ID_btnRatioFree, IDM_CROPMODE_FREE, CSize(0, 0) }, { CCropPanel::ID_btnRatioImage, IDM_CROPMODE_IMAGE, CSize(0, 0) },
+	{ CCropPanel::ID_btnRatio1_1, IDM_CROPMODE_1_1, CSize(1, 1) }, { CCropPanel::ID_btnRatio5_4, IDM_CROPMODE_5_4, CSize(5, 4) },
+	{ CCropPanel::ID_btnRatio4_3, IDM_CROPMODE_4_3, CSize(4, 3) }, { CCropPanel::ID_btnRatio3_2, IDM_CROPMODE_3_2, CSize(3, 2) },
+	{ CCropPanel::ID_btnRatio16_9, IDM_CROPMODE_16_9, CSize(16, 9) }, { CCropPanel::ID_btnRatio2_1, IDM_CROPMODE_2_1, CSize(2, 1) }
+};
 
 static double Limit(double dMin, double dValue, double dMax) {
 	return max(dMin, min(dMax, dValue));
@@ -45,6 +52,8 @@ CCropPanelCtl::CCropPanelCtl(CMainDlg* pMainDlg) : CPanelController(pMainDlg, tr
 	m_bDragMoved = false;
 	m_dDragStartX = m_dDragStartY = 0;
 	m_bRatioReversed = false;
+	m_nSwapButton = -1;
+	m_nSwapStartTime = 0;
 	m_dOriginX = m_dOriginY = 0;
 	m_dScaleX = m_dScaleY = 1;
 	m_pDIB = NULL;
@@ -232,31 +241,14 @@ CRect CCropPanelCtl::GetPixelRect() {
 	return CRect(CPoint(nLeft, nTop), CSize(nWidth, nHeight));
 }
 
-bool CCropPanelCtl::GetFixedSize(double& dWidth, double& dHeight) {
-	if (m_pMainDlg->GetCropCtl()->GetCropMode() != CCropCtl::CM_FixedSize) {
-		return false;
-	}
-	CSize size = CCropSizeDlg::GetCropSize();
-	dWidth = size.cx;
-	dHeight = size.cy;
-	if (CCropSizeDlg::UseScreenPixels()) {
-		dWidth /= m_dScaleX;
-		dHeight /= m_dScaleY;
-	}
-	return dWidth >= 1 && dHeight >= 1;
-}
-
 double CCropPanelCtl::GetRatio() {
 	CSize ratio(0, 0);
-	double dWidth, dHeight;
 	switch (m_pMainDlg->GetCropCtl()->GetCropMode()) {
 	case CCropCtl::CM_FixedAspectRatio:
 		ratio = m_pMainDlg->GetCropCtl()->GetCropRectAspectRatio();
 		break;
 	case CCropCtl::CM_FixedAspectRatioImage:
 		return (double)m_imageSize.cx / max(1, m_imageSize.cy);
-	case CCropCtl::CM_FixedSize:
-		return GetFixedSize(dWidth, dHeight) ? dWidth / dHeight : 0;
 	}
 	if (ratio.cx <= 0 || ratio.cy <= 0) {
 		return 0;
@@ -267,43 +259,13 @@ double CCropPanelCtl::GetRatio() {
 	return bPortrait ? 1 / dRatio : dRatio;
 }
 
-CString CCropPanelCtl::GetRatioText() {
-	CString sText;
-	switch (m_pMainDlg->GetCropCtl()->GetCropMode()) {
-	case CCropCtl::CM_FixedAspectRatio: {
-		CSize ratio = m_pMainDlg->GetCropCtl()->GetCropRectAspectRatio();
-		bool bPortrait = GetRatio() < 1;
-		sText.Format(_T("%d : %d"), bPortrait ? min(ratio.cx, ratio.cy) : max(ratio.cx, ratio.cy), bPortrait ? max(ratio.cx, ratio.cy) : min(ratio.cx, ratio.cy));
-		break;
-	}
-	case CCropCtl::CM_FixedAspectRatioImage:
-		sText = CNLS::GetString(_T("Same as Image"));
-		break;
-	case CCropCtl::CM_FixedSize: {
-		CSize size = CCropSizeDlg::GetCropSize();
-		sText.Format(_T("%d x %d"), size.cx, size.cy);
-		break;
-	}
-	default:
-		sText = CNLS::GetString(_T("Free"));
-	}
-	return sText;
-}
-
 void CCropPanelCtl::ApplyRatio() {
 	double dRatio = GetRatio();
 	if (dRatio <= 0 || CurrentImage() == NULL) {
 		return;
 	}
-	double dWidth, dHeight;
-	if (!GetFixedSize(dWidth, dHeight)) {
-		dWidth = min((double)m_imageSize.cx, m_imageSize.cy * dRatio);
-		dHeight = dWidth / dRatio;
-	} else {
-		double dFactor = min(1.0, min(m_imageSize.cx / dWidth, m_imageSize.cy / dHeight));
-		dWidth *= dFactor;
-		dHeight *= dFactor;
-	}
+	double dWidth = min((double)m_imageSize.cx, m_imageSize.cy * dRatio);
+	double dHeight = dWidth / dRatio;
 	double dLeft = (m_imageSize.cx - dWidth) * 0.5, dTop = (m_imageSize.cy - dHeight) * 0.5;
 	SetFrame(Frame(dLeft, dTop, dLeft + dWidth, dTop + dHeight));
 	m_dLastAngle = 1000; // forces to consider the angle
@@ -473,7 +435,7 @@ bool CCropPanelCtl::ExecuteImageCommand(int nCommand) {
 		m_pMainDlg->GetModeBarCtl()->SwitchTo((nCommand == IDM_ANNOTATE) ? CModeBarCtl::Mode_Annotate : CModeBarCtl::Mode_Adjust);
 		return true;
 	}
-	if (nCommand >= IDM_CROPMODE_FREE && nCommand <= IDM_CROPMODE_USER) {
+	if (nCommand >= IDM_CROPMODE_FREE && nCommand <= IDM_CROPMODE_IMAGE) {
 		m_pMainDlg->ExecuteCommand(nCommand);
 		if (GetRatio() > 0) {
 			ApplyRatio();
@@ -502,10 +464,6 @@ CCropPanelCtl::EHandle CCropPanelCtl::HitTest(int nX, int nY) {
 	double dTolerance = HelpersGUI::ScaleToScreen(HIT_TOLERANCE);
 	if (nX < dLeft - dTolerance || nX > dRight + dTolerance || nY < dTop - dTolerance || nY > dBottom + dTolerance) {
 		return Handle_New;
-	}
-	double dFixedWidth, dFixedHeight;
-	if (GetFixedSize(dFixedWidth, dFixedHeight)) {
-		return Handle_Move;
 	}
 	// a small frame must still have an area to move it
 	double dToleranceX = min(dTolerance, max(2.0, (dRight - dLeft) / 4)), dToleranceY = min(dTolerance, max(2.0, (dBottom - dTop) / 4));
@@ -581,13 +539,7 @@ void CCropPanelCtl::DoDragging(int nX, int nY) {
 	double dMoveX = dX - m_dDragStartX, dMoveY = dY - m_dDragStartY;
 	const Frame& start = m_dragFrame;
 
-	double dFixedWidth, dFixedHeight;
-	bool bFixedSize = GetFixedSize(dFixedWidth, dFixedHeight);
-	if (m_eDragged == Handle_Move || (m_eDragged == Handle_New && bFixedSize)) {
-		if (m_eDragged == Handle_New) {
-			dMoveX = dX - (start.left + start.right) * 0.5;
-			dMoveY = dY - (start.top + start.bottom) * 0.5;
-		}
+	if (m_eDragged == Handle_Move) {
 		// move in both directions independently, allows to slide along the border
 		Frame moved = Constrain(start, Frame(start.left + dMoveX, start.top, start.right + dMoveX, start.bottom));
 		SetFrame(Constrain(moved, Frame(moved.left, start.top + dMoveY, moved.right, start.bottom + dMoveY)));
@@ -747,20 +699,13 @@ void CCropPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 		return;
 	}
 	UpdateFrame();
-	m_pCropPanel->SetRatio(GetRatioButton(), GetRatioText());
+	UpdateRatioButtons();
 	CSize size = GetPixelRect().Size();
 	CString sSize;
 	sSize.Format(_T("%d \x00D7 %d"), size.cx, size.cy);
 	m_pCropPanel->SetSizeText(sSize);
 	m_pCropPanel->GetButton(CCropPanel::ID_btnApply)->SetShow(HasPendingChanges(), false);
 }
-
-static const struct { int nButtonID; int nCommand; CSize Ratio; } RATIO_BUTTONS[] = {
-	{ CCropPanel::ID_btnRatioFree, IDM_CROPMODE_FREE, CSize(0, 0) }, { CCropPanel::ID_btnRatioImage, IDM_CROPMODE_IMAGE, CSize(0, 0) },
-	{ CCropPanel::ID_btnRatio1_1, IDM_CROPMODE_1_1, CSize(1, 1) }, { CCropPanel::ID_btnRatio4_3, IDM_CROPMODE_4_3, CSize(4, 3) },
-	{ CCropPanel::ID_btnRatio3_2, IDM_CROPMODE_3_2, CSize(3, 2) }, { CCropPanel::ID_btnRatio16_9, IDM_CROPMODE_16_9, CSize(16, 9) },
-	{ CCropPanel::ID_btnRatio5_4, IDM_CROPMODE_5_4, CSize(5, 4) }
-};
 
 int CCropPanelCtl::GetRatioButton() {
 	switch (m_pMainDlg->GetCropCtl()->GetCropMode()) {
@@ -771,21 +716,37 @@ int CCropPanelCtl::GetRatioButton() {
 	case CCropCtl::CM_FixedAspectRatio: {
 		CSize ratio = m_pMainDlg->GetCropCtl()->GetCropRectAspectRatio();
 		for (const auto& button : RATIO_BUTTONS) {
-			if (button.Ratio == ratio || button.Ratio == CSize(ratio.cy, ratio.cx)) return button.nButtonID;
+			if (button.Ratio == ratio) return button.nButtonID;
 		}
 		break;
 	}
 	}
-	return CCropPanel::ID_btnRatioMore;
+	return CCropPanel::ID_btnRatioFree;
+}
+
+void CCropPanelCtl::UpdateRatioButtons() {
+	int nSelected = GetRatioButton();
+	m_pCropPanel->SetRatio(nSelected);
+	// The buttons show the ratio as it will be used: It has the orientation of the image if not reversed by the user
+	for (const auto& button : RATIO_BUTTONS) {
+		if (button.Ratio.cx > 0) {
+			bool bPortrait = (m_imageSize.cy > m_imageSize.cx) != (button.nButtonID == nSelected && m_bRatioReversed);
+			CString sText;
+			sText.Format(_T("%d:%d"), bPortrait ? button.Ratio.cy : button.Ratio.cx, bPortrait ? button.Ratio.cx : button.Ratio.cy);
+			m_pCropPanel->GetButton(button.nButtonID)->SetText(sText);
+		}
+	}
 }
 
 void CCropPanelCtl::SelectRatio(int nButtonID) {
 	if (nButtonID == GetRatioButton() && m_pMainDlg->GetCropCtl()->GetCropMode() == CCropCtl::CM_FixedAspectRatio) {
 		m_bRatioReversed = !m_bRatioReversed;
 		ApplyRatio();
+		StartSwapAnimation(nButtonID);
 		InvalidateMainDlg();
 		return;
 	}
+	StopSwapAnimation();
 	for (const auto& button : RATIO_BUTTONS) {
 		if (button.nButtonID == nButtonID) {
 			m_bRatioReversed = false;
@@ -794,29 +755,38 @@ void CCropPanelCtl::SelectRatio(int nButtonID) {
 	}
 }
 
-void CCropPanelCtl::ShowRatioMenu() {
-	HMENU hMenu = ::CreatePopupMenu();
-	if (hMenu == NULL) {
+void CCropPanelCtl::StartSwapAnimation(int nButtonID) {
+	StopSwapAnimation();
+	BOOL bAnimate = TRUE;
+	::SystemParametersInfo(0x1042 /* SPI_GETCLIENTAREAANIMATION */, 0, &bAnimate, 0);
+	if (!bAnimate || nButtonID == CCropPanel::ID_btnRatio1_1) {
 		return;
 	}
-	m_pMainDlg->GetCropCtl()->FillCropModeMenu(hMenu);
-	if (m_pMainDlg->GetCropCtl()->GetCropMode() == CCropCtl::CM_FixedAspectRatio) {
-		::AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
-		::AppendMenu(hMenu, MF_STRING, ID_REVERSE_RATIO, CNLS::GetString(_T("Swap width and height")));
+	m_nSwapButton = nButtonID;
+	m_nSwapStartTime = ::GetTickCount();
+	m_pCropPanel->GetButton(nButtonID)->SetSwapProgress(0);
+	::SetTimer(m_pMainDlg->GetHWND(), CROP_RATIO_TIMER_EVENT_ID, 15, NULL);
+}
+
+void CCropPanelCtl::StopSwapAnimation() {
+	if (m_nSwapButton >= 0) {
+		::KillTimer(m_pMainDlg->GetHWND(), CROP_RATIO_TIMER_EVENT_ID);
+		m_pCropPanel->GetButton(m_nSwapButton)->SetSwapProgress(1);
+		m_nSwapButton = -1;
 	}
-	CRect buttonRect = m_pCropPanel->GetButton(CCropPanel::ID_btnRatioMore)->GetPosition();
-	CPoint pos(buttonRect.right, buttonRect.bottom + HelpersGUI::ScaleToScreen(4));
-	m_pMainDlg->ClientToScreen(&pos);
-	int nCommand = m_pMainDlg->TrackPopupMenu(pos, hMenu, NULL, TPM_RIGHTALIGN);
-	::DestroyMenu(hMenu);
-	if (nCommand == ID_REVERSE_RATIO) {
-		m_bRatioReversed = !m_bRatioReversed;
-		ApplyRatio();
-		InvalidateMainDlg();
-	} else if (nCommand > 0) {
-		m_bRatioReversed = false;
-		ExecuteImageCommand(nCommand);
+}
+
+bool CCropPanelCtl::OnTimer(int nTimerId) {
+	if (nTimerId != CROP_RATIO_TIMER_EVENT_ID) {
+		return false;
 	}
+	double dProgress = (double)(::GetTickCount() - m_nSwapStartTime) / SWAP_DURATION;
+	if (m_nSwapButton < 0 || !IsVisible() || dProgress >= 1) {
+		StopSwapAnimation();
+	} else {
+		m_pCropPanel->GetButton(m_nSwapButton)->SetSwapProgress(dProgress);
+	}
+	return true;
 }
 
 void CCropPanelCtl::OnButton(void* pContext, int nParameter, CButtonCtrl & sender) {
@@ -826,9 +796,6 @@ void CCropPanelCtl::OnButton(void* pContext, int nParameter, CButtonCtrl & sende
 	}
 	pThis->m_pCropPanel->GetTooltipMgr().RemoveActiveTooltip();
 	switch (nParameter) {
-	case CCropPanel::ID_btnRatioMore:
-		pThis->ShowRatioMenu();
-		break;
 	case CCropPanel::ID_btnRotateLeft:
 		pThis->ExecuteImageCommand(IDM_ROTATE_270);
 		break;
@@ -851,7 +818,7 @@ void CCropPanelCtl::OnButton(void* pContext, int nParameter, CButtonCtrl & sende
 		pThis->ApplyPending();
 		break;
 	default:
-		if (nParameter < CCropPanel::ID_btnRatioMore) pThis->SelectRatio(nParameter);
+		if (nParameter <= CCropPanel::ID_btnRatio2_1) pThis->SelectRatio(nParameter);
 		break;
 	}
 }
@@ -929,24 +896,21 @@ void* CCropPanelCtl::GetDIBWithFrame(void* pDIB, CSize fullSize, CSize clippedSi
 	}
 
 	// Brackets at the corners and in the middle of the borders
-	double dFixedWidth, dFixedHeight;
-	if (!GetFixedSize(dFixedWidth, dFixedHeight)) {
-		int nWidth = HelpersGUI::ScaleToScreen(BRACKET_WIDTH);
-		int nLengthX = min(HelpersGUI::ScaleToScreen(BRACKET_LENGTH), frame.Width() / 3), nLengthY = min(HelpersGUI::ScaleToScreen(BRACKET_LENGTH), frame.Height() / 3);
-		for (int i = 0; i < 2; i++) {
-			int nGrow = (i == 0) ? nLine : 0; // dark outline first
-			int nGray = (i == 0) ? 0 : 255, nAlpha = (i == 0) ? 110 : 256;
-			for (int nPos = 0; nPos < 3; nPos++) {
-				int nLeft = (nPos == 0) ? frame.left : (nPos == 1) ? (frame.left + frame.right - nLengthX) / 2 : frame.right - nLengthX;
-				int nTop = (nPos == 0) ? frame.top : (nPos == 1) ? (frame.top + frame.bottom - nLengthY) / 2 : frame.bottom - nLengthY;
-				CRect rects[] = {
-					CRect(nLeft, frame.top, nLeft + nLengthX, frame.top + nWidth), CRect(nLeft, frame.bottom - nWidth, nLeft + nLengthX, frame.bottom),
-					CRect(frame.left, nTop, frame.left + nWidth, nTop + nLengthY), CRect(frame.right - nWidth, nTop, frame.right, nTop + nLengthY)
-				};
-				for (int j = 0; j < 4; j++) {
-					rects[j].InflateRect(nGrow, nGrow);
-					BlendRect(m_pDIB, clippedSize, rects[j], nGray, nAlpha);
-				}
+	int nWidth = HelpersGUI::ScaleToScreen(BRACKET_WIDTH);
+	int nLengthX = min(HelpersGUI::ScaleToScreen(BRACKET_LENGTH), frame.Width() / 3), nLengthY = min(HelpersGUI::ScaleToScreen(BRACKET_LENGTH), frame.Height() / 3);
+	for (int i = 0; i < 2; i++) {
+		int nGrow = (i == 0) ? nLine : 0; // dark outline first
+		int nGray = (i == 0) ? 0 : 255, nAlpha = (i == 0) ? 110 : 256;
+		for (int nPos = 0; nPos < 3; nPos++) {
+			int nLeft = (nPos == 0) ? frame.left : (nPos == 1) ? (frame.left + frame.right - nLengthX) / 2 : frame.right - nLengthX;
+			int nTop = (nPos == 0) ? frame.top : (nPos == 1) ? (frame.top + frame.bottom - nLengthY) / 2 : frame.bottom - nLengthY;
+			CRect rects[] = {
+				CRect(nLeft, frame.top, nLeft + nLengthX, frame.top + nWidth), CRect(nLeft, frame.bottom - nWidth, nLeft + nLengthX, frame.bottom),
+				CRect(frame.left, nTop, frame.left + nWidth, nTop + nLengthY), CRect(frame.right - nWidth, nTop, frame.right, nTop + nLengthY)
+			};
+			for (int j = 0; j < 4; j++) {
+				rects[j].InflateRect(nGrow, nGrow);
+				BlendRect(m_pDIB, clippedSize, rects[j], nGray, nAlpha);
 			}
 		}
 	}

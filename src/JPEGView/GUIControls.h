@@ -274,6 +274,9 @@ public:
 	bool IsUserPaintButton() { return m_paintHandler != NULL; }
 	// Changes the text of a text button
 	void SetText(LPCTSTR sText);
+	// Text button having a text like 16:9: The numbers move to the place of the other one, 0 is the start and 1 the end of the movement.
+	// The text must already be the new one.
+	void SetSwapProgress(double dProgress);
 	// Modern style only: Sets a text label shown on the right side of the icon of a user painted button
 	void SetLabel(LPCTSTR sLabel);
 	// Modern style only: Shows the label below the icon
@@ -318,8 +321,10 @@ private:
 	bool m_bSoft;
 	ButtonPressedHandler* m_holdHandler;
 	float m_dimmingFactor;
+	double m_dSwapProgress;
 
 	void DrawModern(CDC & dc, CRect position);
+	void DrawSwappedText(CDC & dc, const CRect& position);
 	bool m_bDragging;
 	bool m_bActive;
 	CRect m_extendedArea;

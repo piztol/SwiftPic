@@ -91,8 +91,4 @@ namespace HelpersGUI {
 	// Draws an error text for the given file loading error, and detailed load error code (bit combination of EFileLoadError codes)
 	void DrawImageLoadErrorText(CDC& dc, const CRect& clientRect, LPCTSTR sFailedFileName, int nFileLoadError, int nLoadErrorDetail);
 
-
-	// Changes a menu's text, if success returns true, else false
-	bool SetMenuTextById(HMENU hMenu, int nMenuId, CString sText);
-
 }

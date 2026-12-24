@@ -69,8 +69,6 @@ Fit image to screen	Ajuster l'image à la fenêtre
 Fit to screen	Ajuster à la fenêtre
 Fit to screen (no zoom)	Ajuster à la fenêtre (sans zoom)
 Full screen mode	Mode plein écran
-Height	Hauteur
-Image Pixels	Pixels de l'image
 Images	Images
 Left	Gauche
 New height:	Nouvelle hauteur :
@@ -99,12 +97,9 @@ Right	Droite
 Right mouse button: Context menu	Bouton droit de la souris : menu contextuel
 Rotate image 90 deg clockwise	Pivoter l'image de 90° vers la droite
 SIMD mode used	Mode SIMD utilisé
-Same as Image	Comme l'image
 Saturation	Saturation
 Save	Enregistrer
-Screen Pixels	Pixels de l'écran
 Select file to display in 'File Open' dialog	Sélectionner le fichier à afficher
-Set Fixed Crop Size	Taille de rognage fixe
 Show grid lines	Afficher la grille
 Show next image	Afficher l'image suivante
 Show previous image	Afficher l'image précédente
@@ -117,10 +112,8 @@ The file is read-only!	Le fichier est en lecture seule !
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	La nouvelle taille est trop grande : largeur ou hauteur supérieure à 65535, ou trop de pixels au total !
 The operation failed because not enough memory is available!	L'opération a échoué, car la mémoire disponible est insuffisante !
 Transition Effect	Effet de transition
-Width	Largeur
 Window mode	Mode fenêtre
 no	non
-user-defined	personnalisé
 yes	oui
 Lighting	Lumière
 Detail	Détail
@@ -134,7 +127,6 @@ Perspective	Perspective
 Ratio	Format
 Resize	Dimensions
 Straighten	Redresser
-Swap width and height	Échanger largeur et hauteur
 Open image	Ouvrir une image
 Print image	Imprimer l'image
 Paste image	Coller une image
@@ -226,7 +218,6 @@ About SwiftPic...	À propos de SwiftPic...
 Exit	Quitter
 Copy Selection to Clipboard	Copier la sélection dans le presse-papiers
 Free	Libre
-Fixed size...	Taille fixe...
 Zoom to Selection	Zoomer sur la sélection
 Save and overwrite the original file	Enregistrer et remplacer le fichier d'origine
 Overwrite the original file? This cannot be undone.	Remplacer le fichier d'origine ? Cette action est irréversible.

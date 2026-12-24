@@ -69,8 +69,6 @@ Fit image to screen	画像を画面に合わせる
 Fit to screen	画面に合わせる
 Fit to screen (no zoom)	画面に合わせる（拡大しない）
 Full screen mode	全画面モード
-Height	高さ
-Image Pixels	画像のピクセル
 Images	画像
 Left	左
 New height:	新しい高さ:
@@ -99,12 +97,9 @@ Right	右
 Right mouse button: Context menu	マウスの右ボタン: コンテキスト メニュー
 Rotate image 90 deg clockwise	画像を右に 90° 回転
 SIMD mode used	使用中の SIMD モード
-Same as Image	画像と同じ
 Saturation	彩度
 Save	保存
-Screen Pixels	画面のピクセル
 Select file to display in 'File Open' dialog	表示するファイルを選択
-Set Fixed Crop Size	切り抜きサイズを固定
 Show grid lines	グリッド線を表示
 Show next image	次の画像を表示
 Show previous image	前の画像を表示
@@ -117,10 +112,8 @@ The file is read-only!	ファイルは読み取り専用です。
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	新しいサイズが大きすぎます。幅または高さが 65535 を超えているか、総ピクセル数が多すぎます。
 The operation failed because not enough memory is available!	メモリが不足しているため、操作に失敗しました。
 Transition Effect	切り替え効果
-Width	幅
 Window mode	ウィンドウ モード
 no	いいえ
-user-defined	ユーザー指定
 yes	はい
 Lighting	光
 Detail	ディテール
@@ -134,7 +127,6 @@ Perspective	遠近補正
 Ratio	比率
 Resize	サイズ
 Straighten	傾き補正
-Swap width and height	幅と高さを入れ替え
 Open image	画像を開く
 Print image	画像を印刷
 Paste image	画像を貼り付け
@@ -226,7 +218,6 @@ About SwiftPic...	SwiftPic について...
 Exit	終了
 Copy Selection to Clipboard	選択範囲をクリップボードにコピー
 Free	自由
-Fixed size...	固定サイズ...
 Zoom to Selection	選択範囲を拡大
 Save and overwrite the original file	元のファイルに上書き保存
 Overwrite the original file? This cannot be undone.	元のファイルに上書きしますか？ この操作は元に戻せません。

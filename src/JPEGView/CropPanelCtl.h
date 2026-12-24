@@ -32,6 +32,7 @@ public:
 	virtual bool MouseCursorCaptured();
 	virtual bool OnKeyDown(unsigned int nVirtualKey, bool bShift, bool bAlt, bool bCtrl);
 	virtual void OnPrePaintMainDlg(HDC hPaintDC);
+	virtual bool OnTimer(int nTimerId);
 
 	// True in crop mode, also while the panels for rotation or perspective correction are shown
 	bool IsStarted() const { return m_bStarted; }
@@ -96,6 +97,8 @@ private:
 	Frame m_dragFrame; // frame when dragging started
 
 	bool m_bRatioReversed; // e.g. 2 : 3 instead of 3 : 2
+	int m_nSwapButton; // button with the numbers of the ratio just changing their places, -1 if none
+	DWORD m_nSwapStartTime;
 
 	// Transformation from image to screen as of last painting
 	double m_dOriginX, m_dOriginY;
@@ -117,13 +120,14 @@ private:
 	bool IsValidPoint(double dX, double dY);
 	Frame Constrain(const Frame& validFrame, const Frame& wantedFrame);
 	double GetRatio(); // width/height of the frame, zero if not fixed
-	bool GetFixedSize(double& dWidth, double& dHeight);
 	void ApplyRatio(); // sets the largest possible frame having the selected ratio
-	CString GetRatioText();
 	// Button of the panel that belongs to the selected ratio
 	int GetRatioButton();
-	void ShowRatioMenu();
+	void UpdateRatioButtons();
 	void SelectRatio(int nButtonID);
+	// Shows that the numbers of the ratio are swapped
+	void StartSwapAnimation(int nButtonID);
+	void StopSwapAnimation();
 
 	void RotateOrMirror(int nCommand);
 	bool ExecuteImageCommand(int nCommand);
