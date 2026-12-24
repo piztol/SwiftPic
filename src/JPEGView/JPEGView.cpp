@@ -7,6 +7,7 @@
 #include "MainDlg.h"
 #include "SettingsProvider.h"
 #include "FileExtensionsRegistry.h"
+#include "NLS.h"
 
 #ifdef DEBUG
 #include <dbghelp.h>
@@ -145,6 +146,15 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 
 	hRes = _Module.Init(NULL, hInstance);
 	ATLASSERT(SUCCEEDED(hRes));
+
+	// Used by the installer: registers the program and its file types without showing a window
+	if (CString(lpstrCmdLine).Trim().CompareNoCase(_T("/register")) == 0) {
+		CNLS::ReadStringTable(CSettingsProvider::This().Language());
+		bool bRegistered = CFileExtensionsRegistration().Register();
+		_Module.Term();
+		::CoUninitialize();
+		return bRegistered ? 0 : 1;
+	}
 
 	CString sStartupFile = ParseCommandLineForStartupFile(lpstrCmdLine);
 	bool bForceFullScreen = ParseCommandLineForFullScreen(lpstrCmdLine);

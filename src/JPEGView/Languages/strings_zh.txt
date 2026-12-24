@@ -468,3 +468,8 @@ Show the images in this folder	显示此文件夹中的图片
 SwiftPic is a small and fast image viewer and editor.	SwiftPic 是一款小巧快速的看图和图片编辑工具。
 Stop slideshow	停止幻灯片
 Slide	滑入
+Edit: adjust, crop and annotate	编辑：调整、裁剪和标注
+Licensed under the GNU general public license (GPL)	按 GNU 通用公共许可证 (GPL) 授权
+Website and new versions	网站和新版本
+Based on JPEGView	基于 JPEGView
+

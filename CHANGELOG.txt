@@ -1,6 +1,12 @@
 SwiftPic Changelog
 ******************
 
+[1.1.0] 2026-12-24
+- New interface languages: French, German, Japanese, Portuguese (Brazil), Russian, Spanish
+- Completed the Chinese translations
+- The installer adds SwiftPic to "Open with" and to the default apps of Windows, and can open the Windows settings to make it the default image viewer
+- Link to the project page in the About window
+
 [1.0.9] 2026-12-24
 - Image files that are opened with SwiftPic have the icon of an image document instead of the program icon
 - The About window shows the right version, it still said 1.0.6

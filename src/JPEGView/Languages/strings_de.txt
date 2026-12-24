@@ -1,0 +1,339 @@
+﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
+//! LICENSE: This file is part of SwiftPic <https://github.com/piztol/SwiftPic> and distributed under the same license.
+//! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
+//: Language: German (Deutsch)
+
+About SwiftPic (32-bit version)...	Über SwiftPic (32-Bit-Version)...
+About SwiftPic (64-bit version)...	Über SwiftPic (64-Bit-Version)...
+Actual size of image	Originalgröße
+All Files	Alle Dateien
+Apply	Anwenden
+Select, move or change an annotation	Anmerkung auswählen, verschieben oder ändern
+Freehand line	Freihandlinie
+Highlighter	Textmarker
+Line	Linie
+Arrow	Pfeil
+Rectangle	Rechteck
+Ellipse	Ellipse
+Text	Text
+Mosaic (make area unrecognizable)	Mosaik (Bereich unkenntlich machen)
+User defined color...	Eigene Farbe...
+Color	Farbe
+Undo	Rückgängig
+Redo	Wiederholen
+Delete selected annotation	Ausgewählte Anmerkung löschen
+Copy	Kopieren
+Do you want to save the annotated image?	Möchten Sie das Bild mit den Anmerkungen speichern?
+Adjust	Anpassen
+Adjust brightness, contrast and color	Helligkeit, Kontrast und Farbe anpassen
+Annotate	Anmerken
+Choose zoom factor	Zoomstufe wählen
+Copy image	Bild kopieren
+Crop	Zuschnitt
+Crop, rotate and mirror	Zuschneiden, drehen und spiegeln
+File	Datei
+Image information	Bildinformationen
+More commands and settings	Weitere Befehle und Einstellungen
+Rotate left	Nach links drehen
+Rotate right	Nach rechts drehen
+Save as...	Speichern unter...
+Settings	Einstellungen
+Show in folder	Im Ordner anzeigen
+Zoom in	Vergrößern
+Zoom of new images	Zoom neuer Bilder
+Zoom out	Verkleinern
+Annotations	Anmerkungen
+Annotate image (lines, arrows, shapes, text, mosaic)	Anmerkungen einfügen (Linien, Pfeile, Formen, Text, Mosaik)
+Ascending	Aufsteigend
+Auto zoom mode	Automatischer Zoom
+Blend	Überblenden
+Brightness	Helligkeit
+Can't rename file	Datei kann nicht umbenannt werden
+Cancel	Abbrechen
+Clipboard Image	Bild aus der Zwischenablage
+Close	Schließen
+Contrast	Kontrast
+Decoding this format requires the Microsoft Visual C++ Redistributable.	Für dieses Format wird Microsoft Visual C++ Redistributable benötigt.
+Delete	Löschen
+Delete image file	Bilddatei löschen
+Descending	Absteigend
+Display image (EXIF) information	Bildinformationen (EXIF) anzeigen
+Edit	Bearbeiten
+Error	Fehler
+Error saving file	Fehler beim Speichern der Datei
+Error while writing the following registry key	Fehler beim Schreiben des folgenden Registrierungsschlüssels
+Error writing file to disk!	Fehler beim Schreiben der Datei!
+File name	Dateiname
+File size	Dateigröße
+Fit image to screen	Bild an Fenster anpassen
+Fit to screen	An Fenster anpassen
+Fit to screen (no zoom)	An Fenster anpassen (kein Zoom)
+Full screen mode	Vollbildmodus
+Height	Höhe
+Image Pixels	Bildpixel
+Images	Bilder
+Left	Links
+New height:	Neue Höhe:
+New name contains backslash character!	Der neue Name enthält einen Backslash!
+New size:	Neue Größe:
+New width:	Neue Breite:
+Next image	Nächstes Bild
+No image loaded!	Kein Bild geladen!
+None	Keine
+Not enough memory available	Nicht genügend Speicher verfügbar
+Number of CPU cores used	Verwendete CPU-Kerne
+OK	OK
+Open new image or slideshow file	Neues Bild oder Diashow-Datei öffnen
+Paste from clipboard	Aus der Zwischenablage einfügen
+Pasting image from clipboard failed!	Das Bild konnte nicht aus der Zwischenablage eingefügt werden!
+Pixels	Pixel
+Press ESC to exit...	Beenden mit ESC...
+Previous image	Vorheriges Bild
+Random	Zufällig
+Reason:	Grund:
+Rename	Umbenennen
+Renaming file failed!	Umbenennen der Datei fehlgeschlagen!
+Reset	Zurücksetzen
+Resize Image	Bildgröße ändern
+Right	Rechts
+Right mouse button: Context menu	Rechte Maustaste: Kontextmenü
+Rotate image 90 deg clockwise	Bild um 90 Grad nach rechts drehen
+SIMD mode used	SIMD-Modus
+Same as Image	Wie Bild
+Saturation	Sättigung
+Save	Speichern
+Screen Pixels	Bildschirmpixel
+Select file to display in 'File Open' dialog	Datei auswählen, die angezeigt werden soll
+Set Fixed Crop Size	Feste Zuschnittgröße
+Show grid lines	Gitterlinien anzeigen
+Show next image	Nächstes Bild anzeigen
+Show previous image	Vorheriges Bild anzeigen
+Slideshow	Diashow
+Software:	Software:
+The directory '%s' does not contain any image files!	Der Ordner '%s' enthält keine Bilddateien!
+The file '%s' could not be read!	Die Datei '%s' konnte nicht gelesen werden!
+The file '%s' does not contain a list of file names!	Die Datei '%s' enthält keine Liste von Dateinamen!
+The file is read-only!	Die Datei ist schreibgeschützt!
+The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	Die neue Größe ist zu groß: Breite oder Höhe über 65535 oder zu viele Pixel insgesamt!
+The operation failed because not enough memory is available!	Der Vorgang ist fehlgeschlagen, weil nicht genügend Speicher verfügbar ist!
+Transition Effect	Übergangseffekt
+Width	Breite
+Window mode	Fenstermodus
+no	nein
+user-defined	benutzerdefiniert
+yes	ja
+Lighting	Licht
+Detail	Details
+Rename...	Umbenennen...
+New file name:	Neuer Dateiname:
+Back to viewing	Zurück zur Ansicht
+Mosaic	Mosaik
+Move	Bewegen
+Pen	Stift
+Perspective	Perspektive
+Ratio	Format
+Resize	Größe
+Straighten	Ausrichten
+Swap width and height	Breite und Höhe tauschen
+Open image	Bild öffnen
+Print image	Bild drucken
+Paste image	Bild einfügen
+Browse	Blättern
+First image	Erstes Bild
+Last image	Letztes Bild
+Resume slideshow	Diashow fortsetzen
+View and window	Ansicht und Fenster
+Switch between fit to window and 100%	Zwischen Fenstergröße und 100 % wechseln
+Fit to window	An Fenster anpassen
+Full screen or window	Vollbild oder Fenster
+Show or hide toolbar	Symbolleiste ein- oder ausblenden
+Open settings	Einstellungen öffnen
+Search settings	Einstellungen suchen
+Settings...	Einstellungen...
+After restart	Nach Neustart
+On	Ein
+Off	Aus
+Search results	Suchergebnisse
+No settings found	Keine Einstellungen gefunden
+Choose color...	Farbe wählen...
+Current window size and position	Aktuelle Fenstergröße und -position
+Restore the default values of all settings in this window?	Alle Einstellungen in diesem Fenster auf die Standardwerte zurücksetzen?
+Same as Windows	Wie Windows
+General	Allgemein
+Appearance	Darstellung
+Browsing and mouse	Blättern und Maus
+Shortcuts	Tastenkürzel
+Full screen	Vollbild
+Window	Fenster
+Two thirds of the screen	Zwei Drittel des Bildschirms
+Maximized	Maximiert
+Fit to image	An Bild anpassen
+Same as last time	Wie beim letzten Mal
+Light	Hell
+Dark	Dunkel
+Fit, never enlarge	Einpassen, nie vergrößern
+Fit	Einpassen
+JPEG	JPEG
+PNG	PNG
+WebP	WebP
+TIFF	TIFF
+BMP	BMP
+Same as theme	Wie Farbschema
+Black	Schwarz
+Dark gray	Dunkelgrau
+Gray	Grau
+White	Weiß
+Startup	Start
+Language	Sprache
+Start in	Starten im
+Window size at startup	Fenstergröße beim Start
+Use only one window	Nur ein Fenster verwenden
+Other images are opened in the window that is already open	Weitere Bilder werden im bereits offenen Fenster geöffnet
+System	System
+Default image viewer	Standard-Bildbetrachter
+Choose...	Auswählen...
+Restore all defaults	Alle Standardwerte wiederherstellen
+Restore...	Zurücksetzen...
+Style	Stil
+Color theme	Farbschema
+Background around the image	Hintergrund um das Bild
+Order in the folder	Reihenfolge im Ordner
+Sort images by	Bilder sortieren nach
+Sort in ascending order	Aufsteigend sortieren
+Mouse	Maus
+Change the image with the mouse wheel	Bild mit dem Mausrad wechseln
+Zoom with Ctrl and the mouse wheel	Mit Strg und Mausrad zoomen
+Saving	Speichern
+JPEG quality	JPEG-Qualität
+0 to 100, higher values give larger files	0 bis 100, höhere Werte ergeben größere Dateien
+Keyboard and mouse	Tastatur und Maus
+All shortcuts	Alle Tastenkürzel
+Show	Anzeigen
+Restore default	Standard wiederherstellen
+Open image...	Bild öffnen...
+Save processed image...	Bearbeitetes Bild speichern...
+Reload image	Bild neu laden
+Open containing folder in Explorer	Ordner im Explorer öffnen
+Print image...	Bild drucken...
+Copy to clipboard	In die Zwischenablage kopieren
+Display order	Reihenfolge
+Modification date	Änderungsdatum
+Mirror horizontally	Horizontal spiegeln
+Mirror vertically	Vertikal spiegeln
+Auto correction	Automatische Korrektur
+Zoom	Zoom
+About SwiftPic...	Über SwiftPic...
+Exit	Beenden
+Copy Selection to Clipboard	Auswahl in die Zwischenablage kopieren
+Free	Frei
+Fixed size...	Feste Größe...
+Zoom to Selection	Auf Auswahl zoomen
+Save and overwrite the original file	Speichern und Originaldatei überschreiben
+Overwrite the original file? This cannot be undone.	Originaldatei überschreiben? Das kann nicht rückgängig gemacht werden.
+Info	Info
+Histogram	Histogramm
+Save as	Speichern unter
+Copy the edited image to the clipboard	Bearbeitetes Bild in die Zwischenablage kopieren
+The image was copied to the clipboard as shown	Das Bild wurde wie angezeigt in die Zwischenablage kopiert
+The selected area was copied to the clipboard as shown	Der ausgewählte Bereich wurde wie angezeigt in die Zwischenablage kopiert
+The image could not be copied to the clipboard	Das Bild konnte nicht in die Zwischenablage kopiert werden
+Do you want to save the changes to this image?	Möchten Sie die Änderungen an diesem Bild speichern?
+"Save" overwrites the original file. This cannot be undone.	„Speichern“ überschreibt die Originaldatei. Das kann nicht rückgängig gemacht werden.
+Current size:	Aktuelle Größe:
+Select Color	Farbe auswählen
+Select an area to copy it or to zoom into it	Bereich auswählen, um ihn zu kopieren oder zu vergrößern
+The settings cannot be saved.	Die Einstellungen können nicht gespeichert werden.
+Changes are saved immediately.	Änderungen werden sofort gespeichert.
+Hold to see the original image	Gedrückt halten, um das Original zu sehen
+Outline	Umriss
+Filled	Gefüllt
+Original	Original
+More	Mehr
+Click again to swap width and height	Erneut klicken, um Breite und Höhe zu tauschen
+Turn left	Links
+Turn right	Rechts
+Flip H	Horizontal
+Flip V	Vertikal
+Rotate and flip	Drehen und spiegeln
+Apply crop	Zuschneiden
+Highlights	Lichter
+Shadows	Schatten
+Temperature	Temperatur
+Tint	Farbton
+Sharpen	Schärfen
+Zoom to 100 % to judge the sharpness	Auf 100 % zoomen, um die Schärfe zu beurteilen
+Show on a map	Auf einer Karte anzeigen
+Date modified	Geändert am
+Date taken	Aufgenommen am
+%.1f megapixels	%.1f Megapixel
+Altitude %.0f m	Höhe %.0f m
+With flash	Mit Blitz
+Without flash	Ohne Blitz
+Shutter	Belichtung
+Aperture	Blende
+ISO	ISO
+Focal length	Brennweite
+Copied: %s	Kopiert: %s
+Exposure bias %+.2f EV	Belichtungskorrektur %+.2f EV
+Discard	Verwerfen
+Reload the image?	Bild neu laden?
+Your unsaved changes will be lost.	Nicht gespeicherte Änderungen gehen verloren.
+Reload	Neu laden
+Delete this file?	Diese Datei löschen?
+Permanently delete this file?	Diese Datei endgültig löschen?
+Apply the crop before switching?	Zuschnitt vor dem Wechsel anwenden?
+Drag up or down on the image to correct converging lines.	Im Bild nach oben oder unten ziehen, um stürzende Linien zu korrigieren.
+Crop black edges	Schwarze Ränder abschneiden
+Keep aspect ratio	Seitenverhältnis beibehalten
+Very thin line, very fine mosaic	Sehr dünne Linie, sehr feines Mosaik
+Thin line, fine mosaic	Dünne Linie, feines Mosaik
+Medium line, medium mosaic	Mittlere Linie, mittleres Mosaik
+Thick line, coarse mosaic	Dicke Linie, grobes Mosaik
+Very thick line, very coarse mosaic	Sehr dicke Linie, sehr grobes Mosaik
+Without background	Ohne Hintergrund
+With background in the selected color	Mit Hintergrund in der gewählten Farbe
+Font	Schriftart
+Text size in pixels of the image	Textgröße in Bildpixeln
+Plain	Einfach
+Pause slideshow	Diashow anhalten
+Stop	Beenden
+To correct only one side, drag left or right near that side.	Um nur eine Seite zu korrigieren, nahe dieser Seite nach links oder rechts ziehen.
+Overwrite	Überschreiben
+Start slideshow	Diashow starten
+Seconds per image	Sekunden pro Bild
+Always on top	Immer im Vordergrund
+Sort order and slideshow	Sortierung und Diashow
+Open Windows settings	Windows-Einstellungen öffnen
+No program	Kein Programm
+These programs open your images now:	Diese Programme öffnen derzeit Ihre Bilder:
+See which programs open your images and change it	Anzeigen und ändern, welche Programme Ihre Bilder öffnen
+Click "Open Windows settings" below. The page of SwiftPic opens.	Unten auf „Windows-Einstellungen öffnen“ klicken. Die Seite von SwiftPic wird geöffnet.
+Click the program shown below a format, for example .jpg.	Auf das Programm unter einem Format klicken, zum Beispiel .jpg.
+Choose SwiftPic and click "Set default". Repeat this for other formats.	SwiftPic wählen und auf „Standard festlegen“ klicken. Für andere Formate wiederholen.
+Start slideshow, seconds per image	Diashow starten, Sekunden pro Bild
+Delete file	Datei löschen
+Delete file permanently	Datei endgültig löschen
+Click	Klick
+Double-click	Doppelklick
+Wheel	Mausrad
+Drag	Ziehen
+Ctrl+Drag	Strg+Ziehen
+Move the enlarged image	Vergrößertes Bild verschieben
+Program	Programm
+Show this list	Diese Liste anzeigen
+Close panel, stop slideshow or exit	Bereich schließen, Diashow oder Programm beenden
+Show each image for a shorter time	Jedes Bild kürzer anzeigen
+Show each image for a longer time	Jedes Bild länger anzeigen
+%d s	%d s
+Quality:	Qualität:
+Estimated size:	Geschätzte Größe:
+default	Standard
+Calculating...	Wird berechnet...
+Show the images in this folder	Bilder in diesem Ordner anzeigen
+SwiftPic is a small and fast image viewer and editor.	SwiftPic ist ein kleiner und schneller Bildbetrachter mit Bearbeitungsfunktionen.
+Stop slideshow	Diashow beenden
+Slide	Hineinschieben
+Edit: adjust, crop and annotate	Bearbeiten: anpassen, zuschneiden und Anmerkungen einfügen
+Licensed under the GNU general public license (GPL)	Lizenziert unter der GNU General Public License (GPL)
+Website and new versions	Website und neue Versionen
+Based on JPEGView	Basiert auf JPEGView

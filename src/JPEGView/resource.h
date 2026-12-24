@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,0,9,0
-#define SWIFTPIC_VERSION "1.0.9"
+#define SWIFTPIC_VERSION_NUMBER 1,1,0,0
+#define SWIFTPIC_VERSION "1.1.0"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 

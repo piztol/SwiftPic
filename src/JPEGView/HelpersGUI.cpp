@@ -165,6 +165,15 @@ CRect GetImageAreaRect(HWND hMainWnd) {
 		return NULL;
 	}
 
+	// With the default character set and a UTF-8 or East Asian system code page, Windows breaks lines within Cyrillic words
+	// and before umlauts. Only Chinese and Japanese texts need these breaks.
+	static void SetCharsetForLineBreaks(NONCLIENTMETRICS& metrics) {
+		if (CNLS::GetString(_T("Cancel"))[0] < 0x2E80) {
+			metrics.lfMessageFont.lfCharSet = ANSI_CHARSET;
+			metrics.lfMenuFont.lfCharSet = ANSI_CHARSET;
+		}
+	}
+
 	bool GetNonClientMetricsForScreen(NONCLIENTMETRICS& metrics) {
 		metrics.cbSize = sizeof(metrics);
 		// The function for a given DPI value exists since Windows 10 version 1607, older versions have one scaling for all screens
@@ -172,9 +181,14 @@ CRect GetImageAreaRect(HWND hMainWnd) {
 		static SystemParametersInfoForDpiProc pInfoForDpi = (SystemParametersInfoForDpiProc)(void*)GetUser32Proc("SystemParametersInfoForDpi");
 		if (pInfoForDpi != NULL && ScreenScaling > 0 &&
 			pInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, (UINT)(ScreenScaling * 96 + 0.5f))) {
+			SetCharsetForLineBreaks(metrics);
 			return true;
 		}
-		return ::SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0) != FALSE;
+		if (!::SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0)) {
+			return false;
+		}
+		SetCharsetForLineBreaks(metrics);
+		return true;
 	}
 
 	void SelectDefaultGUIFont(HDC dc) {

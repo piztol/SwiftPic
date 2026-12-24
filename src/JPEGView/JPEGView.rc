@@ -59,6 +59,12 @@ IDI_IMAGEFILE           ICON                    "res\\ImageFile.ico"
 // Translations, the name is STRINGS_ and the language code
 //
 
+STRINGS_DE       TRANSLATION "Languages\\strings_de.txt"
+STRINGS_ES       TRANSLATION "Languages\\strings_es.txt"
+STRINGS_FR       TRANSLATION "Languages\\strings_fr.txt"
+STRINGS_JA       TRANSLATION "Languages\\strings_ja.txt"
+STRINGS_PT_BR    TRANSLATION "Languages\\strings_pt-br.txt"
+STRINGS_RU       TRANSLATION "Languages\\strings_ru.txt"
 STRINGS_ZH_TW    TRANSLATION "Languages\\strings_zh-tw.txt"
 STRINGS_ZH       TRANSLATION "Languages\\strings_zh.txt"
 
@@ -87,7 +93,7 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     DEFPUSHBUTTON   "",IDC_CLOSE,133,120,104,15
     LTEXT           "",IDC_JPEGVIEW,64,7,163,9,NOT WS_GROUP
-    LTEXT           "Copyright 2026 Luke.W\nBased on JPEGView, Copyright\n2006-2018 David Kleiner, 2020-2023 Kevin M",IDC_COPYRIGHT,64,17,163,18,NOT WS_GROUP
+    LTEXT           "Copyright 2026 Luke W\nBased on JPEGView, Copyright\n2006-2018 David Kleiner, 2020-2023 Kevin M",IDC_COPYRIGHT,64,17,163,18,NOT WS_GROUP
     ICON            IDR_MAINFRAME,IDC_ICONJPEGVIEW,12,6,64,64
     CONTROL         "",IDC_LICENSE,"RichEdit20W",WS_TABSTOP | 0x804,64,68,168,42
     LTEXT           "",IDC_SIMDMODE,64,36,163,10,NOT WS_GROUP
@@ -331,11 +337,11 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "Luke.W"
+            VALUE "CompanyName", "Luke W"
             VALUE "FileDescription", "SwiftPic"
             VALUE "FileVersion", SWIFTPIC_VERSION
             VALUE "InternalName", "SwiftPic"
-            VALUE "LegalCopyright", "Copyright 2026 Luke.W. Based on JPEGView, Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M (sylikc)"
+            VALUE "LegalCopyright", "Copyright 2026 Luke W. Based on JPEGView, Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M (sylikc)"
             VALUE "OriginalFilename", "SwiftPic.exe"
             VALUE "ProductName", "SwiftPic"
             VALUE "ProductVersion", SWIFTPIC_VERSION

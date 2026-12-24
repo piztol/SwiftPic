@@ -1,0 +1,339 @@
+﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
+//! LICENSE: This file is part of SwiftPic <https://github.com/piztol/SwiftPic> and distributed under the same license.
+//! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
+//: Language: Japanese (日本語)
+
+About SwiftPic (32-bit version)...	SwiftPic（32 ビット版）について...
+About SwiftPic (64-bit version)...	SwiftPic（64 ビット版）について...
+Actual size of image	実際のサイズ
+All Files	すべてのファイル
+Apply	適用
+Select, move or change an annotation	注釈を選択、移動、変更
+Freehand line	フリーハンド
+Highlighter	蛍光ペン
+Line	直線
+Arrow	矢印
+Rectangle	四角形
+Ellipse	楕円
+Text	文字
+Mosaic (make area unrecognizable)	モザイク（内容を判別できなくする）
+User defined color...	色を指定...
+Color	色
+Undo	元に戻す
+Redo	やり直し
+Delete selected annotation	選択した注釈を削除
+Copy	コピー
+Do you want to save the annotated image?	注釈を付けた画像を保存しますか？
+Adjust	調整
+Adjust brightness, contrast and color	明るさ、コントラスト、色を調整
+Annotate	注釈
+Choose zoom factor	表示倍率を選択
+Copy image	画像をコピー
+Crop	切り抜き
+Crop, rotate and mirror	切り抜き、回転、反転
+File	ファイル
+Image information	画像の情報
+More commands and settings	その他のコマンドと設定
+Rotate left	左に回転
+Rotate right	右に回転
+Save as...	名前を付けて保存...
+Settings	設定
+Show in folder	フォルダーで表示
+Zoom in	拡大
+Zoom of new images	新しい画像の表示倍率
+Zoom out	縮小
+Annotations	注釈
+Annotate image (lines, arrows, shapes, text, mosaic)	画像に注釈を付ける（線、矢印、図形、文字、モザイク）
+Ascending	昇順
+Auto zoom mode	自動ズーム
+Blend	フェード
+Brightness	明るさ
+Can't rename file	ファイル名を変更できません
+Cancel	キャンセル
+Clipboard Image	クリップボードの画像
+Close	閉じる
+Contrast	コントラスト
+Decoding this format requires the Microsoft Visual C++ Redistributable.	この形式を開くには Microsoft Visual C++ 再頒布可能パッケージが必要です。
+Delete	削除
+Delete image file	画像ファイルを削除
+Descending	降順
+Display image (EXIF) information	画像の情報（EXIF）を表示
+Edit	編集
+Error	エラー
+Error saving file	ファイルの保存エラー
+Error while writing the following registry key	次のレジストリ キーの書き込み中にエラーが発生しました
+Error writing file to disk!	ファイルをディスクに書き込めませんでした。
+File name	ファイル名
+File size	ファイル サイズ
+Fit image to screen	画像を画面に合わせる
+Fit to screen	画面に合わせる
+Fit to screen (no zoom)	画面に合わせる（拡大しない）
+Full screen mode	全画面モード
+Height	高さ
+Image Pixels	画像のピクセル
+Images	画像
+Left	左
+New height:	新しい高さ:
+New name contains backslash character!	新しい名前に円記号（\）が含まれています。
+New size:	新しいサイズ:
+New width:	新しい幅:
+Next image	次の画像
+No image loaded!	画像が読み込まれていません。
+None	なし
+Not enough memory available	メモリが不足しています
+Number of CPU cores used	使用する CPU コア数
+OK	OK
+Open new image or slideshow file	画像またはスライドショー ファイルを開く
+Paste from clipboard	クリップボードから貼り付け
+Pasting image from clipboard failed!	クリップボードから画像を貼り付けられませんでした。
+Pixels	ピクセル
+Press ESC to exit...	ESC キーで終了...
+Previous image	前の画像
+Random	ランダム
+Reason:	理由:
+Rename	名前の変更
+Renaming file failed!	ファイル名を変更できませんでした。
+Reset	リセット
+Resize Image	画像サイズの変更
+Right	右
+Right mouse button: Context menu	マウスの右ボタン: コンテキスト メニュー
+Rotate image 90 deg clockwise	画像を右に 90° 回転
+SIMD mode used	使用中の SIMD モード
+Same as Image	画像と同じ
+Saturation	彩度
+Save	保存
+Screen Pixels	画面のピクセル
+Select file to display in 'File Open' dialog	表示するファイルを選択
+Set Fixed Crop Size	切り抜きサイズを固定
+Show grid lines	グリッド線を表示
+Show next image	次の画像を表示
+Show previous image	前の画像を表示
+Slideshow	スライドショー
+Software:	ソフトウェア:
+The directory '%s' does not contain any image files!	フォルダー '%s' に画像ファイルがありません。
+The file '%s' could not be read!	ファイル '%s' を読み込めませんでした。
+The file '%s' does not contain a list of file names!	ファイル '%s' にファイル名の一覧がありません。
+The file is read-only!	ファイルは読み取り専用です。
+The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	新しいサイズが大きすぎます。幅または高さが 65535 を超えているか、総ピクセル数が多すぎます。
+The operation failed because not enough memory is available!	メモリが不足しているため、操作に失敗しました。
+Transition Effect	切り替え効果
+Width	幅
+Window mode	ウィンドウ モード
+no	いいえ
+user-defined	ユーザー指定
+yes	はい
+Lighting	光
+Detail	ディテール
+Rename...	名前の変更...
+New file name:	新しいファイル名:
+Back to viewing	表示に戻る
+Mosaic	モザイク
+Move	移動
+Pen	ペン
+Perspective	遠近補正
+Ratio	比率
+Resize	サイズ
+Straighten	傾き補正
+Swap width and height	幅と高さを入れ替え
+Open image	画像を開く
+Print image	画像を印刷
+Paste image	画像を貼り付け
+Browse	画像の切り替え
+First image	最初の画像
+Last image	最後の画像
+Resume slideshow	スライドショーを再開
+View and window	表示とウィンドウ
+Switch between fit to window and 100%	ウィンドウに合わせると 100% を切り替え
+Fit to window	ウィンドウに合わせる
+Full screen or window	全画面またはウィンドウ
+Show or hide toolbar	ツール バーの表示と非表示
+Open settings	設定を開く
+Search settings	設定を検索
+Settings...	設定...
+After restart	再起動後に有効
+On	オン
+Off	オフ
+Search results	検索結果
+No settings found	設定が見つかりません
+Choose color...	色を選択...
+Current window size and position	現在のウィンドウのサイズと位置
+Restore the default values of all settings in this window?	このウィンドウのすべての設定を既定値に戻しますか？
+Same as Windows	Windows と同じ
+General	全般
+Appearance	外観
+Browsing and mouse	画像の切り替えとマウス
+Shortcuts	ショートカット
+Full screen	全画面
+Window	ウィンドウ
+Two thirds of the screen	画面の 3 分の 2
+Maximized	最大化
+Fit to image	画像に合わせる
+Same as last time	前回と同じ
+Light	ライト
+Dark	ダーク
+Fit, never enlarge	合わせる（拡大しない）
+Fit	合わせる
+JPEG	JPEG
+PNG	PNG
+WebP	WebP
+TIFF	TIFF
+BMP	BMP
+Same as theme	テーマと同じ
+Black	黒
+Dark gray	濃い灰色
+Gray	灰色
+White	白
+Startup	起動
+Language	言語
+Start in	起動時の表示
+Window size at startup	起動時のウィンドウ サイズ
+Use only one window	ウィンドウを 1 つだけ使用
+Other images are opened in the window that is already open	他の画像は、すでに開いているウィンドウで開きます
+System	システム
+Default image viewer	既定の画像ビューアー
+Choose...	選択...
+Restore all defaults	すべて既定値に戻す
+Restore...	既定値に戻す...
+Style	スタイル
+Color theme	配色テーマ
+Background around the image	画像の周りの背景色
+Order in the folder	フォルダー内の順序
+Sort images by	画像の並べ替え
+Sort in ascending order	昇順で並べ替え
+Mouse	マウス
+Change the image with the mouse wheel	マウス ホイールで画像を切り替え
+Zoom with Ctrl and the mouse wheel	Ctrl + マウス ホイールで拡大と縮小
+Saving	保存
+JPEG quality	JPEG の品質
+0 to 100, higher values give larger files	0～100、値が大きいほどファイルも大きくなります
+Keyboard and mouse	キーボードとマウス
+All shortcuts	すべてのショートカット
+Show	表示
+Restore default	既定値に戻す
+Open image...	画像を開く...
+Save processed image...	編集した画像を保存...
+Reload image	画像を再読み込み
+Open containing folder in Explorer	フォルダーをエクスプローラーで開く
+Print image...	画像を印刷...
+Copy to clipboard	クリップボードにコピー
+Display order	表示順
+Modification date	更新日時
+Mirror horizontally	左右に反転
+Mirror vertically	上下に反転
+Auto correction	自動補正
+Zoom	ズーム
+About SwiftPic...	SwiftPic について...
+Exit	終了
+Copy Selection to Clipboard	選択範囲をクリップボードにコピー
+Free	自由
+Fixed size...	固定サイズ...
+Zoom to Selection	選択範囲を拡大
+Save and overwrite the original file	元のファイルに上書き保存
+Overwrite the original file? This cannot be undone.	元のファイルに上書きしますか？ この操作は元に戻せません。
+Info	情報
+Histogram	ヒストグラム
+Save as	別名で保存
+Copy the edited image to the clipboard	編集した画像をクリップボードにコピー
+The image was copied to the clipboard as shown	画像を表示どおりにクリップボードへコピーしました
+The selected area was copied to the clipboard as shown	選択範囲を表示どおりにクリップボードへコピーしました
+The image could not be copied to the clipboard	画像をクリップボードにコピーできませんでした
+Do you want to save the changes to this image?	この画像への変更を保存しますか？
+"Save" overwrites the original file. This cannot be undone.	「保存」を選ぶと元のファイルに上書きします。この操作は元に戻せません。
+Current size:	現在のサイズ:
+Select Color	色の選択
+Select an area to copy it or to zoom into it	範囲を選択してコピーまたは拡大
+The settings cannot be saved.	設定を保存できません。
+Changes are saved immediately.	変更はすぐに保存されます。
+Hold to see the original image	押している間、元の画像を表示
+Outline	枠線のみ
+Filled	塗りつぶし
+Original	元の比率
+More	その他
+Click again to swap width and height	もう一度クリックすると幅と高さを入れ替え
+Turn left	左に回転
+Turn right	右に回転
+Flip H	左右反転
+Flip V	上下反転
+Rotate and flip	回転と反転
+Apply crop	切り抜く
+Highlights	ハイライト
+Shadows	シャドウ
+Temperature	色温度
+Tint	色合い
+Sharpen	シャープ
+Zoom to 100 % to judge the sharpness	100% に拡大してシャープさを確認
+Show on a map	地図で表示
+Date modified	更新日時
+Date taken	撮影日時
+%.1f megapixels	%.1f メガピクセル
+Altitude %.0f m	標高 %.0f m
+With flash	フラッシュあり
+Without flash	フラッシュなし
+Shutter	シャッター
+Aperture	絞り
+ISO	ISO
+Focal length	焦点距離
+Copied: %s	コピーしました: %s
+Exposure bias %+.2f EV	露出補正 %+.2f EV
+Discard	保存しない
+Reload the image?	画像を再読み込みしますか？
+Your unsaved changes will be lost.	保存していない変更は失われます。
+Reload	再読み込み
+Delete this file?	このファイルを削除しますか？
+Permanently delete this file?	このファイルを完全に削除しますか？
+Apply the crop before switching?	切り替える前に切り抜きを適用しますか？
+Drag up or down on the image to correct converging lines.	画像の上で上下にドラッグすると、傾いて見える線を補正できます。
+Crop black edges	黒い縁を切り取る
+Keep aspect ratio	縦横比を維持
+Very thin line, very fine mosaic	とても細い線、とても細かいモザイク
+Thin line, fine mosaic	細い線、細かいモザイク
+Medium line, medium mosaic	中くらいの線、中くらいのモザイク
+Thick line, coarse mosaic	太い線、粗いモザイク
+Very thick line, very coarse mosaic	とても太い線、とても粗いモザイク
+Without background	背景なし
+With background in the selected color	選択した色の背景付き
+Font	フォント
+Text size in pixels of the image	文字の大きさ（画像のピクセル）
+Plain	背景なし
+Pause slideshow	スライドショーを一時停止
+Stop	停止
+To correct only one side, drag left or right near that side.	片側だけを補正するには、その側の近くで左右にドラッグします。
+Overwrite	上書き
+Start slideshow	スライドショーを開始
+Seconds per image	1 枚あたりの秒数
+Always on top	常に手前に表示
+Sort order and slideshow	並べ替えとスライドショー
+Open Windows settings	Windows の設定を開く
+No program	プログラムなし
+These programs open your images now:	現在、画像を開くプログラム:
+See which programs open your images and change it	画像を開くプログラムを確認、変更
+Click "Open Windows settings" below. The page of SwiftPic opens.	下の「Windows の設定を開く」をクリックします。SwiftPic のページが開きます。
+Click the program shown below a format, for example .jpg.	.jpg などの形式の下に表示されているプログラムをクリックします。
+Choose SwiftPic and click "Set default". Repeat this for other formats.	SwiftPic を選び、「既定値を設定する」をクリックします。他の形式でも繰り返します。
+Start slideshow, seconds per image	スライドショーを開始、1 枚あたりの秒数
+Delete file	ファイルを削除
+Delete file permanently	ファイルを完全に削除
+Click	クリック
+Double-click	ダブルクリック
+Wheel	ホイール
+Drag	ドラッグ
+Ctrl+Drag	Ctrl+ドラッグ
+Move the enlarged image	拡大した画像を移動
+Program	プログラム
+Show this list	この一覧を表示
+Close panel, stop slideshow or exit	パネルを閉じる、スライドショーを停止、または終了
+Show each image for a shorter time	1 枚の表示時間を短くする
+Show each image for a longer time	1 枚の表示時間を長くする
+%d s	%d 秒
+Quality:	品質:
+Estimated size:	予想サイズ:
+default	既定
+Calculating...	計算中...
+Show the images in this folder	このフォルダーの画像を表示
+SwiftPic is a small and fast image viewer and editor.	SwiftPic は小さくて高速な画像ビューアー兼エディターです。
+Stop slideshow	スライドショーを停止
+Slide	スライド
+Edit: adjust, crop and annotate	編集: 調整、切り抜き、注釈
+Licensed under the GNU general public license (GPL)	GNU General Public License (GPL) でライセンスされています
+Website and new versions	Web サイトと新しいバージョン
+Based on JPEGView	JPEGView をもとに作成

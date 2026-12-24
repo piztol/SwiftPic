@@ -1,5 +1,5 @@
 SwiftPic
-Copyright (C) 2026 Luke.W
+Copyright (C) 2026 Luke W
 
 SwiftPic is a modified version (2026) of JPEGView:
 

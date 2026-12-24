@@ -80,7 +80,9 @@ void CNLS::ReadStringTable(LPCTSTR sLanguageCode) {
 		LCID threadLocale = ::GetThreadLocale();
 		::GetLocaleInfo(threadLocale, LOCALE_SISO639LANGNAME, sLanguage, _countof(sLanguage));
 		::GetLocaleInfo(threadLocale, LOCALE_SISO3166CTRYNAME, sCountry, _countof(sCountry));
-		if (!ReadTranslation(CString(sLanguage) + _T("-") + sCountry, sUtf8) && !ReadTranslation(sLanguage, sUtf8)) {
+		if (!ReadTranslation(CString(sLanguage) + _T("-") + sCountry, sUtf8) && !ReadTranslation(sLanguage, sUtf8) &&
+			// the only Portuguese translation is the Brazilian one
+			(_tcsicmp(sLanguage, _T("pt")) != 0 || !ReadTranslation(_T("pt-br"), sUtf8))) {
 			return;
 		}
 	} else if (!ReadTranslation(sLanguageCode, sUtf8)) {

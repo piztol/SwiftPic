@@ -1,0 +1,339 @@
+﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
+//! LICENSE: This file is part of SwiftPic <https://github.com/piztol/SwiftPic> and distributed under the same license.
+//! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
+//: Language: Russian (Русский)
+
+About SwiftPic (32-bit version)...	О программе SwiftPic (32-разрядная версия)...
+About SwiftPic (64-bit version)...	О программе SwiftPic (64-разрядная версия)...
+Actual size of image	Реальный размер
+All Files	Все файлы
+Apply	Применить
+Select, move or change an annotation	Выбрать, переместить или изменить пометку
+Freehand line	Произвольная линия
+Highlighter	Маркер
+Line	Линия
+Arrow	Стрелка
+Rectangle	Прямоугольник
+Ellipse	Эллипс
+Text	Текст
+Mosaic (make area unrecognizable)	Мозаика (делает область неразборчивой)
+User defined color...	Свой цвет...
+Color	Цвет
+Undo	Отменить
+Redo	Повторить
+Delete selected annotation	Удалить выбранную пометку
+Copy	Копировать
+Do you want to save the annotated image?	Сохранить изображение с пометками?
+Adjust	Коррекция
+Adjust brightness, contrast and color	Настроить яркость, контраст и цвет
+Annotate	Пометки
+Choose zoom factor	Выбрать масштаб
+Copy image	Копировать изображение
+Crop	Обрезка
+Crop, rotate and mirror	Обрезать, повернуть и отразить
+File	Файл
+Image information	Сведения об изображении
+More commands and settings	Другие команды и настройки
+Rotate left	Повернуть влево
+Rotate right	Повернуть вправо
+Save as...	Сохранить как...
+Settings	Настройки
+Show in folder	Показать в папке
+Zoom in	Увеличить
+Zoom of new images	Масштаб новых изображений
+Zoom out	Уменьшить
+Annotations	Пометки
+Annotate image (lines, arrows, shapes, text, mosaic)	Добавить пометки (линии, стрелки, фигуры, текст, мозаика)
+Ascending	По возрастанию
+Auto zoom mode	Автоматический масштаб
+Blend	Растворение
+Brightness	Яркость
+Can't rename file	Не удаётся переименовать файл
+Cancel	Отмена
+Clipboard Image	Изображение из буфера обмена
+Close	Закрыть
+Contrast	Контраст
+Decoding this format requires the Microsoft Visual C++ Redistributable.	Для этого формата требуется Microsoft Visual C++ Redistributable.
+Delete	Удалить
+Delete image file	Удалить файл изображения
+Descending	По убыванию
+Display image (EXIF) information	Показать сведения об изображении (EXIF)
+Edit	Правка
+Error	Ошибка
+Error saving file	Ошибка сохранения файла
+Error while writing the following registry key	Ошибка записи следующего раздела реестра
+Error writing file to disk!	Ошибка записи файла на диск!
+File name	Имя файла
+File size	Размер файла
+Fit image to screen	Вписать изображение в окно
+Fit to screen	Вписать в окно
+Fit to screen (no zoom)	Вписать в окно (без увеличения)
+Full screen mode	Полноэкранный режим
+Height	Высота
+Image Pixels	Пиксели изображения
+Images	Изображения
+Left	Влево
+New height:	Новая высота:
+New name contains backslash character!	Новое имя содержит обратную косую черту!
+New size:	Новый размер:
+New width:	Новая ширина:
+Next image	Следующее изображение
+No image loaded!	Изображение не загружено!
+None	Нет
+Not enough memory available	Недостаточно памяти
+Number of CPU cores used	Используется ядер процессора
+OK	ОК
+Open new image or slideshow file	Открыть изображение или файл слайд-шоу
+Paste from clipboard	Вставить из буфера обмена
+Pasting image from clipboard failed!	Не удалось вставить изображение из буфера обмена!
+Pixels	Пиксели
+Press ESC to exit...	ESC — выход...
+Previous image	Предыдущее изображение
+Random	Случайно
+Reason:	Причина:
+Rename	Переименовать
+Renaming file failed!	Не удалось переименовать файл!
+Reset	Сбросить
+Resize Image	Изменить размер изображения
+Right	Вправо
+Right mouse button: Context menu	Правая кнопка мыши: контекстное меню
+Rotate image 90 deg clockwise	Повернуть изображение на 90° вправо
+SIMD mode used	Режим SIMD
+Same as Image	Как у изображения
+Saturation	Насыщенность
+Save	Сохранить
+Screen Pixels	Пиксели экрана
+Select file to display in 'File Open' dialog	Выберите файл для просмотра
+Set Fixed Crop Size	Фиксированный размер обрезки
+Show grid lines	Показать сетку
+Show next image	Показать следующее изображение
+Show previous image	Показать предыдущее изображение
+Slideshow	Слайд-шоу
+Software:	Программа:
+The directory '%s' does not contain any image files!	В папке '%s' нет изображений!
+The file '%s' could not be read!	Не удалось прочитать файл '%s'!
+The file '%s' does not contain a list of file names!	Файл '%s' не содержит списка имён файлов!
+The file is read-only!	Файл доступен только для чтения!
+The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	Новый размер слишком велик: ширина или высота больше 65535 либо слишком много пикселей!
+The operation failed because not enough memory is available!	Операция не выполнена: недостаточно памяти!
+Transition Effect	Эффект перехода
+Width	Ширина
+Window mode	Оконный режим
+no	нет
+user-defined	своё
+yes	да
+Lighting	Свет
+Detail	Детали
+Rename...	Переименовать...
+New file name:	Новое имя файла:
+Back to viewing	Вернуться к просмотру
+Mosaic	Мозаика
+Move	Выбор
+Pen	Перо
+Perspective	Перспектива
+Ratio	Формат
+Resize	Размер
+Straighten	Выровнять
+Swap width and height	Поменять ширину и высоту местами
+Open image	Открыть изображение
+Print image	Печать изображения
+Paste image	Вставить изображение
+Browse	Просмотр
+First image	Первое изображение
+Last image	Последнее изображение
+Resume slideshow	Продолжить слайд-шоу
+View and window	Вид и окно
+Switch between fit to window and 100%	Переключить между «вписать в окно» и 100 %
+Fit to window	Вписать в окно
+Full screen or window	Во весь экран или в окне
+Show or hide toolbar	Показать или скрыть панель инструментов
+Open settings	Открыть настройки
+Search settings	Поиск настроек
+Settings...	Настройки...
+After restart	После перезапуска
+On	Вкл.
+Off	Выкл.
+Search results	Результаты поиска
+No settings found	Настройки не найдены
+Choose color...	Выбрать цвет...
+Current window size and position	Текущие размер и положение окна
+Restore the default values of all settings in this window?	Восстановить значения по умолчанию для всех настроек в этом окне?
+Same as Windows	Как в Windows
+General	Общие
+Appearance	Оформление
+Browsing and mouse	Просмотр и мышь
+Shortcuts	Клавиши
+Full screen	Во весь экран
+Window	Окно
+Two thirds of the screen	Две трети экрана
+Maximized	Развёрнуто
+Fit to image	По размеру изображения
+Same as last time	Как в прошлый раз
+Light	Светлая
+Dark	Тёмная
+Fit, never enlarge	Вписать без увеличения
+Fit	Вписать
+JPEG	JPEG
+PNG	PNG
+WebP	WebP
+TIFF	TIFF
+BMP	BMP
+Same as theme	Как в теме
+Black	Чёрный
+Dark gray	Тёмно-серый
+Gray	Серый
+White	Белый
+Startup	Запуск
+Language	Язык
+Start in	Режим при запуске
+Window size at startup	Размер окна при запуске
+Use only one window	Использовать только одно окно
+Other images are opened in the window that is already open	Другие изображения открываются в уже открытом окне
+System	Система
+Default image viewer	Просмотр изображений по умолчанию
+Choose...	Выбрать...
+Restore all defaults	Восстановить все значения
+Restore...	Восстановить...
+Style	Стиль
+Color theme	Цветовая тема
+Background around the image	Фон вокруг изображения
+Order in the folder	Порядок в папке
+Sort images by	Сортировать изображения по
+Sort in ascending order	Сортировать по возрастанию
+Mouse	Мышь
+Change the image with the mouse wheel	Листать изображения колесом мыши
+Zoom with Ctrl and the mouse wheel	Масштаб с помощью Ctrl и колеса мыши
+Saving	Сохранение
+JPEG quality	Качество JPEG
+0 to 100, higher values give larger files	От 0 до 100; чем больше, тем крупнее файлы
+Keyboard and mouse	Клавиатура и мышь
+All shortcuts	Все сочетания клавиш
+Show	Показать
+Restore default	Восстановить значение по умолчанию
+Open image...	Открыть изображение...
+Save processed image...	Сохранить изменённое изображение...
+Reload image	Перезагрузить изображение
+Open containing folder in Explorer	Открыть папку в Проводнике
+Print image...	Печать изображения...
+Copy to clipboard	Копировать в буфер обмена
+Display order	Порядок показа
+Modification date	Дата изменения
+Mirror horizontally	Отразить по горизонтали
+Mirror vertically	Отразить по вертикали
+Auto correction	Автокоррекция
+Zoom	Масштаб
+About SwiftPic...	О программе SwiftPic...
+Exit	Выход
+Copy Selection to Clipboard	Копировать выделенное в буфер обмена
+Free	Любой
+Fixed size...	Фиксированный размер...
+Zoom to Selection	Увеличить выделенное
+Save and overwrite the original file	Сохранить и заменить исходный файл
+Overwrite the original file? This cannot be undone.	Заменить исходный файл? Это действие нельзя отменить.
+Info	Инфо
+Histogram	Гистограмма
+Save as	Сохранить как
+Copy the edited image to the clipboard	Копировать изменённое изображение в буфер обмена
+The image was copied to the clipboard as shown	Изображение скопировано в буфер обмена в показанном виде
+The selected area was copied to the clipboard as shown	Выделенная область скопирована в буфер обмена в показанном виде
+The image could not be copied to the clipboard	Не удалось скопировать изображение в буфер обмена
+Do you want to save the changes to this image?	Сохранить изменения этого изображения?
+"Save" overwrites the original file. This cannot be undone.	«Сохранить» заменяет исходный файл. Это действие нельзя отменить.
+Current size:	Текущий размер:
+Select Color	Выбор цвета
+Select an area to copy it or to zoom into it	Выделите область, чтобы скопировать или увеличить её
+The settings cannot be saved.	Не удаётся сохранить настройки.
+Changes are saved immediately.	Изменения сохраняются сразу.
+Hold to see the original image	Удерживайте, чтобы увидеть исходное изображение
+Outline	Контур
+Filled	Заливка
+Original	Исходн.
+More	Ещё
+Click again to swap width and height	Нажмите ещё раз, чтобы поменять ширину и высоту местами
+Turn left	Влево
+Turn right	Вправо
+Flip H	По гориз.
+Flip V	По верт.
+Rotate and flip	Поворот и отражение
+Apply crop	Обрезать
+Highlights	Света
+Shadows	Тени
+Temperature	Температура
+Tint	Оттенок
+Sharpen	Резкость
+Zoom to 100 % to judge the sharpness	Увеличить до 100 %, чтобы оценить резкость
+Show on a map	Показать на карте
+Date modified	Изменено
+Date taken	Снято
+%.1f megapixels	%.1f Мп
+Altitude %.0f m	Высота %.0f м
+With flash	Со вспышкой
+Without flash	Без вспышки
+Shutter	Выдержка
+Aperture	Диафрагма
+ISO	ISO
+Focal length	Фокусное
+Copied: %s	Скопировано: %s
+Exposure bias %+.2f EV	Экспокоррекция %+.2f EV
+Discard	Не сохранять
+Reload the image?	Перезагрузить изображение?
+Your unsaved changes will be lost.	Несохранённые изменения будут потеряны.
+Reload	Перезагрузить
+Delete this file?	Удалить этот файл?
+Permanently delete this file?	Удалить этот файл безвозвратно?
+Apply the crop before switching?	Применить обрезку перед переключением?
+Drag up or down on the image to correct converging lines.	Перетащите вверх или вниз по изображению, чтобы исправить сходящиеся линии.
+Crop black edges	Обрезать чёрные края
+Keep aspect ratio	Сохранять пропорции
+Very thin line, very fine mosaic	Очень тонкая линия, очень мелкая мозаика
+Thin line, fine mosaic	Тонкая линия, мелкая мозаика
+Medium line, medium mosaic	Средняя линия, средняя мозаика
+Thick line, coarse mosaic	Толстая линия, крупная мозаика
+Very thick line, very coarse mosaic	Очень толстая линия, очень крупная мозаика
+Without background	Без фона
+With background in the selected color	С фоном выбранного цвета
+Font	Шрифт
+Text size in pixels of the image	Размер текста в пикселях изображения
+Plain	Без фона
+Pause slideshow	Приостановить слайд-шоу
+Stop	Остановить
+To correct only one side, drag left or right near that side.	Чтобы исправить только одну сторону, тяните влево или вправо рядом с ней.
+Overwrite	Заменить
+Start slideshow	Начать слайд-шоу
+Seconds per image	Секунд на изображение
+Always on top	Поверх других окон
+Sort order and slideshow	Сортировка и слайд-шоу
+Open Windows settings	Открыть параметры Windows
+No program	Нет программы
+These programs open your images now:	Сейчас ваши изображения открывают программы:
+See which programs open your images and change it	Посмотреть и изменить программы, открывающие изображения
+Click "Open Windows settings" below. The page of SwiftPic opens.	Нажмите ниже «Открыть параметры Windows». Откроется страница SwiftPic.
+Click the program shown below a format, for example .jpg.	Нажмите программу под нужным форматом, например .jpg.
+Choose SwiftPic and click "Set default". Repeat this for other formats.	Выберите SwiftPic и нажмите «По умолчанию». Повторите для других форматов.
+Start slideshow, seconds per image	Начать слайд-шоу, секунд на изображение
+Delete file	Удалить файл
+Delete file permanently	Удалить файл безвозвратно
+Click	Щелчок
+Double-click	Двойной щелчок
+Wheel	Колесо
+Drag	Перетаскивание
+Ctrl+Drag	Ctrl+перетаскивание
+Move the enlarged image	Переместить увеличенное изображение
+Program	Программа
+Show this list	Показать этот список
+Close panel, stop slideshow or exit	Закрыть панель, остановить слайд-шоу или выйти
+Show each image for a shorter time	Показывать каждое изображение меньше времени
+Show each image for a longer time	Показывать каждое изображение дольше
+%d s	%d с
+Quality:	Качество:
+Estimated size:	Размер:
+default	по умолчанию
+Calculating...	Вычисление...
+Show the images in this folder	Показать изображения в этой папке
+SwiftPic is a small and fast image viewer and editor.	SwiftPic — небольшая и быстрая программа для просмотра и правки изображений.
+Stop slideshow	Остановить слайд-шоу
+Slide	Сдвиг
+Edit: adjust, crop and annotate	Правка: коррекция, обрезка и пометки
+Licensed under the GNU general public license (GPL)	Лицензия GNU General Public License (GPL)
+Website and new versions	Сайт и новые версии
+Based on JPEGView	На основе JPEGView

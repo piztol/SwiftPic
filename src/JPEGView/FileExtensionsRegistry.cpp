@@ -7,7 +7,10 @@
 #include "resource.h"
 #include <shlobj.h>
 
-static LPCTSTR PROGID_KEY = _T("Software\\Classes\\SwiftPicImageFile");
+// The names contain the name of the settings, so that tests do not change the registration of the user
+static CString ProgId() { return CString(Helpers::SettingsName()) + _T("ImageFile"); }
+static CString ProgIdKey() { return _T("Software\\Classes\\") + ProgId(); }
+static CString CapabilitiesKey() { return CString(_T("Software\\")) + Helpers::SettingsName() + _T("\\Capabilities"); }
 
 ///////////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -70,7 +73,7 @@ CString CFileExtensionsRegistration::GetStartupCommand() {
 }
 
 bool CFileExtensionsRegistration::WriteFileIcon() {
-	CString iconKey = CString(PROGID_KEY) + _T("\\DefaultIcon");
+	CString iconKey = ProgIdKey() + _T("\\DefaultIcon");
 	CString icon;
 	icon.Format(_T("\"%sSwiftPic.exe\",-%d"), CSettingsProvider::This().GetEXEPath(), IDI_IMAGEFILE);
 	if (ExistsAndHasStringValue(iconKey, NULL, icon)) {
@@ -84,14 +87,14 @@ bool CFileExtensionsRegistration::WriteFileIcon() {
 }
 
 void CFileExtensionsRegistration::UpdateFileIcon() {
-	if (ExistsAndHasStringValue(CString(PROGID_KEY) + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
+	if (ExistsAndHasStringValue(ProgIdKey() + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
 		WriteFileIcon();
 	}
 }
 
 bool CFileExtensionsRegistration::Register() {
 	// ProgId
-	if (!WriteStringValue(CString(PROGID_KEY) + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
+	if (!WriteStringValue(ProgIdKey() + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
 		return false;
 	}
 	if (!WriteFileIcon()) {
@@ -99,19 +102,19 @@ bool CFileExtensionsRegistration::Register() {
 	}
 
 	// Set as RegisteredApplications and declare capabilities
-	if (!WriteStringValue(_T("Software\\RegisteredApplications"), _T("SwiftPic"), _T("Software\\SwiftPic\\Capabilities"))) {
+	if (!WriteStringValue(_T("Software\\RegisteredApplications"), Helpers::SettingsName(), CapabilitiesKey())) {
 		return false;
 	}
-	if (!WriteStringValue(_T("Software\\SwiftPic\\Capabilities"), _T("ApplicationDescription"), 
+	if (!WriteStringValue(CapabilitiesKey(), _T("ApplicationDescription"), 
 		CNLS::GetString(_T("SwiftPic is a small and fast image viewer and editor.")))) {
 		return false;
 	}
-	if (!WriteStringValue(_T("Software\\SwiftPic\\Capabilities"), _T("ApplicationName"), _T("SwiftPic"))) {
+	if (!WriteStringValue(CapabilitiesKey(), _T("ApplicationName"), _T("SwiftPic"))) {
 		return false;
 	}
 	
 	// Declare all supported file endings, without the ones of earlier versions
-	::RegDeleteKey(HKEY_CURRENT_USER, _T("Software\\SwiftPic\\Capabilities\\FileAssociations"));
+	::RegDeleteKey(HKEY_CURRENT_USER, CapabilitiesKey() + _T("\\FileAssociations"));
 	CString fileEndings = CFileList::GetSupportedFileEndings();
 	int length = fileEndings.GetLength();
 	LPTSTR buffer = fileEndings.GetBuffer(length + 1);
@@ -120,7 +123,7 @@ bool CFileExtensionsRegistration::Register() {
 		if (buffer[i] == _T(';') || buffer[i] == 0) {
 			fileEnding++; // strip the *
 			buffer[i] = 0;
-			if (!WriteStringValue(_T("Software\\SwiftPic\\Capabilities\\FileAssociations"), fileEnding, _T("SwiftPicImageFile"))) {
+			if (!WriteStringValue(CapabilitiesKey() + _T("\\FileAssociations"), fileEnding, ProgId())) {
 				return false;
 			}
 			fileEnding = &(buffer[i + 1]); 
@@ -128,6 +131,7 @@ bool CFileExtensionsRegistration::Register() {
 	}
 	fileEndings.ReleaseBuffer();
 
+	::SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
 	return true;
 }
 

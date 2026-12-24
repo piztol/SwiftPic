@@ -1,0 +1,339 @@
+﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
+//! LICENSE: This file is part of SwiftPic <https://github.com/piztol/SwiftPic> and distributed under the same license.
+//! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
+//: Language: French (Français)
+
+About SwiftPic (32-bit version)...	À propos de SwiftPic (version 32 bits)...
+About SwiftPic (64-bit version)...	À propos de SwiftPic (version 64 bits)...
+Actual size of image	Taille réelle
+All Files	Tous les fichiers
+Apply	Appliquer
+Select, move or change an annotation	Sélectionner, déplacer ou modifier une annotation
+Freehand line	Trait à main levée
+Highlighter	Surligneur
+Line	Ligne
+Arrow	Flèche
+Rectangle	Rectangle
+Ellipse	Ellipse
+Text	Texte
+Mosaic (make area unrecognizable)	Mosaïque (rend la zone méconnaissable)
+User defined color...	Couleur personnalisée...
+Color	Couleur
+Undo	Annuler
+Redo	Rétablir
+Delete selected annotation	Supprimer l'annotation sélectionnée
+Copy	Copier
+Do you want to save the annotated image?	Voulez-vous enregistrer l'image annotée ?
+Adjust	Régler
+Adjust brightness, contrast and color	Régler la luminosité, le contraste et la couleur
+Annotate	Annoter
+Choose zoom factor	Choisir le niveau de zoom
+Copy image	Copier l'image
+Crop	Rogner
+Crop, rotate and mirror	Rogner, pivoter et retourner
+File	Fichier
+Image information	Informations sur l'image
+More commands and settings	Autres commandes et paramètres
+Rotate left	Pivoter à gauche
+Rotate right	Pivoter à droite
+Save as...	Enregistrer sous...
+Settings	Paramètres
+Show in folder	Afficher dans le dossier
+Zoom in	Zoom avant
+Zoom of new images	Zoom des nouvelles images
+Zoom out	Zoom arrière
+Annotations	Annotations
+Annotate image (lines, arrows, shapes, text, mosaic)	Annoter l'image (lignes, flèches, formes, texte, mosaïque)
+Ascending	Croissant
+Auto zoom mode	Zoom automatique
+Blend	Fondu
+Brightness	Luminosité
+Can't rename file	Impossible de renommer le fichier
+Cancel	Annuler
+Clipboard Image	Image du presse-papiers
+Close	Fermer
+Contrast	Contraste
+Decoding this format requires the Microsoft Visual C++ Redistributable.	Le décodage de ce format nécessite Microsoft Visual C++ Redistributable.
+Delete	Supprimer
+Delete image file	Supprimer le fichier image
+Descending	Décroissant
+Display image (EXIF) information	Afficher les informations (EXIF) de l'image
+Edit	Modifier
+Error	Erreur
+Error saving file	Erreur lors de l'enregistrement du fichier
+Error while writing the following registry key	Erreur lors de l'écriture de la clé de registre suivante
+Error writing file to disk!	Erreur lors de l'écriture du fichier !
+File name	Nom du fichier
+File size	Taille du fichier
+Fit image to screen	Ajuster l'image à la fenêtre
+Fit to screen	Ajuster à la fenêtre
+Fit to screen (no zoom)	Ajuster à la fenêtre (sans zoom)
+Full screen mode	Mode plein écran
+Height	Hauteur
+Image Pixels	Pixels de l'image
+Images	Images
+Left	Gauche
+New height:	Nouvelle hauteur :
+New name contains backslash character!	Le nouveau nom contient une barre oblique inverse !
+New size:	Nouvelle taille :
+New width:	Nouvelle largeur :
+Next image	Image suivante
+No image loaded!	Aucune image chargée !
+None	Aucune
+Not enough memory available	Mémoire disponible insuffisante
+Number of CPU cores used	Cœurs de processeur utilisés
+OK	OK
+Open new image or slideshow file	Ouvrir une image ou un fichier de diaporama
+Paste from clipboard	Coller depuis le presse-papiers
+Pasting image from clipboard failed!	Impossible de coller l'image du presse-papiers !
+Pixels	Pixels
+Press ESC to exit...	Échap pour quitter...
+Previous image	Image précédente
+Random	Aléatoire
+Reason:	Raison :
+Rename	Renommer
+Renaming file failed!	Impossible de renommer le fichier !
+Reset	Réinitialiser
+Resize Image	Redimensionner l'image
+Right	Droite
+Right mouse button: Context menu	Bouton droit de la souris : menu contextuel
+Rotate image 90 deg clockwise	Pivoter l'image de 90° vers la droite
+SIMD mode used	Mode SIMD utilisé
+Same as Image	Comme l'image
+Saturation	Saturation
+Save	Enregistrer
+Screen Pixels	Pixels de l'écran
+Select file to display in 'File Open' dialog	Sélectionner le fichier à afficher
+Set Fixed Crop Size	Taille de rognage fixe
+Show grid lines	Afficher la grille
+Show next image	Afficher l'image suivante
+Show previous image	Afficher l'image précédente
+Slideshow	Diaporama
+Software:	Logiciel :
+The directory '%s' does not contain any image files!	Le dossier '%s' ne contient aucune image !
+The file '%s' could not be read!	Impossible de lire le fichier '%s' !
+The file '%s' does not contain a list of file names!	Le fichier '%s' ne contient pas de liste de noms de fichiers !
+The file is read-only!	Le fichier est en lecture seule !
+The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	La nouvelle taille est trop grande : largeur ou hauteur supérieure à 65535, ou trop de pixels au total !
+The operation failed because not enough memory is available!	L'opération a échoué, car la mémoire disponible est insuffisante !
+Transition Effect	Effet de transition
+Width	Largeur
+Window mode	Mode fenêtre
+no	non
+user-defined	personnalisé
+yes	oui
+Lighting	Lumière
+Detail	Détail
+Rename...	Renommer...
+New file name:	Nouveau nom du fichier :
+Back to viewing	Retour à l'affichage
+Mosaic	Mosaïque
+Move	Déplacer
+Pen	Stylo
+Perspective	Perspective
+Ratio	Format
+Resize	Dimensions
+Straighten	Redresser
+Swap width and height	Échanger largeur et hauteur
+Open image	Ouvrir une image
+Print image	Imprimer l'image
+Paste image	Coller une image
+Browse	Parcourir
+First image	Première image
+Last image	Dernière image
+Resume slideshow	Reprendre le diaporama
+View and window	Affichage et fenêtre
+Switch between fit to window and 100%	Basculer entre ajusté à la fenêtre et 100 %
+Fit to window	Ajuster à la fenêtre
+Full screen or window	Plein écran ou fenêtre
+Show or hide toolbar	Afficher ou masquer la barre d'outils
+Open settings	Ouvrir les paramètres
+Search settings	Rechercher un paramètre
+Settings...	Paramètres...
+After restart	Après redémarrage
+On	Oui
+Off	Non
+Search results	Résultats de la recherche
+No settings found	Aucun paramètre trouvé
+Choose color...	Choisir une couleur...
+Current window size and position	Taille et position actuelles de la fenêtre
+Restore the default values of all settings in this window?	Rétablir les valeurs par défaut de tous les paramètres de cette fenêtre ?
+Same as Windows	Comme Windows
+General	Général
+Appearance	Apparence
+Browsing and mouse	Navigation et souris
+Shortcuts	Raccourcis
+Full screen	Plein écran
+Window	Fenêtre
+Two thirds of the screen	Deux tiers de l'écran
+Maximized	Agrandie
+Fit to image	Ajustée à l'image
+Same as last time	Comme la dernière fois
+Light	Clair
+Dark	Sombre
+Fit, never enlarge	Ajuster, sans agrandir
+Fit	Ajuster
+JPEG	JPEG
+PNG	PNG
+WebP	WebP
+TIFF	TIFF
+BMP	BMP
+Same as theme	Comme le thème
+Black	Noir
+Dark gray	Gris foncé
+Gray	Gris
+White	Blanc
+Startup	Démarrage
+Language	Langue
+Start in	Démarrer en
+Window size at startup	Taille de la fenêtre au démarrage
+Use only one window	Utiliser une seule fenêtre
+Other images are opened in the window that is already open	Les autres images s'ouvrent dans la fenêtre déjà ouverte
+System	Système
+Default image viewer	Visionneuse d'images par défaut
+Choose...	Choisir...
+Restore all defaults	Rétablir toutes les valeurs par défaut
+Restore...	Rétablir...
+Style	Style
+Color theme	Thème de couleurs
+Background around the image	Arrière-plan autour de l'image
+Order in the folder	Ordre dans le dossier
+Sort images by	Trier les images par
+Sort in ascending order	Trier par ordre croissant
+Mouse	Souris
+Change the image with the mouse wheel	Changer d'image avec la molette
+Zoom with Ctrl and the mouse wheel	Zoomer avec Ctrl et la molette
+Saving	Enregistrement
+JPEG quality	Qualité JPEG
+0 to 100, higher values give larger files	De 0 à 100, une valeur élevée donne un fichier plus gros
+Keyboard and mouse	Clavier et souris
+All shortcuts	Tous les raccourcis
+Show	Afficher
+Restore default	Rétablir la valeur par défaut
+Open image...	Ouvrir une image...
+Save processed image...	Enregistrer l'image modifiée...
+Reload image	Recharger l'image
+Open containing folder in Explorer	Ouvrir le dossier dans l'Explorateur
+Print image...	Imprimer l'image...
+Copy to clipboard	Copier dans le presse-papiers
+Display order	Ordre d'affichage
+Modification date	Date de modification
+Mirror horizontally	Retourner horizontalement
+Mirror vertically	Retourner verticalement
+Auto correction	Correction automatique
+Zoom	Zoom
+About SwiftPic...	À propos de SwiftPic...
+Exit	Quitter
+Copy Selection to Clipboard	Copier la sélection dans le presse-papiers
+Free	Libre
+Fixed size...	Taille fixe...
+Zoom to Selection	Zoomer sur la sélection
+Save and overwrite the original file	Enregistrer et remplacer le fichier d'origine
+Overwrite the original file? This cannot be undone.	Remplacer le fichier d'origine ? Cette action est irréversible.
+Info	Infos
+Histogram	Histogramme
+Save as	Enregistrer sous
+Copy the edited image to the clipboard	Copier l'image modifiée dans le presse-papiers
+The image was copied to the clipboard as shown	L'image a été copiée telle qu'affichée dans le presse-papiers
+The selected area was copied to the clipboard as shown	La zone sélectionnée a été copiée telle qu'affichée dans le presse-papiers
+The image could not be copied to the clipboard	Impossible de copier l'image dans le presse-papiers
+Do you want to save the changes to this image?	Voulez-vous enregistrer les modifications de cette image ?
+"Save" overwrites the original file. This cannot be undone.	« Enregistrer » remplace le fichier d'origine. Cette action est irréversible.
+Current size:	Taille actuelle :
+Select Color	Sélectionner une couleur
+Select an area to copy it or to zoom into it	Sélectionner une zone pour la copier ou l'agrandir
+The settings cannot be saved.	Impossible d'enregistrer les paramètres.
+Changes are saved immediately.	Les modifications sont enregistrées immédiatement.
+Hold to see the original image	Maintenir appuyé pour voir l'original
+Outline	Contour
+Filled	Rempli
+Original	Original
+More	Plus
+Click again to swap width and height	Cliquer à nouveau pour échanger largeur et hauteur
+Turn left	Gauche
+Turn right	Droite
+Flip H	Miroir H
+Flip V	Miroir V
+Rotate and flip	Pivoter et retourner
+Apply crop	Rogner
+Highlights	Hautes lumières
+Shadows	Ombres
+Temperature	Température
+Tint	Teinte
+Sharpen	Netteté
+Zoom to 100 % to judge the sharpness	Zoomer à 100 % pour juger la netteté
+Show on a map	Afficher sur une carte
+Date modified	Modifié le
+Date taken	Pris le
+%.1f megapixels	%.1f mégapixels
+Altitude %.0f m	Altitude %.0f m
+With flash	Avec flash
+Without flash	Sans flash
+Shutter	Vitesse
+Aperture	Ouverture
+ISO	ISO
+Focal length	Focale
+Copied: %s	Copié : %s
+Exposure bias %+.2f EV	Correction d'exposition %+.2f EV
+Discard	Ne pas enregistrer
+Reload the image?	Recharger l'image ?
+Your unsaved changes will be lost.	Les modifications non enregistrées seront perdues.
+Reload	Recharger
+Delete this file?	Supprimer ce fichier ?
+Permanently delete this file?	Supprimer définitivement ce fichier ?
+Apply the crop before switching?	Appliquer le rognage avant de changer d'onglet ?
+Drag up or down on the image to correct converging lines.	Faire glisser vers le haut ou le bas sur l'image pour corriger les lignes convergentes.
+Crop black edges	Rogner les bords noirs
+Keep aspect ratio	Conserver les proportions
+Very thin line, very fine mosaic	Trait très fin, mosaïque très fine
+Thin line, fine mosaic	Trait fin, mosaïque fine
+Medium line, medium mosaic	Trait moyen, mosaïque moyenne
+Thick line, coarse mosaic	Trait épais, mosaïque grossière
+Very thick line, very coarse mosaic	Trait très épais, mosaïque très grossière
+Without background	Sans arrière-plan
+With background in the selected color	Avec un arrière-plan de la couleur choisie
+Font	Police
+Text size in pixels of the image	Taille du texte en pixels de l'image
+Plain	Simple
+Pause slideshow	Suspendre le diaporama
+Stop	Arrêter
+To correct only one side, drag left or right near that side.	Pour corriger un seul côté, faire glisser vers la gauche ou la droite près de ce côté.
+Overwrite	Remplacer
+Start slideshow	Lancer le diaporama
+Seconds per image	Secondes par image
+Always on top	Toujours au premier plan
+Sort order and slideshow	Tri et diaporama
+Open Windows settings	Ouvrir les paramètres Windows
+No program	Aucun programme
+These programs open your images now:	Ces programmes ouvrent actuellement vos images :
+See which programs open your images and change it	Voir et changer les programmes qui ouvrent vos images
+Click "Open Windows settings" below. The page of SwiftPic opens.	Cliquez ci-dessous sur « Ouvrir les paramètres Windows ». La page de SwiftPic s'ouvre.
+Click the program shown below a format, for example .jpg.	Cliquez sur le programme affiché sous un format, par exemple .jpg.
+Choose SwiftPic and click "Set default". Repeat this for other formats.	Choisissez SwiftPic et cliquez sur « Définir par défaut ». Répétez pour les autres formats.
+Start slideshow, seconds per image	Lancer le diaporama, secondes par image
+Delete file	Supprimer le fichier
+Delete file permanently	Supprimer définitivement le fichier
+Click	Clic
+Double-click	Double-clic
+Wheel	Molette
+Drag	Glisser
+Ctrl+Drag	Ctrl+Glisser
+Move the enlarged image	Déplacer l'image agrandie
+Program	Programme
+Show this list	Afficher cette liste
+Close panel, stop slideshow or exit	Fermer le volet, arrêter le diaporama ou quitter
+Show each image for a shorter time	Afficher chaque image moins longtemps
+Show each image for a longer time	Afficher chaque image plus longtemps
+%d s	%d s
+Quality:	Qualité :
+Estimated size:	Taille estimée :
+default	par défaut
+Calculating...	Calcul en cours...
+Show the images in this folder	Afficher les images de ce dossier
+SwiftPic is a small and fast image viewer and editor.	SwiftPic est une visionneuse et un éditeur d'images léger et rapide.
+Stop slideshow	Arrêter le diaporama
+Slide	Glissement
+Edit: adjust, crop and annotate	Modifier : régler, rogner et annoter
+Licensed under the GNU general public license (GPL)	Sous licence publique générale GNU (GPL)
+Website and new versions	Site web et nouvelles versions
+Based on JPEGView	Basé sur JPEGView

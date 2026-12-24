@@ -77,10 +77,13 @@ LRESULT CAboutDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	m_btnClose.SetWindowText(CNLS::GetString(_T("Close")));
 
 	m_richEdit.SetBackgroundColor(::GetSysColor(COLOR_3DFACE));
+	// keep the font of the dialog for Chinese and Japanese texts instead of an old bitmap font
+	m_richEdit.SendMessage(EM_SETLANGOPTIONS, 0, m_richEdit.SendMessage(EM_GETLANGOPTIONS) & ~(IMF_AUTOFONT | IMF_DUALFONT));
 	m_richEdit.SetAutoURLDetect(TRUE);
 	m_richEdit.SetWindowText(CString(CNLS::GetString(_T("Licensed under the GNU general public license (GPL)"))) + 
 		_T(":\nfile://") + GetReadmeFileName() + _T("\n") + 
-		_T("Based on JPEGView") + 
+		CNLS::GetString(_T("Website and new versions")) + _T(":\nhttps://github.com/piztol/SwiftPic\n") +
+		CNLS::GetString(_T("Based on JPEGView")) + 
 		_T(":\nhttps://github.com/sylikc/jpegview/\n"));
 	m_richEdit.SetEventMask(ENM_LINK);
 
@@ -161,7 +164,7 @@ void CAboutDlg::ApplyModernStyle() {
 	m_richEdit.SetParaFormat(paragraph);
 	m_richEdit.SetSel(0, 0);
 	m_richEdit.HideSelection(TRUE);
-	const int nLinkLines = 6; // the license sentence may need two lines
+	const int nLinkLines = 8; // the license sentence may need two lines
 	m_richEdit.SetWindowPos(NULL, nMargin, nY, nInner, nLinkLines * nLine, SWP_NOZORDER);
 	nY += nLinkLines * nLine + nGap;
 
