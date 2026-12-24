@@ -8,6 +8,10 @@ public:
 	// Publishes the program and its file types. Types that are not supported anymore are removed.
 	bool Register();
 
+	// Sets the icon of the image files if they are opened with this copy of the program.
+	// Needed for registrations made by versions without this icon.
+	void UpdateFileIcon();
+
 	// Opens the page for the default programs in the Windows settings
 	void LaunchApplicationAssociationDialog();
 
@@ -17,5 +21,7 @@ public:
 private:
 	CString m_lastFailedRegistryKey;
 
+	CString GetStartupCommand();
+	bool WriteFileIcon();
 	bool WriteStringValue(LPCTSTR path, LPCTSTR keyName, LPCTSTR value);
 };

@@ -1,6 +1,10 @@
 SwiftPic Changelog
 ******************
 
+[1.0.9] 2026-12-24
+- Image files that are opened with SwiftPic have the icon of an image document instead of the program icon
+- The About window shows the right version, it still said 1.0.6
+
 [1.0.8] 2026-12-24
 - New installer with Start menu entry, for the current user, no administrator rights needed
 - The zip file now has a folder without version number, so that the path stays the same after an update

@@ -3,7 +3,9 @@
 // Used by JPEGView.RC
 //
 
-#define JPEGVIEW_VERSION "1, 0, 6, 0\0"
+// The version of the program, only set here
+#define SWIFTPIC_VERSION_NUMBER 1,0,9,0
+#define SWIFTPIC_VERSION "1.0.9"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -13,6 +15,8 @@
 //#define IDR_JPEGVIEWTYPE	129
 #define IDD_MAINDLG  				129
 #define IDD_SLIDESHOWDLG            130
+// Must be higher than IDR_MAINFRAME, Windows shows the icon with the lowest number for the program
+#define IDI_IMAGEFILE               131
 
 
 #define IDD_SETFILEEXTENSIONS 1500

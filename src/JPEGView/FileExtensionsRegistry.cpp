@@ -4,6 +4,10 @@
 #include "SettingsProvider.h"
 #include "NLS.h"
 #include "FileList.h"
+#include "resource.h"
+#include <shlobj.h>
+
+static LPCTSTR PROGID_KEY = _T("Software\\Classes\\SwiftPicImageFile");
 
 ///////////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -59,11 +63,38 @@ static bool SetRegistryStringValue(HKEY key, LPCTSTR name, LPCTSTR stringValue) 
 // Class definition
 ///////////////////////////////////////////////////////////////////////////////////
 
-bool CFileExtensionsRegistration::Register() {
-	// ProgId
+CString CFileExtensionsRegistration::GetStartupCommand() {
 	CString startupCommand;
 	startupCommand.Format(_T("\"%sSwiftPic.exe\" \"%%1\""), CSettingsProvider::This().GetEXEPath());
-	if (!WriteStringValue(_T("Software\\Classes\\SwiftPicImageFile\\shell\\open\\command"), NULL, startupCommand)) {
+	return startupCommand;
+}
+
+bool CFileExtensionsRegistration::WriteFileIcon() {
+	CString iconKey = CString(PROGID_KEY) + _T("\\DefaultIcon");
+	CString icon;
+	icon.Format(_T("\"%sSwiftPic.exe\",-%d"), CSettingsProvider::This().GetEXEPath(), IDI_IMAGEFILE);
+	if (ExistsAndHasStringValue(iconKey, NULL, icon)) {
+		return true;
+	}
+	if (!WriteStringValue(iconKey, NULL, icon)) {
+		return false;
+	}
+	::SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
+	return true;
+}
+
+void CFileExtensionsRegistration::UpdateFileIcon() {
+	if (ExistsAndHasStringValue(CString(PROGID_KEY) + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
+		WriteFileIcon();
+	}
+}
+
+bool CFileExtensionsRegistration::Register() {
+	// ProgId
+	if (!WriteStringValue(CString(PROGID_KEY) + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
+		return false;
+	}
+	if (!WriteFileIcon()) {
 		return false;
 	}
 

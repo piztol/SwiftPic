@@ -68,7 +68,7 @@ LRESULT CAboutDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	m_btnClose.Attach(GetDlgItem(IDC_CLOSE));
 	m_lblIcon.Attach(GetDlgItem(IDC_ICONJPEGVIEW));
 
-	m_lblVersion.SetWindowText(CString(_T("SwiftPic ")) + JPEGVIEW_VERSION);
+	m_lblVersion.SetWindowText(_T("SwiftPic ") _T(SWIFTPIC_VERSION));
 
 	m_lblSIMD.SetWindowText(CString(CNLS::GetString(_T("SIMD mode used"))) + _T(": ") + GetSIMDModeString());
 	TCHAR sNumCores[16];
@@ -117,14 +117,6 @@ void CAboutDlg::ApplyModernStyle() {
 	sTitle.ReleaseBuffer();
 	sTitle.TrimRight(_T('.'));
 	SetWindowText(sTitle);
-
-	// "1, 3, 46, 0" is shown as "1.3.46"
-	CString sVersion(JPEGVIEW_VERSION);
-	sVersion.Replace(_T(", "), _T("."));
-	if (sVersion.Right(2) == _T(".0")) {
-		sVersion = sVersion.Left(sVersion.GetLength() - 2);
-	}
-	m_lblVersion.SetWindowText(CString(_T("SwiftPic ")) + sVersion);
 
 	const int nWidth = HelpersGUI::ScaleToScreen(380), nMargin = HelpersGUI::ScaleToScreen(24);
 	const int nGap = HelpersGUI::ScaleToScreen(12), nIcon = HelpersGUI::ScaleToScreen(64);

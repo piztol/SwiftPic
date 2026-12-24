@@ -6,6 +6,7 @@
 #include "resource.h"
 #include "MainDlg.h"
 #include "SettingsProvider.h"
+#include "FileExtensionsRegistry.h"
 
 #ifdef DEBUG
 #include <dbghelp.h>
@@ -173,6 +174,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 		Gdiplus::GdiplusStartupInput gdiplusStartupInput;
 		ULONG_PTR gdiplusToken;
 		Gdiplus::GdiplusStartup(&gdiplusToken, &gdiplusStartupInput, NULL);
+
+		CFileExtensionsRegistration().UpdateFileIcon();
 
 		CMainDlg dlgMain(bForceFullScreen);
 
