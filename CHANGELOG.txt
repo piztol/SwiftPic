@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.0.8] 2026-12-24
+- New installer with Start menu entry, for the current user, no administrator rights needed
+- The zip file now has a folder without version number, so that the path stays the same after an update
+- No longer mixed up with a running JPEGView
+
 [1.0.7] 2026-12-24
 - Opens Windows icons (ICO), the largest size in the file is shown
 

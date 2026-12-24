@@ -13,3 +13,5 @@ You need Visual Studio 2022 or its Build Tools (C++ and ATL), Git, and 64-bit Wi
    msbuild src\JPEGView.sln /p:Configuration=Release /p:Platform=x64
 
 The program is src\JPEGView\bin\x64\Release\SwiftPic.exe. It needs no other files.
+
+The installer is built with Inno Setup 7 from extras\installer\SwiftPic.iss, see the first lines of that file.

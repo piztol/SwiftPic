@@ -150,7 +150,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 
 	// Searches for other instances and terminates them
 	bool bFileLoadedByExistingInstance = false;
-	HANDLE hMutex = ::CreateMutex(NULL, FALSE, _T("JPVMtX2869"));
+	HANDLE hMutex = ::CreateMutex(NULL, FALSE, _T("SwiftPicInstance"));
 	if (::GetLastError() == ERROR_ALREADY_EXISTS) {
 		::EnumWindows((WNDENUMPROC)EnumWindowsProc, 0);
 		if (_HWNDOtherInstance != NULL) {
