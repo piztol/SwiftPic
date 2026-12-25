@@ -42,11 +42,11 @@ static bool GetRegistryStringValue(HKEY key, LPCTSTR name, CString & outValue) {
 	return bOk;
 }
 
-// Checks if a registry key relative to HKEY_CURRENT_USER has the specified string value.
+// Checks if a registry key relative to the given root key has the specified string value.
 // If expectedValue is NULL, it is just checked if the keyName exists.
-static bool ExistsAndHasStringValue(LPCTSTR path, LPCTSTR keyName, LPCTSTR expectedValue) {
+static bool ExistsAndHasStringValue(HKEY root, LPCTSTR path, LPCTSTR keyName, LPCTSTR expectedValue) {
 	HKEY key;
-	if (RegOpenKeyEx(HKEY_CURRENT_USER, path, 0, KEY_READ, &key) == ERROR_SUCCESS) {
+	if (RegOpenKeyEx(root, path, 0, KEY_READ, &key) == ERROR_SUCCESS) {
 		CString value;
 		bool bOk = GetRegistryStringValue(key, keyName, value);
 		bOk = bOk && (expectedValue == NULL || _tcsicmp(value, expectedValue) == 0);
@@ -76,7 +76,7 @@ bool CFileExtensionsRegistration::WriteFileIcon() {
 	CString iconKey = ProgIdKey() + _T("\\DefaultIcon");
 	CString icon;
 	icon.Format(_T("\"%sSwiftPic.exe\",-%d"), CSettingsProvider::This().GetEXEPath(), IDI_IMAGEFILE);
-	if (ExistsAndHasStringValue(iconKey, NULL, icon)) {
+	if (ExistsAndHasStringValue(m_root, iconKey, NULL, icon)) {
 		return true;
 	}
 	if (!WriteStringValue(iconKey, NULL, icon)) {
@@ -87,12 +87,23 @@ bool CFileExtensionsRegistration::WriteFileIcon() {
 }
 
 void CFileExtensionsRegistration::UpdateFileIcon() {
-	if (ExistsAndHasStringValue(ProgIdKey() + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
+	if (ExistsAndHasStringValue(m_root, ProgIdKey() + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
 		WriteFileIcon();
 	}
 }
 
-bool CFileExtensionsRegistration::Register() {
+bool CFileExtensionsRegistration::IsRegisteredForAllUsers() {
+	CString commandKey = ProgIdKey() + _T("\\shell\\open\\command");
+	return ExistsAndHasStringValue(HKEY_LOCAL_MACHINE, commandKey, NULL, GetStartupCommand()) &&
+		!ExistsAndHasStringValue(HKEY_CURRENT_USER, commandKey, NULL, NULL);
+}
+
+bool CFileExtensionsRegistration::Register(bool allUsers) {
+	if (!allUsers && IsRegisteredForAllUsers()) {
+		return true; // done by the installer
+	}
+	m_root = allUsers ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
+
 	// ProgId
 	if (!WriteStringValue(ProgIdKey() + _T("\\shell\\open\\command"), NULL, GetStartupCommand())) {
 		return false;
@@ -114,7 +125,7 @@ bool CFileExtensionsRegistration::Register() {
 	}
 	
 	// Declare all supported file endings, without the ones of earlier versions
-	::RegDeleteKey(HKEY_CURRENT_USER, CapabilitiesKey() + _T("\\FileAssociations"));
+	::RegDeleteKey(m_root, CapabilitiesKey() + _T("\\FileAssociations"));
 	CString fileEndings = CFileList::GetSupportedFileEndings();
 	int length = fileEndings.GetLength();
 	LPTSTR buffer = fileEndings.GetBuffer(length + 1);
@@ -148,7 +159,8 @@ public:
 void CFileExtensionsRegistration::LaunchApplicationAssociationDialog() {
 	const GUID CLSID_ApplicationAssociationRegistrationUI_ = { 0x1968106d, 0xf3b5, 0x44cf, { 0x89, 0x0e, 0x11, 0x6f, 0xcb, 0x9e, 0xce, 0xf1 } };
 
-	if ((INT_PTR)::ShellExecute(NULL, _T("open"), _T("ms-settings:defaultapps?registeredAppUser=SwiftPic"), NULL, NULL, SW_SHOWNORMAL) > 32) {
+	LPCTSTR settingsPage = IsRegisteredForAllUsers() ? _T("ms-settings:defaultapps?registeredAppMachine=SwiftPic") : _T("ms-settings:defaultapps?registeredAppUser=SwiftPic");
+	if ((INT_PTR)::ShellExecute(NULL, _T("open"), settingsPage, NULL, NULL, SW_SHOWNORMAL) > 32) {
 		return;
 	}
 
@@ -168,10 +180,10 @@ void CFileExtensionsRegistration::LaunchApplicationAssociationDialog() {
 }
 
 bool CFileExtensionsRegistration::WriteStringValue(LPCTSTR path, LPCTSTR keyName, LPCTSTR value) {
-	if (!ExistsAndHasStringValue(path, keyName, value)) {
+	if (!ExistsAndHasStringValue(m_root, path, keyName, value)) {
 		HKEY key;
-		if (RegOpenKeyEx(HKEY_CURRENT_USER, path, 0, KEY_WRITE, &key) != ERROR_SUCCESS) {
-			if (RegCreateKeyEx(HKEY_CURRENT_USER, path, 0, NULL, 0, KEY_WRITE | KEY_READ, NULL, &key, NULL) != ERROR_SUCCESS) {
+		if (RegOpenKeyEx(m_root, path, 0, KEY_WRITE, &key) != ERROR_SUCCESS) {
+			if (RegCreateKeyEx(m_root, path, 0, NULL, 0, KEY_WRITE | KEY_READ, NULL, &key, NULL) != ERROR_SUCCESS) {
 				m_lastFailedRegistryKey = path;
 				return false;
 			}

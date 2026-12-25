@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.1.2] 2026-12-25
+- One program file: the licenses are now in the program (About > Licenses) instead of separate text files
+- Installer: started as administrator it installs for all users, otherwise only for the current user; /ALLUSERS and /CURRENTUSER select it explicitly
+- Ctrl+, opens the settings in the crop and annotate tabs, too
+
 [1.1.1] 2026-12-25
 - Crop: click the selected ratio again to swap its numbers, for example 16:9 and 9:16; the buttons always show the ratio that is used, also for upright images
 - Crop: new ratio 2:1; the menu with more ratios, fixed size and user-defined ratio was removed

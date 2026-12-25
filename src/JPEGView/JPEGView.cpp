@@ -148,9 +148,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 	ATLASSERT(SUCCEEDED(hRes));
 
 	// Used by the installer: registers the program and its file types without showing a window
-	if (CString(lpstrCmdLine).Trim().CompareNoCase(_T("/register")) == 0) {
+	CString sOption = CString(lpstrCmdLine).Trim();
+	bool bRegisterForAll = sOption.CompareNoCase(_T("/registerall")) == 0;
+	if (bRegisterForAll || sOption.CompareNoCase(_T("/register")) == 0) {
 		CNLS::ReadStringTable(CSettingsProvider::This().Language());
-		bool bRegistered = CFileExtensionsRegistration().Register();
+		bool bRegistered = CFileExtensionsRegistration().Register(bRegisterForAll);
 		_Module.Term();
 		::CoUninitialize();
 		return bRegistered ? 0 : 1;

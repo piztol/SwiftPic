@@ -80,9 +80,6 @@
     <Manifest>
       <AdditionalManifestFiles>DPIAwareness.manifest</AdditionalManifestFiles>
     </Manifest>
-    <PostBuildEvent>
-      <Command>call "$(ProjectDir)..\..\extras\scripts\JPEGView.vcxproj-postbuild-event.bat" "$(ProjectDir)" "$(OutDirFullPath)"</Command>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ApplyFilterAVX.cpp">
@@ -183,6 +180,7 @@
     <ClCompile Include="WndButtonPanelCtl.cpp" />
     <ClCompile Include="ZoomNavigatorCtl.cpp" />
     <ClCompile Include="AboutDlg.cpp" />
+    <ClCompile Include="LicensesDlg.cpp" />
     <ClCompile Include="CropCtl.cpp" />
     <ClCompile Include="FolderPicker.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -284,6 +282,7 @@
     <ClInclude Include="WndButtonPanelCtl.h" />
     <ClInclude Include="ZoomNavigatorCtl.h" />
     <ClInclude Include="AboutDlg.h" />
+    <ClInclude Include="LicensesDlg.h" />
     <ClInclude Include="CropCtl.h" />
     <ClInclude Include="MainDlg.h" />
     <ClInclude Include="resource.h" />

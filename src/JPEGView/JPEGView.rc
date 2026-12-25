@@ -68,6 +68,9 @@ STRINGS_RU       TRANSLATION "Languages\\strings_ru.txt"
 STRINGS_ZH_TW    TRANSLATION "Languages\\strings_zh-tw.txt"
 STRINGS_ZH       TRANSLATION "Languages\\strings_zh.txt"
 
+// Licenses of the program and its libraries, written by extras\scripts\make-licenses.ps1
+LICENSES         LICENSETEXT "res\\Licenses.txt"
+
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -91,6 +94,7 @@ IDD_ABOUT DIALOGEX 8, 7, 243, 142
 STYLE DS_SETFONT | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
+    PUSHBUTTON      "",IDC_LICENSES,20,120,104,15
     DEFPUSHBUTTON   "",IDC_CLOSE,133,120,104,15
     LTEXT           "",IDC_JPEGVIEW,64,7,163,9,NOT WS_GROUP
     LTEXT           "Copyright 2026 Luke W\nBased on JPEGView, Copyright\n2006-2018 David Kleiner, 2020-2023 Kevin M",IDC_COPYRIGHT,64,17,163,18,NOT WS_GROUP
@@ -98,6 +102,14 @@ BEGIN
     CONTROL         "",IDC_LICENSE,"RichEdit20W",WS_TABSTOP | 0x804,64,68,168,42
     LTEXT           "",IDC_SIMDMODE,64,36,163,10,NOT WS_GROUP
     LTEXT           "",IDC_NUMCORES,64,49,163,10,NOT WS_GROUP
+END
+
+IDD_LICENSES DIALOGEX 0, 0, 380, 300
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_LICENSETEXT,"RichEdit20W",WS_TABSTOP | WS_VSCROLL | 0x804,10,10,360,256
+    DEFPUSHBUTTON   "",IDOK,300,276,70,16
 END
 
 IDD_DEFAULT_VIEWER DIALOGEX 0, 0, 300, 200

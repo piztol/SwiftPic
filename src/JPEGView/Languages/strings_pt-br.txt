@@ -328,3 +328,4 @@ Edit: adjust, crop and annotate	Editar: ajustar, cortar e anotar
 Licensed under the GNU general public license (GPL)	Licenciado sob a GNU General Public License (GPL)
 Website and new versions	Site e novas versões
 Based on JPEGView	Baseado no JPEGView
+Licenses	Licenças

@@ -20,6 +20,7 @@ public:
 		MESSAGE_HANDLER(WM_DRAWITEM, OnDrawItem)
 		COMMAND_ID_HANDLER(IDOK, OnCloseDialog)
 		COMMAND_ID_HANDLER(IDC_CLOSE, OnCloseDialog)
+		COMMAND_ID_HANDLER(IDC_LICENSES, OnLicenses)
 		COMMAND_ID_HANDLER(IDCANCEL, OnCloseDialog)
 		NOTIFY_HANDLER(IDC_LICENSE, EN_LINK, OnLinkClicked)
 	END_MSG_MAP()
@@ -27,6 +28,7 @@ public:
 	LRESULT OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnClose(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnCloseDialog(WORD /*wNotifyCode*/, WORD wID, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
+	LRESULT OnLicenses(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
 	LRESULT OnLinkClicked(WPARAM wParam, LPNMHDR lpnmhdr, BOOL& bHandled);
 	LRESULT OnCtlColor(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnDrawItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
@@ -47,4 +49,5 @@ private:
 	CRichEditCtrl m_richEdit;
 	CStatic m_lblIcon;
 	CButton m_btnClose;
+	CButton m_btnLicenses;
 };

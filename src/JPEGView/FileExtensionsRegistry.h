@@ -1,12 +1,15 @@
 #pragma once
 
-// Registers the program and the file types it supports in Windows, all entries are under HKEY_CURRENT_USER.
+// Registers the program and the file types it supports in Windows, for the current user or for all users (installer only).
 // Windows only lets the user select the default program, this is done in the Windows settings.
 class CFileExtensionsRegistration
 {
 public:
+	CFileExtensionsRegistration() : m_root(HKEY_CURRENT_USER) {}
+
 	// Publishes the program and its file types. Types that are not supported anymore are removed.
-	bool Register();
+	// For all users administrator rights are needed.
+	bool Register(bool allUsers = false);
 
 	// Sets the icon of the image files if they are opened with this copy of the program.
 	// Needed for registrations made by versions without this icon.
@@ -19,7 +22,11 @@ public:
 	CString GetLastFailedRegistryKey() { return m_lastFailedRegistryKey; }
 
 private:
+	HKEY m_root;
 	CString m_lastFailedRegistryKey;
+
+	// If this copy is registered for all users and the current user has no other registration
+	bool IsRegisteredForAllUsers();
 
 	CString GetStartupCommand();
 	bool WriteFileIcon();

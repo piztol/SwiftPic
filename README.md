@@ -36,8 +36,8 @@ Light and dark theme. [Nine languages](#languages).
 
 From the [latest release](https://github.com/piztol/SwiftPic/releases/latest), take one of these:
 
-- **Installer** (`-setup.exe`): adds SwiftPic to the Start menu. Installs for the current user, no administrator rights needed.
-- **Portable** (`.zip`): unzip it anywhere and run `SwiftPic.exe`.
+- **Installer** (`-setup.exe`): adds SwiftPic to the Start menu. Started normally, it installs for the current user and needs no administrator rights. Started with "Run as administrator", it installs for all users.
+- **Portable** (`.zip`): contains only `SwiftPic.exe`; unzip it anywhere and run it.
 - **[Scoop](https://scoop.sh)**: `scoop bucket add swiftpic https://github.com/piztol/SwiftPic`, then `scoop install swiftpic/swiftpic`
 
 To open images with SwiftPic by default: Settings > General > Default image viewer.
@@ -102,6 +102,6 @@ See [COMPILING.txt](COMPILING.txt). You need Visual Studio 2022 or its Build Too
 
 SwiftPic by Luke W is based on [JPEGView](https://github.com/sylikc/jpegview) 1.3.46 by David Kleiner and Kevin M (sylikc) and its contributors. Many thanks to them. SwiftPic is a separate project; please do not report its problems to the JPEGView authors.
 
-The source code is licensed under the [GNU GPL, version 2 or later](LICENSE.txt). The program contains libraries under the LGPL v3 (libheif, libde265), so the compiled program as a whole can only be passed on under the GPL v3. The licenses of all libraries are in `THIRD-PARTY-LICENSES.txt` in the download.
+The source code is licensed under the [GNU GPL, version 2 or later](LICENSE.txt). The program contains libraries under the LGPL v3 (libheif, libde265), so the compiled program as a whole can only be passed on under the GPL v3. The licenses of all libraries are in the program, under "About SwiftPic" > "Licenses", and in [Licenses.txt](src/JPEGView/res/Licenses.txt).
 
 The photos in the screenshots are from [raw.pixls.us](https://raw.pixls.us) (CC0).

@@ -328,3 +328,4 @@ Edit: adjust, crop and annotate	編集: 調整、切り抜き、注釈
 Licensed under the GNU general public license (GPL)	GNU General Public License (GPL) でライセンスされています
 Website and new versions	Web サイトと新しいバージョン
 Based on JPEGView	JPEGView をもとに作成
+Licenses	ライセンス

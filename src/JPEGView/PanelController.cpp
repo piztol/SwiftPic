@@ -60,6 +60,7 @@ bool CPanelController::IsViewCommand(int nCommand) {
 	case IDM_PAN_DOWN:
 	case IDM_PAN_RIGHT:
 	case IDM_PAN_LEFT:
+	case IDM_SETTINGS:
 		return true;
 	default:
 		return false;

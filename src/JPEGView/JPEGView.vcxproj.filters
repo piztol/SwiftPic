@@ -195,6 +195,9 @@
     <ClCompile Include="AboutDlg.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="LicensesDlg.cpp">
+      <Filter>Source Files\Dialogs</Filter>
+    </ClCompile>
     <ClCompile Include="CropCtl.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
@@ -465,6 +468,9 @@
       <Filter>Header Files\Panels</Filter>
     </ClInclude>
     <ClInclude Include="AboutDlg.h">
+      <Filter>Header Files\Dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="LicensesDlg.h">
       <Filter>Header Files\Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="CropCtl.h">

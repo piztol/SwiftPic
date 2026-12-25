@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "AboutDlg.h"
+#include "LicensesDlg.h"
 #include "NLS.h"
 #include "SettingsProvider.h"
 #include "Helpers.h"
@@ -22,10 +23,6 @@ static LPCTSTR GetSIMDModeString() {
 	else {
 		return _T("Generic CPU");
 	}
-}
-
-static CString GetReadmeFileName() {
-	return CString(_T("LICENSE.txt"));
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////
@@ -66,6 +63,7 @@ LRESULT CAboutDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	m_lblNumCores.Attach(GetDlgItem(IDC_NUMCORES));
 	m_richEdit.Attach(GetDlgItem(IDC_LICENSE));
 	m_btnClose.Attach(GetDlgItem(IDC_CLOSE));
+	m_btnLicenses.Attach(GetDlgItem(IDC_LICENSES));
 	m_lblIcon.Attach(GetDlgItem(IDC_ICONJPEGVIEW));
 
 	m_lblVersion.SetWindowText(_T("SwiftPic ") _T(SWIFTPIC_VERSION));
@@ -75,13 +73,14 @@ LRESULT CAboutDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	_sntprintf_s(sNumCores, 16, 16, _T("%d"), CSettingsProvider::This().NumberOfCoresToUse());
 	m_lblNumCores.SetWindowText(CString(CNLS::GetString(_T("Number of CPU cores used"))) + _T(": ") + sNumCores);
 	m_btnClose.SetWindowText(CNLS::GetString(_T("Close")));
+	m_btnLicenses.SetWindowText(CNLS::GetString(_T("Licenses")));
 
 	m_richEdit.SetBackgroundColor(::GetSysColor(COLOR_3DFACE));
 	// keep the font of the dialog for Chinese and Japanese texts instead of an old bitmap font
 	m_richEdit.SendMessage(EM_SETLANGOPTIONS, 0, m_richEdit.SendMessage(EM_GETLANGOPTIONS) & ~(IMF_AUTOFONT | IMF_DUALFONT));
 	m_richEdit.SetAutoURLDetect(TRUE);
 	m_richEdit.SetWindowText(CString(CNLS::GetString(_T("Licensed under the GNU general public license (GPL)"))) + 
-		_T(":\nfile://") + GetReadmeFileName() + _T("\n") + 
+		_T("\n") + 
 		CNLS::GetString(_T("Website and new versions")) + _T(":\nhttps://github.com/piztol/SwiftPic\n") +
 		CNLS::GetString(_T("Based on JPEGView")) + 
 		_T(":\nhttps://github.com/sylikc/jpegview/\n"));
@@ -164,14 +163,18 @@ void CAboutDlg::ApplyModernStyle() {
 	m_richEdit.SetParaFormat(paragraph);
 	m_richEdit.SetSel(0, 0);
 	m_richEdit.HideSelection(TRUE);
-	const int nLinkLines = 8; // the license sentence may need two lines
+	const int nLinkLines = 7; // the license sentence may need two lines
 	m_richEdit.SetWindowPos(NULL, nMargin, nY, nInner, nLinkLines * nLine, SWP_NOZORDER);
 	nY += nLinkLines * nLine + nGap;
 
 	const int nButtonWidth = HelpersGUI::ScaleToScreen(120), nButtonHeight = HelpersGUI::ScaleToScreen(32);
-	m_btnClose.ModifyStyle(BS_TYPEMASK, BS_OWNERDRAW);
-	m_btnClose.SetFont(m_font);
-	m_btnClose.SetWindowPos(NULL, (nWidth - nButtonWidth) / 2, nY, nButtonWidth, nButtonHeight, SWP_NOZORDER);
+	const int nButtonsLeft = (nWidth - 2 * nButtonWidth - nGap) / 2;
+	CButton* buttons[] = { &m_btnLicenses, &m_btnClose };
+	for (int i = 0; i < 2; i++) {
+		buttons[i]->ModifyStyle(BS_TYPEMASK, BS_OWNERDRAW);
+		buttons[i]->SetFont(m_font);
+		buttons[i]->SetWindowPos(NULL, nButtonsLeft + i * (nButtonWidth + nGap), nY, nButtonWidth, nButtonHeight, SWP_NOZORDER);
+	}
 	nY += nButtonHeight + nMargin;
 
 	CRect rect(0, 0, nWidth, nY);
@@ -194,7 +197,7 @@ LRESULT CAboutDlg::OnCtlColor(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL&
 
 LRESULT CAboutDlg::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
 	DRAWITEMSTRUCT* pDraw = (DRAWITEMSTRUCT*)lParam;
-	if (pDraw->CtlID != IDC_CLOSE) {
+	if (pDraw->CtlID != IDC_CLOSE && pDraw->CtlID != IDC_LICENSES) {
 		bHandled = FALSE;
 		return 0;
 	}
@@ -202,14 +205,22 @@ LRESULT CAboutDlg::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, B
 	CRect rect(pDraw->rcItem);
 	::FillRect(pDraw->hDC, &rect, m_backBrush);
 	bool bPressed = (pDraw->itemState & ODS_SELECTED) != 0;
-	UITheme::FillRoundRect(pDraw->hDC, rect, (float)HelpersGUI::ScaleToScreen(6), colors.Accent, bPressed ? colors.Text : colors.Accent);
+	bool bPrimary = pDraw->CtlID == IDC_CLOSE;
+	UITheme::FillRoundRect(pDraw->hDC, rect, (float)HelpersGUI::ScaleToScreen(6), bPrimary ? colors.Accent : bPressed ? colors.Pressed : colors.Field,
+		bPressed ? colors.Text : bPrimary ? colors.Accent : colors.Control);
 	CString sText;
-	m_btnClose.GetWindowText(sText.GetBuffer(64), 64);
+	CWindow(pDraw->hwndItem).GetWindowText(sText.GetBuffer(64), 64);
 	sText.ReleaseBuffer();
 	::SetBkMode(pDraw->hDC, TRANSPARENT);
-	::SetTextColor(pDraw->hDC, colors.TextOnAccent);
+	::SetTextColor(pDraw->hDC, bPrimary ? colors.TextOnAccent : colors.Text);
 	::DrawText(pDraw->hDC, sText, sText.GetLength(), &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 	return TRUE;
+}
+
+LRESULT CAboutDlg::OnLicenses(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
+	CLicensesDlg dlgLicenses;
+	dlgLicenses.DoModal(m_hWnd);
+	return 0;
 }
 
 LRESULT CAboutDlg::OnCloseDialog(WORD /*wNotifyCode*/, WORD wID, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
@@ -228,13 +239,7 @@ LRESULT CAboutDlg::OnLinkClicked(WPARAM wParam, LPNMHDR lpnmhdr, BOOL& bHandled)
 		int nLen = pLink->chrg.cpMax - pLink->chrg.cpMin;
 		TCHAR* pTextLink = new TCHAR[nLen + 1];
 		m_richEdit.GetTextRange(pLink->chrg.cpMin, pLink->chrg.cpMax, pTextLink);
-		CString sReadmeFileName = GetReadmeFileName();
-		if (_tcsstr(pTextLink, sReadmeFileName) != NULL) {
-			::ShellExecute(m_hWnd, _T("open"), CString(CSettingsProvider::This().GetEXEPath()) + _T("\\") + sReadmeFileName, 
-				NULL, CSettingsProvider::This().GetEXEPath(), SW_SHOW);
-		} else {
-			::ShellExecute(m_hWnd, _T("open"), pTextLink, NULL, NULL, SW_SHOW);
-		}
+		::ShellExecute(m_hWnd, _T("open"), pTextLink, NULL, NULL, SW_SHOW);
 		delete[] pTextLink;
 	}
 	return 0;

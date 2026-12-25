@@ -328,3 +328,4 @@ Edit: adjust, crop and annotate	Правка: коррекция, обрезка
 Licensed under the GNU general public license (GPL)	Лицензия GNU General Public License (GPL)
 Website and new versions	Сайт и новые версии
 Based on JPEGView	На основе JPEGView
+Licenses	Лицензии

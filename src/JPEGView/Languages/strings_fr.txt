@@ -328,3 +328,4 @@ Edit: adjust, crop and annotate	Modifier : régler, rogner et annoter
 Licensed under the GNU general public license (GPL)	Sous licence publique générale GNU (GPL)
 Website and new versions	Site web et nouvelles versions
 Based on JPEGView	Basé sur JPEGView
+Licenses	Licences

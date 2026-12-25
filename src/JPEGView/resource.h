@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,1,1,0
-#define SWIFTPIC_VERSION "1.1.1"
+#define SWIFTPIC_VERSION_NUMBER 1,1,2,0
+#define SWIFTPIC_VERSION "1.1.2"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -49,6 +49,9 @@
 #define IDC_COPYRIGHT 1003
 #define IDC_ICONJPEGVIEW 1004
 #define IDC_LICENSE 1005
+#define IDC_LICENSES 1008
+#define IDD_LICENSES 2001
+#define IDC_LICENSETEXT 2002
 #define IDC_SIMDMODE 1006
 #define IDC_NUMCORES 1007
 
