@@ -18,9 +18,11 @@ public:
 	// sRotatedSourceFile: File from which the image was read if the image has been rotated or mirrored since then, else NULL. If there are
 	// no other changes, a JPEG is not compressed again.
 	// nQuality: Quality for JPEG and WebP, zero for the default quality. With another quality a JPEG is always compressed again.
+	// eFormat: File format, IF_Unknown to derive it from the file ending. Used to keep the format of a file having a wrong ending.
 	static bool SaveImage(LPCTSTR sFileName, CJPEGImage * pImage, const CImageProcessingParams& procParams,
 		EProcessingFlags eFlags, bool bFullSize, bool bUseLosslessWEBP,
-		const Annotations::AnnotationList* pAnnotations = NULL, LPCTSTR sRotatedSourceFile = NULL, int nQuality = 0);
+		const Annotations::AnnotationList* pAnnotations = NULL, LPCTSTR sRotatedSourceFile = NULL, int nQuality = 0,
+		EImageFormat eFormat = IF_Unknown);
 
 	// Returns if a rotated or mirrored JPEG with these parameters can probably be saved without compressing it again
 	static bool CanSaveLossless(CJPEGImage* pImage, const CImageProcessingParams& procParams, EProcessingFlags eFlags, const Annotations::AnnotationList* pAnnotations);

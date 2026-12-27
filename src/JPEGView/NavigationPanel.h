@@ -14,7 +14,6 @@ public:
 		ID_btnDelete,
 		ID_btnFitToScreen,
 		ID_btnWindowMode,
-		ID_btnRotateCW,
 		ID_btnShowInfo,
 		ID_btnZoomOut,
 		ID_btnZoomValue,
@@ -26,8 +25,9 @@ public:
 		ID_btnAnimation
 	};
 
-	// Provides the text for the image counter and the zoom factor, and the state of an animated image: "playing", "paused" or empty if there is none
-	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation };
+	// Provides the text for the image counter and the zoom factor, and the state of an animated image: "playing", "paused" or empty if there is none.
+	// Text_Thumbnails is empty if the strip with the thumbnails cannot be shown now
+	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation, Text_Thumbnails };
 	typedef CString ToolbarTextProvider(void* pContext, EToolbarText eText);
 public:
 	// The panel is on the given window above the image processing panel
@@ -42,7 +42,6 @@ public:
 	CButtonCtrl* GetBtnDelete() { return GetControl<CButtonCtrl*>(ID_btnDelete); }
 	CButtonCtrl* GetBtnFitToScreen() { return GetControl<CButtonCtrl*>(ID_btnFitToScreen); }
 	CButtonCtrl* GetBtnWindowMode() { return GetControl<CButtonCtrl*>(ID_btnWindowMode); }
-	CButtonCtrl* GetBtnRotateCW() { return GetControl<CButtonCtrl*>(ID_btnRotateCW); }
 	CButtonCtrl* GetBtnShowInfo() { return GetControl<CButtonCtrl*>(ID_btnShowInfo); }
 
 	// The getters return NULL if the button does not exist (deletion can be disabled).
@@ -62,9 +61,16 @@ public:
 
 	bool AdjustMaximalWidth(int nMaxWidth); // return if the width has been adjusted
 
+	// The panel is a bar at the bottom of the window using the whole width, else it floats over the image
+	bool SetDocked(bool bDocked); // returns if this has been changed
+	bool IsDocked() const { return m_bDocked; }
+	// Height of the bar
+	int GetBarHeight() const;
+
 protected:
 	virtual void RepositionAll();
 	virtual void OnDPIScaleChanged();
+	virtual UITheme::EPanelShape GetShape() { return m_bDocked ? UITheme::Shape_DockedBottom : UITheme::Shape_Floating; }
 
 private:
 	// Painting handlers for the buttons
@@ -73,7 +79,6 @@ private:
 	static void PaintDeleteBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintZoomFitToggleBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintWindowModeBtn(void* pContext, const CRect& rect, CDC& dc);
-	static void PaintRotateCWBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintCounterBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintAnimationBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintInfoBtn(void* pContext, const CRect& rect, CDC& dc);
@@ -107,6 +112,7 @@ private:
 	void CreateModernToolbar();
 	void AddToolbarItem(int nID, int nHideOrder, LPCTSTR sLabel = NULL);
 	void LayoutModernToolbar();
+	void AlignToBar(int nUsedWidth);
 	CString GetToolbarText(EToolbarText eText);
 	static void PaintZoomValueBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintIconBtn(void* pContext, const CRect& rect, CDC& dc);
@@ -114,6 +120,8 @@ private:
 	std::vector<ToolbarItem> m_items;
 	int m_nMaxWidth;
 	int m_nCounterDigits;
+	bool m_bDocked;
+	bool m_bHasThumbnails;
 	bool m_bHasAnimation; // the button to pause is only shown for animated images
 	ToolbarTextProvider* m_pTextProvider;
 	void* m_pTextContext;

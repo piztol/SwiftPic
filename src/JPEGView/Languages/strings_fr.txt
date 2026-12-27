@@ -355,3 +355,5 @@ The app could not be started.	L'application n'a pas pu être démarrée.
 Open with the last used app	Ouvrir avec la dernière application utilisée
 Wheel on a slider	Molette sur un curseur
 Change the value, with Shift in steps of 10	Modifier la valeur, avec Maj par pas de 10
+This is a %s file named .%s	Ceci est un fichier %s nommé .%s
+Rename to .%s	Renommer en .%s

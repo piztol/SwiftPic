@@ -9,6 +9,7 @@ class CHistogram;
 struct CImageInfo {
 	CString Title; // file name
 	CString Folder;
+	CString WrongEnding, CorrectEnding; // only if the file has the ending of another format
 	CString Size, SizeDetails;
 	CString Date, DateDetails;
 	CString Camera, CameraDetails;
@@ -18,7 +19,7 @@ struct CImageInfo {
 	std::vector<CString> Remarks; // details that are rarely needed
 
 	bool operator==(const CImageInfo& other) const {
-		return Title == other.Title && Folder == other.Folder && Size == other.Size && SizeDetails == other.SizeDetails &&
+		return Title == other.Title && Folder == other.Folder && WrongEnding == other.WrongEnding && CorrectEnding == other.CorrectEnding && Size == other.Size && SizeDetails == other.SizeDetails &&
 			Date == other.Date && DateDetails == other.DateDetails && Camera == other.Camera && CameraDetails == other.CameraDetails &&
 			Place == other.Place && PlaceDetails == other.PlaceDetails && MapURL == other.MapURL && Figures == other.Figures && Remarks == other.Remarks;
 	}
@@ -29,14 +30,16 @@ class CEXIFDisplay : public CPanel
 {
 public:
 	enum {
-		ID_btnMap
+		ID_btnMap,
+		ID_btnCorrectEnding
 	};
 	// What a click on a text does
 	enum EAction {
 		Action_Copy,
 		Action_OpenFolder,
 		Action_Resize,
-		Action_Map
+		Action_Map,
+		Action_CorrectEnding // the text is the new ending
 	};
 	typedef void TextClickedHandler(void* pContext, EAction eAction, LPCTSTR sText);
 
@@ -80,6 +83,7 @@ private:
 
 	int FindItem(CPoint pt);
 	void PaintHistogram(CDC & dc, const CRect& rect);
+	static void OnCorrectEnding(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnMap(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void PaintMapBtn(void* pContext, const CRect& rect, CDC& dc);
 };

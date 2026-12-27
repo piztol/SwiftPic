@@ -19,6 +19,8 @@ public:
 	virtual float DimFactor() { return 0.0f; }
 
 	void AdjustMaximalWidth(int nMaxWidth);
+	// Bar at the bottom of the window, always visible, else the panel lies over the image and disappears after some time
+	void SetDocked(bool bDocked);
 
 	virtual bool IsVisible();
 	virtual void OnPrePaintMainDlg(HDC hPaintDC);
@@ -75,5 +77,4 @@ private:
 	static void OnGotoImage(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnToggleZoomFit(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnToggleWindowMode(void* pContext, int nParameter, CButtonCtrl & sender);
-	static void OnRotate(void* pContext, int nParameter, CButtonCtrl & sender);
 };

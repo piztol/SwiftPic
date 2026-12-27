@@ -249,6 +249,7 @@ public:
 	void BlendBlackRect(CDC & targetDC, CPanel& panel, float fBlendFactor);
 
 	void UpdateWindowTitle();
+	CSize m_titleImageSize; // size of the image shown in the title
 	void MouseOff();
 	void MouseOn();
 	void GotoImage(EImagePosition ePos);
@@ -274,13 +275,14 @@ public:
 	// Keeps the layout while one edit mode is left and another one is entered, the image must not move
 	void SetKeepEditLayout(bool bKeep) { m_bKeepEditLayout = bKeep; }
 	// Suppresses adjusting the window to the image
-	bool SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::AnnotationList* pAnnotations = NULL, int nQuality = 0);
+	bool SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::AnnotationList* pAnnotations = NULL, int nQuality = 0, EImageFormat eFormat = IF_Unknown);
 	void SetKeepWindowSize(bool bKeep) { m_bKeepWindowSize = bKeep; }
 	void UpdateLayout(); // must be called when the area for the image has been changed
 	// Applies changed settings to the running application, pass the names of the changed settings
 	void ApplyChangedSettings(const std::vector<LPCTSTR>& keys);
 	// Gets the window rectangle when not in full screen mode, empty if not known
 	CRect GetNormalWindowRect();
+	void RenameCurrentFile(LPCTSTR sNewFileTitle);
 	// Shows the file save dialog and saves the current image, including the annotations if there are any.
 	// Returns false if not saved. The name of the saved file is returned in pSavedFileName if not NULL.
 	bool SaveImage(const Annotations::AnnotationList* pAnnotations = NULL, CString* pSavedFileName = NULL);
@@ -465,6 +467,7 @@ private:
 	void StartMovieMode();
 	void StopMovieMode();
 	void StartLowQTimer(int nTimeout);
+	bool IsBottomBarShown(); // the toolbar is docked to the bottom of the window
 	CRect GetDockedInsets(); // space used by panels at the borders of the window
 	CRect GetAreaWithoutDockedPanels();
 	bool IsPointInDockedPanel(CPoint pt);
@@ -473,7 +476,7 @@ private:
 	bool IsAdjustPanelOpen();
 	void ToggleAdjustPanel();
 	void RenameCurrentFileWithDialog();
-	void RenameCurrentFile(LPCTSTR sNewFileTitle);
+
 	void InitParametersForNewImage();
 	void AfterNewImageLoaded(bool bSynchronize, bool bAfterStartup, bool noAdjustWindow);
 	CRect ScreenToDIB(const CSize& sizeDIB, const CRect& rect);

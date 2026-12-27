@@ -210,6 +210,16 @@ namespace Helpers {
 	// Gets the image format given a file name (uses the file extension)
 	EImageFormat GetImageFormat(LPCTSTR sFileName);
 
+	// Size of a file for the user, e.g. "8.2 MB", empty if the file does not exist
+	CString GetFileSizeText(LPCTSTR sFileName);
+
+	// Gets the name of a format to be shown to the user, e.g. "JPEG". eFormat is the format found when reading the file.
+	// The file ending is used if the content alone does not tell the format, e.g. for camera raw files.
+	CString GetFormatName(EImageFormat eFormat, LPCTSTR sFileName);
+
+	// Gets the ending (without point) a file of this format should have if the file has the ending of another format, else an empty string
+	CString GetCorrectEnding(EImageFormat eFormat, LPCTSTR sFileName);
+
 	// Returns the short form of the path (including the short form of the file name)
 	CString GetShortFilePath(LPCTSTR sPath);
 

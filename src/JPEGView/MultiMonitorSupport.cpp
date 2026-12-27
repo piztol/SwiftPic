@@ -112,6 +112,8 @@ CRect CMultiMonitorSupport::GetDefaultWindowRect() {
 		}
 		int nWidth = min(workRect.Width(), max(workRect.Width() * 2 / 3, HelpersGUI::ScaleToScreen(1000)));
 		int nHeight = min(workRect.Height(), max(workRect.Height() * 2 / 3, HelpersGUI::ScaleToScreen(720)));
+		// Not wider than usual on ultra-wide monitors
+		nWidth = min(nWidth, max(nHeight * 16 / 9, HelpersGUI::ScaleToScreen(1000)));
 		windowRect = CRect(CPoint(workRect.left + (workRect.Width() - nWidth) / 2, workRect.top + (workRect.Height() - nHeight) / 2), CSize(nWidth, nHeight));
 	}
 	return windowRect;

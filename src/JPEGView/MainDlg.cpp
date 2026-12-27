@@ -261,6 +261,7 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_nMonitor = 0;
 	m_monitorRect = CRect(0, 0, 0, 0);
 	m_windowRectOnClose = CRect(0, 0, 0, 0);
+	m_titleImageSize = CSize(0, 0);
 	m_bMouseOn = false;
 	m_bKeepParametersBeforeAnimation = false;
 	m_bIsAnimationPlaying = false;
@@ -520,7 +521,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	m_dRealizedZoom = 1.0;
 
 	UpdateClientRect();
-	CRect stripRect; // below the image, around the panels docked to the bottom of the window
+	CRect stripRect; // bar at the bottom of the window, empty while editing
 	this->GetClientRect(&stripRect);
 	stripRect.right = m_clientRect.right;
 	stripRect.top = m_clientRect.bottom;
@@ -544,7 +545,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 		m_pPanelMgr->OnPrePaint(dc);
 		m_pPanelMgr->PrepareMemDCMgr(memDCMgr, excludedClippingRects);
 		memDCMgr.ExcludeFromClippingRegion(dc, excludedClippingRects);
-		if (!stripRect.IsRectEmpty()) dc.FillRect(&stripRect, backBrush);
+		if (!stripRect.IsRectEmpty()) UITheme::DrawPanelBackground(dc, stripRect, UITheme::Shape_DockedBottom);
 		dc.FillRect(&m_clientRect, backBrush);
 	} else {
 		// do this as very first - may changes size of image
@@ -604,7 +605,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 		m_pPanelMgr->OnPrePaint(dc);
 		m_pPanelMgr->PrepareMemDCMgr(memDCMgr, excludedClippingRects);
 		memDCMgr.ExcludeFromClippingRegion(dc, excludedClippingRects);
-		if (!stripRect.IsRectEmpty()) dc.FillRect(&stripRect, backBrush);
+		if (!stripRect.IsRectEmpty()) UITheme::DrawPanelBackground(dc, stripRect, UITheme::Shape_DockedBottom);
 
 		// Paint the DIB
 		if (pDIBData != NULL) {
@@ -668,6 +669,9 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 
 	SetCursorForMoveSection();
 
+	if (m_pCurrentImage != NULL && m_pCurrentImage->OrigSize() != m_titleImageSize) {
+		UpdateWindowTitle(); // cropped, resized or rotated
+	}
 	return 0;
 }
 
@@ -698,7 +702,7 @@ void CMainDlg::PaintToast(CDC& dc) {
 	// above the place of the tool bar
 	int nWidth = textRect.Width() + 2 * nPaddingX, nHeight = textRect.Height() + 2 * nPaddingY;
 	int nLeft = m_clientRect.left + (m_clientRect.Width() - nWidth) / 2;
-	int nTop = max(m_clientRect.top + nMargin, m_clientRect.bottom - HelpersGUI::ScaleToScreen(84) - nHeight);
+	int nTop = max(m_clientRect.top + nMargin, m_clientRect.bottom - HelpersGUI::ScaleToScreen(IsBottomBarShown() ? 20 : 84) - nHeight);
 	CRect rect(nLeft, nTop, nLeft + nWidth, nTop + nHeight);
 	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(8), colors.Text, colors.Text);
 	rect.DeflateRect(nPaddingX, nPaddingY);
@@ -811,8 +815,15 @@ bool CMainDlg::IsEditLayout() {
 		(m_pAdjustPanelCtl->IsOpen() && !m_bMovieMode) || (m_pEXIFDisplayCtl != NULL && m_pEXIFDisplayCtl->IsActive());
 }
 
+bool CMainDlg::IsBottomBarShown() {
+	return m_pNavPanelCtl != NULL && !m_bFullScreenMode && !m_bMovieMode;
+}
+
 CRect CMainDlg::GetDockedInsets() {
 	CRect insets(0, 0, 0, 0);
+	if (IsBottomBarShown()) {
+		insets.bottom = m_pNavPanelCtl->GetNavPanel()->GetBarHeight(); // also reserved while editing, the image does not move
+	}
 	if (!IsEditLayout()) {
 		if (m_pThumbnailPanelCtl != NULL && m_pThumbnailPanelCtl->IsVisible()) {
 			insets.left = m_pThumbnailPanelCtl->Width();
@@ -839,6 +850,9 @@ CRect CMainDlg::GetAreaWithoutDockedPanels() {
 }
 
 bool CMainDlg::IsPointInDockedPanel(CPoint pt) {
+	if (IsBottomBarShown() && pt.y >= m_clientRect.bottom && pt.x < m_clientRect.right) {
+		return true;
+	}
 	return m_pThumbnailPanelCtl->IsPointInPanel(pt) || m_pAdjustPanelCtl->IsPointInPanel(pt) || m_pModeBarCtl->IsPointInPanel(pt) || m_pCropPanelCtl->IsPointInPanel(pt) ||
 		(m_pAnnotationPanelCtl->IsPointInPanel(pt)) ||
 		(m_pEXIFDisplayCtl->IsActive() && m_pEXIFDisplayCtl->PanelRect().PtInRect(pt));
@@ -847,9 +861,13 @@ bool CMainDlg::IsPointInDockedPanel(CPoint pt) {
 void CMainDlg::UpdateClientRect() {
 	if (m_pAdjustPanelCtl != NULL) {
 		CRect insets = GetDockedInsets();
-		HelpersGUI::SetDockedInsets(insets, CSize(insets.left + insets.right, insets.top));
+		HelpersGUI::SetDockedInsets(insets, CSize(insets.left + insets.right, insets.top + insets.bottom));
 	}
 	m_clientRect = GetAreaWithoutDockedPanels();
+	if (m_pNavPanelCtl != NULL) {
+		m_pNavPanelCtl->SetDocked(IsBottomBarShown());
+		m_pNavPanelCtl->AdjustMaximalWidth(IsBottomBarShown() ? m_clientRect.right : m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
+	}
 }
 
 // The window was moved to a monitor with another scaling or the scaling of the monitor was changed
@@ -874,9 +892,6 @@ void CMainDlg::UpdateLayout() {
 	bool bKeepFitToScreen = !m_bResizeForNewImage && fabs(m_dZoom - GetZoomFactorForFitToScreen(false)) < 0.01;
 	UpdateClientRect();
 	this->Invalidate(FALSE);
-	if (m_pNavPanelCtl != NULL) {
-		m_pNavPanelCtl->AdjustMaximalWidth(m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
-	}
 
 	// keep fit to screen
 	if (bKeepFitToScreen) {
@@ -934,9 +949,6 @@ void CMainDlg::AfterDockedPanelToggled() {
 		m_dZoom = m_dEditZoom = dZoom;
 	}
 
-	if (m_pNavPanelCtl != NULL) {
-		m_pNavPanelCtl->AdjustMaximalWidth(m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
-	}
 	AnimateImage(fromRect, GetWholeImageRect());
 	this->Invalidate(FALSE);
 }
@@ -1748,7 +1760,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_SAVE_ALLOW_NO_PROMPT:
 			if (m_pCurrentImage != NULL) {
 				if (nCommand == IDM_SAVE_ALLOW_NO_PROMPT && sp.SaveWithoutPrompt() && !m_pCurrentImage->IsClipboardImage() && !m_pCurrentImage->IsAnnotated()) {
-					SaveImageNoPrompt(CurrentFileName(false));
+					SaveImageNoPrompt(CurrentFileName(false), NULL, 0, m_pCurrentImage->GetImageFormat());
 				} else {
 					SaveImage();
 				}
@@ -1976,6 +1988,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_FULL_SCREEN_MODE:
 			m_bFullScreenMode = !m_bFullScreenMode;
 			m_dZoomAtResizeStart = 1.0;
+			UpdateClientRect(); // the panels around the image are different
 			if (!m_bFullScreenMode) {
 				CRect windowRect;
 
@@ -1986,7 +1999,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				SetIcon(hIconSmall, FALSE);
 				CRect defaultWindowRect = CMultiMonitorSupport::GetDefaultWindowRect();
 				double dZoom = -1;
-				windowRect = sp.ExplicitWindowRect() ?
+				windowRect = (sp.ExplicitWindowRect() || !m_bAutoFitWndToImage) ?
 					defaultWindowRect :
 					Helpers::GetWindowRectMatchingImageSize(
 						m_hWnd,
@@ -1996,7 +2009,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
 				this->MouseOn();
 			} else {
-				if (!IsZoomed() && sp.ExplicitWindowRect()) {
+				if (!IsZoomed() && (sp.ExplicitWindowRect() || !m_bAutoFitWndToImage)) {
 					// Save the old window rect to be able to restore it
 					CRect rect;
 					GetWindowRect(&rect);
@@ -2316,7 +2329,7 @@ bool CMainDlg::IsPixelsRotated() {
 	return !m_pCurrentImage->IsClipboardImage() && (m_pCurrentImage->IsDestructivelyProcessed() || m_nRotation % 360 != m_nRotationLoaded % 360);
 }
 
-bool CMainDlg::SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::AnnotationList* pAnnotations, int nQuality) {
+bool CMainDlg::SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::AnnotationList* pAnnotations, int nQuality, EImageFormat eFormat) {
 	if (m_bMovieMode) {
 		return false;
 	}
@@ -2326,7 +2339,7 @@ bool CMainDlg::SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::Annotatio
 	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));	
 
 	if (CSaveImage::SaveImage(sFileName, m_pCurrentImage, *m_pImageProcParams, 
-		CreateDefaultProcessingFlags(), true, m_bUseLosslessWEBP, pAnnotations, IsPixelsRotated() ? m_pFileList->Current() : NULL, nQuality)) {
+		CreateDefaultProcessingFlags(), true, m_bUseLosslessWEBP, pAnnotations, IsPixelsRotated() ? m_pFileList->Current() : NULL, nQuality, eFormat)) {
 		m_sSavedEdits = GetEditSignature();
 		m_pFileList->Reload(); // maybe image is stored to current directory - needs reload
 		::SetCursor(hOldCursor);
@@ -3213,6 +3226,7 @@ void CMainDlg::AdjustWindowToImage(bool bAfterStartup) {
 	if (IsAdjustWindowToImage() && (m_pCurrentImage != NULL || bAfterStartup) && !IsEditLayout() && !m_bKeepWindowSize) {
 		// window size shall be adjusted to image size (at least keep aspect ratio)
 		double dZoom = m_dZoom;
+		UpdateClientRect(); // the size of the docked panels is needed
 		CRect windowRect = Helpers::GetWindowRectMatchingImageSize(m_hWnd, CSize(MIN_WND_WIDTH, MIN_WND_HEIGHT), HUGE_SIZE, dZoom, m_pCurrentImage, bAfterStartup, dZoom < 0);
 		CRect defaultRect = CMultiMonitorSupport::GetDefaultWindowRect();
 		if (bAfterStartup && CSettingsProvider::This().ExplicitWindowRect()) {
@@ -3363,6 +3377,18 @@ void CMainDlg::UpdateWindowTitle() {
 	} else {
 		CString sWindowText =  sCurrentFileName;
 		sWindowText += Helpers::GetMultiframeIndex(m_pCurrentImage);
+		// the real format, the size of the image as shown and the size of the file on the disk
+		m_titleImageSize = m_pCurrentImage->OrigSize();
+		CString sSize;
+		sSize.Format(_T("%d \x00D7 %d"), m_titleImageSize.cx, m_titleImageSize.cy);
+		if (m_pCurrentImage->IsClipboardImage()) {
+			sWindowText += _T("  ") + sSize;
+		} else {
+			CString sFormat = Helpers::GetFormatName(m_pCurrentImage->GetImageFormat(), CurrentFileName(false));
+			sWindowText += _T("  ") + (sFormat.IsEmpty() ? sSize : sFormat + _T(" \x00B7 ") + sSize);
+			CString sFileSize = Helpers::GetFileSizeText(CurrentFileName(false));
+			if (!sFileSize.IsEmpty()) sWindowText += _T(" \x00B7 ") + sFileSize;
+		}
 		if (CSettingsProvider::This().ShowEXIFDateInTitle()) {
 			CEXIFReader* pEXIF = m_pCurrentImage->GetEXIFReader();
 			CRawMetadata* pRawMetadata = m_pCurrentImage->GetRawMetadata();

@@ -36,6 +36,8 @@ CNavigationPanel::CNavigationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	m_nMaxWidth = INT_MAX;
 	m_nCounterDigits = 3;
 	m_bHasAnimation = false;
+	m_bHasThumbnails = true;
+	m_bDocked = false;
 	m_pTextProvider = NULL;
 	m_pTextContext = NULL;
 
@@ -94,7 +96,6 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddUserPaintButton(ID_btnZoomValue, GetTooltip(ID_btnZoomValue, _T("Choose zoom factor"), IDM_ZOOM_MENU), &PaintZoomValueBtn, NULL, this);
 	AddUserPaintButton(ID_btnZoomIn, GetTooltip(ID_btnZoomIn, _T("Zoom in"), IDM_ZOOM_INC), &PaintIconBtn, NULL, &icons[1]);
 	AddUserPaintButton(ID_btnFitToScreen, &ZoomFitToggleTooltip, &PaintZoomFitToggleBtn, NULL, this);
-	AddUserPaintButton(ID_btnRotateCW, GetTooltip(ID_btnRotateCW, _T("Rotate image 90 deg clockwise"), IDM_ROTATE_90), &PaintRotateCWBtn);
 	AddUserPaintButton(ID_btnEdit, &EditTooltip, NULL, NULL, this);
 	GetControl<CButtonCtrl*>(ID_btnEdit)->SetSoft(true);
 	AddUserPaintButton(ID_btnShowInfo, GetTooltip(ID_btnShowInfo, _T("Display image (EXIF) information"), IDM_SHOW_FILEINFO), &PaintInfoBtn);
@@ -117,8 +118,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddToolbarItem(ID_btnZoomValue, 8);
 	AddToolbarItem(ID_btnZoomIn, 7);
 	AddToolbarItem(ID_btnFitToScreen, 4);
-	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
-	AddToolbarItem(ID_btnRotateCW, 9);
+	AddToolbarItem(ID_btnWindowMode, 6);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnEdit, 1, CNLS::GetString(_T("Edit")));
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
@@ -126,7 +126,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	if (GetBtnDelete() != NULL) {
 		AddToolbarItem(ID_btnDelete, 11);
 	}
-	AddToolbarItem(ID_btnWindowMode, 6);
+	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnMore, 0);
 }
 
@@ -155,7 +155,8 @@ void CNavigationPanel::LayoutModernToolbar() {
 		int nLastSeparator = -1;
 		for (size_t i = 0; i < m_items.size(); i++) {
 			ToolbarItem& item = m_items[i];
-			item.Shown = item.HideOrder < nMaxHideOrder && (item.ID != ID_btnAnimation || m_bHasAnimation);
+			item.Shown = item.HideOrder < nMaxHideOrder && (item.ID != ID_btnAnimation || m_bHasAnimation) &&
+				(item.ID != ID_btnThumbnails || m_bHasThumbnails);
 			if (item.ID == TOOLBAR_ITEM_SEPARATOR) {
 				item.Shown = false;
 				bPendingSeparator = !bFirst;
@@ -194,6 +195,10 @@ void CNavigationPanel::LayoutModernToolbar() {
 			nMaxHideOrder = nHighestShown;
 		}
 	}
+	if (m_bDocked && m_nMaxWidth != INT_MAX && m_nWidth < m_nMaxWidth) {
+		AlignToBar(m_nWidth);
+		m_nWidth = m_nMaxWidth;
+	}
 
 	for (size_t i = 0; i < m_items.size(); i++) {
 		CButtonCtrl* pButton = GetControl<CButtonCtrl*>(m_items[i].ID);
@@ -202,6 +207,47 @@ void CNavigationPanel::LayoutModernToolbar() {
 			pButton->SetLabel((bLabels || m_items[i].ID == ID_btnEdit) ? (LPCTSTR)m_items[i].Label : _T(""));
 		}
 	}
+}
+
+// The thumbnails are at the left and the menu is at the right end of the bar, the other items are centered if there is enough space
+void CNavigationPanel::AlignToBar(int nUsedWidth) {
+	int nFirst = -1, nLast = -1; // centered items
+	for (size_t i = 0; i < m_items.size(); i++) {
+		ToolbarItem& item = m_items[i];
+		if (!item.Shown || item.ID == ID_btnThumbnails) continue;
+		if (item.ID == ID_btnMore) {
+			item.Rect.OffsetRect(m_nMaxWidth - nUsedWidth, 0);
+			continue;
+		}
+		if (item.ID != TOOLBAR_ITEM_SEPARATOR) {
+			if (nFirst < 0) nFirst = (int)i;
+			nLast = (int)i;
+		}
+	}
+	if (nFirst < 0) return;
+	int nWidth = m_items[nLast].Rect.right - m_items[nFirst].Rect.left;
+	int nOffset = (m_nMaxWidth - nWidth) / 2 - m_items[nFirst].Rect.left;
+	nOffset = max(0, min(m_nMaxWidth - nUsedWidth, nOffset));
+	for (size_t i = 0; i < m_items.size(); i++) {
+		if ((int)i >= nFirst && (int)i <= nLast) {
+			m_items[i].Rect.OffsetRect(nOffset, 0);
+		} else if (m_items[i].ID == TOOLBAR_ITEM_SEPARATOR) {
+			m_items[i].Shown = false; // the items at the ends are already separated by the space
+		}
+	}
+}
+
+int CNavigationPanel::GetBarHeight() const {
+	return (int)(TOOLBAR_HEIGHT * m_fDPIScale);
+}
+
+bool CNavigationPanel::SetDocked(bool bDocked) {
+	if (bDocked == m_bDocked) {
+		return false;
+	}
+	m_bDocked = bDocked;
+	m_nWidth = 0; // new layout
+	return true;
 }
 
 void CNavigationPanel::OnPaint(CDC & dc, const CPoint& offset) {
@@ -223,10 +269,18 @@ CRect CNavigationPanel::PanelRect() {
 	CString sCounter = GetToolbarText(Text_Counter);
 	int nDigits = max(3, sCounter.GetLength() - sCounter.ReverseFind(_T(' ')) - 1);
 	bool bHasAnimation = !GetToolbarText(Text_Animation).IsEmpty();
-	if (m_nWidth == 0 || nDigits != m_nCounterDigits || bHasAnimation != m_bHasAnimation) {
+	bool bHasThumbnails = !GetToolbarText(Text_Thumbnails).IsEmpty();
+	if (m_nWidth == 0 || nDigits != m_nCounterDigits || bHasAnimation != m_bHasAnimation || bHasThumbnails != m_bHasThumbnails) {
 		m_nCounterDigits = nDigits;
 		m_bHasAnimation = bHasAnimation;
+		m_bHasThumbnails = bHasThumbnails;
 		LayoutModernToolbar();
+	}
+
+	if (m_bDocked) {
+		CRect areaRect = HelpersGUI::GetImageAreaRect(m_hWnd);
+		m_clientRect = CRect(CPoint(0, areaRect.bottom), CSize(areaRect.right, m_nHeight));
+		return m_clientRect;
 	}
 
 	CRect sliderRect = m_pImageProcPanel->PanelRect();
@@ -318,10 +372,6 @@ void CNavigationPanel::PaintZoomFitToggleBtn(void* pContext, const CRect& rect, 
 
 void CNavigationPanel::PaintWindowModeBtn(void* pContext, const CRect& rect, CDC& dc) {
 	UITheme::DrawIcon(dc, *(((CNavigationPanel*)pContext)->m_pFullScreenMode) ? UITheme::Icon_ExitFullScreen : UITheme::Icon_FullScreen, rect, dc.GetTextColor());
-}
-
-void CNavigationPanel::PaintRotateCWBtn(void* pContext, const CRect& rect, CDC& dc) {
-	UITheme::DrawIcon(dc, UITheme::Icon_RotateCW, rect, dc.GetTextColor());
 }
 
 void CNavigationPanel::PaintAnimationBtn(void* pContext, const CRect& rect, CDC& dc) {

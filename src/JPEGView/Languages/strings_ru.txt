@@ -355,3 +355,5 @@ The app could not be started.	Не удалось запустить прило�
 Open with the last used app	Открыть в последнем использованном приложении
 Wheel on a slider	Колесо на ползунке
 Change the value, with Shift in steps of 10	Изменить значение, с Shift шагами по 10
+This is a %s file named .%s	Это файл %s с расширением .%s
+Rename to .%s	Переименовать в .%s

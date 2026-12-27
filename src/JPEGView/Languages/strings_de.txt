@@ -355,3 +355,5 @@ The app could not be started.	Die App konnte nicht gestartet werden.
 Open with the last used app	Mit der zuletzt verwendeten App öffnen
 Wheel on a slider	Mausrad auf einem Regler
 Change the value, with Shift in steps of 10	Wert ändern, mit Umschalt in 10er-Schritten
+This is a %s file named .%s	Dies ist eine %s-Datei mit der Endung .%s
+Rename to .%s	In .%s umbenennen

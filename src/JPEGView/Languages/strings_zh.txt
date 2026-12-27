@@ -490,3 +490,5 @@ The app could not be started.	无法启动该应用。
 Open with the last used app	用上次使用的应用打开
 Wheel on a slider	在滑块上滚动滚轮
 Change the value, with Shift in steps of 10	调整数值，按住 Shift 每次调整 10
+This is a %s file named .%s	这是一个 %s 文件，扩展名却是 .%s
+Rename to .%s	重命名为 .%s

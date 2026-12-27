@@ -488,3 +488,5 @@ The app could not be started.	無法啟動該應用程式。
 Open with the last used app	用上次使用的應用程式開啟
 Wheel on a slider	在滑桿上捲動滾輪
 Change the value, with Shift in steps of 10	調整數值，按住 Shift 每次調整 10
+This is a %s file named .%s	這是一個 %s 檔案，副檔名卻是 .%s
+Rename to .%s	重新命名為 .%s

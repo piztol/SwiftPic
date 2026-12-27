@@ -14,6 +14,7 @@ One program file, with or without installation.
 - Plays and pauses animated GIF, PNG, WebP, AVIF and JPEG XL
 - Uses embedded color profiles, for example Display P3 from phones
 - Thumbnail strip, slideshow, full screen
+- Shows the real format of a file, also if a PNG is named `.jpg`, and corrects the name with one click
 - Opens the file with another app from the context menu
 - Shows transparent images on a checkerboard
 

@@ -355,3 +355,5 @@ The app could not be started.	No se pudo iniciar la aplicación.
 Open with the last used app	Abrir con la última aplicación usada
 Wheel on a slider	Rueda sobre un control deslizante
 Change the value, with Shift in steps of 10	Cambiar el valor, con Mayús en pasos de 10
+This is a %s file named .%s	Este es un archivo %s con la extensión .%s
+Rename to .%s	Cambiar a .%s

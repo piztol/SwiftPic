@@ -80,12 +80,13 @@ static EImageFormat GetImageFormat(LPCTSTR sFileName) {
 	// default fallback if no matches based on magic bytes
 	EImageFormat eImageFormat = Helpers::GetImageFormat(sFileName);
 
-	if (eImageFormat != IF_Unknown) {
+	bool bIsTIFF = !memcmp(header, "II*\0", 4) || !memcmp(header, "MM\0*", 4);
+	if (eImageFormat != IF_Unknown && !(bIsTIFF && eImageFormat != IF_CameraRAW)) {
 		return eImageFormat;
 	} else if (!memcmp(header+4, "ftyp", 4)) {
 		// Unspecified encoding (possibly AVIF or HEIF): mif1, mif2, msf1, miaf, 1pic
 		return IF_AVIF;
-	} else if (!memcmp(header, "II*\0", 4) || !memcmp(header, "MM\0*", 4)) {
+	} else if (bIsTIFF) {
 		// Must be checked after file extension to avoid classifying RAW as TIFF
 		// A few RAW image formats use TIFF as the container
 		// ex: CR2 - http://lclevy.free.fr/cr2/#key_info

@@ -355,3 +355,5 @@ The app could not be started.	アプリを起動できませんでした。
 Open with the last used app	最後に使用したアプリで開く
 Wheel on a slider	スライダー上でホイール
 Change the value, with Shift in steps of 10	値を変更、Shift を押すと 10 ずつ
+This is a %s file named .%s	これは %s ファイルですが、拡張子は .%s です
+Rename to .%s	.%s に変更

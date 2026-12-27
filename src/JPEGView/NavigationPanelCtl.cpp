@@ -59,7 +59,6 @@ CNavigationPanelCtl::CNavigationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	}
 	SetHandler(m_pNavPanel->GetBtnFitToScreen(), &OnToggleZoomFit, this);
 	SetHandler(m_pNavPanel->GetBtnWindowMode(), &OnToggleWindowMode, this);
-	SetHandler(m_pNavPanel->GetBtnRotateCW(), &OnRotate, this, IDM_ROTATE_90);
 	SetHandler(m_pNavPanel->GetBtnShowInfo(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_SHOW_FILEINFO, pMainDlg->GetEXIFDisplayCtl()->IsActive());
 	SetHandler(m_pNavPanel->GetBtnZoomOut(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_DEC);
 	SetHandler(m_pNavPanel->GetBtnZoomValue(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_MENU);
@@ -85,6 +84,10 @@ CString CNavigationPanelCtl::GetToolbarText(void* pContext, CNavigationPanel::ET
 			sText = _T("playing");
 		} else if (pMainDlg->CanPlayAnimation()) {
 			sText = _T("paused");
+		}
+	} else if (eText == CNavigationPanel::Text_Thumbnails) {
+		if (!pMainDlg->IsFullScreenMode() && !pMainDlg->IsEditLayout()) {
+			sText = _T("available");
 		}
 	} else if (pMainDlg->GetFileList() != NULL && pMainDlg->GetFileList()->Current() != NULL) {
 		CFileList* pFileList = pMainDlg->GetFileList();
@@ -122,8 +125,21 @@ void CNavigationPanelCtl::AdjustMaximalWidth(int nMaxWidth) {
 	}
 }
 
+void CNavigationPanelCtl::SetDocked(bool bDocked) {
+	if (!m_pNavPanel->SetDocked(bDocked)) {
+		return;
+	}
+	m_pNavPanel->GetTooltipMgr().RemoveActiveTooltip();
+	SetMouseInNavPanel(false);
+	EndNavPanelAnimation(); // starts the timer to fade out again
+	m_fCurrentBlendingFactorNavPanel = FullBlendingFactor();
+	if (bDocked) {
+		::KillTimer(m_pMainDlg->GetHWND(), NAVPANEL_START_ANI_TIMER_EVENT_ID);
+	}
+	InvalidateMainDlg();
+}
+
 void CNavigationPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
-	m_pNavPanel->GetBtnThumbnails()->SetGrayed(m_pMainDlg->IsFullScreenMode() || m_pMainDlg->IsEditLayout()); // only shown while viewing in a window
 	if (m_pNavPanel->GetBtnEdit() != NULL) {
 		m_pNavPanel->GetBtnEdit()->SetGrayed(!m_pMainDlg->GetModeBarCtl()->IsEditingAllowed());
 	}
@@ -134,6 +150,9 @@ bool CNavigationPanelCtl::IsVisible() {
 	// not while adjusting, like in crop and annotate mode
 	if (m_pMainDlg->GetAdjustPanelCtl()->IsVisible()) {
 		return false;
+	}
+	if (m_pNavPanel->IsDocked()) {
+		return m_bEnabled;
 	}
 	return m_bEnabled && !(m_fCurrentBlendingFactorNavPanel <= 0.0f && !bMouseInNavPanel) &&
 		!m_pMainDlg->IsInMovieMode() && !m_pMainDlg->IsDoCropping() && (m_pMainDlg->IsMouseOn() || bMouseInNavPanel);
@@ -165,10 +184,15 @@ bool CNavigationPanelCtl::OnMouseMove(int nX, int nY) {
 	if (!m_bEnabled) {
 		return false;
 	}
+	bool bDocked = m_pNavPanel->IsDocked();
+	if (bDocked && !IsVisible()) {
+		SetMouseInNavPanel(false); // the bar is empty
+		return false;
+	}
 
 	// Start timer to fade out nav panel if no mouse movement
 	bool bModalPanelShown = m_pMainDlg->GetPanelMgr()->IsModalPanelShown();
-	if ((m_nMouseX != nX || m_nMouseY != nY) && !m_pMainDlg->IsPanMouseCursorSet()) {
+	if (!bDocked && (m_nMouseX != nX || m_nMouseY != nY) && !m_pMainDlg->IsPanMouseCursorSet()) {
 		::KillTimer(m_pMainDlg->GetHWND(), NAVPANEL_START_ANI_TIMER_EVENT_ID);
 		if (!bModalPanelShown) {
 			if (!m_bInNavPanelAnimation) {
@@ -250,7 +274,7 @@ void CNavigationPanelCtl::StartNavPanelTimer(int nTimeout) {
 }
 
 void CNavigationPanelCtl::StartNavPanelAnimation(bool bFadeOut, bool bFast) {
-	if (m_pMainDlg->GetPanelMgr()->IsModalPanelShown()) return;
+	if (m_pNavPanel->IsDocked() || m_pMainDlg->GetPanelMgr()->IsModalPanelShown()) return;
 	if (!m_bInNavPanelAnimation) {
 		m_bFadeOut = bFadeOut;
 		if (!bFadeOut) {
@@ -347,11 +371,13 @@ void CNavigationPanelCtl::EndNavPanelAnimation() {
 		
 	}
 	::KillTimer(m_pMainDlg->GetHWND(), NAVPANEL_START_ANI_TIMER_EVENT_ID);
-	::SetTimer(m_pMainDlg->GetHWND(), NAVPANEL_START_ANI_TIMER_EVENT_ID, 2000, NULL);
+	if (!m_pNavPanel->IsDocked()) {
+		::SetTimer(m_pMainDlg->GetHWND(), NAVPANEL_START_ANI_TIMER_EVENT_ID, 2000, NULL);
+	}
 }
 
 void CNavigationPanelCtl::HideNavPanelTemporary(bool bForce) {
-	if (bForce || !m_bMouseInNavPanel || m_pMainDlg->IsCropping()) {
+	if (!m_pNavPanel->IsDocked() && (bForce || !m_bMouseInNavPanel || m_pMainDlg->IsCropping())) {
 		m_bInNavPanelAnimation = true;
 		m_fCurrentBlendingFactorNavPanel = 0.0;
 		m_pMainDlg->InvalidateRect(PanelRect(), FALSE);
@@ -385,8 +411,8 @@ void CNavigationPanelCtl::SetMouseInNavPanel(bool value) {
 
 void CNavigationPanelCtl::MoveMouseCursorToButton(CButtonCtrl & sender, const CRect & oldRect) {
 	GetPanel()->RequestRepositioning();
-	if (oldRect != GetPanel()->PanelRect()) {
-		CRect rect = sender.GetPosition();
+	CRect rect = sender.GetPosition();
+	if (oldRect != rect && sender.IsShown()) {
 		CPoint ptWnd = rect.CenterPoint();
 		::ClientToScreen(m_pMainDlg->GetHWND(), &ptWnd);
 		::SetCursorPos(ptWnd.x, ptWnd.y);
@@ -401,15 +427,8 @@ void CNavigationPanelCtl::OnEdit(void* pContext, int nParameter, CButtonCtrl & s
 
 void CNavigationPanelCtl::OnGotoImage(void* pContext, int nParameter, CButtonCtrl & sender) {
 	CNavigationPanelCtl* pThis = (CNavigationPanelCtl*)pContext;
-	CRect oldRect = pThis->GetPanel()->PanelRect();
+	CRect oldRect = sender.GetPosition();
 	pThis->m_pMainDlg->GotoImage((CMainDlg::EImagePosition)nParameter);
-	pThis->MoveMouseCursorToButton(sender, oldRect);
-}
-
-void CNavigationPanelCtl::OnRotate(void* pContext, int nParameter, CButtonCtrl & sender) {
-	CNavigationPanelCtl* pThis = (CNavigationPanelCtl*)pContext;
-	CRect oldRect = pThis->GetPanel()->PanelRect();
-	pThis->m_pMainDlg->ExecuteCommand(nParameter);
 	pThis->MoveMouseCursorToButton(sender, oldRect);
 }
 
@@ -424,7 +443,7 @@ void CNavigationPanelCtl::OnToggleZoomFit(void* pContext, int nParameter, CButto
 
 void CNavigationPanelCtl::OnToggleWindowMode(void* pContext, int nParameter, CButtonCtrl & sender) {
 	CNavigationPanelCtl* pThis = (CNavigationPanelCtl*)pContext;
-	CRect oldRect = pThis->GetPanel()->PanelRect();
+	CRect oldRect = sender.GetPosition();
 	pThis->m_pMainDlg->ExecuteCommand(IDM_FULL_SCREEN_MODE);
 	pThis->MoveMouseCursorToButton(sender, oldRect);
 }

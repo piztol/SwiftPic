@@ -390,10 +390,11 @@ static bool TransformJPEGLossless(CJPEGImage * pImage, LPCTSTR sSourceFile, std:
 
 bool CSaveImage::SaveImage(LPCTSTR sFileName, CJPEGImage * pImage, const CImageProcessingParams& procParams,
 			 EProcessingFlags eFlags, bool bFullSize, bool bUseLosslessWEBP,
-			 const Annotations::AnnotationList* pAnnotations, LPCTSTR sRotatedSourceFile, int nQuality) {
+			 const Annotations::AnnotationList* pAnnotations, LPCTSTR sRotatedSourceFile, int nQuality, EImageFormat eFormat) {
 	pImage->EnableDimming(false);
+	const EImageFormat eFileFormat = (eFormat == IF_Unknown) ? Helpers::GetImageFormat(sFileName) : eFormat;
 
-	if (bFullSize && sRotatedSourceFile != NULL && nQuality <= 0 && Helpers::GetImageFormat(sFileName) == IF_JPEG && (pAnnotations == NULL || pAnnotations->empty()) &&
+	if (bFullSize && sRotatedSourceFile != NULL && nQuality <= 0 && eFileFormat == IF_JPEG && (pAnnotations == NULL || pAnnotations->empty()) &&
 		HasOriginalColors(procParams, eFlags)) {
 		bool bSaved = false;
 		try {
@@ -411,7 +412,6 @@ bool CSaveImage::SaveImage(LPCTSTR sFileName, CJPEGImage * pImage, const CImageP
 		}
 	}
 
-	EImageFormat eFileFormat = Helpers::GetImageFormat(sFileName);
 	bool bKeepAlpha = pImage->IsTransparent() && SupportsAlpha(eFileFormat);
 	CJPEGImage::CAlphaModeScope alphaMode(pImage, bKeepAlpha ? CJPEGImage::Alpha_Keep : CJPEGImage::Alpha_White);
 

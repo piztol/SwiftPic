@@ -44,7 +44,7 @@ int CThumbnailPanel::RowHeight() {
 CRect CThumbnailPanel::PanelRect() {
 	CRect clientRect;
 	::GetClientRect(m_hWnd, &clientRect);
-	return CRect(0, 0, min((int)clientRect.right, Width()), clientRect.bottom);
+	return CRect(0, 0, min((int)clientRect.right, Width()), max(0, (int)HelpersGUI::GetImageAreaRect(m_hWnd).bottom)); // above the bar at the bottom
 }
 
 int CThumbnailPanel::MaxScrollPos() {

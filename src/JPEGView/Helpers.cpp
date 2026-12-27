@@ -9,6 +9,7 @@
 #include "FileList.h"
 #include "SettingsProvider.h"
 #include <math.h>
+#include <shlwapi.h>
 
 namespace Helpers {
 
@@ -566,6 +567,9 @@ CRect GetWindowRectMatchingImageSize(HWND hWnd, CSize minSize, CSize maxSize, do
 	int nOrigWidth = (pImage == NULL) ? ::GetSystemMetrics(SM_CXSCREEN) / 2 : pImage->OrigWidth();
 	int nOrigWidthUnzoomed = nOrigWidth;
 	int nOrigHeight = (pImage == NULL) ? ::GetSystemMetrics(SM_CYSCREEN) / 2 : pImage->OrigHeight();
+	if (pImage == NULL) {
+		nOrigWidthUnzoomed = nOrigWidth = min(nOrigWidth, nOrigHeight * 16 / 9); // not wider than usual on ultra-wide monitors
+	}
 	if (dZoom == ZoomMax) {
 		// NOTE: somewhat hacky, but the original code did not account for ZoomMax == DBL_MAX, causing overflows
 		//       This workaround artificially calculates an image that is == the maximum allowed dimensions,
@@ -719,6 +723,45 @@ EImageFormat GetImageFormat(LPCTSTR sFileName) {
 		}
 	}
 	return IF_Unknown;
+}
+
+CString GetFileSizeText(LPCTSTR sFileName) {
+	WIN32_FILE_ATTRIBUTE_DATA fileData;
+	TCHAR sText[32];
+	if (sFileName == NULL || !::GetFileAttributesEx(sFileName, GetFileExInfoStandard, &fileData) ||
+		::StrFormatByteSizeW(((__int64)fileData.nFileSizeHigh << 32) + fileData.nFileSizeLow, sText, _countof(sText)) == NULL) {
+		return CString();
+	}
+	return CString(sText);
+}
+
+static const struct { EImageFormat Format; LPCTSTR Name; LPCTSTR Ending; } FORMATS[] = {
+	{ IF_JPEG, _T("JPEG"), _T("jpg") }, { IF_WindowsBMP, _T("BMP"), _T("bmp") }, { IF_PNG, _T("PNG"), _T("png") }, { IF_GIF, _T("GIF"), _T("gif") },
+	{ IF_TIFF, _T("TIFF"), _T("tif") }, { IF_WEBP, _T("WebP"), _T("webp") }, { IF_JXL, _T("JPEG XL"), _T("jxl") }, { IF_HEIF, _T("HEIC"), _T("heic") },
+	{ IF_AVIF, _T("AVIF"), _T("avif") }, { IF_PSD, _T("PSD"), _T("psd") }, { IF_ICO, _T("ICO"), _T("ico") }
+};
+
+CString GetFormatName(EImageFormat eFormat, LPCTSTR sFileName) {
+	for (const auto& format : FORMATS) {
+		if (format.Format == eFormat) return format.Name;
+	}
+	LPCTSTR sEnding = (sFileName == NULL) ? NULL : _tcsrchr(sFileName, _T('.'));
+	return (sEnding == NULL) ? CString() : CString(sEnding + 1).MakeUpper();
+}
+
+CString GetCorrectEnding(EImageFormat eFormat, LPCTSTR sFileName) {
+	LPCTSTR sEnding = (sFileName == NULL) ? NULL : _tcsrchr(sFileName, _T('.'));
+	if (sEnding == NULL) {
+		return CString();
+	}
+	EImageFormat eNamedFormat = (_tcsicmp(sEnding, _T(".gif")) == 0) ? IF_GIF : GetImageFormat(sFileName);
+	if (eNamedFormat == eFormat || eNamedFormat == IF_Unknown || eNamedFormat == IF_CameraRAW) {
+		return CString();
+	}
+	for (const auto& format : FORMATS) {
+		if (format.Format == eFormat) return format.Ending;
+	}
+	return CString();
 }
 
 // Returns the short form of the path (including the file name)

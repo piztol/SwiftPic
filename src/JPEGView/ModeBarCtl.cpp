@@ -97,16 +97,18 @@ bool CModeBarCtl::CanOverwrite() {
 	if (pImage == NULL || pImage->IsClipboardImage() || pImage->IsAnimation() || pImage->NumberOfFrames() > 1) {
 		return false;
 	}
+	// The format of the file is kept, also if the file has a wrong ending
 	LPCTSTR sFileName = m_pMainDlg->CurrentFileName(false);
-	LPCTSTR sExtension = (sFileName == NULL) ? NULL : _tcsrchr(sFileName, _T('.'));
-	if (sExtension == NULL) {
+	if (sFileName == NULL || Helpers::GetImageFormat(sFileName) == IF_CameraRAW) {
 		return false;
 	}
-	static const LPCTSTR WRITABLE[] = { _T(".jpg"), _T(".jpeg"), _T(".bmp"), _T(".png"), _T(".tif"), _T(".tiff"), _T(".webp") };
-	for (LPCTSTR sWritable : WRITABLE) {
-		if (_tcsicmp(sExtension, sWritable) == 0) {
-			return true;
-		}
+	switch (pImage->GetImageFormat()) {
+	case IF_JPEG:
+	case IF_WindowsBMP:
+	case IF_PNG:
+	case IF_TIFF:
+	case IF_WEBP:
+		return true;
 	}
 	return false;
 }
@@ -211,7 +213,7 @@ bool CModeBarCtl::DoOverwrite(bool bAsk) {
 	} else if (eMode == Mode_Annotate) {
 		pAnnotations = m_pMainDlg->GetAnnotationPanelCtl()->PrepareOverwrite();
 	}
-	if (!m_pMainDlg->SaveImageNoPrompt(sFileName, pAnnotations)) {
+	if (!m_pMainDlg->SaveImageNoPrompt(sFileName, pAnnotations, 0, CurrentImage()->GetImageFormat())) {
 		return false; // stay in the edit mode, nothing is lost
 	}
 	if (eMode == Mode_Annotate) {

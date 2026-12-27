@@ -142,16 +142,6 @@ static bool IsBlank(LPCTSTR sText) {
 	return sText == NULL || CString(sText).Trim().IsEmpty();
 }
 
-static CString GetFormatName(LPCTSTR sFileName) {
-	LPCTSTR sExtension = _tcsrchr(sFileName, _T('.'));
-	if (sExtension == NULL) {
-		return CString();
-	}
-	CString sFormat(sExtension + 1);
-	sFormat.MakeUpper();
-	return (sFormat == _T("JPG")) ? CString(_T("JPEG")) : (sFormat == _T("TIF")) ? CString(_T("TIFF")) : sFormat;
-}
-
 CImageInfo CEXIFDisplayCtl::GetInfo() {
 	CImageInfo info;
 	CJPEGImage* pImage = CurrentImage();
@@ -176,15 +166,17 @@ CImageInfo CEXIFDisplayCtl::GetInfo() {
 	if (!bIsFile) {
 		return info;
 	}
-	WIN32_FILE_ATTRIBUTE_DATA fileData;
-	TCHAR sizeText[32];
-	if (::GetFileAttributesEx(pFileList->Current(), GetFileExInfoStandard, &fileData) &&
-		::StrFormatByteSizeW(((__int64)fileData.nFileSizeHigh << 32) + fileData.nFileSizeLow, sizeText, _countof(sizeText)) != NULL) {
-		info.SizeDetails += CString(_T(" \x00B7 ")) + sizeText;
+	CString sFileSize = Helpers::GetFileSizeText(pFileList->Current());
+	if (!sFileSize.IsEmpty()) {
+		info.SizeDetails += _T(" \x00B7 ") + sFileSize;
 	}
-	CString sFormatName = GetFormatName(pFileList->Current());
+	CString sFormatName = Helpers::GetFormatName(pImage->GetImageFormat(), pFileList->Current());
 	if (!sFormatName.IsEmpty()) {
 		info.SizeDetails += _T(" \x00B7 ") + sFormatName;
+	}
+	info.CorrectEnding = Helpers::GetCorrectEnding(pImage->GetImageFormat(), pFileList->Current());
+	if (!info.CorrectEnding.IsEmpty()) {
+		info.WrongEnding.Format(CNLS::GetString(_T("This is a %s file named .%s")), (LPCTSTR)sFormatName, _tcsrchr(pFileList->Current(), _T('.')) + 1);
 	}
 
 	LPCTSTR sComment = NULL;
@@ -271,6 +263,13 @@ void CEXIFDisplayCtl::OnTextClicked(void* pContext, CEXIFDisplay::EAction eActio
 		return;
 	case CEXIFDisplay::Action_Resize:
 		pThis->m_pMainDlg->ExecuteCommand(IDM_CHANGESIZE);
+		return;
+	case CEXIFDisplay::Action_CorrectEnding: {
+			CString sNewName(pThis->m_pMainDlg->GetFileList()->CurrentFileTitle());
+			sNewName = sNewName.Left(sNewName.ReverseFind(_T('.')) + 1) + sText;
+			pThis->m_pMainDlg->RenameCurrentFile(sNewName);
+			pThis->InvalidateMainDlg();
+		}
 		return;
 	case CEXIFDisplay::Action_Map:
 		pThis->m_pEXIFDisplay->OpenMap();

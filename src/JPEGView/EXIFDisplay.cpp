@@ -33,6 +33,8 @@ CEXIFDisplay::CEXIFDisplay(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture,
 	m_pContext = pContext;
 	AddUserPaintButton(ID_btnMap, CNLS::GetString(_T("Show on a map")), &PaintMapBtn, &OnMap, this, this);
 	GetControl(ID_btnMap)->SetShow(false, false);
+	AddButton(ID_btnCorrectEnding, _T(""), &OnCorrectEnding, this);
+	GetControl(ID_btnCorrectEnding)->SetShow(false, false);
 }
 
 CEXIFDisplay::~CEXIFDisplay() {
@@ -185,6 +187,24 @@ void CEXIFDisplay::OnPaint(CDC & dc, const CPoint& offset) {
 	}
 	nY += Scale(4);
 
+	CButtonCtrl* pButtonEnding = GetControl<CButtonCtrl*>(ID_btnCorrectEnding);
+	pButtonEnding->SetShow(!m_info.CorrectEnding.IsEmpty(), false);
+	if (!m_info.CorrectEnding.IsEmpty()) {
+		nY += Scale(BLOCK_GAP);
+		UITheme::DrawIconInSquare(dc, UITheme::Icon_Info, CRect(CPoint(nLeft, nY), CSize(Scale(ICON_SIZE), Scale(ICON_SIZE))), colors.TextDim);
+		nY += DrawWrapped(m_info.WrongEnding, hFont, colors.Text, nLeft + Scale(TEXT_INDENT), nY, nRight, 3, true) + Scale(8);
+		CString sButton;
+		sButton.Format(CNLS::GetString(_T("Rename to .%s")), (LPCTSTR)m_info.CorrectEnding);
+		pButtonEnding->SetText(sButton);
+		::SelectObject(dc, hFont);
+		CSize size(0, 0);
+		dc.GetTextExtent(sButton, sButton.GetLength(), &size);
+		pButtonEnding->SetPosition(CRect(CPoint(nLeft + Scale(TEXT_INDENT) - offset.x, nY - offset.y), CSize(size.cx + Scale(28), Scale(30))));
+		pButtonEnding->OnPaint(dc, offset);
+		dc.SetBkMode(TRANSPARENT);
+		nY += Scale(30);
+	}
+
 	DrawBlock(UITheme::Icon_Image, m_info.Size, m_info.SizeDetails, Action_Resize, false);
 	DrawBlock(UITheme::Icon_Calendar, m_info.Date, m_info.DateDetails, Action_Copy, false);
 	DrawBlock(UITheme::Icon_Camera, m_info.Camera, m_info.CameraDetails, Action_Copy, false);
@@ -261,6 +281,11 @@ void CEXIFDisplay::PaintHistogram(CDC & dc, const CRect& rect) {
 
 void CEXIFDisplay::OnMap(void* pContext, int nParameter, CButtonCtrl & sender) {
 	((CEXIFDisplay*)pContext)->OpenMap();
+}
+
+void CEXIFDisplay::OnCorrectEnding(void* pContext, int nParameter, CButtonCtrl & sender) {
+	CEXIFDisplay* pThis = (CEXIFDisplay*)pContext;
+	pThis->m_pTextClickedHandler(pThis->m_pContext, Action_CorrectEnding, CString(pThis->m_info.CorrectEnding));
 }
 
 void CEXIFDisplay::OpenMap() {
