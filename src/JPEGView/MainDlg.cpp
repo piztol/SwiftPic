@@ -1650,7 +1650,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 	}
 
 	if (::GetMenuItemCount(hMenuShown) > 0) {
-		int nMenuCmd = TrackPopupMenu(pos, hMenuShown, pExcludeRect);
+		int nMenuCmd = TrackPopupMenu(pos, hMenuShown, pExcludeRect, TPM_LEFTALIGN, true);
 		ExecuteCommand(nMenuCmd);
 	}
 
@@ -1665,14 +1665,6 @@ LRESULT CMainDlg::OnMeasureItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam,
 LRESULT CMainDlg::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
 	bHandled = m_pMenuPainter != NULL && m_pMenuPainter->OnDrawItem((DRAWITEMSTRUCT*)lParam);
 	return bHandled;
-}
-
-LRESULT CMainDlg::OnMenuChar(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& bHandled) {
-	if (m_pMenuPainter == NULL || !CMenuPainter::IsUsed()) {
-		bHandled = FALSE;
-		return 0;
-	}
-	return m_pMenuPainter->OnMenuChar((HMENU)lParam, (TCHAR)LOWORD(wParam));
 }
 
 LRESULT CMainDlg::OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
@@ -3412,7 +3404,40 @@ bool CMainDlg::PrepareForModalPanel() {
 	return bOldShowNavPanel;
 }
 
-int CMainDlg::TrackPopupMenu(CPoint pos, HMENU hMenu, const CRect* pExcludeRect, UINT nAlignFlags) {
+// Shortcuts pressed while a menu is shown: the menu is closed and the key is sent to the main window afterwards.
+// All other characters are ignored. Windows would run the item that starts with the character, but the user does not see that.
+static const CKeyMap* s_pMenuKeyMap = NULL;
+static MSG s_menuShortcut;
+
+static bool IsShortcutInMenu(int nKey) {
+	switch (nKey) {
+		case VK_UP: case VK_DOWN: case VK_LEFT: case VK_RIGHT: case VK_HOME: case VK_END: case VK_PAGE_UP: case VK_PAGE_DOWN:
+		case VK_RETURN: case VK_ESCAPE: case VK_SPACE:
+			return false; // used by the menu
+		case VK_F1:
+			return true;
+	}
+	return s_pMenuKeyMap->GetCommandIdForKey(nKey, (::GetKeyState(VK_MENU) & 0x8000) != 0,
+		(::GetKeyState(VK_CONTROL) & 0x8000) != 0, (::GetKeyState(VK_SHIFT) & 0x8000) != 0) > 0;
+}
+
+static LRESULT CALLBACK MenuMessageProc(int nCode, WPARAM wParam, LPARAM lParam) {
+	const MSG* pMsg = (const MSG*)lParam;
+	if (nCode == MSGF_MENU && (pMsg->message == WM_CHAR || pMsg->message == WM_SYSCHAR) && pMsg->wParam >= _T(' ')) {
+		return 1;
+	}
+	if (nCode == MSGF_MENU && s_pMenuKeyMap != NULL && (pMsg->message == WM_KEYDOWN || pMsg->message == WM_SYSKEYDOWN)) {
+		if (s_menuShortcut.message != 0) return 1; // the menu is closing
+		if (IsShortcutInMenu((int)pMsg->wParam)) {
+			s_menuShortcut = *pMsg;
+			::EndMenu();
+			return 1;
+		}
+	}
+	return ::CallNextHookEx(NULL, nCode, wParam, lParam);
+}
+
+int CMainDlg::TrackPopupMenu(CPoint pos, HMENU hMenu, const CRect* pExcludeRect, UINT nAlignFlags, bool bAllowShortcuts) {
 	m_bInTrackPopupMenu = true;
 	CMenuPainter menuPainter(hMenu);
 	m_pMenuPainter = &menuPainter;
@@ -3421,7 +3446,16 @@ int CMainDlg::TrackPopupMenu(CPoint pos, HMENU hMenu, const CRect* pExcludeRect,
 	if (pExcludeRect != NULL) params.rcExclude = *pExcludeRect;
 	UINT nFlags = nAlignFlags | TPM_RIGHTBUTTON | TPM_NONOTIFY | TPM_RETURNCMD;
 	if (pExcludeRect != NULL) nFlags |= TPM_BOTTOMALIGN | TPM_VERTICAL;
+	::ZeroMemory(&s_menuShortcut, sizeof(s_menuShortcut));
+	s_pMenuKeyMap = bAllowShortcuts ? m_pKeyMap : NULL;
+	HHOOK hHook = ::SetWindowsHookEx(WH_MSGFILTER, MenuMessageProc, NULL, ::GetCurrentThreadId());
 	int nMenuCmd = ::TrackPopupMenuEx(hMenu, nFlags, pos.x, pos.y, this->m_hWnd, (pExcludeRect != NULL) ? &params : NULL);
+	if (hHook != NULL) ::UnhookWindowsHookEx(hHook);
+	s_pMenuKeyMap = NULL;
+	if (s_menuShortcut.message != 0) {
+		nMenuCmd = 0;
+		PostMessage(s_menuShortcut.message, s_menuShortcut.wParam, s_menuShortcut.lParam);
+	}
 	m_bInTrackPopupMenu = false;
 	m_pMenuPainter = NULL;
 	return nMenuCmd;

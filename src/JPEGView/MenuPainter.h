@@ -18,8 +18,6 @@ public:
 	// Must be called for the messages with the same name. Return false if the message is not for a menu of this class.
 	bool OnMeasureItem(HWND hWnd, MEASUREITEMSTRUCT* pMeasureItem);
 	bool OnDrawItem(DRAWITEMSTRUCT* pDrawItem);
-	// Selects the item with the given access key, returns the result for the WM_MENUCHAR message
-	LRESULT OnMenuChar(HMENU hMenu, TCHAR key);
 
 	// Sets the icon for a submenu, commands get their icon automatically. Must be called before creating the painter.
 	static void SetSubMenuIcon(HMENU hMenu, int nPos, UITheme::EIcon icon);
@@ -30,7 +28,6 @@ private:
 		CString Shortcut;
 		UITheme::EIcon Icon;
 		HBITMAP Bitmap;   // used instead of the icon if not NULL, belongs to the creator of the menu
-		TCHAR AccessKey;  // lower case, 0 if none
 		bool IsSeparator;
 		bool IsSubMenu;
 		bool IsRadio;

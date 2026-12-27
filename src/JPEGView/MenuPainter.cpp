@@ -64,20 +64,6 @@ static void DrawBitmap(HDC hDC, HBITMAP hBitmap, const CRect& rect) {
 	::DeleteDC(hMemDC);
 }
 
-static TCHAR ToLower(TCHAR c) {
-	return (TCHAR)(UINT_PTR)::CharLower((LPTSTR)(UINT_PTR)(WORD)c);
-}
-
-static TCHAR GetAccessKey(const CString& sText) {
-	for (int i = 0; i < sText.GetLength() - 1; i++) {
-		if (sText[i] == _T('&')) {
-			if (sText[i + 1] != _T('&')) return ToLower(sText[i + 1]);
-			i++; // '&&' is the character '&'
-		}
-	}
-	return 0;
-}
-
 // Popup menus have a thin frame that is drawn by Windows. It only gets dark if the application asks for dark menus.
 // The functions are not documented but used by many applications, since Windows 10 version 1903 they are unchanged.
 static void SetDarkMenuFrame(bool bDark) {
@@ -254,33 +240,6 @@ bool CMenuPainter::OnDrawItem(DRAWITEMSTRUCT* pDrawItem) {
 	return true;
 }
 
-LRESULT CMenuPainter::OnMenuChar(HMENU hMenu, TCHAR key) {
-	key = ToLower(key);
-	int nCount = ::GetMenuItemCount(hMenu);
-	int nSelected = -1;
-	for (int i = 0; i < nCount; i++) {
-		if (::GetMenuState(hMenu, i, MF_BYPOSITION) & MF_HILITE) nSelected = i;
-	}
-	// First search for the access keys, then for the first character of the items without access key. Start after the selected item.
-	for (int nPass = 0; nPass < 2; nPass++) {
-		int nFound = -1, nMatches = 0;
-		for (int i = 1; i <= nCount; i++) {
-			int nPos = (nSelected + i) % nCount;
-			MENUITEMINFO info{ 0 };
-			info.cbSize = sizeof(info);
-			info.fMask = MIIM_DATA;
-			const Item* pItem = ::GetMenuItemInfo(hMenu, nPos, TRUE, &info) ? FindItem(info.dwItemData) : NULL;
-			if (pItem == NULL || pItem->IsSeparator || pItem->Text.IsEmpty()) continue;
-			TCHAR itemKey = (nPass == 0) ? pItem->AccessKey : (pItem->AccessKey == 0) ? ToLower(pItem->Text[0]) : 0;
-			if (itemKey == 0 || itemKey != key) continue;
-			nMatches++;
-			if (nFound < 0) nFound = nPos;
-		}
-		if (nMatches > 0) return MAKELRESULT(nFound, (nMatches == 1) ? MNC_EXECUTE : MNC_SELECT);
-	}
-	return MAKELRESULT(0, MNC_IGNORE);
-}
-
 /////////////////////////////////////////////////////////////////////////////////////////////
 // Private
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -305,7 +264,6 @@ void CMenuPainter::Prepare(HMENU hMenu) {
 			pItem->Shortcut = pItem->Text.Mid(nTab + 1);
 			pItem->Text = pItem->Text.Left(nTab);
 		}
-		pItem->AccessKey = GetAccessKey(pItem->Text);
 		pItem->IsSeparator = (info.fType & MFT_SEPARATOR) != 0;
 		pItem->IsRadio = (info.fType & MFT_RADIOCHECK) != 0;
 		pItem->IsSubMenu = info.hSubMenu != NULL;

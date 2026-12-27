@@ -1,6 +1,10 @@
 SwiftPic Changelog
 ******************
 
+[1.4.1] 2026-12-27
+- Keyboard shortcuts do the same while a menu is shown. Before, E closed the program because "Exit" starts with this letter.
+- Other letters and digits do nothing while a menu is shown, use the arrow keys and Enter
+
 [1.4.0] 2026-12-27
 - The toolbar is a bar at the bottom of the window and does not cover the image anymore. In full screen it still lies over the image.
 - Toolbar: magnifiers to zoom, full screen beside 1:1, thumbnails at the left end, menu at the right end, no button to rotate (use R and T)

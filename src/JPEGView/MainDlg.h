@@ -95,7 +95,6 @@ public:
 		MESSAGE_HANDLER(WM_CONTEXTMENU, OnContextMenu)
 		MESSAGE_HANDLER(WM_MEASUREITEM, OnMeasureItem)
 		MESSAGE_HANDLER(WM_DRAWITEM, OnDrawItem)
-		MESSAGE_HANDLER(WM_MENUCHAR, OnMenuChar)
 		MESSAGE_HANDLER(WM_CTLCOLOREDIT, OnCtlColorEdit)
 		MESSAGE_HANDLER(WM_SETTINGCHANGE, OnSystemColorsChanged)
 		MESSAGE_HANDLER(WM_DPICHANGED, OnDPIChanged)
@@ -146,7 +145,6 @@ public:
 	LRESULT OnMeasureItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnDrawItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnDPIChanged(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/);
-	LRESULT OnMenuChar(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnContextMenu(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnCtlColorEdit(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled);
@@ -288,7 +286,7 @@ public:
 	bool SaveImage(const Annotations::AnnotationList* pAnnotations = NULL, CString* pSavedFileName = NULL);
 	bool PrepareForModalPanel(); // returns if navigation panel was enabled, turns it off
 	// If pExcludeRect is not NULL, the menu is placed above or below this rectangle (in screen coordinates)
-	int TrackPopupMenu(CPoint pos, HMENU hMenu, const CRect* pExcludeRect = NULL, UINT nAlignFlags = TPM_LEFTALIGN);
+	int TrackPopupMenu(CPoint pos, HMENU hMenu, const CRect* pExcludeRect = NULL, UINT nAlignFlags = TPM_LEFTALIGN, bool bAllowShortcuts = false);
 	double GetRealizedZoom() { return m_dRealizedZoom; }
 	void AdjustWindowToImage(bool bAfterStartup);
 	bool IsAdjustWindowToImage();
