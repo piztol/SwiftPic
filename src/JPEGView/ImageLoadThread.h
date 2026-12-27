@@ -45,6 +45,10 @@ public:
 	// Marks the request for deletion - only call once with the same handle
 	CImageData GetLoadedImage(int nHandle);
 
+	// Quickly reads a big JPEG file with reduced size, to show something until the image is loaded. Must not be used for anything
+	// else than painting the whole image. Returns NULL for other files. The caller must delete the image.
+	static CJPEGImage* LoadPreview(LPCTSTR strFileName, const CProcessParams& processParams);
+
 	// Releases the cached image file if an image of the specified name is cached
 	void ReleaseFile(LPCTSTR strFileName);
 

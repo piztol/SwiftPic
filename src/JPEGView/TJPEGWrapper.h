@@ -15,6 +15,12 @@ public:
 						 const void *buffer, // memory address containing jpeg compressed data.
 						 int sizebytes); // size of jpeg compressed data.
 
+	// Reads the image with reduced size, which is much faster. The size is a fraction of the size of the image but at least
+	// the size at which the image, rotated or not, fits into the given minimal size. Returns NULL if this is not faster or not possible.
+	static void * ReadReducedImage(int &width, int &height, // size of the returned image, 3 channels
+						 int &fullWidth, int &fullHeight, // size of the image in the file
+						 int minWidth, int minHeight, const void *buffer, int sizebytes);
+
 	// Compress image data into JPEG stream, returns compressed data.
 	// The returned buffer must be freed with Free()!
 	static void * Compress(const void *buffer, // address of image in memory, format must be 3 bytes per pixel BRGBGR with padding to 4 byte boundary

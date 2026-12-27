@@ -172,6 +172,7 @@ static CJPEGImage* ConvertGDIPlusBitmapToJPEGImage(Gdiplus::Bitmap* pBitmap, int
 
 	Gdiplus::Rect bmRect(0, 0, pBitmap->GetWidth(), pBitmap->GetHeight());
 	Gdiplus::BitmapData bmData;
+	bool bLocked = true;
 	lastStatus = pBitmap->LockBits(&bmRect, Gdiplus::ImageLockModeRead, bHasAlphaChannel ? PixelFormat32bppARGB : PixelFormat32bppRGB, &bmData);
 	if (lastStatus == Gdiplus::Ok) {
 		void* pDIB = CBasicProcessing::ConvertGdiplus32bpp(bmRect.Width, bmRect.Height, bmData.Stride, bmData.Scan0, bHasAlphaChannel);
@@ -185,6 +186,20 @@ static CJPEGImage* ConvertGDIPlusBitmapToJPEGImage(Gdiplus::Bitmap* pBitmap, int
 					void* transform = ICCProfileTransform::CreateTransform(pProfile->value, pProfile->length, ICCProfileTransform::FORMAT_BGRA);
 					ICCProfileTransform::DoTransform(transform, pDIB, pDIB, bmRect.Width, bmRect.Height);
 					ICCProfileTransform::DeleteTransform(transform);
+					// GDI+ converts CMYK with a standard profile, replace the colors using the embedded profile
+					transform = (pBitmap->GetPixelFormat() != PixelFormat32bppCMYK) ? NULL :
+						ICCProfileTransform::CreateTransform(pProfile->value, pProfile->length, ICCProfileTransform::FORMAT_CMYK);
+					Gdiplus::BitmapData cmykData;
+					if (transform != NULL && pBitmap->UnlockBits(&bmData) == Gdiplus::Ok) {
+						if (pBitmap->LockBits(&bmRect, Gdiplus::ImageLockModeRead, PixelFormat32bppCMYK, &cmykData) == Gdiplus::Ok) {
+							if (cmykData.Stride > 0) {
+								ICCProfileTransform::DoTransform(transform, cmykData.Scan0, pDIB, bmRect.Width, bmRect.Height, cmykData.Stride);
+							}
+							pBitmap->UnlockBits(&cmykData);
+						}
+						bLocked = false;
+					}
+					ICCProfileTransform::DeleteTransform(transform);
 				}
 			}
 			bool bTransparent = bHasAlphaChannel && CBasicProcessing::PremultiplyAlpha(bmRect.Width, bmRect.Height, pDIB);
@@ -192,7 +207,7 @@ static CJPEGImage* ConvertGDIPlusBitmapToJPEGImage(Gdiplus::Bitmap* pBitmap, int
 				eImageFormat == IF_GIF && nFrameCount > 1, nFrameIndex, nFrameCount, nFrameTimeMs);
 			pJPEGImage->SetTransparent(bTransparent);
 		}
-		pBitmap->UnlockBits(&bmData);
+		if (bLocked) pBitmap->UnlockBits(&bmData);
 	} else if (lastStatus == Gdiplus::ValueOverflow || lastStatus == Gdiplus::OutOfMemory) {
 		isOutOfMemory = true;
 	}
@@ -244,6 +259,44 @@ CImageData CImageLoadThread::GetLoadedImage(int nHandle) {
 		}
 	}
 	return CImageData(imageFound, bFailedMemory, bFailedException);
+}
+
+CJPEGImage* CImageLoadThread::LoadPreview(LPCTSTR strFileName, const CProcessParams& processParams) {
+	if (GetImageFormat(strFileName) != IF_JPEG) {
+		return NULL;
+	}
+	HANDLE hFile = ::CreateFile(strFileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	if (hFile == INVALID_HANDLE_VALUE) {
+		return NULL;
+	}
+	CJPEGImage* pImage = NULL;
+	try {
+		long long nFileSize = Helpers::GetFileSize(hFile);
+		std::unique_ptr<unsigned char[]> pBuffer((nFileSize <= 0 || nFileSize > MAX_JPEG_FILE_SIZE) ? NULL : new(std::nothrow) unsigned char[(size_t)nFileSize]);
+		DWORD nNumBytesRead;
+		if (pBuffer != NULL && ::ReadFile(hFile, pBuffer.get(), (DWORD)nFileSize, &nNumBytesRead, NULL) && nNumBytesRead == nFileSize) {
+			int nWidth, nHeight, nFullWidth, nFullHeight;
+			void* pPixelData = TurboJpeg::ReadReducedImage(nWidth, nHeight, nFullWidth, nFullHeight, processParams.TargetWidth, processParams.TargetHeight, pBuffer.get(), (int)nFileSize);
+			if (pPixelData != NULL) {
+				pImage = new CJPEGImage(nWidth, nHeight, pPixelData, Helpers::FindEXIFBlock(pBuffer.get(), (int)nFileSize), 3, 1, IF_JPEG, false, 0, 1, 0);
+				CProcessParams params(processParams);
+				pImage->SetFileDependentProcessParams(strFileName, &params);
+				CRotationParams rotation(params.RotationParams, params.RotationParams.Rotation + params.UserRotation);
+				if (pImage->VerifyRotation(rotation)) {
+					bool bSwapped = rotation.Rotation % 180 != 0;
+					pImage->SetPreviewOfSize(bSwapped ? CSize(nFullHeight, nFullWidth) : CSize(nFullWidth, nFullHeight));
+				} else {
+					delete pImage;
+					pImage = NULL;
+				}
+			}
+		}
+	} catch (...) {
+		delete pImage;
+		pImage = NULL;
+	}
+	::CloseHandle(hFile);
+	return pImage;
 }
 
 void CImageLoadThread::ReleaseFile(LPCTSTR strFileName) {

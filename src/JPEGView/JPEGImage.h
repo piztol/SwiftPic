@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <functional>
+#include <vector>
 
 #include "ProcessParams.h"
 #include "AnnotationModel.h"
@@ -82,6 +83,11 @@ public:
 		bool bNotUsed;
 		return GetDIBInternal(fullTargetSize, clippingSize, targetOffset, imageProcParams, eProcFlags, NULL, 0.0, false, bNotUsed);
 	}
+
+	// Same as GetDIB() for a small section of the image, the result is copied to 'pixels'.
+	// The DIB returned by the last call to GetDIB() stays valid and cached. The parameters must be the ones of this last call.
+	bool GetSectionDIB(CSize fullTargetSize, CSize clippingSize, CPoint targetOffset,
+		const CImageProcessingParams & imageProcParams, EProcessingFlags eProcFlags, std::vector<uint32>& pixels);
 
 	// Gets resampled and processed DIB image (up or downsampled), also including a low quality rotation.
 	// The rotation angle is specified in radians.
@@ -166,6 +172,9 @@ public:
 	// Original image size. Operations on the original pixels will change this size!
 	int OrigWidth() const { return m_nOrigWidth; }
 	int OrigHeight() const { return m_nOrigHeight; }
+	// A preview has less pixels than the image it stands for, this is the size of the image. Equal to OrigSize() for all other images.
+	CSize FullSize() const { return (m_previewOfSize.cx > 0) ? m_previewOfSize : CSize(m_nOrigWidth, m_nOrigHeight); }
+	void SetPreviewOfSize(CSize size) { m_previewOfSize = size; }
 	CSize OrigSize() const { return CSize(m_nOrigWidth, m_nOrigHeight); }
 
 	// Original image size at the time the CJPEGImage was constructed.
@@ -374,6 +383,7 @@ private:
 
 	// Original pixel data - only rotations and crop are done directly on this data because this is non-destructive
 	// The data is not modified in all other cases
+	CSize m_previewOfSize{ 0, 0 }; // see FullSize()
 	void* m_pOrigPixels;
 	void* m_pEXIFData;
 	CRawMetadata* m_pRawMetadata;

@@ -9,6 +9,7 @@
 #include "Helpers.h"
 #include "CropCtl.h"
 #include "AnnotationModel.h"
+#include "MagnifierLens.h"
 #include "EditHistory.h"
 
 class CFileList;
@@ -89,6 +90,10 @@ public:
 		MESSAGE_HANDLER(WM_MOUSEMOVE, OnMouseMove)
 		MESSAGE_HANDLER(WM_MOUSEWHEEL, OnMouseWheel)
 		MESSAGE_HANDLER(WM_KEYDOWN, OnKeyDown)
+		MESSAGE_HANDLER(WM_KEYUP, OnKeyUp)
+		MESSAGE_HANDLER(WM_ACTIVATE, OnActivate)
+		MESSAGE_HANDLER(WM_ENTERMENULOOP, OnEnterMenuLoop)
+		MESSAGE_HANDLER(WM_SETCURSOR, OnSetCursor)
 		MESSAGE_HANDLER(WM_SYSKEYDOWN, OnSysKeyDown)
 		MESSAGE_HANDLER(WM_GETDLGCODE, OnGetDlgCode)
 		MESSAGE_HANDLER(WM_TIMER, OnTimer)
@@ -139,6 +144,10 @@ public:
 	LRESULT OnMouseMove(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnKeyDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnKeyUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnActivate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnEnterMenuLoop(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnSetCursor(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnSysKeyDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnGetDlgCode(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnTimer(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
@@ -330,6 +339,16 @@ private:
 	EProcessingFlags m_eProcessingFlagsLoaded;
 	int m_nRotationLoaded;
 	CThumbnailPanelCtl* m_pThumbnailPanelCtl;
+	// Starts to load the current file. For big images that are not yet loaded, a preview is painted until the image has been requested.
+	void ShowPreviewWhileLoading(const CProcessParams& processParams, bool bAtStartup = false);
+	void SetDefaultWindowPos();
+	CMagnifierLens m_lens;
+	bool CanShowLens(); // not while editing, in animations and in slideshows
+	CRect GetImageRectOnScreen(); // position of the whole image, also of the parts that are not visible
+	void PressLens(CMagnifierLens::ETrigger eTrigger, bool bPressed);
+	void ReleaseLens(); // when releasing the button or the key is not noticed, for example because another window gets active
+	void UpdateLens(); // moves the lens to the mouse or hides it
+	void PaintLens(CDC& dc);
 	CString m_sFileToGoto;
 	CString m_sSavedEdits; // edits contained in the last saved file, see GetEditSignature()
 	CString GetEditSignature();

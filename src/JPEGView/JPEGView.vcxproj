@@ -128,6 +128,7 @@
     <ClCompile Include="SaveOptions.cpp" />
     <ClCompile Include="EditHistory.cpp" />
     <ClCompile Include="ThumbnailPanel.cpp" />
+    <ClCompile Include="MagnifierLens.cpp" />
     <ClCompile Include="ThumbnailPanelCtl.cpp" />
     <ClCompile Include="ThumbnailLoader.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -240,6 +241,7 @@
     <ClInclude Include="SaveOptions.h" />
     <ClInclude Include="EditHistory.h" />
     <ClInclude Include="ThumbnailPanel.h" />
+    <ClInclude Include="MagnifierLens.h" />
     <ClInclude Include="ThumbnailPanelCtl.h" />
     <ClInclude Include="ThumbnailLoader.h" />
     <ClInclude Include="SettingsProvider.h" />

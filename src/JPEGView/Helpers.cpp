@@ -564,9 +564,9 @@ CSize GetTotalBorderSize() {
 }
 
 CRect GetWindowRectMatchingImageSize(HWND hWnd, CSize minSize, CSize maxSize, double& dZoom, CJPEGImage* pImage, bool bForceCenterWindow, bool bKeepAspectRatio) {
-	int nOrigWidth = (pImage == NULL) ? ::GetSystemMetrics(SM_CXSCREEN) / 2 : pImage->OrigWidth();
+	int nOrigWidth = (pImage == NULL) ? ::GetSystemMetrics(SM_CXSCREEN) / 2 : pImage->FullSize().cx;
 	int nOrigWidthUnzoomed = nOrigWidth;
-	int nOrigHeight = (pImage == NULL) ? ::GetSystemMetrics(SM_CYSCREEN) / 2 : pImage->OrigHeight();
+	int nOrigHeight = (pImage == NULL) ? ::GetSystemMetrics(SM_CYSCREEN) / 2 : pImage->FullSize().cy;
 	if (pImage == NULL) {
 		nOrigWidthUnzoomed = nOrigWidth = min(nOrigWidth, nOrigHeight * 16 / 9); // not wider than usual on ultra-wide monitors
 	}

@@ -8,6 +8,7 @@
 #include "HistogramCorr.h"
 #include <array>
 #include <memory>
+#include <tuple>
 #include "LocalDensityCorr.h"
 #include "EXIFReader.h"
 #include "RawMetadata.h"
@@ -220,6 +221,40 @@ void* CJPEGImage::GetThumbnailDIB(CSize fullTargetSize, CSize clippingSize, CPoi
 	}
 	m_pThumbnail->SetAlphaMode(m_eAlphaMode);
 	return m_pThumbnail->GetDIB(fullTargetSize, clippingSize, targetOffset, imageProcParams, eProcFlags);
+}
+
+bool CJPEGImage::GetSectionDIB(CSize fullTargetSize, CSize clippingSize, CPoint targetOffset,
+	const CImageProcessingParams & imageProcParams, EProcessingFlags eProcFlags, std::vector<uint32>& pixels) {
+	if (clippingSize.cx <= 0 || clippingSize.cy <= 0) {
+		return false;
+	}
+	// Set the cached DIB and everything that describes it aside. The LUTs and the LDC are the same for all sections.
+	auto cached = std::make_tuple(m_pDIBPixels, m_pDIBPixelsLUTProcessed, m_pLastDIB, m_pDIBAlpha, m_pDIBComposed, m_composedSize,
+		m_pGrayImage, m_pSmoothGrayImage, m_FullTargetSize, m_ClippingSize, m_TargetOffset, m_dRotationLQ, m_trapezoid, m_bTrapezoidValid,
+		m_bShowGrid, m_imageProcParams, m_eProcFlags, m_unsharpMaskParams, m_bUnsharpMaskParamsValid, m_bFirstReprocessing, m_dLastOpTickCount);
+	m_pDIBPixels = m_pDIBPixelsLUTProcessed = m_pLastDIB = m_pDIBComposed = NULL;
+	m_pDIBAlpha = NULL;
+	m_composedSize = CSize(0, 0);
+	m_pGrayImage = m_pSmoothGrayImage = NULL;
+	m_ClippingSize = CSize(0, 0);
+	m_bFirstReprocessing = true; // do not convert the original pixels to 4 channels only for a small section
+
+	void* pDIB = GetDIB(fullTargetSize, clippingSize, targetOffset, imageProcParams, eProcFlags);
+	if (pDIB != NULL) {
+		pixels.assign((uint32*)pDIB, (uint32*)pDIB + (size_t)clippingSize.cx * clippingSize.cy);
+	}
+
+	// see destructor, m_pLastDIB is always one of the other DIBs
+	delete[] m_pDIBPixels;
+	delete[] m_pDIBPixelsLUTProcessed;
+	delete[] m_pDIBAlpha;
+	delete[] m_pDIBComposed;
+	delete[] m_pGrayImage;
+	delete[] m_pSmoothGrayImage;
+	std::tie(m_pDIBPixels, m_pDIBPixelsLUTProcessed, m_pLastDIB, m_pDIBAlpha, m_pDIBComposed, m_composedSize,
+		m_pGrayImage, m_pSmoothGrayImage, m_FullTargetSize, m_ClippingSize, m_TargetOffset, m_dRotationLQ, m_trapezoid, m_bTrapezoidValid,
+		m_bShowGrid, m_imageProcParams, m_eProcFlags, m_unsharpMaskParams, m_bUnsharpMaskParamsValid, m_bFirstReprocessing, m_dLastOpTickCount) = cached;
+	return pDIB != NULL;
 }
 
 void* CJPEGImage::GetThumbnailDIBRotated(CSize size, const CImageProcessingParams & imageProcParams, EProcessingFlags eProcFlags, double dRotation) {

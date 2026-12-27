@@ -357,3 +357,6 @@ Wheel on a slider	Колесо на ползунке
 Change the value, with Shift in steps of 10	Изменить значение, с Shift шагами по 10
 This is a %s file named .%s	Это файл %s с расширением .%s
 Rename to .%s	Переименовать в .%s
+Magnifier lens, while the key is pressed	Лупа, пока клавиша нажата
+Hold the button	Удерживать кнопку
+Magnifier lens, while the whole image is visible	Лупа, когда видно всё изображение

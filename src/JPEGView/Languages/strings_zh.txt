@@ -492,3 +492,6 @@ Wheel on a slider	在滑块上滚动滚轮
 Change the value, with Shift in steps of 10	调整数值，按住 Shift 每次调整 10
 This is a %s file named .%s	这是一个 %s 文件，扩展名却是 .%s
 Rename to .%s	重命名为 .%s
+Magnifier lens, while the key is pressed	放大镜，按住此键时显示
+Hold the button	按住左键
+Magnifier lens, while the whole image is visible	放大镜，整张图片可见时可用

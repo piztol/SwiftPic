@@ -357,3 +357,6 @@ Wheel on a slider	Mausrad auf einem Regler
 Change the value, with Shift in steps of 10	Wert ändern, mit Umschalt in 10er-Schritten
 This is a %s file named .%s	Dies ist eine %s-Datei mit der Endung .%s
 Rename to .%s	In .%s umbenennen
+Magnifier lens, while the key is pressed	Lupe, solange die Taste gedrückt ist
+Hold the button	Maustaste gedrückt halten
+Magnifier lens, while the whole image is visible	Lupe, wenn das ganze Bild sichtbar ist

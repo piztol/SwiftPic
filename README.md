@@ -12,7 +12,8 @@ One program file, with or without installation.
 **View**
 - Opens JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, BMP, PSD, ICO and camera RAW files (CR2, CR3, NEF, ARW, RAF, ORF, RW2, DNG and more)
 - Plays and pauses animated GIF, PNG, WebP, AVIF and JPEG XL
-- Uses embedded color profiles, for example Display P3 from phones
+- Magnifier lens: hold the mouse button or `Z` to see one spot in original size
+- Uses embedded color profiles, for example Display P3 from phones and CMYK from print files
 - Thumbnail strip, slideshow, full screen
 - Shows the real format of a file, also if a PNG is named `.jpg`, and corrects the name with one click
 - Opens the file with another app from the context menu
@@ -115,6 +116,8 @@ Most translations were made with AI and not checked by native speakers. If somet
 |---|---|
 | Left, Right, Home, End | Previous, next, first, last image |
 | Mouse wheel, + and - | Zoom |
+| Hold the left mouse button | Magnifier lens, while the whole image is visible |
+| Hold Z | Magnifier lens, also when zoomed in |
 | Mouse wheel on a slider | Change the value, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |

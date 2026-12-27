@@ -357,3 +357,6 @@ Wheel on a slider	Molette sur un curseur
 Change the value, with Shift in steps of 10	Modifier la valeur, avec Maj par pas de 10
 This is a %s file named .%s	Ceci est un fichier %s nommé .%s
 Rename to .%s	Renommer en .%s
+Magnifier lens, while the key is pressed	Loupe, tant que la touche est enfoncée
+Hold the button	Maintenir le bouton
+Magnifier lens, while the whole image is visible	Loupe, lorsque toute l'image est visible

@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.5.0] 2026-12-28
+- Magnifier lens: hold the left mouse button on the image, or the Z key also when zoomed in, to see the image below the mouse in original size
+- CMYK images (JPEG and TIFF) are shown with the color profile in the file instead of a standard profile
+- Big JPEG files (16 megapixels and more) appear faster: they are shown with reduced size until they are completely loaded
+
 [1.4.1] 2026-12-27
 - Keyboard shortcuts do the same while a menu is shown. Before, E closed the program because "Exit" starts with this letter.
 - Other letters and digits do nothing while a menu is shown, use the arrow keys and Enter

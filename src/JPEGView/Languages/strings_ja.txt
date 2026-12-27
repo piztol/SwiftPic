@@ -357,3 +357,6 @@ Wheel on a slider	スライダー上でホイール
 Change the value, with Shift in steps of 10	値を変更、Shift を押すと 10 ずつ
 This is a %s file named .%s	これは %s ファイルですが、拡張子は .%s です
 Rename to .%s	.%s に変更
+Magnifier lens, while the key is pressed	キーを押している間、拡大鏡を表示
+Hold the button	ボタンを押し続ける
+Magnifier lens, while the whole image is visible	拡大鏡（画像全体が見えているとき）

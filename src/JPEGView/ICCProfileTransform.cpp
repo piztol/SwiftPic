@@ -62,23 +62,34 @@ void* ICCProfileTransform::CreateTransform(const void* profile, unsigned int siz
 			inFormat = TYPE_RGB_8;
 			outFormat = TYPE_BGR_8;
 			break;
+		case FORMAT_CMYK:
+			inFormat = TYPE_CMYK_8;
+			outFormat = TYPE_BGRA_8;
+			break;
+		case FORMAT_CMYK_INVERTED:
+			inFormat = TYPE_CMYK_8_REV;
+			outFormat = TYPE_BGR_8;
+			break;
 		default:
 			return NULL;
 	}
+	bool bCMYK = format == FORMAT_CMYK || format == FORMAT_CMYK_INVERTED;
 	if (GetSRGBProfile() == NULL)
 		return NULL; // out of memory
 	cmsHPROFILE hInProfile = cmsOpenProfileFromMem(profile, size);
 	if (hInProfile == NULL)
 		return NULL; // Invalid profile
 
-	// Create transform from embedded profile to sRGB. The pixels are always RGB, ignore profiles for grayscale and CMYK.
+	// Create transform from embedded profile to sRGB. The profile must match the pixels, profiles for grayscale are ignored.
 	cmsHTRANSFORM transform = NULL;
-	if (cmsGetColorSpace(hInProfile) == cmsSigRgbData) {
-		cmsUInt32Number flags = cmsFLAGS_BLACKPOINTCOMPENSATION | cmsFLAGS_COPY_ALPHA;
-		transform = cmsCreateTransform(hInProfile, inFormat, GetSRGBProfile(), outFormat, INTENT_RELATIVE_COLORIMETRIC, flags);
+	if (cmsGetColorSpace(hInProfile) == (bCMYK ? cmsSigCmykData : cmsSigRgbData)) {
+		// CMYK: same conversion as in Windows, the colors do not depend on the program that shows the image
+		transform = bCMYK ? cmsCreateTransform(hInProfile, inFormat, GetSRGBProfile(), outFormat, INTENT_PERCEPTUAL, 0) :
+			cmsCreateTransform(hInProfile, inFormat, GetSRGBProfile(), outFormat, INTENT_RELATIVE_COLORIMETRIC,
+				cmsFLAGS_BLACKPOINTCOMPENSATION | cmsFLAGS_COPY_ALPHA);
 	}
 	cmsCloseProfile(hInProfile);
-	if (transform != NULL && IsIdentity(transform, (format == FORMAT_BGRA || format == FORMAT_RGBA) ? 4 : 3, inFormat != outFormat)) {
+	if (transform != NULL && !bCMYK && IsIdentity(transform, (format == FORMAT_BGRA || format == FORMAT_RGBA) ? 4 : 3, inFormat != outFormat)) {
 		cmsDeleteTransform(transform);
 		return NULL;
 	}
@@ -95,6 +106,8 @@ bool ICCProfileTransform::DoTransform(void* transform, const void* inputBuffer, 
 		case TYPE_BGRA_8:
 		case TYPE_RGBA_8:
 		case TYPE_LabA_8:
+		case TYPE_CMYK_8:
+		case TYPE_CMYK_8_REV:
 			nchannels = 4;
 			break;
 		case TYPE_BGR_8:
@@ -107,7 +120,8 @@ bool ICCProfileTransform::DoTransform(void* transform, const void* inputBuffer, 
 	}
 	if (stride == 0)
 		stride = width * nchannels;
-	unsigned int outStride = Helpers::DoPadding(width * nchannels, 4);
+	cmsUInt32Number outFormat = cmsGetTransformOutputFormat(transform);
+	unsigned int outStride = Helpers::DoPadding(width * (T_CHANNELS(outFormat) + T_EXTRA(outFormat)), 4);
 
 	// Large images are converted in several horizontal strips at the same time, a transform can be used by several threads
 	auto transformStrip = [=](unsigned int firstRow, unsigned int numRows) {

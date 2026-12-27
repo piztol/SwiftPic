@@ -14,6 +14,7 @@
 #include "FolderPicker.h"
 #include "FileList.h"
 #include "JPEGProvider.h"
+#include "ImageLoadThread.h"
 #include "JPEGImage.h"
 #include "SettingsProvider.h"
 #include "BasicProcessing.h"
@@ -77,6 +78,8 @@ static const int ZOOM_TIMEOUT = 200; // refinement done after this many millisec
 static const int WHEEL_ADJUST_TIMEOUT = 700; // changes of a slider with the mouse wheel are one step to undo until there is a pause of this many milliseconds
 static const int ZOOM_TEXT_TIMEOUT = 1000; // zoom label disappears after this many milliseconds
 static const int FILE_MISSING_TIMEOUT = 700; // time to wait if a missing file appears again
+static const int LENS_TIMEOUT = 200; // the magnifier lens is shown when the mouse button is pressed for this many milliseconds
+static const WPARAM KEY_LENS = 'Z'; // shows the magnifier lens while it is pressed
 static const int TOAST_TIMEOUT = 2200; // short messages disappear after this many milliseconds
 
 
@@ -417,8 +420,10 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 
 	// create JPEG provider and request first image - do no processing yet if not in fullscreen mode (as we do not know the size yet)
 	m_pJPEGProvider = new CJPEGProvider(m_hWnd, NUM_THREADS, READ_AHEAD_BUFFERS);	
+	CProcessParams startupParams = CreateProcessParams(!m_bFullScreenMode);
+	ShowPreviewWhileLoading(startupParams, true);
 	m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, CJPEGProvider::FORWARD,
-		m_pFileList->Current(), 0, CreateProcessParams(!m_bFullScreenMode), m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
+		m_pFileList->Current(), 0, startupParams, m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
 	if (m_pCurrentImage != NULL && m_pCurrentImage->IsAnimation()) {
 		StartAnimation();
 	}
@@ -427,16 +432,7 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 
 	if (!m_bFullScreenMode) {
 		// Window mode, set correct window size
-		this->SetWindowLongW(GWL_STYLE, this->GetWindowLongW(GWL_STYLE) | WS_OVERLAPPEDWINDOW | WS_VISIBLE);
-		if (!IsAdjustWindowToImage()) {
-			CRect windowRect = CMultiMonitorSupport::GetDefaultWindowRect();
-			this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
-		} else {
-			AdjustWindowToImage(true);
-		}
-		if (sp.DefaultMaximized()) {
-			this->ShowWindow(SW_MAXIMIZE);
-		}
+		if (!IsWindowVisible()) SetDefaultWindowPos();
 	} else {
 		PrefetchDIB(m_monitorRect);
 		SetWindowLong(GWL_STYLE, WS_VISIBLE);
@@ -457,6 +453,58 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	this->DragAcceptFiles();
 
 	return TRUE;
+}
+
+void CMainDlg::SetDefaultWindowPos() {
+	this->SetWindowLongW(GWL_STYLE, this->GetWindowLongW(GWL_STYLE) | WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+	if (!IsAdjustWindowToImage()) {
+		CRect windowRect = CMultiMonitorSupport::GetDefaultWindowRect();
+		this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+	} else {
+		AdjustWindowToImage(true);
+	}
+	if (CSettingsProvider::This().DefaultMaximized()) {
+		this->ShowWindow(SW_MAXIMIZE);
+	}
+}
+
+void CMainDlg::ShowPreviewWhileLoading(const CProcessParams& processParams, bool bAtStartup) {
+	if (m_bMovieMode || m_bIsAnimationPlaying || m_bKeepParams || IsEditLayout() || m_dZoom > 0 || m_pCurrentImage != NULL ||
+		(bAtStartup && m_bFullScreenMode) || !m_pJPEGProvider->StartLoading(m_pFileList->Current(), processParams)) {
+		return;
+	}
+	CProcessParams previewParams(processParams);
+	if (IsAdjustWindowToImage()) {
+		CSize maxClientSize = Helpers::GetMaxClientSize(m_hWnd);
+		previewParams.TargetWidth = maxClientSize.cx;
+		previewParams.TargetHeight = maxClientSize.cy;
+	}
+	CJPEGImage* pPreview = CImageLoadThread::LoadPreview(m_pFileList->Current(), previewParams);
+	if (pPreview == NULL) {
+		return;
+	}
+	// No messages are processed while the preview is the current image, therefore nothing else than painting can use it
+	bool bOldLockPaint = m_bLockPaint;
+	int nOldRotation = m_nRotation;
+	int nOldRotationLoaded = m_nRotationLoaded;
+	double dOldZoom = m_dZoom;
+	m_pCurrentImage = pPreview;
+	m_nRotation = m_nRotationLoaded = pPreview->GetInitialRotation();
+	if (bAtStartup) {
+		SetDefaultWindowPos();
+	} else {
+		AdjustWindowToImage(false);
+	}
+	m_bLockPaint = false;
+	UpdateWindowTitle();
+	this->Invalidate(FALSE);
+	this->UpdateWindow();
+	m_pCurrentImage = NULL;
+	m_nRotation = nOldRotation;
+	m_nRotationLoaded = nOldRotationLoaded;
+	m_dZoom = dOldZoom; // set when painting
+	m_bLockPaint = bOldLockPaint;
+	delete pPreview;
 }
 
 namespace {
@@ -516,7 +564,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 
 	CPaintDC paintDC(m_hWnd);
 	// Tooltips and messages lie over the image, they would flash with each frame of an animation when painting directly to the screen
-	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying);
+	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered());
 	CDC& dc = backBuffer.GetDC();
 	m_dRealizedZoom = 1.0;
 
@@ -557,11 +605,11 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 		}
 
 		// find out the new vitual image size and the size of the bitmap to request
-		CSize newSize = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(),
+		CSize newSize = Helpers::GetVirtualImageSize(m_pCurrentImage->FullSize(),
 			m_clientRect.Size(), IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : 
 			   (m_isUserFitToScreen ? Helpers::ZM_FitToScreen : GetAutoZoomMode()), m_dZoom);
 		m_virtualImageSize = newSize;
-		m_dRealizedZoom = (double)newSize.cx / m_pCurrentImage->OrigSize().cx;
+		m_dRealizedZoom = (double)newSize.cx / m_pCurrentImage->FullSize().cx;
 		CPoint unlimitedOffsets = m_offsets;
 		m_offsets = Helpers::LimitOffsets(m_offsets, m_clientRect.Size(), newSize);
 		m_DIBOffsets = m_bZoomMode ? (unlimitedOffsets - m_offsets) : CPoint(0, 0);
@@ -665,14 +713,88 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	m_pCropCtl->OnPaint(dc);
 	dc.RestoreDC(nSavedDC);
 	m_pPanelMgr->OnPostPaint(dc);
+	PaintLens(dc);
 	PaintToast(dc);
 
 	SetCursorForMoveSection();
 
-	if (m_pCurrentImage != NULL && m_pCurrentImage->OrigSize() != m_titleImageSize) {
+	if (m_pCurrentImage != NULL && m_pCurrentImage->FullSize() != m_titleImageSize) {
 		UpdateWindowTitle(); // cropped, resized or rotated
 	}
 	return 0;
+}
+
+bool CMainDlg::CanShowLens() {
+	return m_pCurrentImage != NULL && !m_bMovieMode && !m_bIsAnimationPlaying && !m_pCurrentImage->IsAnimation() &&
+		m_pCurrentImage->FullSize() == m_pCurrentImage->OrigSize() && !m_bZoomMode && !m_bDragging && !m_bShowOriginal && !m_bInTrackPopupMenu && !m_pCropCtl->IsCropping() && !m_pPanelMgr->IsModalPanelShown() &&
+		!m_pCropPanelCtl->IsStarted() && !m_pAnnotationPanelCtl->IsVisible() && !m_pAdjustPanelCtl->IsOpen();
+}
+
+CRect CMainDlg::GetImageRectOnScreen() {
+	if (m_pCurrentImage == NULL || m_virtualImageSize.cx <= 0 || m_virtualImageSize.cy <= 0) {
+		return CRect(0, 0, 0, 0);
+	}
+	CSize clippedSize(min(m_clientRect.Width(), m_virtualImageSize.cx), min(m_clientRect.Height(), m_virtualImageSize.cy));
+	CPoint offsetsInImage = CJPEGImage::ConvertOffset(m_virtualImageSize, clippedSize, m_offsets);
+	return CRect(CPoint(m_clientRect.left + (m_clientRect.Width() - clippedSize.cx) / 2 - offsetsInImage.x,
+		m_clientRect.top + (m_clientRect.Height() - clippedSize.cy) / 2 - offsetsInImage.y), m_virtualImageSize);
+}
+
+void CMainDlg::PressLens(CMagnifierLens::ETrigger eTrigger, bool bPressed) {
+	if (m_lens.IsTriggeredBy(eTrigger) == bPressed) {
+		return; // also when a pressed key is repeated
+	}
+	if (bPressed) {
+		if (!CanShowLens()) {
+			return;
+		}
+		if (eTrigger == CMagnifierLens::Trigger_Key) {
+			CPoint mousePos;
+			::GetCursorPos(&mousePos);
+			this->ScreenToClient(&mousePos);
+			m_nMouseX = mousePos.x;
+			m_nMouseY = mousePos.y;
+		}
+	}
+	m_lens.SetTrigger(eTrigger, bPressed);
+	UpdateLens();
+	if (!m_lens.IsTriggered()) {
+		::SetCursor(::LoadCursor(NULL, IDC_ARROW));
+	}
+}
+
+void CMainDlg::ReleaseLens() {
+	::KillTimer(m_hWnd, LENS_TIMER_EVENT_ID);
+	m_bClickOnImage = false;
+	PressLens(CMagnifierLens::Trigger_Mouse, false);
+	PressLens(CMagnifierLens::Trigger_Key, false);
+}
+
+void CMainDlg::UpdateLens() {
+	CRect dirtyRect = m_lens.PaintedRect();
+	if (m_lens.IsTriggered()) {
+		m_lens.SetCenter(CPoint(m_nMouseX, m_nMouseY));
+		dirtyRect.UnionRect(CRect(dirtyRect), m_lens.BoundingRect(m_clientRect));
+	}
+	if (!dirtyRect.IsRectEmpty()) {
+		this->InvalidateRect(&dirtyRect, FALSE);
+	}
+}
+
+void CMainDlg::PaintLens(CDC& dc) {
+	m_lens.ClearPaintedRect();
+	if (!m_lens.IsTriggered() || !CanShowLens()) {
+		return;
+	}
+	CRect imageRect = GetImageRectOnScreen();
+	CRect visibleRect;
+	visibleRect.IntersectRect(imageRect, m_clientRect);
+	if (!visibleRect.PtInRect(m_lens.Center())) {
+		return; // the mouse is beside the image or on a panel
+	}
+	m_lens.Paint(dc, *m_pCurrentImage, m_clientRect, imageRect, *m_pImageProcParams,
+		CreateProcessingFlags(m_bHQResampling && !m_bTemporaryLowQ && !m_bZoomMode, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, false, m_bLandscapeMode),
+		CSettingsProvider::This().ColorBackground());
 }
 
 void CMainDlg::ShowToast(LPCTSTR sText) {
@@ -1104,9 +1226,10 @@ LRESULT CMainDlg::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam,
 			} else if (bDraggingRequired && !bTransformPanelShown) {
 				StartDragging(pointClicked.x, pointClicked.y, false);
 			} else if (!bTransformPanelShown) {
-				// dragging does nothing when the whole image is visible, a click shows or hides the toolbar
+				// the whole image is visible: a click shows or hides the toolbar, holding the button shows the lens
 				m_bClickOnImage = true;
 				m_nCapturedX = pointClicked.x; m_nCapturedY = pointClicked.y;
+				::SetTimer(m_hWnd, LENS_TIMER_EVENT_ID, LENS_TIMEOUT, NULL);
 			}
 		}
 		SetCursorForMoveSection();
@@ -1117,7 +1240,10 @@ LRESULT CMainDlg::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam,
 }
 
 LRESULT CMainDlg::OnLButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
-	if (m_bZoomMode) {
+	::KillTimer(m_hWnd, LENS_TIMER_EVENT_ID);
+	if (m_lens.IsTriggeredBy(CMagnifierLens::Trigger_Mouse)) {
+		PressLens(CMagnifierLens::Trigger_Mouse, false);
+	} else if (m_bZoomMode) {
 		m_bZoomMode = false;
 		AdjustWindowToImage(false);
 		Invalidate(FALSE);
@@ -1254,8 +1380,24 @@ LRESULT CMainDlg::OnMouseMove(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, B
 		DoDragging();
 	} else if (m_pCropCtl->IsCropping()) {
 		bMouseCursorSet = m_pCropCtl->DoCropping(m_nMouseX, m_nMouseY);
+	} else if (m_bClickOnImage && !m_lens.IsTriggered()) {
+		// moving with pressed button shows the lens at once
+		if (abs(m_nMouseX - m_nCapturedX) + abs(m_nMouseY - m_nCapturedY) > HelpersGUI::ScaleToScreen(4)) {
+			::KillTimer(m_hWnd, LENS_TIMER_EVENT_ID);
+			PressLens(CMagnifierLens::Trigger_Mouse, true);
+		}
+	} else if (m_lens.IsTriggered() && CanShowLens() && !IsPointInDockedPanel(CPoint(m_nMouseX, m_nMouseY))) {
+		UpdateLens();
 	} else if (!m_pPanelMgr->OnMouseMove(m_nMouseX, m_nMouseY)) {
 		m_pZoomNavigatorCtl->OnMouseMove(nOldMouseX, nOldMouseY);
+	}
+	if (!m_lens.PaintedRect().IsRectEmpty()) {
+		if (!GetImageRectOnScreen().PtInRect(CPoint(m_nMouseX, m_nMouseY)) || !m_clientRect.PtInRect(CPoint(m_nMouseX, m_nMouseY))) {
+			UpdateLens(); // the mouse has left the image
+		} else {
+			::SetCursor(NULL); // the lens is the cursor
+			bMouseCursorSet = true;
+		}
 	}
 	if (!m_bPanMouseCursorSet && !bMouseCursorSet) {
 		if (!m_pPanelMgr->MouseCursorCaptured()) {
@@ -1306,6 +1448,10 @@ LRESULT CMainDlg::OnKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOO
 	if (m_pPanelMgr->OnKeyDown((unsigned int)wParam, bShift, bAlt, bCtrl)) {
 		return 1; // a panel has handled the key
 	}
+	if (wParam == KEY_LENS && !bShift && !bAlt && !bCtrl) {
+		PressLens(CMagnifierLens::Trigger_Key, true);
+		return 1;
+	}
 	bool bHandled = false;
 	if (wParam == VK_ESCAPE && m_pCropCtl->IsCropping()) {
 		bHandled = true;
@@ -1333,6 +1479,37 @@ LRESULT CMainDlg::OnKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOO
 	}
 
 	return 1;
+}
+
+LRESULT CMainDlg::OnKeyUp(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& bHandled) {
+	if (wParam == KEY_LENS) {
+		PressLens(CMagnifierLens::Trigger_Key, false);
+	}
+	bHandled = FALSE;
+	return 0;
+}
+
+LRESULT CMainDlg::OnActivate(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& bHandled) {
+	if (LOWORD(wParam) == WA_INACTIVE) {
+		ReleaseLens();
+	}
+	bHandled = FALSE;
+	return 0;
+}
+
+LRESULT CMainDlg::OnEnterMenuLoop(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
+	ReleaseLens();
+	bHandled = FALSE;
+	return 0;
+}
+
+LRESULT CMainDlg::OnSetCursor(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
+	if (LOWORD(lParam) == HTCLIENT && !m_lens.PaintedRect().IsRectEmpty()) {
+		::SetCursor(NULL);
+		return TRUE;
+	}
+	bHandled = FALSE;
+	return 0;
 }
 
 LRESULT CMainDlg::OnSysKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
@@ -1502,6 +1679,11 @@ LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL&
 		::KillTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID);
 		m_sToast.Empty();
 		this->Invalidate(FALSE);
+	} else if (wParam == LENS_TIMER_EVENT_ID) {
+		::KillTimer(m_hWnd, LENS_TIMER_EVENT_ID);
+		if (m_bClickOnImage) {
+			PressLens(CMagnifierLens::Trigger_Mouse, true);
+		}
 	} else if (wParam == WHEEL_ADJUST_TIMER_EVENT_ID) {
 		EndAdjustingByWheel();
 	} else if (wParam == FILE_MISSING_TIMER_EVENT_ID) {
@@ -2229,8 +2411,11 @@ void CMainDlg::OpenFile(LPCTSTR sFileName, bool bAfterStartup) {
 	InitParametersForNewImage();
 	m_pJPEGProvider->NotifyNotUsed(m_pCurrentImage);
 	m_pJPEGProvider->ClearAllRequests();
+	m_pCurrentImage = NULL;
+	CProcessParams processParams = CreateProcessParams(!m_bFullScreenMode && (bAfterStartup || IsAdjustWindowToImage()));
+	if (!bAfterStartup) ShowPreviewWhileLoading(processParams);
 	m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, CJPEGProvider::FORWARD,
-		m_pFileList->Current(), 0, CreateProcessParams(!m_bFullScreenMode && (bAfterStartup || IsAdjustWindowToImage())),
+		m_pFileList->Current(), 0, processParams,
 		m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
 	m_nLastLoadError = GetLoadErrorAfterOpenFile();
 	AfterNewImageLoaded(true, false, false);
@@ -2519,6 +2704,9 @@ void CMainDlg::GotoImage(EImagePosition ePos, int nFlags) {
 			m_nLastLoadError = HelpersGUI::FileLoad_PasteFromClipboardFailed;
 		}
 	} else {
+		if (nFlags == 0 && nFrameIndex == 0 && ePos != POS_Current && ePos != POS_AwayFromCurrent && ePos != POS_NextSlideShow) {
+			ShowPreviewWhileLoading(procParams);
+		}
 		m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, (ePos == POS_AwayFromCurrent) ? CJPEGProvider::NONE : eDirection,  
 			m_pFileList->Current(), nFrameIndex, procParams,
 			m_bOutOfMemoryLastImage, m_bExceptionErrorLastImage);
@@ -2723,7 +2911,7 @@ void CMainDlg::ZoomToSelection() {
 double CMainDlg::GetZoomFactorForFitToScreen(bool bAllowEnlarge) {
 	if (m_pCurrentImage != NULL) {
 		double dZoom;
-		Helpers::GetImageRect(m_pCurrentImage->OrigWidth(), m_pCurrentImage->OrigHeight(), 
+		Helpers::GetImageRect(m_pCurrentImage->FullSize().cx, m_pCurrentImage->FullSize().cy, 
 			m_clientRect.Width(), m_clientRect.Height(), true, dZoom);
 		double dZoomMax = bAllowEnlarge ? Helpers::ZoomMax : max(1.0, m_dZoomAtResizeStart);
 		return max(0.0001, min(dZoomMax, dZoom));
@@ -3370,7 +3558,7 @@ void CMainDlg::UpdateWindowTitle() {
 		CString sWindowText =  sCurrentFileName;
 		sWindowText += Helpers::GetMultiframeIndex(m_pCurrentImage);
 		// the real format, the size of the image as shown and the size of the file on the disk
-		m_titleImageSize = m_pCurrentImage->OrigSize();
+		m_titleImageSize = m_pCurrentImage->FullSize();
 		CString sSize;
 		sSize.Format(_T("%d \x00D7 %d"), m_titleImageSize.cx, m_titleImageSize.cy);
 		if (m_pCurrentImage->IsClipboardImage()) {
@@ -3485,7 +3673,7 @@ void CMainDlg::PrefetchDIB(const CRect& clientRect) {
 
 double CMainDlg::GetZoomMultiplier(CJPEGImage* pImage, const CRect& clientRect) {
 	double dZoomToFit;
-	CSize fittedSize = Helpers::GetImageRect(pImage->OrigWidth(), pImage->OrigHeight(), 
+	CSize fittedSize = Helpers::GetImageRect(pImage->FullSize().cx, pImage->FullSize().cy, 
 		clientRect.Width(), clientRect.Height(), true, dZoomToFit);
 	// Zoom multiplier (zoom step) should be around 1.1 but reach the value 1.0 after an integral number
 	// of zooming steps

@@ -116,6 +116,14 @@ CJPEGImage* CJPEGProvider::RequestImage(CFileList* pFileList, EReadAheadDirectio
 	return pRequest->Image;
 }
 
+bool CJPEGProvider::StartLoading(LPCTSTR strFileName, const CProcessParams & processParams) {
+	if (strFileName == NULL || FindRequest(strFileName, 0) != NULL) {
+		return false;
+	}
+	StartNewRequest(strFileName, 0, processParams);
+	return true;
+}
+
 void CJPEGProvider::ReadAhead(CFileList* pFileList, const CProcessParams & processParams) {
 	CImageRequest* pRequest = (pFileList->Current() == NULL) ? NULL : FindRequest(pFileList->Current(), 0);
 	if (pRequest != NULL && pRequest->Ready && !pRequest->OutOfMemory && pRequest->Image != NULL && !pRequest->Image->IsAnimation() &&

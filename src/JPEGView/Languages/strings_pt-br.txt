@@ -357,3 +357,6 @@ Wheel on a slider	Roda sobre um controle deslizante
 Change the value, with Shift in steps of 10	Alterar o valor, com Shift em passos de 10
 This is a %s file named .%s	Este é um arquivo %s com a extensão .%s
 Rename to .%s	Renomear para .%s
+Magnifier lens, while the key is pressed	Lupa, enquanto a tecla estiver pressionada
+Hold the button	Manter o botão
+Magnifier lens, while the whole image is visible	Lupa, quando a imagem inteira está visível

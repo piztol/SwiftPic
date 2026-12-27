@@ -41,6 +41,9 @@ public:
 	CJPEGImage* RequestImage(CFileList* pFileList, EReadAheadDirection eDirection, LPCTSTR strFileName, int nFrameIndex,
 		const CProcessParams & processParams, bool& bOutOfMemory, bool& bExceptionError);
 
+	// Starts to load an image that will be requested next with RequestImage(). Returns false if this has already been started before.
+	bool StartLoading(LPCTSTR strFileName, const CProcessParams & processParams);
+
 	// Starts to load the images that follow on the current one, if they were not yet known when requesting it.
 	void ReadAhead(CFileList* pFileList, const CProcessParams & processParams);
 
