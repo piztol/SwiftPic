@@ -1,6 +1,10 @@
 #pragma once
 
 #include "Helpers.h"
+#include <atomic>
+#include <memory>
+#include <thread>
+#include <vector>
 
 class CDirectoryWatcher;
 
@@ -54,12 +58,19 @@ public:
 	// sInitialFile is the initial file to show with path. It can either be an image file, a directory
 	// (must end with backslash in this case) or a text file containing file names to display.
 	// Supported text file encodings are ANSI, Unicode or UTF-8.
+	// The other files in the folder of an image file are read in the background, WM_FILE_LIST_LOADED is sent to the given window afterwards.
+	// All methods that need the other files wait until the list is complete.
 	CFileList(const CString & sInitialFile, CDirectoryWatcher & directoryWatcher, 
-		Helpers::ESorting eInitialSorting, bool isSortedAscending);
+		Helpers::ESorting eInitialSorting, bool isSortedAscending, HWND hNotifyWnd);
 	~CFileList();
 
 	// Gets a list of all supported file endings, separated by semicolon
 	static CString GetSupportedFileEndings();
+
+	// To be called when receiving WM_FILE_LIST_LOADED. Returns if the files have been added now.
+	bool OnListLoaded();
+	// Returns if only the initial file is known so far
+	bool IsLoading() const { return m_pLoader != NULL; }
 
 	// Reads the folder again, stays at the current file
 	void Reload();
@@ -86,9 +97,9 @@ public:
 	LPCTSTR CurrentDirectory() const;
 	// Modification time of current file
 	const FILETIME* CurrentModificationTime() const;
-	// Get the n-next file, does not change the internal state
+	// Get the n-next file, does not change the internal state. NULL if not yet known, does not wait for the list.
 	LPCTSTR PeekNextPrev(int nIndex, bool bForward);
-	// Number of files in file list (for current directory)
+	// Number of files in file list (for current directory), 1 while loading the list
 	int Size() const { return (int)m_fileList.size(); }
 	// Index of current file in file list (zero based)
 	int CurrentIndex() const;
@@ -133,6 +144,19 @@ private:
 
 
 	CDirectoryWatcher & m_directoryWatcher;
+
+	// Reads a folder in the background
+	struct CLoader {
+		std::atomic<bool> bCancel{ false };
+		std::atomic<bool> bFinished{ false };
+		std::list<CFileDesc> files; // sorted, only to be used after the thread has terminated
+		std::thread thread;
+	};
+	std::unique_ptr<CLoader> m_pLoader; // NULL if the list is complete
+
+	bool StartLoading(HWND hNotifyWnd);
+	void CompleteList(); // waits for the files if they are not yet there
+	static void ReadFolder(const CString& sDirectory, const std::vector<CString>& endings, const std::atomic<bool>* pCancel, std::list<CFileDesc>& files);
 
 	std::list<CFileDesc>::iterator FindFile(const CString& sName);
 	void FindFiles();

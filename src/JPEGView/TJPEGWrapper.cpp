@@ -3,6 +3,7 @@
 #include "TJPEGWrapper.h"
 #include "turbojpeg.h"
 #include "MaxImageDef.h"
+#include "ICCProfileTransform.h"
 
 void * TurboJpeg::ReadImage(int &width,
 					   int &height,
@@ -37,6 +38,16 @@ void * TurboJpeg::ReadImage(int &width,
 				if (nResult != 0) {
 					delete[] pPixelData;
 					pPixelData = NULL;
+				} else {
+					// convert the colors of the embedded profile to sRGB
+					unsigned char* pProfile = NULL;
+					size_t nProfileSize = 0;
+					if (tj3GetICCProfile(hDecoder, &pProfile, &nProfileSize) == 0 && pProfile != NULL) {
+						void* transform = ICCProfileTransform::CreateTransform(pProfile, (unsigned int)nProfileSize, ICCProfileTransform::FORMAT_BGR);
+						ICCProfileTransform::DoTransform(transform, pPixelData, pPixelData, width, height, TJPAD(width * 3));
+						ICCProfileTransform::DeleteTransform(transform);
+					}
+					tj3Free(pProfile);
 				}
 			} else {
 				outOfMemory = true;

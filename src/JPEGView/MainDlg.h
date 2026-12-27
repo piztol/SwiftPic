@@ -105,6 +105,7 @@ public:
 		MESSAGE_HANDLER(WM_DROPFILES, OnDropFiles)
 		MESSAGE_HANDLER(WM_CLOSE, OnClose)
 		MESSAGE_HANDLER(WM_THUMBNAIL_LOADED, OnThumbnailLoaded)
+		MESSAGE_HANDLER(WM_FILE_LIST_LOADED, OnFileListLoaded)
 		MESSAGE_HANDLER(WM_LOAD_FILE_ASYNCH, OnLoadFileAsynch)
 		MESSAGE_HANDLER(WM_COPYDATA, OnAnotherInstanceStarted) 
 		COMMAND_ID_HANDLER(IDOK, OnOK)
@@ -147,6 +148,7 @@ public:
 	LRESULT OnContextMenu(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnCtlColorEdit(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled);
+	LRESULT OnFileListLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnThumbnailLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnImageLoadCompleted(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnDisplayedFileChangedOnDisk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
@@ -168,6 +170,8 @@ public:
 	int GetSecondsPerImage() { return m_nSlideshowSeconds; }
 	void SetSecondsPerImage(int nSeconds);
 	bool IsPlayingAnimation() { return m_bIsAnimationPlaying; }
+	// Returns if the current image is animated and can be played. Not after changing it, the next frame would replace the changes.
+	bool CanPlayAnimation();
 	bool IsFullScreenMode() { return m_bFullScreenMode; }
 	bool IsLandscapeMode() { return m_bLandscapeMode; }
 	bool IsHQResampling() { return m_bHQResampling; }
@@ -438,7 +442,6 @@ private:
 	bool OpenFileWithDialog(bool bFullScreen, bool bAfterStartup);
 	void OpenFile(LPCTSTR sFileName, bool bAfterStartup);
 	// (SaveImageNoPrompt is public, see above)
-	void SetAsDefaultViewer();
 	void GotoImage(EImagePosition ePos, int nFlags);
 	bool PerformZoom(double dValue, bool bExponent, bool bZoomToMouse, bool bAdjustWindowToImage);
 	void ZoomToSelection();
@@ -475,5 +478,6 @@ private:
 	void StartAnimation();
 	void AdjustAnimationFrameTime();
 	void StopAnimation();
+	void ToggleAnimation();
 	void ToggleAlwaysOnTop();
 };

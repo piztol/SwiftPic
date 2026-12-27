@@ -22,11 +22,12 @@ public:
 		ID_btnEdit,
 		ID_btnMore,
 		ID_btnCounter,
-		ID_btnThumbnails
+		ID_btnThumbnails,
+		ID_btnAnimation
 	};
 
-	// Provides the text for the image counter and the zoom factor in modern style
-	enum EToolbarText { Text_Counter, Text_Zoom };
+	// Provides the text for the image counter and the zoom factor, and the state of an animated image: "playing", "paused" or empty if there is none
+	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation };
 	typedef CString ToolbarTextProvider(void* pContext, EToolbarText eText);
 public:
 	// The panel is on the given window above the image processing panel
@@ -50,6 +51,7 @@ public:
 	CButtonCtrl* GetBtnZoomIn() { return GetControl<CButtonCtrl*>(ID_btnZoomIn); }
 	CButtonCtrl* GetBtnEdit() { return GetControl<CButtonCtrl*>(ID_btnEdit); }
 	CButtonCtrl* GetBtnCounter() { return GetControl<CButtonCtrl*>(ID_btnCounter); }
+	CButtonCtrl* GetBtnAnimation() { return GetControl<CButtonCtrl*>(ID_btnAnimation); }
 	CButtonCtrl* GetBtnMore() { return GetControl<CButtonCtrl*>(ID_btnMore); }
 
 	void SetToolbarTextProvider(ToolbarTextProvider* pProvider, void* pContext) { m_pTextProvider = pProvider; m_pTextContext = pContext; }
@@ -73,10 +75,12 @@ private:
 	static void PaintWindowModeBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintRotateCWBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintCounterBtn(void* pContext, const CRect& rect, CDC& dc);
+	static void PaintAnimationBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintInfoBtn(void* pContext, const CRect& rect, CDC& dc);
 
 	static LPCTSTR WindowModeTooltip(void* pContext);
 	static LPCTSTR ZoomFitToggleTooltip(void* pContext);
+	static LPCTSTR AnimationTooltip(void* pContext);
 
 	// Tooltip of a button showing the shortcut of the command
 	struct ButtonTooltip {
@@ -110,6 +114,7 @@ private:
 	std::vector<ToolbarItem> m_items;
 	int m_nMaxWidth;
 	int m_nCounterDigits;
+	bool m_bHasAnimation; // the button to pause is only shown for animated images
 	ToolbarTextProvider* m_pTextProvider;
 	void* m_pTextContext;
 

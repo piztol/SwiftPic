@@ -15,6 +15,13 @@ public:
 	// Needed for registrations made by versions without this icon.
 	void UpdateFileIcon();
 
+	// Gets the name of the program that opens files with this extension (".jpg") in Windows, empty if there is none
+	static CString GetProgram(LPCTSTR extension, bool& isSwiftPic);
+
+	// Uses SwiftPic, or the previous program, for files with this extension. Returns false if the user has already chosen a program
+	// for this type, then it can only be changed in the Windows settings.
+	static bool SetProgram(LPCTSTR extension, bool swiftPic);
+
 	// Opens the page for the default programs in the Windows settings
 	void LaunchApplicationAssociationDialog();
 

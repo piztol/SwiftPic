@@ -246,6 +246,30 @@ begin
   RegDeleteKeyIncludingSubkeys(RootKey, BaseKey + '\Capabilities');
 end;
 
+// File types that were assigned directly by the settings of SwiftPic get their previous program again
+procedure RestoreFileTypes(RootKey: Integer);
+var
+  Extensions: TArrayOfString;
+  I: Integer;
+  Key, Value: String;
+begin
+  if not RegGetValueNames(RootKey, BaseKey + '\Capabilities\FileAssociations', Extensions) then
+    Exit;
+  for I := 0 to GetArrayLength(Extensions) - 1 do
+  begin
+    Key := 'Software\Classes\' + Extensions[I];
+    if RegQueryStringValue(HKCU, Key, '', Value) and (Value = '{#ProgId}') then
+    begin
+      if RegQueryStringValue(HKCU, Key, 'SwiftPic.Previous', Value) then
+        RegWriteStringValue(HKCU, Key, '', Value)
+      else
+        RegDeleteValue(HKCU, Key, '');
+      RegDeleteValue(HKCU, Key, 'SwiftPic.Previous');
+      RegDeleteKeyIfEmpty(HKCU, Key);
+    end;
+  end;
+end;
+
 // Removes the registration if it belongs to the program that is uninstalled and not to another copy
 procedure RemoveOwnRegistration(RootKey: Integer);
 var
@@ -253,7 +277,10 @@ var
 begin
   if RegQueryStringValue(RootKey, ProgIdKey + '\shell\open\command', '', Command) and
     (Pos(Lowercase(ExpandConstant('{app}\')), Lowercase(Command)) > 0) then
+  begin
+    RestoreFileTypes(RootKey);
     RemoveRegistration(RootKey);
+  end;
 end;
 
 // Folder of another copy of SwiftPic that opens the image files, empty if there is none

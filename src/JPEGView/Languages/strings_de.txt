@@ -183,7 +183,6 @@ Use only one window	Nur ein Fenster verwenden
 Other images are opened in the window that is already open	Weitere Bilder werden im bereits offenen Fenster geöffnet
 System	System
 Default image viewer	Standard-Bildbetrachter
-Choose...	Auswählen...
 Restore all defaults	Alle Standardwerte wiederherstellen
 Restore...	Zurücksetzen...
 Style	Stil
@@ -296,11 +295,7 @@ Always on top	Immer im Vordergrund
 Sort order and slideshow	Sortierung und Diashow
 Open Windows settings	Windows-Einstellungen öffnen
 No program	Kein Programm
-These programs open your images now:	Diese Programme öffnen derzeit Ihre Bilder:
 See which programs open your images and change it	Anzeigen und ändern, welche Programme Ihre Bilder öffnen
-Click "Open Windows settings" below. The page of SwiftPic opens.	Unten auf „Windows-Einstellungen öffnen“ klicken. Die Seite von SwiftPic wird geöffnet.
-Click the program shown below a format, for example .jpg.	Auf das Programm unter einem Format klicken, zum Beispiel .jpg.
-Choose SwiftPic and click "Set default". Repeat this for other formats.	SwiftPic wählen und auf „Standard festlegen“ klicken. Für andere Formate wiederholen.
 Start slideshow, seconds per image	Diashow starten, Sekunden pro Bild
 Delete file	Datei löschen
 Delete file permanently	Datei endgültig löschen
@@ -329,3 +324,15 @@ Licensed under the GNU general public license (GPL)	Lizenziert unter der GNU Gen
 Website and new versions	Website und neue Versionen
 Based on JPEGView	Basiert auf JPEGView
 Licenses	Lizenzen
+File types	Dateitypen
+Common formats	Gängige Formate
+Newer formats	Neuere Formate
+Other formats	Weitere Formate
+Camera RAW	Kamera-RAW
+%d of %d open with SwiftPic	%d von %d werden mit SwiftPic geöffnet
+In the Windows settings, click the program below %s and choose SwiftPic.	Klicken Sie in den Windows-Einstellungen auf das Programm unter %s und wählen Sie SwiftPic.
+In the Windows settings, click SwiftPic below %s and choose another program.	Klicken Sie in den Windows-Einstellungen auf SwiftPic unter %s und wählen Sie ein anderes Programm.
+Pause animation	Animation anhalten
+Play animation	Animation abspielen
+Pause or play an animated image	Animiertes Bild anhalten oder abspielen
+Rename file	Datei umbenennen

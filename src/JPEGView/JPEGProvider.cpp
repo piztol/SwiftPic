@@ -109,6 +109,14 @@ CJPEGImage* CJPEGProvider::RequestImage(CFileList* pFileList, EReadAheadDirectio
 	return pRequest->Image;
 }
 
+void CJPEGProvider::ReadAhead(CFileList* pFileList, const CProcessParams & processParams) {
+	CImageRequest* pRequest = (pFileList->Current() == NULL) ? NULL : FindRequest(pFileList->Current(), 0);
+	if (pRequest != NULL && pRequest->Ready && !pRequest->OutOfMemory && pRequest->Image != NULL && !pRequest->Image->IsAnimation() &&
+		m_eOldDirection == FORWARD && m_requestList.size() < (unsigned int)m_nNumBuffers) {
+		StartNewRequestBundle(pFileList, FORWARD, processParams, m_nNumThread, pRequest);
+	}
+}
+
 void CJPEGProvider::NotifyNotUsed(CJPEGImage* pImage) {
 	// mark image as unused but do not remove yet from request queue
 	std::list<CImageRequest*>::iterator iter;

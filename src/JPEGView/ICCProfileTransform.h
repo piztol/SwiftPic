@@ -13,6 +13,7 @@ public:
 	};
 
 	// Create a transform from given ICC Profile to standard sRGB color space.
+	// Returns NULL if there is nothing to convert, for example because the profile is sRGB.
 	static void* CreateTransform(
 		const void* profile, // pointer to ICC profile
 		unsigned int size, // size of ICC profile in bytes
@@ -35,5 +36,5 @@ public:
 	static void* CreateLabTransform(PixelFormat format);
 
 private:
-	static void* sRGBProfile;
+	static void* GetSRGBProfile();
 };

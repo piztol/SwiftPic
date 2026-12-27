@@ -18,9 +18,10 @@ static const int COMMIT_DELAY_MS = 700;
 // Values of list entries that are not stored
 static const LPCTSTR VALUE_CHOOSE_COLOR = _T("\x01") _T("color");
 
-static const int PAGE_SHORTCUTS = 3;
+static const int PAGE_FILE_TYPES = 1;
+static const int PAGE_SHORTCUTS = 4;
 
-static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Dock, UITheme::Icon_Mouse, UITheme::Icon_Keyboard };
+static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Dock, UITheme::Icon_Mouse, UITheme::Icon_Keyboard };
 
 static int Scale(int nPixels) {
 	return HelpersGUI::ScaleToScreen(nPixels);
@@ -199,7 +200,7 @@ LRESULT CSettingsSwitch::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPar
 	dc.SetBkMode(TRANSPARENT);
 	dc.SetTextColor(m_pStyle->Text);
 	CRect rectText(rect.left, rect.top, rectSwitch.left - Scale(10), rect.bottom);
-	dc.DrawText(CNLS::GetString(bOn ? _T("On") : _T("Off")), -1, &rectText, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	if (!m_bCompact) dc.DrawText(CNLS::GetString(bOn ? _T("On") : _T("Off")), -1, &rectText, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 	if (::GetFocus() == m_hWnd && (SendMessage(WM_QUERYUISTATE) & UISF_HIDEFOCUS) == 0) {
 		dc.SetTextColor(RGB(0, 0, 0));
 		dc.SetBkColor(RGB(255, 255, 255));
@@ -908,7 +909,7 @@ LRESULT CSettingsPage::OnChooseColor(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lPar
 
 int CSettingsDlg::sm_nPage = 0;
 
-CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, bool bShowShortcuts) : m_page(this, &m_style), m_shortcutsPage(&m_style) {
+CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, bool bShowShortcuts) : m_page(this, &m_style), m_shortcutsPage(&m_style), m_fileTypesPage(&m_style) {
 	m_pMainDlg = pMainDlg;
 	m_bInitialized = false;
 	m_bInWheelMessage = false;
@@ -1022,31 +1023,50 @@ void CSettingsDlg::ExecuteCommand(int nCommand) {
 			ResetAll();
 			break;
 		case Command_ShowShortcuts:
-			// Leaves the search result
-			m_lbPages.SetCurSel(PAGE_SHORTCUTS);
-			sm_nPage = PAGE_SHORTCUTS;
-			m_edtSearch.SetWindowText(_T(""));
-			m_lbPages.SetFocus();
+			GotoPage(PAGE_SHORTCUTS);
 			break;
-		default:
-			m_pMainDlg->ExecuteCommand(nCommand);
-			// Message boxes of the main window enable it again when they are closed, but it must stay disabled as long as this window is open
-			::EnableWindow(m_pMainDlg->m_hWnd, FALSE);
-			::SetActiveWindow(m_hWnd);
+		case Command_ShowFileTypes:
+			GotoPage(PAGE_FILE_TYPES);
 			break;
 	}
 }
 
+// Leaves the search result
+void CSettingsDlg::GotoPage(int nPage) {
+	m_lbPages.SetCurSel(nPage);
+	sm_nPage = nPage;
+	m_edtSearch.SetWindowText(_T(""));
+	m_lbPages.SetFocus();
+}
+
+HWND CSettingsDlg::VisiblePage() {
+	HWND pages[] = { m_shortcutsPage.m_hWnd, m_fileTypesPage.m_hWnd };
+	for (HWND hPage : pages) {
+		if (hPage != NULL && (::GetWindowLong(hPage, GWL_STYLE) & WS_VISIBLE) != 0) return hPage;
+	}
+	return m_page.m_hWnd;
+}
+
+LRESULT CSettingsDlg::OnActivate(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& bHandled) {
+	if (LOWORD(wParam) != WA_INACTIVE && m_bInitialized && VisiblePage() == m_fileTypesPage.m_hWnd) {
+		m_fileTypesPage.Refresh(); // the user comes back from the Windows settings
+	}
+	bHandled = FALSE;
+	return 0;
+}
+
 void CSettingsDlg::ShowPage(LPCTSTR sSearchText) {
-	bool bShortcuts = sSearchText[0] == 0 && sm_nPage == PAGE_SHORTCUTS;
-	if (bShortcuts) {
+	HWND hPage = (sSearchText[0] != 0) ? m_page.m_hWnd : (sm_nPage == PAGE_SHORTCUTS) ? m_shortcutsPage.m_hWnd :
+		(sm_nPage == PAGE_FILE_TYPES) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
+	if (hPage != m_page.m_hWnd) {
 		m_page.CommitEdit();
 	} else {
 		m_page.ShowItems(sm_nPage, sSearchText);
 	}
-	if (bShortcuts != IsShortcutsPageVisible()) {
-		m_page.ShowWindow(bShortcuts ? SW_HIDE : SW_SHOW);
-		m_shortcutsPage.ShowWindow(bShortcuts ? SW_SHOW : SW_HIDE);
+	HWND hOldPage = VisiblePage();
+	if (hPage != hOldPage) {
+		::ShowWindow(hOldPage, SW_HIDE);
+		::ShowWindow(hPage, SW_SHOW);
 		Layout();
 	}
 }
@@ -1063,6 +1083,7 @@ void CSettingsDlg::Layout() {
 	m_lbPages.MoveWindow(Scale(8), nListTop, nNavWidth - Scale(16), max(0, rect.bottom - nListTop - nPad));
 	m_page.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
 	m_shortcutsPage.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
+	m_fileTypesPage.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
 
 	int nCloseWidth = Scale(96);
 	int nButtonY = rect.bottom - nPad - nButtonHeight;
@@ -1101,6 +1122,7 @@ LRESULT CSettingsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lP
 	m_lbPages.SetCurSel(sm_nPage);
 	m_page.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
 	m_shortcutsPage.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
+	m_fileTypesPage.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_VSCROLL | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
 	m_lblInfo.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Changes are saved immediately.")), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblInfo.SetFont(m_style.Font);
 	m_btnClose.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Close")), nStyle | BS_PUSHBUTTON, 0, IDCANCEL);
@@ -1222,7 +1244,7 @@ LRESULT CSettingsDlg::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam
 LRESULT CSettingsDlg::OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/) {
 	if (!m_bInWheelMessage) { // sent back by the page if it cannot scroll
 		m_bInWheelMessage = true;
-		::SendMessage(IsShortcutsPageVisible() ? m_shortcutsPage.m_hWnd : m_page.m_hWnd, uMsg, wParam, lParam);
+		::SendMessage(VisiblePage(), uMsg, wParam, lParam);
 		m_bInWheelMessage = false;
 	}
 	return 0;

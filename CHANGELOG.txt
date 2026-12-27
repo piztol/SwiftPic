@@ -1,6 +1,13 @@
 SwiftPic Changelog
 ******************
 
+[1.2.0] 2026-12-27
+- Settings: new page "File types" shows which program opens each of the supported types, with a switch to use SwiftPic
+- Embedded color profiles are used: photos with Display P3 or Adobe RGB are shown in their real colors
+- Animated images can be paused with P or the new button in the toolbar
+- F2 renames the file, I shows the information (was F2)
+- The first image does not wait anymore until the folder has been read, this helps with large folders and network drives
+
 [1.1.2] 2026-12-25
 - One program file: the licenses are now in the program (About > Licenses) instead of separate text files
 - Installer: started as administrator it installs for all users, otherwise only for the current user; /ALLUSERS and /CURRENTUSER select it explicitly

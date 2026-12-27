@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,1,2,0
-#define SWIFTPIC_VERSION "1.1.2"
+#define SWIFTPIC_VERSION_NUMBER 1,2,0,0
+#define SWIFTPIC_VERSION "1.2.0"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -62,7 +62,6 @@
 
 
 #define IDD_RESIZE                      5000
-#define IDD_DEFAULT_VIEWER 7001
 #define IDC_RS_LABEL_NEW_PERCENTS       2001
 #define IDC_RS_LABEL_NEW_HEIGHT         2003
 #define IDC_RS_LABEL_NEW__WIDTH         2004
@@ -87,6 +86,7 @@
 #define IDM_UNDO			1590		// undo the last change of the image
 #define IDM_REDO			1591
 #define IDM_THUMBNAILS		1592		// show or hide the images of the folder at the left side
+#define IDM_TOGGLE_ANIMATION	1593		// pause or continue an animated image
 #define IDM_RELOAD			1600		// reload image
 #define IDM_PRINT			1700		// print image
 #define IDM_COPY			2000		// copy image to clipboard in screen size
@@ -155,7 +155,6 @@
 #define IDM_ZOOM_MODE		12300
 #define IDM_AUTO_ZOOM_FIT_NO_ZOOM	12500		// set auto zoom mode fit to screen, never zoom
 #define IDM_AUTO_ZOOM_FIT	12510		// set auto zoom mode fit to screen
-#define IDM_SET_AS_DEFAULT_VIEWER 12615
 #define IDM_ABOUT			12900		// show about box
 #define IDM_EXIT			13000		// exit JPEGView application
 #define IDM_HELP			14000

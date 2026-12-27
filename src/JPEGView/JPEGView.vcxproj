@@ -106,7 +106,7 @@
     <ClCompile Include="JPEGProvider.cpp" />
     <ClCompile Include="JPEGView.cpp" />
     <ClCompile Include="JXLWrapper.cpp" />
-    <ClCompile Include="DefaultViewerDlg.cpp" />
+    <ClCompile Include="FileTypesPage.cpp" />
     <ClCompile Include="KeyMap.cpp" />
     <ClCompile Include="LocalDensityCorr.cpp" />
     <ClCompile Include="MultiMonitorSupport.cpp" />
@@ -210,7 +210,7 @@
     <ClInclude Include="JPEGLosslessTransform.h" />
     <ClInclude Include="JPEGProvider.h" />
     <ClInclude Include="JXLWrapper.h" />
-    <ClInclude Include="DefaultViewerDlg.h" />
+    <ClInclude Include="FileTypesPage.h" />
     <ClInclude Include="KeyMap.h" />
     <ClInclude Include="LocalDensityCorr.h" />
     <ClInclude Include="MaxImageDef.h" />

@@ -35,6 +35,7 @@ CNavigationPanel::CNavigationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	m_pFullScreenMode = pFullScreenMode;
 	m_nMaxWidth = INT_MAX;
 	m_nCounterDigits = 3;
+	m_bHasAnimation = false;
 	m_pTextProvider = NULL;
 	m_pTextContext = NULL;
 
@@ -83,6 +84,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddUserPaintButton(ID_btnPrev, GetTooltip(ID_btnPrev, _T("Show previous image"), IDM_PREV), &PaintPrevBtn);
 	AddUserPaintButton(ID_btnNext, GetTooltip(ID_btnNext, _T("Show next image"), IDM_NEXT), &PaintNextBtn);
 	AddUserPaintButton(ID_btnCounter, CNLS::GetString(_T("Sort order and slideshow")), &PaintCounterBtn, NULL, this);
+	AddUserPaintButton(ID_btnAnimation, &AnimationTooltip, &PaintAnimationBtn, NULL, this);
 	AddUserPaintButton(ID_btnZoomOut, GetTooltip(ID_btnZoomOut, _T("Zoom out"), IDM_ZOOM_DEC), &PaintIconBtn, NULL, &icons[0]);
 	AddUserPaintButton(ID_btnZoomValue, GetTooltip(ID_btnZoomValue, _T("Choose zoom factor"), IDM_ZOOM_MENU), &PaintZoomValueBtn, NULL, this);
 	AddUserPaintButton(ID_btnZoomIn, GetTooltip(ID_btnZoomIn, _T("Zoom in"), IDM_ZOOM_INC), &PaintIconBtn, NULL, &icons[1]);
@@ -103,6 +105,8 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddToolbarItem(ID_btnPrev, 0);
 	AddToolbarItem(ID_btnCounter, 5);
 	AddToolbarItem(ID_btnNext, 0);
+	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
+	AddToolbarItem(ID_btnAnimation, 2);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnZoomOut, 7);
 	AddToolbarItem(ID_btnZoomValue, 8);
@@ -146,7 +150,7 @@ void CNavigationPanel::LayoutModernToolbar() {
 		int nLastSeparator = -1;
 		for (size_t i = 0; i < m_items.size(); i++) {
 			ToolbarItem& item = m_items[i];
-			item.Shown = item.HideOrder < nMaxHideOrder;
+			item.Shown = item.HideOrder < nMaxHideOrder && (item.ID != ID_btnAnimation || m_bHasAnimation);
 			if (item.ID == TOOLBAR_ITEM_SEPARATOR) {
 				item.Shown = false;
 				bPendingSeparator = !bFirst;
@@ -213,8 +217,10 @@ CRect CNavigationPanel::PanelRect() {
 	// The space needed for the counter depends on the number of images in the folder
 	CString sCounter = GetToolbarText(Text_Counter);
 	int nDigits = max(3, sCounter.GetLength() - sCounter.ReverseFind(_T(' ')) - 1);
-	if (m_nWidth == 0 || nDigits != m_nCounterDigits) {
+	bool bHasAnimation = !GetToolbarText(Text_Animation).IsEmpty();
+	if (m_nWidth == 0 || nDigits != m_nCounterDigits || bHasAnimation != m_bHasAnimation) {
 		m_nCounterDigits = nDigits;
+		m_bHasAnimation = bHasAnimation;
 		LayoutModernToolbar();
 	}
 
@@ -313,6 +319,11 @@ void CNavigationPanel::PaintRotateCWBtn(void* pContext, const CRect& rect, CDC& 
 	UITheme::DrawIcon(dc, UITheme::Icon_RotateCW, rect, dc.GetTextColor());
 }
 
+void CNavigationPanel::PaintAnimationBtn(void* pContext, const CRect& rect, CDC& dc) {
+	bool bPaused = ((CNavigationPanel*)pContext)->GetToolbarText(Text_Animation) == _T("paused");
+	UITheme::DrawIcon(dc, bPaused ? UITheme::Icon_Play : UITheme::Icon_Pause, rect, dc.GetTextColor());
+}
+
 void CNavigationPanel::PaintInfoBtn(void* pContext, const CRect& rect, CDC& dc) {
 	UITheme::DrawIcon(dc, UITheme::Icon_Info, rect, dc.GetTextColor());
 }
@@ -326,6 +337,13 @@ LPCTSTR CNavigationPanel::WindowModeTooltip(void* pContext) {
 	} else {
 		staticTooltip = pNavPanel->GetTooltip(pNavPanel->m_keyMap, _T("Full screen mode"), IDM_FULL_SCREEN_MODE);
 	}
+	return staticTooltip;
+}
+
+LPCTSTR CNavigationPanel::AnimationTooltip(void* pContext) {
+	CNavigationPanel* pNavPanel = (CNavigationPanel*)pContext;
+	bool bPaused = pNavPanel->GetToolbarText(Text_Animation) == _T("paused");
+	staticTooltip = pNavPanel->GetTooltip(pNavPanel->m_keyMap, bPaused ? _T("Play animation") : _T("Pause animation"), IDM_TOGGLE_ANIMATION);
 	return staticTooltip;
 }
 

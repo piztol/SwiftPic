@@ -183,7 +183,6 @@ Use only one window	Usar una sola ventana
 Other images are opened in the window that is already open	Las demás imágenes se abren en la ventana ya abierta
 System	Sistema
 Default image viewer	Visor de imágenes predeterminado
-Choose...	Elegir...
 Restore all defaults	Restablecer todos los valores
 Restore...	Restablecer...
 Style	Estilo
@@ -296,11 +295,7 @@ Always on top	Siempre visible
 Sort order and slideshow	Orden y presentación
 Open Windows settings	Abrir la configuración de Windows
 No program	Ningún programa
-These programs open your images now:	Estos programas abren ahora sus imágenes:
 See which programs open your images and change it	Ver y cambiar los programas que abren sus imágenes
-Click "Open Windows settings" below. The page of SwiftPic opens.	Haga clic abajo en «Abrir la configuración de Windows». Se abre la página de SwiftPic.
-Click the program shown below a format, for example .jpg.	Haga clic en el programa que aparece debajo de un formato, por ejemplo .jpg.
-Choose SwiftPic and click "Set default". Repeat this for other formats.	Elija SwiftPic y haga clic en «Establecer como predeterminado». Repita con los demás formatos.
 Start slideshow, seconds per image	Iniciar presentación, segundos por imagen
 Delete file	Eliminar archivo
 Delete file permanently	Eliminar archivo de forma permanente
@@ -329,3 +324,15 @@ Licensed under the GNU general public license (GPL)	Con licencia GNU General Pub
 Website and new versions	Sitio web y nuevas versiones
 Based on JPEGView	Basado en JPEGView
 Licenses	Licencias
+File types	Tipos de archivo
+Common formats	Formatos comunes
+Newer formats	Formatos más nuevos
+Other formats	Otros formatos
+Camera RAW	RAW de cámara
+%d of %d open with SwiftPic	%d de %d se abren con SwiftPic
+In the Windows settings, click the program below %s and choose SwiftPic.	En la configuración de Windows, haga clic en el programa debajo de %s y elija SwiftPic.
+In the Windows settings, click SwiftPic below %s and choose another program.	En la configuración de Windows, haga clic en SwiftPic debajo de %s y elija otro programa.
+Pause animation	Pausar la animación
+Play animation	Reproducir la animación
+Pause or play an animated image	Pausar o reproducir una imagen animada
+Rename file	Cambiar el nombre del archivo

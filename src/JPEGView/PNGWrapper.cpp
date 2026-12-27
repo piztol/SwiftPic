@@ -4,6 +4,7 @@
 
 #include "png.h"
 #include "MaxImageDef.h"
+#include "ICCProfileTransform.h"
 #include <new>
 
 // Uncomment to build without APNG support
@@ -68,6 +69,7 @@ struct PngReader::png_cache {
 	void* buffer;
 	size_t buffer_size;
 	size_t buffer_offset;
+	void* transform; // converts the embedded color profile to sRGB, NULL if not needed
 };
 
 PngReader::png_cache PngReader::cache = { 0 };
@@ -148,6 +150,7 @@ void* PngReader::ReadNextFrame(void** exif_chunk, png_uint_32* exif_size)
 		return NULL;
 	for (j = 0; j < cache.height; j++)
 		memcpy(pixels + (size_t)j * cache.width * cache.channels, cache.rows_image[j], cache.width * cache.channels);
+	ICCProfileTransform::DoTransform(cache.transform, pixels, pixels, cache.width, cache.height);
 
 #ifdef PNG_APNG_SUPPORTED
 	if (cache.dop == PNG_DISPOSE_OP_PREVIOUS)
@@ -282,6 +285,13 @@ bool PngReader::BeginReading(void* buffer, size_t sizebytes, bool& outOfMemory)
 			cache.x0 = x0;
 			cache.y0 = y0;
 			cache.frame_count = frames;
+
+			png_charp profile_name = NULL;
+			png_bytep profile = NULL;
+			png_uint_32 profile_size = 0;
+			int compression;
+			if (png_get_iCCP(png_ptr, info_ptr, &profile_name, &compression, &profile, &profile_size) == PNG_INFO_iCCP)
+				cache.transform = ICCProfileTransform::CreateTransform(profile, profile_size, ICCProfileTransform::FORMAT_BGRA);
 			return frames > 0;
 		}
 		free(p_image);
@@ -374,6 +384,7 @@ void PngReader::DeleteCacheInternal(bool free_buffer)
 	free(cache.p_frame);
 	free(cache.p_image);
 	png_destroy_read_struct(&cache.png_ptr, &cache.info_ptr, NULL);
+	ICCProfileTransform::DeleteTransform(cache.transform);
 	void* temp_buffer = cache.buffer;
 	size_t temp_buffer_size = cache.buffer_size;
 	cache = { 0 };
@@ -387,41 +398,6 @@ void PngReader::DeleteCacheInternal(bool free_buffer)
 
 void PngReader::DeleteCache() {
 	DeleteCacheInternal(true);
-}
-
-bool PngReader::MustUseLibpng(const void* bufferIn, size_t sizebytes) {
-	const char* buffer = (const char*)bufferIn;
-
-	// GDI+ fails if the uncompressed image size is over INT_MAX
-	if (sizebytes < 24) {
-		return false;
-	}
-	unsigned int width = _byteswap_ulong(*(unsigned int*)(buffer + 16));
-	unsigned int height = _byteswap_ulong(*(unsigned int*)(buffer + 20));
-	if (4.0 * width * height > INT_MAX) {
-		return true;
-	}
-
-	// GDI+ does not support APNG
-	// Valid APNGs must have an acTL chunk before the first IDAT chunk, this lets us quickly determine if a PNG is animated
-	size_t offset = 8; // skip PNG signature
-	while (offset + 7 < sizebytes) {
-		if (memcmp(buffer + offset + 4, "acTL", 4) == 0)
-			return true;
-		if (memcmp(buffer + offset + 4, "IDAT", 4) == 0)
-			return false;
-		unsigned int chunksize = *(unsigned int*)(buffer + offset);
-
-		// PNG chunk sizes are big-endian and must be converted to little-endian
-		chunksize = _byteswap_ulong(chunksize);
-
-		// Prevent infinite loop
-		if (chunksize > PNG_UINT_31_MAX) return false;
-
-		// 12 comes from 4 bytes for chunk size, 4 for chunk name, and 4 for CRC32
-		offset += chunksize + 12;
-	}
-	return false;
 }
 
 void* PngReader::GetEXIFBlock(void* buffer, size_t sizebytes) {

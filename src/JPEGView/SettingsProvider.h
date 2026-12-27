@@ -79,9 +79,7 @@ public:
 	bool AllowFileDeletion() { return true; }
 
 	// Reading images
-	bool ForceGDIPlus() { return false; }
 	bool AutoRotateEXIF() { return true; }
-	bool UseEmbeddedColorProfiles() { return false; }
 	LPCTSTR FileEndingsRAW() { return m_sFileEndingsRAW; }
 	void AddTemporaryRAWFileEnding(LPCTSTR sEnding) { m_sFileEndingsRAW += CString(_T(";*.")) + sEnding; }
 	bool ReloadWhenDisplayedImageChanged() { return true; }

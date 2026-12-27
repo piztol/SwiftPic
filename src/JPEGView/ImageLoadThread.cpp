@@ -18,6 +18,7 @@
 #include "WEBPWrapper.h"
 #include "PSDWrapper.h"
 #include "ICOWrapper.h"
+#include "ICCProfileTransform.h"
 #include "MaxImageDef.h"
 
 
@@ -174,6 +175,17 @@ static CJPEGImage* ConvertGDIPlusBitmapToJPEGImage(Gdiplus::Bitmap* pBitmap, int
 	if (lastStatus == Gdiplus::Ok) {
 		void* pDIB = CBasicProcessing::ConvertGdiplus32bpp(bmRect.Width, bmRect.Height, bmData.Stride, bmData.Scan0, bHasAlphaChannel);
 		if (pDIB != NULL) {
+			// convert the colors of the embedded profile to sRGB
+			UINT nProfileSize = pBitmap->GetPropertyItemSize(PropertyTagICCProfile);
+			if (nProfileSize > sizeof(Gdiplus::PropertyItem)) {
+				std::vector<uint8> profile(nProfileSize);
+				Gdiplus::PropertyItem* pProfile = (Gdiplus::PropertyItem*)profile.data();
+				if (pBitmap->GetPropertyItem(PropertyTagICCProfile, nProfileSize, pProfile) == Gdiplus::Ok) {
+					void* transform = ICCProfileTransform::CreateTransform(pProfile->value, pProfile->length, ICCProfileTransform::FORMAT_BGRA);
+					ICCProfileTransform::DoTransform(transform, pDIB, pDIB, bmRect.Width, bmRect.Height);
+					ICCProfileTransform::DeleteTransform(transform);
+				}
+			}
 			bool bTransparent = bHasAlphaChannel && CBasicProcessing::PremultiplyAlpha(bmRect.Width, bmRect.Height, pDIB);
 			pJPEGImage = new CJPEGImage(bmRect.Width, bmRect.Height, pDIB, pEXIFData, 4, nJPEGHash, eImageFormat,
 				eImageFormat == IF_GIF && nFrameCount > 1, nFrameIndex, nFrameCount, nFrameTimeMs);
@@ -449,52 +461,32 @@ void CImageLoadThread::ProcessReadJPEGRequest(CRequest * request) {
 		}
 		unsigned int nNumBytesRead;
 		if (::ReadFile(hFile, pBuffer, nFileSize, (LPDWORD) &nNumBytesRead, NULL) && nNumBytesRead == nFileSize) {
-			bool bUseGDIPlus = CSettingsProvider::This().ForceGDIPlus() || CSettingsProvider::This().UseEmbeddedColorProfiles();
-			if (bUseGDIPlus) {
-				IStream* pStream = NULL;
-				if (::CreateStreamOnHGlobal(hFileBuffer, FALSE, &pStream) == S_OK) {
-					Gdiplus::Bitmap* pBitmap = Gdiplus::Bitmap::FromStream(pStream, CSettingsProvider::This().UseEmbeddedColorProfiles());
-					bool isOutOfMemory, isAnimatedGIF;
-					request->Image = ConvertGDIPlusBitmapToJPEGImage(pBitmap, 0, Helpers::FindEXIFBlock(pBuffer, nFileSize),
-						Helpers::CalculateJPEGFileHash(pBuffer, nFileSize), isOutOfMemory, isAnimatedGIF);
-					request->OutOfMemory = request->Image == NULL && isOutOfMemory;
-					if (request->Image != NULL) {
-						request->Image->SetJPEGComment(Helpers::GetJPEGComment(pBuffer, nFileSize));
-					}
-					pStream->Release();
-					delete pBitmap;
-				} else {
-					request->OutOfMemory = true;
-				}
-			}
-			if (!bUseGDIPlus || request->OutOfMemory) {
-				int nWidth, nHeight, nBPP;
-				TJSAMP eChromoSubSampling;
-				bool bOutOfMemory;
-				// int nTicks = ::GetTickCount();
+			int nWidth, nHeight, nBPP;
+			TJSAMP eChromoSubSampling;
+			bool bOutOfMemory;
+			// int nTicks = ::GetTickCount();
 
-				void* pPixelData = TurboJpeg::ReadImage(nWidth, nHeight, nBPP, eChromoSubSampling, bOutOfMemory, pBuffer, nFileSize);
-				
-				/*
-				TCHAR buffer[20];
-				_stprintf_s(buffer, 20, _T("%d"), ::GetTickCount() - nTicks);
-				::MessageBox(NULL, CString(_T("Elapsed ticks: ")) + buffer, _T("Time"), MB_OK);
-				*/
+			void* pPixelData = TurboJpeg::ReadImage(nWidth, nHeight, nBPP, eChromoSubSampling, bOutOfMemory, pBuffer, nFileSize);
+			
+			/*
+			TCHAR buffer[20];
+			_stprintf_s(buffer, 20, _T("%d"), ::GetTickCount() - nTicks);
+			::MessageBox(NULL, CString(_T("Elapsed ticks: ")) + buffer, _T("Time"), MB_OK);
+			*/
 
-				// Color and b/w JPEG is supported
-				if (pPixelData != NULL && (nBPP == 3 || nBPP == 1)) {
-					request->Image = new CJPEGImage(nWidth, nHeight, pPixelData, 
-						Helpers::FindEXIFBlock(pBuffer, nFileSize), nBPP, 
-						Helpers::CalculateJPEGFileHash(pBuffer, nFileSize), IF_JPEG, false, 0, 1, 0);
-					request->Image->SetJPEGComment(Helpers::GetJPEGComment(pBuffer, nFileSize));
-					request->Image->SetJPEGChromoSampling(eChromoSubSampling);
-				} else if (bOutOfMemory) {
-					request->OutOfMemory = true;
-				} else {
-					// failed, try GDI+
-					delete[] pPixelData;
-					ProcessReadGDIPlusRequest(request);
-				}
+			// Color and b/w JPEG is supported
+			if (pPixelData != NULL && (nBPP == 3 || nBPP == 1)) {
+				request->Image = new CJPEGImage(nWidth, nHeight, pPixelData, 
+					Helpers::FindEXIFBlock(pBuffer, nFileSize), nBPP, 
+					Helpers::CalculateJPEGFileHash(pBuffer, nFileSize), IF_JPEG, false, 0, 1, 0);
+				request->Image->SetJPEGComment(Helpers::GetJPEGComment(pBuffer, nFileSize));
+				request->Image->SetJPEGChromoSampling(eChromoSubSampling);
+			} else if (bOutOfMemory) {
+				request->OutOfMemory = true;
+			} else {
+				// failed, try GDI+
+				delete[] pPixelData;
+				ProcessReadGDIPlusRequest(request);
 			}
 		}
 	} catch (...) {
@@ -638,10 +630,7 @@ void CImageLoadThread::ProcessReadPNGRequest(CRequest* request) {
 			uint8* pPixelData = NULL;
 			void* pEXIFData = NULL;
 
-			// If UseEmbeddedColorProfiles is true and the image isn't animated, we should use GDI+ for better color management
-			bool bUseGDIPlus = CSettingsProvider::This().ForceGDIPlus() || CSettingsProvider::This().UseEmbeddedColorProfiles();
-			if (bUseCachedDecoder || !bUseGDIPlus || PngReader::MustUseLibpng(pBuffer, nFileSize))
-				pPixelData = (uint8*)PngReader::ReadImage(nWidth, nHeight, nBPP, bHasAnimation, nFrameCount, nFrameTimeMs, pEXIFData, request->OutOfMemory, pBuffer, nFileSize);
+			pPixelData = (uint8*)PngReader::ReadImage(nWidth, nHeight, nBPP, bHasAnimation, nFrameCount, nFrameTimeMs, pEXIFData, request->OutOfMemory, pBuffer, nFileSize);
 
 			if (pPixelData != NULL) {
 				if (bHasAnimation)
@@ -655,7 +644,7 @@ void CImageLoadThread::ProcessReadPNGRequest(CRequest* request) {
 				
 				IStream* pStream = NULL;
 				if (::CreateStreamOnHGlobal(hFileBuffer, FALSE, &pStream) == S_OK) {
-					Gdiplus::Bitmap* pBitmap = Gdiplus::Bitmap::FromStream(pStream, CSettingsProvider::This().UseEmbeddedColorProfiles());
+					Gdiplus::Bitmap* pBitmap = Gdiplus::Bitmap::FromStream(pStream);
 					bool isOutOfMemory, isAnimatedGIF;
 					pEXIFData = PngReader::GetEXIFBlock(pBuffer, nFileSize);
 					request->Image = ConvertGDIPlusBitmapToJPEGImage(pBitmap, 0, pEXIFData, 0, isOutOfMemory, isAnimatedGIF);
@@ -917,7 +906,7 @@ void CImageLoadThread::ProcessReadGDIPlusRequest(CRequest * request) {
 		pBitmap = m_pLastBitmap;
 	} else {
 		DeleteCachedGDIBitmap();
-		m_pLastBitmap = pBitmap = new Gdiplus::Bitmap(sFileName, CSettingsProvider::This().UseEmbeddedColorProfiles());
+		m_pLastBitmap = pBitmap = new Gdiplus::Bitmap(sFileName);
 		m_sLastFileName = sFileName;
 	}
 	bool isOutOfMemory, isAnimatedGIF;

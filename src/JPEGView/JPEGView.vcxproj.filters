@@ -72,7 +72,7 @@
     <ClCompile Include="JPEGView.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="DefaultViewerDlg.cpp">
+    <ClCompile Include="FileTypesPage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="KeyMap.cpp">
@@ -341,7 +341,7 @@
     <ClInclude Include="JPEGProvider.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="DefaultViewerDlg.h">
+    <ClInclude Include="FileTypesPage.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="KeyMap.h">

@@ -11,7 +11,8 @@ One program file, with or without installation.
 
 **View**
 - Opens JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, BMP, PSD, ICO and camera RAW files (CR2, CR3, NEF, ARW, RAF, ORF, RW2, DNG and more)
-- Plays animated GIF, PNG, WebP, AVIF and JPEG XL
+- Plays and pauses animated GIF, PNG, WebP, AVIF and JPEG XL
+- Uses embedded color profiles, for example Display P3 from phones
 - Thumbnail strip, slideshow, full screen
 - Shows transparent images on a checkerboard
 
@@ -40,7 +41,7 @@ From the [latest release](https://github.com/piztol/SwiftPic/releases/latest), t
 - **Portable** (`.zip`): contains only `SwiftPic.exe`; unzip it anywhere and run it.
 - **[Scoop](https://scoop.sh)**: `scoop bucket add swiftpic https://github.com/piztol/SwiftPic`, then `scoop install swiftpic/swiftpic`
 
-To open images with SwiftPic by default: Settings > General > Default image viewer.
+To open images with SwiftPic by default: Settings > File types.
 
 Needs 64-bit Windows 10 or 11. The program is not code signed, so Windows may show a SmartScreen warning at the first start.
 Settings are stored in the registry, in `HKEY_CURRENT_USER\Software\SwiftPic`.
@@ -88,7 +89,9 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Mouse wheel, + and - | Zoom |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
-| A, X, Ctrl+Shift+A, F2 | Adjust, crop, annotate, information |
+| A, X, Ctrl+Shift+A, I | Adjust, crop, annotate, information |
+| P | Pause or play an animated image |
+| F2 | Rename the file |
 | R, T | Rotate right, left |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+S, Ctrl+Alt+S | Save, save as |

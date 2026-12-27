@@ -6,6 +6,9 @@
 #include "FileList.h"
 #include "resource.h"
 #include <shlobj.h>
+#include <shlwapi.h>
+
+#pragma comment(lib, "shlwapi.lib")
 
 // The names contain the name of the settings, so that tests do not change the registration of the user
 static CString ProgId() { return CString(Helpers::SettingsName()) + _T("ImageFile"); }
@@ -144,6 +147,52 @@ bool CFileExtensionsRegistration::Register(bool allUsers) {
 
 	::SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
 	return true;
+}
+
+CString CFileExtensionsRegistration::GetProgram(LPCTSTR extension, bool& isSwiftPic) {
+	TCHAR text[MAX_PATH] = { 0 };
+	DWORD size = MAX_PATH;
+	isSwiftPic = SUCCEEDED(::AssocQueryString(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_EXECUTABLE, extension, NULL, text, &size)) &&
+		_tcsicmp(::PathFindFileName(text), _T("SwiftPic.exe")) == 0;
+	if (isSwiftPic) {
+		return _T("SwiftPic");
+	}
+	size = MAX_PATH;
+	text[0] = 0;
+	return SUCCEEDED(::AssocQueryString(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_FRIENDLYAPPNAME, extension, NULL, text, &size)) ? text : _T("");
+}
+
+// Name of the value with the previous program, also used by the uninstaller
+static const LPCTSTR PREVIOUS_PROGID = _T("SwiftPic.Previous");
+
+bool CFileExtensionsRegistration::SetProgram(LPCTSTR extension, bool swiftPic) {
+	CString choiceKey = CString(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\")) + extension + _T("\\UserChoice");
+	if (ExistsAndHasStringValue(HKEY_CURRENT_USER, choiceKey, _T("ProgId"), NULL)) {
+		return false;
+	}
+	CString extensionKey = CString(_T("Software\\Classes\\")) + extension;
+	bool isSet = ExistsAndHasStringValue(HKEY_CURRENT_USER, extensionKey, NULL, ProgId());
+	if (isSet == swiftPic) {
+		return isSet;
+	}
+	HKEY key;
+	if (RegCreateKeyEx(HKEY_CURRENT_USER, extensionKey, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &key, NULL) != ERROR_SUCCESS) {
+		return false;
+	}
+	auto_hkey closeKey(key);
+	CString previous;
+	bool success;
+	if (swiftPic) {
+		if (GetRegistryStringValue(key, NULL, previous) && !previous.IsEmpty()) {
+			SetRegistryStringValue(key, PREVIOUS_PROGID, previous);
+		}
+		success = SetRegistryStringValue(key, NULL, ProgId());
+	} else {
+		success = GetRegistryStringValue(key, PREVIOUS_PROGID, previous) ? SetRegistryStringValue(key, NULL, previous) : RegDeleteValue(key, NULL) == ERROR_SUCCESS;
+		RegDeleteValue(key, PREVIOUS_PROGID);
+	}
+	::SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
+	return success;
 }
 
 // Not defined in the headers for the WINVER that is used

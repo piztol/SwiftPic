@@ -11,10 +11,11 @@ namespace SettingsItems {
 		Type_Command // button, Key is NULL
 	};
 
-	// Commands of the settings window itself, all other commands are IDM_xx commands of the main window
+	// Commands of the settings window itself
 	enum ECommand {
 		Command_ResetAll = 1,
-		Command_ShowShortcuts
+		Command_ShowShortcuts,
+		Command_ShowFileTypes
 	};
 
 	struct Option {

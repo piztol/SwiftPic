@@ -244,7 +244,6 @@ Use only one window	只開一個視窗
 Other images are opened in the window that is already open	再開啟圖片時，在已有的視窗裡顯示
 System	系統
 Default image viewer	預設看圖程式
-Choose...	選擇格式...
 Restore all defaults	全部還原預設
 Restore...	還原...
 Style	樣式
@@ -412,11 +411,7 @@ Always on top	視窗永遠在最上層
 Sort order and slideshow	排序和幻燈片
 Open Windows settings	開啟 Windows 設定
 No program	沒有程式
-These programs open your images now:	這些格式目前由以下程式開啟：
 See which programs open your images and change it	檢視並變更開啟圖片的程式
-Click "Open Windows settings" below. The page of SwiftPic opens.	按下方的「開啟 Windows 設定」，會開啟 SwiftPic 的設定頁。
-Click the program shown below a format, for example .jpg.	按某個格式（例如 .jpg）下方顯示的程式。
-Choose SwiftPic and click "Set default". Repeat this for other formats.	選擇 SwiftPic，再按「設定預設值」。其他格式依此操作。
 Start slideshow, seconds per image	開始幻燈片，數字為每張秒數
 Delete file	刪除檔案
 Delete file permanently	永久刪除檔案
@@ -462,3 +457,15 @@ Do you want to save the annotated image?	要儲存標註後的圖片嗎？
 Annotations	標註
 Annotate image (lines, arrows, shapes, text, mosaic)	標註圖片（線條、箭頭、形狀、文字、馬賽克）
 Licenses	授權條款
+File types	檔案類型
+Common formats	常用格式
+Newer formats	較新的格式
+Other formats	其他格式
+Camera RAW	相機 RAW
+%d of %d open with SwiftPic	%d / %d 種用 SwiftPic 開啟
+In the Windows settings, click the program below %s and choose SwiftPic.	在 Windows 設定中，按 %s 下方的程式，然後選擇 SwiftPic。
+In the Windows settings, click SwiftPic below %s and choose another program.	在 Windows 設定中，按 %s 下方的 SwiftPic，然後選擇其他程式。
+Pause animation	暫停動畫
+Play animation	播放動畫
+Pause or play an animated image	暫停或播放動畫圖片
+Rename file	重新命名檔案

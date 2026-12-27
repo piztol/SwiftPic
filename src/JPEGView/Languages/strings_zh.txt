@@ -264,7 +264,6 @@ Use only one window	只开一个窗口
 Other images are opened in the window that is already open	再打开图片时，在已有的窗口里显示
 System	系统
 Default image viewer	默认看图程序
-Choose...	选择格式...
 Restore all defaults	全部恢复默认
 Restore...	恢复...
 Style	样式
@@ -431,11 +430,7 @@ Always on top	窗口总在最前
 Sort order and slideshow	排序和幻灯片
 Open Windows settings	打开 Windows 设置
 No program	没有程序
-These programs open your images now:	这些格式现在由以下程序打开：
 See which programs open your images and change it	查看并更改打开图片的程序
-Click "Open Windows settings" below. The page of SwiftPic opens.	点下面的“打开 Windows 设置”，会打开 SwiftPic 的设置页。
-Click the program shown below a format, for example .jpg.	点某个格式（例如 .jpg）下面显示的程序。
-Choose SwiftPic and click "Set default". Repeat this for other formats.	选择 SwiftPic，再点“设为默认值”。其他格式照此操作。
 Start slideshow, seconds per image	开始幻灯片，数字为每张秒数
 Delete file	删除文件
 Delete file permanently	永久删除文件
@@ -464,3 +459,15 @@ Licensed under the GNU general public license (GPL)	按 GNU 通用公共许可�
 Website and new versions	网站和新版本
 Based on JPEGView	基于 JPEGView
 Licenses	许可证
+File types	文件类型
+Common formats	常用格式
+Newer formats	较新的格式
+Other formats	其他格式
+Camera RAW	相机 RAW
+%d of %d open with SwiftPic	%d / %d 种用 SwiftPic 打开
+In the Windows settings, click the program below %s and choose SwiftPic.	在 Windows 设置中，点 %s 下面的程序，然后选择 SwiftPic。
+In the Windows settings, click SwiftPic below %s and choose another program.	在 Windows 设置中，点 %s 下面的 SwiftPic，然后选择其他程序。
+Pause animation	暂停动画
+Play animation	播放动画
+Pause or play an animated image	暂停或播放动画图片
+Rename file	重命名文件

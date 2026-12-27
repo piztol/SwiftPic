@@ -183,7 +183,6 @@ Use only one window	Использовать только одно окно
 Other images are opened in the window that is already open	Другие изображения открываются в уже открытом окне
 System	Система
 Default image viewer	Просмотр изображений по умолчанию
-Choose...	Выбрать...
 Restore all defaults	Восстановить все значения
 Restore...	Восстановить...
 Style	Стиль
@@ -296,11 +295,7 @@ Always on top	Поверх других окон
 Sort order and slideshow	Сортировка и слайд-шоу
 Open Windows settings	Открыть параметры Windows
 No program	Нет программы
-These programs open your images now:	Сейчас ваши изображения открывают программы:
 See which programs open your images and change it	Посмотреть и изменить программы, открывающие изображения
-Click "Open Windows settings" below. The page of SwiftPic opens.	Нажмите ниже «Открыть параметры Windows». Откроется страница SwiftPic.
-Click the program shown below a format, for example .jpg.	Нажмите программу под нужным форматом, например .jpg.
-Choose SwiftPic and click "Set default". Repeat this for other formats.	Выберите SwiftPic и нажмите «По умолчанию». Повторите для других форматов.
 Start slideshow, seconds per image	Начать слайд-шоу, секунд на изображение
 Delete file	Удалить файл
 Delete file permanently	Удалить файл безвозвратно
@@ -329,3 +324,15 @@ Licensed under the GNU general public license (GPL)	Лицензия GNU General
 Website and new versions	Сайт и новые версии
 Based on JPEGView	На основе JPEGView
 Licenses	Лицензии
+File types	Типы файлов
+Common formats	Распространённые форматы
+Newer formats	Новые форматы
+Other formats	Другие форматы
+Camera RAW	RAW-форматы камер
+%d of %d open with SwiftPic	Открываются в SwiftPic: %d из %d
+In the Windows settings, click the program below %s and choose SwiftPic.	В параметрах Windows нажмите программу под %s и выберите SwiftPic.
+In the Windows settings, click SwiftPic below %s and choose another program.	В параметрах Windows нажмите SwiftPic под %s и выберите другую программу.
+Pause animation	Приостановить анимацию
+Play animation	Воспроизвести анимацию
+Pause or play an animated image	Приостановить или воспроизвести анимацию
+Rename file	Переименовать файл

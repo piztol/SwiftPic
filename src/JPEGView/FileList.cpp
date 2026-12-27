@@ -4,6 +4,8 @@
 #include "Helpers.h"
 #include "DirectoryWatcher.h"
 #include "Shlwapi.h"
+#include "MessageDef.h"
+#include <system_error>
 
 ///////////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -14,17 +16,8 @@ Helpers::ESorting CFileDesc::sm_eSorting = Helpers::FS_LastModTime;
 bool CFileDesc::sm_bSortAscending = true;
 
 // Helper to add the current file of filefind object to the list
-static void AddToFileList(std::list<CFileDesc> & fileList, CFindFile & fileFind, LPCTSTR expectedExtension) {
+static void AddToFileList(std::list<CFileDesc> & fileList, CFindFile & fileFind) {
 	if (!fileFind.IsDirectory()) {
-		if (expectedExtension != NULL) {
-			// compare if the extension is the expected extension
-			// this is required because a strange behavior of CFindFile: If searching for "*.tif", .tiff files are also found
-			CString fileName = fileFind.GetFileName();
-			int lastDot = fileName.ReverseFind(_T('.'));
-			if (_tcsicmp(((LPCTSTR)fileName) + lastDot + 1, expectedExtension) != 0) {
-				return;
-			}
-		}
 		FILETIME lastWriteTime;
 		fileFind.GetLastWriteTime(&lastWriteTime);
 		CFileDesc thisFile(fileFind.GetFilePath(), &lastWriteTime, fileFind.GetFileSize());
@@ -157,7 +150,7 @@ static LPCTSTR* GetSupportedFileEndingList() {
 }
 
 CFileList::CFileList(const CString & sInitialFile, CDirectoryWatcher & directoryWatcher, 
-	Helpers::ESorting eInitialSorting, bool isSortedAscending)
+	Helpers::ESorting eInitialSorting, bool isSortedAscending, HWND hNotifyWnd)
 	: m_directoryWatcher(directoryWatcher) {
 
 	CFileDesc::SetSorting(eInitialSorting, isSortedAscending);
@@ -180,14 +173,16 @@ CFileList::CFileList(const CString & sInitialFile, CDirectoryWatcher & directory
 	m_directoryWatcher.SetCurrentDirectory(m_sDirectory);
 
 	if (!m_bIsSlideShowList) {
-		if (bImageFile || bIsDirectory) {
+		if (bImageFile && StartLoading(hNotifyWnd)) {
+			// only the initial file so far
+		} else if (bImageFile || bIsDirectory) {
 			FindFiles();
 			m_iter = FindFile(sInitialFile);
 		} else {
 			// neither image file nor directory nor list of file names - try to read anyway but normally will fail
 			CFindFile fileFind;
 			if (fileFind.FindFile(sInitialFile)) {
-				AddToFileList(m_fileList, fileFind, NULL);
+				AddToFileList(m_fileList, fileFind);
 			}
 			m_iter = m_fileList.begin();
 		}
@@ -197,6 +192,10 @@ CFileList::CFileList(const CString & sInitialFile, CDirectoryWatcher & directory
 }
 
 CFileList::~CFileList() {
+	if (m_pLoader != NULL) {
+		m_pLoader->bCancel = true;
+		m_pLoader->thread.join();
+	}
 	m_fileList.clear();
 }
 
@@ -212,6 +211,7 @@ CString CFileList::GetSupportedFileEndings() {
 }
 
 void CFileList::Reload() {
+	CompleteList();
 	LPCTSTR sCurrent = Current();
 	if (sCurrent == NULL) {
 		m_fileList.clear();
@@ -275,6 +275,7 @@ bool CFileList::DeleteFile(LPCTSTR fileNameWithPath, bool permanently) const {
 }
 
 void CFileList::FileHasRenamed(LPCTSTR sOldFileName, LPCTSTR sNewFileName) {
+	CompleteList();
 	if (_tcsicmp(sOldFileName, m_sInitialFile) == 0) {
 		m_sInitialFile = sNewFileName;
 	}
@@ -287,6 +288,7 @@ void CFileList::FileHasRenamed(LPCTSTR sOldFileName, LPCTSTR sNewFileName) {
 }
 
 void CFileList::Next() {
+	CompleteList();
 	if (m_iter != m_fileList.end()) {
 		m_iter++;
 		if (m_iter == m_fileList.end()) {
@@ -296,6 +298,7 @@ void CFileList::Next() {
 }
 
 void CFileList::Prev() {
+	CompleteList();
 	if (m_iter != m_fileList.end()) {
 		if (m_iter == m_fileList.begin()) {
 			m_iter = m_fileList.end();
@@ -305,10 +308,12 @@ void CFileList::Prev() {
 }
 
 void CFileList::First() {
+	CompleteList();
 	m_iter = m_fileList.begin();
 }
 
 void CFileList::Last() {
+	CompleteList();
 	m_iter = m_fileList.end();
 	if (!m_fileList.empty()) {
 		m_iter--;
@@ -316,6 +321,7 @@ void CFileList::Last() {
 }
 
 void CFileList::AwayFromCurrent() {
+	CompleteList();
 	if (m_fileList.size() > 1) {
 		Next();
 	} else {
@@ -351,6 +357,7 @@ LPCTSTR CFileList::CurrentDirectory() const {
 }
 
 bool CFileList::GotoFile(LPCTSTR sFileName) {
+	CompleteList();
 	for (std::list<CFileDesc>::iterator iter = m_fileList.begin(); iter != m_fileList.end(); iter++) {
 		if (iter->GetName().CompareNoCase(sFileName) == 0) {
 			m_iter = iter;
@@ -381,6 +388,9 @@ const FILETIME* CFileList::CurrentModificationTime() const {
 }
 
 LPCTSTR CFileList::PeekNextPrev(int nIndex, bool bForward) {
+	if (nIndex > 0 && IsLoading()) {
+		return NULL;
+	}
 	std::list<CFileDesc>::iterator thisIter = m_iter;
 	for (int i = 0; i < nIndex; i++) {
 		if (bForward) Next(); else Prev();
@@ -391,6 +401,7 @@ LPCTSTR CFileList::PeekNextPrev(int nIndex, bool bForward) {
 }
 
 void CFileList::SetSorting(Helpers::ESorting eSorting, bool sortAscending) {
+	CompleteList();
 	if (eSorting != CFileDesc::GetSorting() || sortAscending != CFileDesc::IsSortedAscending()) {
 		CString sThisFile = (m_iter != m_fileList.end()) ? m_iter->GetName() : "";
 		CFileDesc::SetSorting(eSorting, sortAscending);
@@ -438,22 +449,103 @@ std::list<CFileDesc>::iterator CFileList::FindFile(const CString& sName) {
 	return m_fileList.begin(); // in case the file was not found
 }
 
+static std::vector<CString> GetFileEndings() {
+	LPCTSTR* allFileEndings = GetSupportedFileEndingList();
+	return std::vector<CString>(allFileEndings, allFileEndings + nNumEndings);
+}
+
+// Reads the names of all image files in the folder with a single query, this is important for network drives
+void CFileList::ReadFolder(const CString& sDirectory, const std::vector<CString>& endings, const std::atomic<bool>* pCancel, std::list<CFileDesc>& files) {
+	WIN32_FIND_DATA data;
+	HANDLE hFind = ::FindFirstFileEx(sDirectory + _T("\\*"), FindExInfoBasic, &data, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
+	if (hFind == INVALID_HANDLE_VALUE) {
+		return;
+	}
+	do {
+		LPCTSTR sEnding = _tcsrchr(data.cFileName, _T('.'));
+		if (sEnding == NULL || (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+			continue;
+		}
+		for (const CString& sSupported : endings) {
+			if (sSupported.CompareNoCase(sEnding + 1) == 0) {
+				files.push_back(CFileDesc(sDirectory + _T('\\') + data.cFileName, &data.ftLastWriteTime, ((__int64)data.nFileSizeHigh << 32) + data.nFileSizeLow));
+				break;
+			}
+		}
+	} while ((pCancel == NULL || !*pCancel) && ::FindNextFile(hFind, &data));
+	::FindClose(hFind);
+}
+
 void CFileList::FindFiles() {
 	m_fileList.clear();
 	if (!m_sDirectory.IsEmpty()) {
-		CFindFile fileFind;
-		LPCTSTR* allFileEndings = GetSupportedFileEndingList();
-		for (int i = 0; i < nNumEndings; i++) {
-			if (fileFind.FindFile(m_sDirectory + _T("\\*.") + allFileEndings[i])) {
-				AddToFileList(m_fileList, fileFind, allFileEndings[i]);
-				while (fileFind.FindNextFile()) {
-					AddToFileList(m_fileList, fileFind, allFileEndings[i]);
-				}
+		ReadFolder(m_sDirectory, GetFileEndings(), NULL, m_fileList);
+	}
+	m_fileList.sort();
+}
+
+// Puts the initial file to the list and starts to read the other files. Returns false if the file does not exist.
+bool CFileList::StartLoading(HWND hNotifyWnd) {
+	WIN32_FIND_DATA data;
+	HANDLE hFind = m_sDirectory.IsEmpty() ? INVALID_HANDLE_VALUE : ::FindFirstFile(m_sInitialFile, &data);
+	if (hFind == INVALID_HANDLE_VALUE) {
+		return false;
+	}
+	::FindClose(hFind);
+	if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+		return false;
+	}
+	m_fileList.push_back(CFileDesc(m_sDirectory + _T('\\') + data.cFileName, &data.ftLastWriteTime, ((__int64)data.nFileSizeHigh << 32) + data.nFileSizeLow));
+	m_iter = m_fileList.begin();
+
+	m_pLoader.reset(new CLoader());
+	CLoader* pLoader = m_pLoader.get();
+	CString sDirectory((LPCTSTR)m_sDirectory); // not sharing the buffer
+	std::vector<CString> endings = GetFileEndings();
+	unsigned int nRandomSeed = (unsigned int)rand(); // each thread has its own random numbers
+	try {
+		pLoader->thread = std::thread([=]() {
+			srand(nRandomSeed);
+			ReadFolder(sDirectory, endings, &pLoader->bCancel, pLoader->files);
+			if (!pLoader->bCancel) {
+				pLoader->files.sort();
+				pLoader->bFinished = true;
+				::PostMessage(hNotifyWnd, WM_FILE_LIST_LOADED, 0, 0);
 			}
+		});
+	} catch (const std::system_error&) {
+		m_pLoader.reset();
+		m_fileList.clear();
+		return false;
+	}
+	return true;
+}
+
+void CFileList::CompleteList() {
+	if (m_pLoader == NULL) {
+		return;
+	}
+	m_pLoader->thread.join();
+	std::list<CFileDesc>& files = m_pLoader->files;
+	// The entry of the initial file is kept as there are iterators and pointers to it, all others are added around it
+	std::list<CFileDesc>::iterator iter;
+	for (iter = files.begin(); iter != files.end(); iter++) {
+		if (_tcsicmp(iter->GetTitle(), m_iter->GetTitle()) == 0) {
+			iter = files.erase(iter);
+			break;
 		}
 	}
+	m_fileList.splice(m_fileList.end(), files, iter, files.end());
+	m_fileList.splice(m_fileList.begin(), files);
+	m_pLoader.reset();
+}
 
-	m_fileList.sort();
+bool CFileList::OnListLoaded() {
+	if (m_pLoader == NULL || !m_pLoader->bFinished) {
+		return false; // already completed, or a message of the previous list
+	}
+	CompleteList();
+	return true;
 }
 
 void CFileList::VerifyFiles() {
@@ -615,7 +707,7 @@ bool CFileList::TryReadingSlideShowList(const CString & sSlideShowFile) {
 			CFindFile fileFind;
 			CString sPath = bRelativePath ? (m_sDirectory + _T('\\') + pStart) : pStart;
 			if (fileFind.FindFile(sPath)) {
-				AddToFileList(m_fileList, fileFind, NULL);
+				AddToFileList(m_fileList, fileFind);
 			}
 		}
 	} while (nTotalChars < nRealFileSizeChars);

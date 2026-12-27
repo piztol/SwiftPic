@@ -7,6 +7,9 @@
 // Posted by CThumbnailLoader after a picture for the list of thumbnails has been loaded
 #define WM_THUMBNAIL_LOADED (WM_APP + 9)
 
+// Posted by CFileList after the files of the folder have been read in the background
+#define WM_FILE_LIST_LOADED (WM_APP + 10)
+
 // Message posted when the currently shown imae has been changed on disk and needs to be reloaded
 #define WM_DISPLAYED_FILE_CHANGED_ON_DISK (WM_APP + 7)
 

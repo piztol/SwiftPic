@@ -30,7 +30,6 @@
 #include "FileExtensionsRegistry.h"
 #include "AboutDlg.h"
 #include "ResizeDlg.h"
-#include "DefaultViewerDlg.h"
 #include "ResizeFilter.h"
 #include "EXIFReader.h"
 #include "RawMetadata.h"
@@ -399,7 +398,7 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 
 	// intitialize list of files to show with startup file (and folder)
 	m_pFileList = new CFileList(m_sStartupFile, *m_pDirectoryWatcher,
-		sp.Sorting(), sp.IsSortedAscending());
+		sp.Sorting(), sp.IsSortedAscending(), m_hWnd);
 
 	// create thread pool for processing requests on multiple CPU cores
 	CProcessingThreadPool::This().CreateThreadPoolThreads();
@@ -1304,6 +1303,16 @@ LRESULT CMainDlg::OnThumbnailLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*l
 	return 0;
 }
 
+LRESULT CMainDlg::OnFileListLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (m_pFileList != NULL && m_pFileList->OnListLoaded()) {
+		if (m_pJPEGProvider != NULL && m_pCurrentImage != NULL && !m_pCurrentImage->IsClipboardImage()) {
+			m_pJPEGProvider->ReadAhead(m_pFileList, CreateProcessParams(false));
+		}
+		this->Invalidate(FALSE); // number of images and thumbnails
+	}
+	return 0;
+}
+
 LRESULT CMainDlg::OnImageLoadCompleted(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
 	// route to JPEG provider
 	m_pJPEGProvider->OnImageLoadCompleted((int)lParam);
@@ -1685,6 +1694,9 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_RENAME:
 			RenameCurrentFileWithDialog();
 			break;
+		case IDM_TOGGLE_ANIMATION:
+			ToggleAnimation();
+			break;
 		case IDM_MOVE_TO_RECYCLE_BIN:
 		case IDM_MOVE_TO_RECYCLE_BIN_CONFIRM:
 		case IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE:
@@ -1928,9 +1940,6 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				AdjustWindowToImage(false);
 				break;
 			}
-		case IDM_SET_AS_DEFAULT_VIEWER:
-			SetAsDefaultViewer();
-			break;
 		case IDM_ABOUT:
 			{
 				MouseOn();
@@ -2050,7 +2059,7 @@ void CMainDlg::OpenFile(LPCTSTR sFileName, bool bAfterStartup) {
 	bool oOldAscending = m_pFileList->IsSortedAscending();
 	delete m_pFileList;
 	m_sStartupFile = sFileName;
-	m_pFileList = new CFileList(m_sStartupFile, *m_pDirectoryWatcher, eOldSorting, oOldAscending);
+	m_pFileList = new CFileList(m_sStartupFile, *m_pDirectoryWatcher, eOldSorting, oOldAscending, m_hWnd);
 	// free current image and all read ahead images
 	InitParametersForNewImage();
 	m_pJPEGProvider->NotifyNotUsed(m_pCurrentImage);
@@ -2169,11 +2178,6 @@ bool CMainDlg::SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::Annotatio
 			CNLS::GetString(_T("Error writing file to disk!")), MB_ICONSTOP | MB_OK);
 		return false;
 	}
-}
-
-void CMainDlg::SetAsDefaultViewer() {
-	CDefaultViewerDlg dlgDefaultViewer;
-	dlgDefaultViewer.DoModal(::GetActiveWindow()); // the settings window
 }
 
 
@@ -3364,6 +3368,23 @@ void CMainDlg::StopAnimation() {
 	}
 	::KillTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID);
 	m_bIsAnimationPlaying = false;
+}
+
+bool CMainDlg::CanPlayAnimation() {
+	return m_pCurrentImage != NULL && m_pCurrentImage->IsAnimation() && !m_pCurrentImage->IsClipboardImage() && !m_bMovieMode &&
+		!m_pCurrentImage->IsDestructivelyProcessed() && !m_pCurrentImage->IsAnnotated();
+}
+
+void CMainDlg::ToggleAnimation() {
+	if (m_bMovieMode) {
+		return;
+	}
+	if (m_bIsAnimationPlaying) {
+		StopAnimation();
+	} else if (CanPlayAnimation()) {
+		StartAnimation();
+	}
+	this->Invalidate(FALSE);
 }
 
 void CMainDlg::ToggleAlwaysOnTop() {

@@ -64,6 +64,7 @@ CNavigationPanelCtl::CNavigationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	SetHandler(m_pNavPanel->GetBtnZoomOut(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_DEC);
 	SetHandler(m_pNavPanel->GetBtnZoomValue(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_MENU);
 	SetHandler(m_pNavPanel->GetBtnZoomIn(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_INC);
+	SetHandler(m_pNavPanel->GetBtnAnimation(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_TOGGLE_ANIMATION);
 	SetHandler(m_pNavPanel->GetBtnMore(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_MORE_MENU);
 	if (m_pNavPanel->GetBtnEdit() != NULL) {
 		m_pNavPanel->GetBtnEdit()->SetButtonPressedHandler(&OnEdit, this);
@@ -79,9 +80,19 @@ CString CNavigationPanelCtl::GetToolbarText(void* pContext, CNavigationPanel::ET
 		if (pMainDlg->GetCurrentImage() != NULL) {
 			sText.Format(_T("%d %%"), (int)(pMainDlg->GetRealizedZoom() * 100 + 0.5));
 		}
+	} else if (eText == CNavigationPanel::Text_Animation) {
+		if (pMainDlg->IsPlayingAnimation()) {
+			sText = _T("playing");
+		} else if (pMainDlg->CanPlayAnimation()) {
+			sText = _T("paused");
+		}
 	} else if (pMainDlg->GetFileList() != NULL && pMainDlg->GetFileList()->Current() != NULL) {
 		CFileList* pFileList = pMainDlg->GetFileList();
-		sText.Format(_T("%d / %d"), pFileList->CurrentIndex() + 1, pFileList->Size());
+		if (pFileList->IsLoading()) {
+			sText = _T("\x2026"); // the number of images is not yet known
+		} else {
+			sText.Format(_T("%d / %d"), pFileList->CurrentIndex() + 1, pFileList->Size());
+		}
 	}
 	return sText;
 }

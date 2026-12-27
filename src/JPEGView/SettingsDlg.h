@@ -6,6 +6,7 @@
 #include "resource.h"
 #include "SettingsItems.h"
 #include "ShortcutsPage.h"
+#include "FileTypesPage.h"
 #include <vector>
 
 class CMainDlg;
@@ -28,8 +29,9 @@ struct CSettingsStyle {
 // Switch, a check box with a different look
 class CSettingsSwitch : public CWindowImpl<CSettingsSwitch, CButton> {
 public:
-	CSettingsSwitch() : m_pStyle(NULL) {}
-	void SetStyle(CSettingsStyle* pStyle) { m_pStyle = pStyle; }
+	CSettingsSwitch() : m_pStyle(NULL), m_bCompact(false) {}
+	// Compact: without the text "On" or "Off"
+	void SetStyle(CSettingsStyle* pStyle, bool bCompact = false) { m_pStyle = pStyle; m_bCompact = bCompact; }
 
 	BEGIN_MSG_MAP(CSettingsSwitch)
 		MESSAGE_HANDLER(WM_PAINT, OnPaint)
@@ -44,6 +46,7 @@ public:
 
 private:
 	CSettingsStyle* m_pStyle;
+	bool m_bCompact;
 
 	LRESULT OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnEraseBackground(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return 1; }
@@ -172,6 +175,7 @@ public:
 		MESSAGE_HANDLER(WM_CTLCOLOREDIT, OnCtlColorField)
 		MESSAGE_HANDLER(WM_NOTIFY, OnNotify)
 		MESSAGE_HANDLER(WM_SETTINGCHANGE, OnSettingChange)
+		MESSAGE_HANDLER(WM_ACTIVATE, OnActivate)
 		MESSAGE_HANDLER(WM_UPDATE_THEME, OnUpdateTheme)
 		MESSAGE_HANDLER(WM_CTLCOLORLISTBOX, OnCtlColorListBox)
 		MESSAGE_HANDLER(WM_MEASUREITEM, OnMeasureItem)
@@ -199,6 +203,7 @@ private:
 	CSettingsStyle m_style;
 	CSettingsPage m_page;
 	CShortcutsPage m_shortcutsPage; // shown instead of m_page
+	CFileTypesPage m_fileTypesPage; // shown instead of m_page
 	CEdit m_edtSearch;
 	CListBox m_lbPages;
 	CStatic m_lblInfo;
@@ -210,7 +215,9 @@ private:
 	static int sm_nPage; // remembers the last used page
 
 	void Layout();
-	bool IsShortcutsPageVisible() { return m_shortcutsPage.IsWindow() && (m_shortcutsPage.GetStyle() & WS_VISIBLE) != 0; }
+	// Gets the window of the page that is currently shown
+	HWND VisiblePage();
+	void GotoPage(int nPage);
 	// Shows the page or the search result
 	void ShowPage(LPCTSTR sSearchText);
 	void ReadValues(std::vector<CString>& values);
@@ -230,6 +237,7 @@ private:
 	LRESULT OnCtlColorField(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnNotify(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return m_style.OnNotify(lParam, m_style.Page, bHandled); }
 	LRESULT OnSettingChange(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnActivate(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnUpdateTheme(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCtlColorListBox(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnMeasureItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);

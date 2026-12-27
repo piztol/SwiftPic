@@ -183,7 +183,6 @@ Use only one window	ウィンドウを 1 つだけ使用
 Other images are opened in the window that is already open	他の画像は、すでに開いているウィンドウで開きます
 System	システム
 Default image viewer	既定の画像ビューアー
-Choose...	選択...
 Restore all defaults	すべて既定値に戻す
 Restore...	既定値に戻す...
 Style	スタイル
@@ -296,11 +295,7 @@ Always on top	常に手前に表示
 Sort order and slideshow	並べ替えとスライドショー
 Open Windows settings	Windows の設定を開く
 No program	プログラムなし
-These programs open your images now:	現在、画像を開くプログラム:
 See which programs open your images and change it	画像を開くプログラムを確認、変更
-Click "Open Windows settings" below. The page of SwiftPic opens.	下の「Windows の設定を開く」をクリックします。SwiftPic のページが開きます。
-Click the program shown below a format, for example .jpg.	.jpg などの形式の下に表示されているプログラムをクリックします。
-Choose SwiftPic and click "Set default". Repeat this for other formats.	SwiftPic を選び、「既定値を設定する」をクリックします。他の形式でも繰り返します。
 Start slideshow, seconds per image	スライドショーを開始、1 枚あたりの秒数
 Delete file	ファイルを削除
 Delete file permanently	ファイルを完全に削除
@@ -329,3 +324,15 @@ Licensed under the GNU general public license (GPL)	GNU General Public License (
 Website and new versions	Web サイトと新しいバージョン
 Based on JPEGView	JPEGView をもとに作成
 Licenses	ライセンス
+File types	ファイルの種類
+Common formats	一般的な形式
+Newer formats	新しい形式
+Other formats	その他の形式
+Camera RAW	カメラ RAW
+%d of %d open with SwiftPic	SwiftPic で開く形式: %d / %d
+In the Windows settings, click the program below %s and choose SwiftPic.	Windows の設定で、%s の下にあるプログラムをクリックし、SwiftPic を選んでください。
+In the Windows settings, click SwiftPic below %s and choose another program.	Windows の設定で、%s の下にある SwiftPic をクリックし、別のプログラムを選んでください。
+Pause animation	アニメーションを一時停止
+Play animation	アニメーションを再生
+Pause or play an animated image	アニメーション画像を一時停止、再生
+Rename file	ファイル名の変更
