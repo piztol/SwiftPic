@@ -12,4 +12,7 @@
 #define TOAST_TIMER_EVENT_ID 10 // hides the short message shown over the image
 #define SLIDESHOW_BAR_TIMER_EVENT_ID 11 // hides the buttons to control a slideshow
 #define FILE_MISSING_TIMER_EVENT_ID 13 // the displayed file has been deleted or renamed by another program
+#define PREVIOUS_ARROW_TIMER_EVENT_ID 14 // hides the arrow at the left side of the image
+#define NEXT_ARROW_TIMER_EVENT_ID 15 // hides the arrow at the right side of the image
+#define WHEEL_ADJUST_TIMER_EVENT_ID 16 // the mouse wheel does not change a slider anymore
 #define CROP_RATIO_TIMER_EVENT_ID 12 // swaps the numbers on the button for the crop ratio

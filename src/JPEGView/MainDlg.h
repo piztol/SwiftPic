@@ -23,6 +23,8 @@ class CBottomAnchorPanel;
 class CAdjustPanelCtl;
 class CNavigationPanelCtl;
 class CSlideshowPanelCtl;
+class CSideArrowCtl;
+class COpenWith;
 class CThumbnailPanelCtl;
 class CTiltCorrectionPanelCtl;
 class CAnnotationPanelCtl;
@@ -419,6 +421,10 @@ private:
 	CAdjustPanelCtl* m_pAdjustPanelCtl;
 	CNavigationPanelCtl* m_pNavPanelCtl;
 	CSlideshowPanelCtl* m_pSlideshowPanelCtl;
+	CSideArrowCtl* m_pPreviousArrowCtl;
+	CSideArrowCtl* m_pNextArrowCtl;
+	COpenWith* m_pOpenWith;
+	bool m_bAdjustingByWheel; // the mouse wheel changes a slider
 	CEXIFDisplayCtl* m_pEXIFDisplayCtl;
 	CWndButtonPanelCtl* m_pWndButtonPanelCtl;
 	CInfoButtonPanelCtl* m_pInfoButtonPanelCtl;
@@ -440,6 +446,11 @@ private:
 	bool m_bSelectZoom;  // keeps track of select-to-zoom mode when CTRL+SHIFT+LMouse
 
 	void ExploreFile();
+	bool CanOpenWith();
+	void LoadOpenWith(); // finds the programs for the current file
+	int GetLastOpenWith(); // index of the last used program, -1 if it does not support the current file
+	void OpenWithOtherProgram(int nCommand);
+	void EndAdjustingByWheel();
 	bool OpenFileWithDialog(bool bFullScreen, bool bAfterStartup);
 	void OpenFile(LPCTSTR sFileName, bool bAfterStartup);
 	// (SaveImageNoPrompt is public, see above)

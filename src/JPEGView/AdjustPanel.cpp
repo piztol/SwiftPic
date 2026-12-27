@@ -377,6 +377,18 @@ bool CAdjustPanel::OnMouseMove(int nX, int nY) {
 	return false;
 }
 
+bool CAdjustPanel::OnMouseWheel(CPoint mousePos, int nPercents) {
+	if (!ContentRect().PtInRect(mousePos)) {
+		return false;
+	}
+	for (int nID = ID_slBrightness; nID <= ID_slSharpen; nID++) {
+		if (GetControl<CSliderDouble*>(nID)->OnMouseWheel(mousePos, nPercents)) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void CAdjustPanel::OnPaint(CDC & dc, const CPoint& offset) {
 	RepositionAll();
 	PaintBackground(dc, offset);

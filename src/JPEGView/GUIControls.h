@@ -370,6 +370,9 @@ public:
 	virtual CSize GetMinSize();
 	virtual void OnScreenScalingChanged(float fFactor);
 	void SetSliderLen(int nSliderLen) { m_nSliderLen = nSliderLen; }
+	// Changes a slider with percents by the given number of percents if the point is on the slider, its name or its value.
+	// Returns if the point is on this slider.
+	bool OnMouseWheel(CPoint mousePos, int nPercents);
 	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
 	virtual bool OnMouseMove(int nX, int nY);
 	virtual void OnPaint(CDC & dc, const CPoint& offset);
@@ -401,6 +404,7 @@ private:
 	bool m_bHighlight;
 	bool m_bHighlightCheck;
 	bool m_bHighlightNumber;
+	bool m_bHighlightRow;
 	bool m_bAllowPreviewAndReset;
 	bool m_bStacked;
 	int m_nInlineNameWidth, m_nInlineValueWidth;
@@ -413,6 +417,7 @@ private:
 	double Value() const { return (m_pAutoEnable != NULL && !*m_pAutoEnable) ? 0.0 : *m_pValue; }
 	bool IsChanged() const;
 	int GetPercent(double dSliderValue) const;
+	double PercentToValue(int nPercent) const;
 	void DrawModern(CDC & dc, CRect position);
 	void DrawModernTrack(CDC & dc, int nYMid, bool bEnabled);
 	CString GetValueText();

@@ -39,11 +39,14 @@ public:
 
 	bool IsPointInPanel(CPoint pt);
 	// Only to be called if the mouse is over the panel
-	void OnMouseWheel(int nDelta);
+	// Changes the slider below the mouse, scrolls the panel if there is none. Returns true if a slider is below the mouse.
+	bool OnMouseWheel(int nDelta, CPoint mousePos, bool bLargeSteps);
 
 private:
 	const CImageProcessingParams* m_pParams;
 	bool m_bOpen;
+	DWORD m_nLastScrollTime; // when the panel was scrolled with the mouse wheel, 0 for never
+	int m_nWheelRest; // of touchpads and fine wheels that send less than a full step
 	CAdjustPanel* m_pAdjustPanel;
 
 	bool IsRequested();

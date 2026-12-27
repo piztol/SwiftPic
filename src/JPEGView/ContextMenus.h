@@ -25,7 +25,8 @@ public:
 	// Only one of the methods below can be called for one instance of this class. The returned menu is owned by this class.
 
 	// Context menu of the image, also shown by the last button of the toolbar
-	HMENU CreateMainMenu();
+	// hOpenWith: submenu with other programs, gets part of the returned menu
+	HMENU CreateMainMenu(HMENU hOpenWith, bool bOpenWithEnabled);
 	HMENU CreateZoomMenu();
 	// Sort order and slideshow, shown at the image counter of the toolbar
 	HMENU CreateBrowseMenu();
@@ -37,7 +38,7 @@ private:
 
 	void FillZoomMenu(HMENU hMenu);
 	// Does not contain any command that edits the image
-	void FillMainMenu(HMENU hMenu, int nDeleteCommand);
+	void FillMainMenu(HMENU hMenu, int nDeleteCommand, HMENU hOpenWith, bool bOpenWithEnabled);
 	void AddDeleteItem(HMENU hMenu, int nDeleteCommand);
 
 	// Copies the menu item with the given command to the end of a menu. Optionally replaces the text, must be the English text.

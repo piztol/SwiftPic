@@ -17,10 +17,13 @@
 
 
 static const int WHEEL_SCROLL_DISTANCE = 60;
+static const DWORD SCROLL_PAUSE = 500; // in milliseconds
 
 CAdjustPanelCtl::CAdjustPanelCtl(CMainDlg* pMainDlg, CImageProcessingParams* pParams, bool* pEnableLDC, bool* pEnableContrastCorr)
 : CPanelController(pMainDlg, false) {
 	m_bOpen = false;
+	m_nWheelRest = 0;
+	m_nLastScrollTime = 0;
 	m_pParams = pParams;
 	m_pPanel = m_pAdjustPanel = new CAdjustPanel(pMainDlg->GetHWND(), this, pParams, pEnableLDC, pEnableContrastCorr);
 	m_pAdjustPanel->GetRow(CAdjustPanel::ID_btnAutoCorrection)->SetClickHandler(&OnCommand, this, IDM_AUTO_CORRECTION);
@@ -75,8 +78,24 @@ bool CAdjustPanelCtl::IsPointInPanel(CPoint pt) {
 	return IsVisible() && PanelRect().PtInRect(pt);
 }
 
-void CAdjustPanelCtl::OnMouseWheel(int nDelta) {
+bool CAdjustPanelCtl::OnMouseWheel(int nDelta, CPoint mousePos, bool bLargeSteps) {
+	// Scrolling moves the sliders below the mouse, they must not be changed before the user pauses
+	bool bScrolling = m_nLastScrollTime != 0 && ::GetTickCount() - m_nLastScrollTime < SCROLL_PAUSE;
+	if (!bScrolling && m_pAdjustPanel->OnMouseWheel(mousePos, 0)) {
+		if ((nDelta > 0) != (m_nWheelRest > 0)) m_nWheelRest = 0;
+		m_nWheelRest += nDelta;
+		int nSteps = m_nWheelRest / WHEEL_DELTA;
+		m_nWheelRest -= nSteps * WHEEL_DELTA;
+		m_pAdjustPanel->OnMouseWheel(mousePos, nSteps * (bLargeSteps ? 10 : 1));
+		return true;
+	}
+	m_nWheelRest = 0;
+	int nOldPos = m_pAdjustPanel->GetScrollPos();
 	m_pAdjustPanel->SetScrollPos(m_pAdjustPanel->GetScrollPos() - ::MulDiv(HelpersGUI::ScaleToScreen(WHEEL_SCROLL_DISTANCE), nDelta, WHEEL_DELTA));
+	if (bScrolling || m_pAdjustPanel->GetScrollPos() != nOldPos) {
+		m_nLastScrollTime = ::GetTickCount(); // also when turning the wheel further at the end
+	}
+	return false;
 }
 
 void CAdjustPanelCtl::OnCommand(void* pContext, int nParameter) {

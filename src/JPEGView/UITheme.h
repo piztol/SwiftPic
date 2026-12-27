@@ -68,6 +68,8 @@ namespace UITheme {
 	// Draws the border of a rectangle with rounded corners
 	void FrameRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF borderColor, float fWidth);
 	void FillCircle(HDC hDC, float fCenterX, float fCenterY, float fRadius, COLORREF color);
+	// Circle with a thin border, dOpacity is in [0, 1]
+	void FillFramedCircle(HDC hDC, const CRect& rect, COLORREF fillColor, COLORREF borderColor, double dOpacity);
 	// Ring with all colors of the rainbow
 	void DrawColorRing(HDC hDC, float fCenterX, float fCenterY, float fOuterRadius, float fInnerRadius);
 	void DrawPanelBackground(HDC hDC, const CRect& rect, EPanelShape shape);

@@ -484,3 +484,9 @@ Report a problem or suggest something	报告问题或提出建议
 GitHub issues	GitHub Issues
 File types are not changed	不会更改文件类型
 SwiftPic and the libraries it contains	SwiftPic 及其包含的库
+Open with	打开方式
+Choose another app...	选择其他应用...
+The app could not be started.	无法启动该应用。
+Open with the last used app	用上次使用的应用打开
+Wheel on a slider	在滑块上滚动滚轮
+Change the value, with Shift in steps of 10	调整数值，按住 Shift 每次调整 10

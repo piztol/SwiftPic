@@ -540,6 +540,25 @@ void FillCircle(HDC hDC, float fCenterX, float fCenterY, float fRadius, COLORREF
 	bitmap.Draw(hDC, nLeft, nTop);
 }
 
+void FillFramedCircle(HDC hDC, const CRect& rect, COLORREF fillColor, COLORREF borderColor, double dOpacity) {
+	int nSize = min(rect.Width(), rect.Height());
+	if (nSize < 2) return;
+	CAlphaBitmap bitmap(nSize, nSize);
+	if (!bitmap.IsValid()) return;
+	double dRadius = nSize * 0.5, dBorder = max(1.0f, floorf(HelpersGUI::ScreenScaling));
+	for (int y = 0; y < nSize; y++) {
+		for (int x = 0; x < nSize; x++) {
+			double dx = x + 0.5 - dRadius, dy = y + 0.5 - dRadius;
+			double dDistance = dRadius - sqrt(dx * dx + dy * dy) + 0.5;
+			double dInner = Clamp01(dDistance - dBorder);
+			auto Mix = [&](int nFill, int nBorder) { return (int)(nFill * dInner + nBorder * (1 - dInner) + 0.5); };
+			bitmap.Blend(x, y, RGB(Mix(GetRValue(fillColor), GetRValue(borderColor)), Mix(GetGValue(fillColor), GetGValue(borderColor)),
+				Mix(GetBValue(fillColor), GetBValue(borderColor))), Clamp01(dDistance) * dOpacity);
+		}
+	}
+	bitmap.Draw(hDC, rect.left, rect.top);
+}
+
 void DrawPanelBackground(HDC hDC, const CRect& rect, EPanelShape shape) {
 	if (shape == Shape_None) return;
 	const Palette& colors = Colors();

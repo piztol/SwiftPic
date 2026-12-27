@@ -14,6 +14,7 @@ One program file, with or without installation.
 - Plays and pauses animated GIF, PNG, WebP, AVIF and JPEG XL
 - Uses embedded color profiles, for example Display P3 from phones
 - Thumbnail strip, slideshow, full screen
+- Opens the file with another app from the context menu
 - Shows transparent images on a checkerboard
 
 **Edit**, in one panel at the side
@@ -87,11 +88,13 @@ Most translations were made with AI and not checked by native speakers. If somet
 |---|---|
 | Left, Right, Home, End | Previous, next, first, last image |
 | Mouse wheel, + and - | Zoom |
+| Mouse wheel on a slider | Change the value, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
 | A, X, Ctrl+Shift+A, I | Adjust, crop, annotate, information |
 | P | Pause or play an animated image |
 | F2 | Rename the file |
+| E | Open with the last used other app |
 | F5 | Refresh the image and the folder |
 | R, T | Rotate right, left |
 | Ctrl+Z, Ctrl+Y | Undo, redo |

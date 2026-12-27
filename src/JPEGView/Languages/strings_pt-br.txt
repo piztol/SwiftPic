@@ -349,3 +349,9 @@ Report a problem or suggest something	Relatar um problema ou sugerir algo
 GitHub issues	GitHub Issues
 File types are not changed	Os tipos de arquivo não são alterados
 SwiftPic and the libraries it contains	O SwiftPic e as bibliotecas que ele contém
+Open with	Abrir com
+Choose another app...	Escolher outro aplicativo...
+The app could not be started.	Não foi possível iniciar o aplicativo.
+Open with the last used app	Abrir com o último aplicativo usado
+Wheel on a slider	Roda sobre um controle deslizante
+Change the value, with Shift in steps of 10	Alterar o valor, com Shift em passos de 10

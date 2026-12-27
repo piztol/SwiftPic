@@ -6,6 +6,8 @@
 // The menu keeps all its texts, so that screen readers can still read it. Must live until the menu is closed.
 class CMenuPainter {
 public:
+	static const int ICON_SIZE = 18; // for a screen with 96 DPI
+
 	// Prepares the menu and all its submenus. Does nothing if menus are drawn by Windows, see IsUsed().
 	CMenuPainter(HMENU hMenu);
 	~CMenuPainter();
@@ -27,6 +29,7 @@ private:
 		CString Text;     // with the '&' of the access key
 		CString Shortcut;
 		UITheme::EIcon Icon;
+		HBITMAP Bitmap;   // used instead of the icon if not NULL, belongs to the creator of the menu
 		TCHAR AccessKey;  // lower case, 0 if none
 		bool IsSeparator;
 		bool IsSubMenu;

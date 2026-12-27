@@ -175,6 +175,10 @@
     <ClCompile Include="EXIFDisplayCtl.cpp" />
     <ClCompile Include="NavigationPanelCtl.cpp" />
     <ClCompile Include="SlideshowPanelCtl.cpp" />
+    <ClCompile Include="OpenWith.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SideArrowCtl.cpp" />
     <ClCompile Include="PanelController.cpp" />
     <ClCompile Include="PanelMgr.cpp" />
     <ClCompile Include="WndButtonPanelCtl.cpp" />
@@ -277,6 +281,8 @@
     <ClInclude Include="EXIFDisplayCtl.h" />
     <ClInclude Include="NavigationPanelCtl.h" />
     <ClInclude Include="SlideshowPanelCtl.h" />
+    <ClInclude Include="OpenWith.h" />
+    <ClInclude Include="SideArrowCtl.h" />
     <ClInclude Include="PanelController.h" />
     <ClInclude Include="PanelMgr.h" />
     <ClInclude Include="WndButtonPanelCtl.h" />

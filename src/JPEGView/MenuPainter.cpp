@@ -13,7 +13,6 @@ using namespace UITheme;
 static const int ITEM_HEIGHT = 28;
 static const int SEPARATOR_HEIGHT = 9;
 static const int ICON_COLUMN_WIDTH = 38;
-static const int ICON_SIZE = 18;
 static const int SHORTCUT_GAP = 28;
 static const int RIGHT_MARGIN = 14;
 static const int CHEVRON_SIZE = 14;
@@ -49,6 +48,20 @@ static EIcon GetCommandIcon(UINT nCommand) {
 		if (entry.Command == nCommand) return entry.Icon;
 	}
 	return Icon_None;
+}
+
+// Draws a bitmap with premultiplied alpha
+static void DrawBitmap(HDC hDC, HBITMAP hBitmap, const CRect& rect) {
+	BITMAP info{ 0 };
+	HDC hMemDC = ::CreateCompatibleDC(hDC);
+	if (hMemDC == NULL) return;
+	if (::GetObject(hBitmap, sizeof(info), &info) != 0) {
+		HGDIOBJ hOldBitmap = ::SelectObject(hMemDC, hBitmap);
+		BLENDFUNCTION blendFunction = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
+		::AlphaBlend(hDC, rect.left, rect.top, rect.Width(), rect.Height(), hMemDC, 0, 0, info.bmWidth, abs(info.bmHeight), blendFunction);
+		::SelectObject(hMemDC, hOldBitmap);
+	}
+	::DeleteDC(hMemDC);
 }
 
 static TCHAR ToLower(TCHAR c) {
@@ -215,6 +228,8 @@ bool CMenuPainter::OnDrawItem(DRAWITEMSTRUCT* pDrawItem) {
 		FillCircle(hDC, iconRect.left + nIconSize / 2.0f, iconRect.top + nIconSize / 2.0f, nIconSize / 5.0f, bDisabled ? textColor : colors.Accent);
 	} else if (bChecked) {
 		DrawIconInSquare(hDC, Icon_Check, iconRect, bDisabled ? textColor : colors.Accent);
+	} else if (pItem->Bitmap != NULL) {
+		DrawBitmap(hDC, pItem->Bitmap, iconRect);
 	} else {
 		DrawIconInSquare(hDC, pItem->Icon, iconRect, textColor);
 	}
@@ -278,7 +293,7 @@ void CMenuPainter::Prepare(HMENU hMenu) {
 		text[0] = 0;
 		MENUITEMINFO info{ 0 };
 		info.cbSize = sizeof(info);
-		info.fMask = MIIM_FTYPE | MIIM_ID | MIIM_SUBMENU | MIIM_DATA | MIIM_STRING;
+		info.fMask = MIIM_FTYPE | MIIM_ID | MIIM_SUBMENU | MIIM_DATA | MIIM_STRING | MIIM_BITMAP;
 		info.dwTypeData = text;
 		info.cch = TEXT_BUFF_LEN;
 		if (!::GetMenuItemInfo(hMenu, i, TRUE, &info)) continue;
@@ -298,7 +313,8 @@ void CMenuPainter::Prepare(HMENU hMenu) {
 
 		MENUITEMINFO newInfo{ 0 };
 		newInfo.cbSize = sizeof(newInfo);
-		newInfo.fMask = MIIM_FTYPE | MIIM_DATA;
+		pItem->Bitmap = info.hbmpItem;
+		newInfo.fMask = MIIM_FTYPE | MIIM_DATA | MIIM_BITMAP; // removes the bitmap, it is painted by this class
 		newInfo.fType = info.fType | MFT_OWNERDRAW;
 		newInfo.dwItemData = (ULONG_PTR)pItem.get();
 		m_items.push_back(std::move(pItem));

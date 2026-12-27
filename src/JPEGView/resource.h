@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,2,2,0
-#define SWIFTPIC_VERSION "1.2.2"
+#define SWIFTPIC_VERSION_NUMBER 1,3,0,0
+#define SWIFTPIC_VERSION "1.3.0"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -83,6 +83,10 @@
 #define IDM_COPY			2000		// copy image to clipboard in screen size
 #define IDM_COPY_FULL		2500		// copy image to clipboard in original size
 #define IDM_PASTE			2550		// paste image from clipboard
+#define IDM_OPEN_WITH		2560		// open the file with the last used other program, shows the list of programs if there is none
+#define IDM_OPEN_WITH_CHOOSE	2561		// show the window of Windows to choose any program
+#define IDM_OPEN_WITH_FIRST	2570		// open the file with one of the programs in the menu
+#define IDM_OPEN_WITH_LAST	2589
 #define IDM_RENAME			2610		// rename current file, on the bottom panel if it can be shown, else with a dialog
 #define IDM_MOVE_TO_RECYCLE_BIN 2620		// delete the current file on disk - no confirmation (by moving it to the recycle bin)
 #define IDM_MOVE_TO_RECYCLE_BIN_CONFIRM 2621		// delete the current file on disk - with user confirmation (by moving it to the recycle bin)

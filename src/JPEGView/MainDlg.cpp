@@ -47,6 +47,8 @@
 #include "EXIFDisplayCtl.h"
 #include "NavigationPanelCtl.h"
 #include "SlideshowPanelCtl.h"
+#include "SideArrowCtl.h"
+#include "OpenWith.h"
 #include "ContextMenus.h"
 #include "MenuPainter.h"
 #include "UITheme.h"
@@ -72,6 +74,7 @@ static const int MIN_IMAGE_HEIGHT_WITH_PANEL = 80;
 static const int NUM_THREADS = 1; // number of readahead threads to use
 static const int READ_AHEAD_BUFFERS = 2; // number of readahead buffers to use (NUM_THREADS+1 is a good choice)
 static const int ZOOM_TIMEOUT = 200; // refinement done after this many milliseconds
+static const int WHEEL_ADJUST_TIMEOUT = 700; // changes of a slider with the mouse wheel are one step to undo until there is a pause of this many milliseconds
 static const int ZOOM_TEXT_TIMEOUT = 1000; // zoom label disappears after this many milliseconds
 static const int FILE_MISSING_TIMEOUT = 700; // time to wait if a missing file appears again
 static const int TOAST_TIMEOUT = 2200; // short messages disappear after this many milliseconds
@@ -290,6 +293,9 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_viewImageSize = CSize(0, 0);
 	m_pNavPanelCtl = NULL;
 	m_pCropCtl = new CCropCtl(this);
+	m_pPreviousArrowCtl = m_pNextArrowCtl = NULL;
+	m_pOpenWith = new COpenWith();
+	m_bAdjustingByWheel = false;
 	m_pKeyMap = new CKeyMap(); // routine to load the keymap, it's not as simple as just loading one file anymore, but all logic handled by CKeyMap
 	m_pEditHistory = new CEditHistory();
 	m_pPrintImage = new CPrintImage();
@@ -303,6 +309,7 @@ CMainDlg::~CMainDlg() {
 	delete m_pImageProcParamsKept;
 	delete m_pZoomNavigatorCtl;
 	delete m_pCropCtl;
+	delete m_pOpenWith;
 	delete m_pEditHistory;
 	delete m_pPanelMgr; // this will delete all panel controllers and all panels
 	delete m_pBottomAnchor;
@@ -369,6 +376,10 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	HelpersGUI::DisableInputMethod(m_hWnd); // there is no text input in this window but letters can be shortcuts
 	m_pSlideshowPanelCtl = new CSlideshowPanelCtl(this, m_pBottomAnchor);
 	m_pPanelMgr->AddPanelController(m_pSlideshowPanelCtl);
+	m_pPreviousArrowCtl = new CSideArrowCtl(this, false);
+	m_pPanelMgr->AddPanelController(m_pPreviousArrowCtl);
+	m_pNextArrowCtl = new CSideArrowCtl(this, true);
+	m_pPanelMgr->AddPanelController(m_pNextArrowCtl);
 
 	m_pNavPanelCtl = new CNavigationPanelCtl(this, m_pBottomAnchor, &m_bFullScreenMode);
 	m_pPanelMgr->AddPanelController(m_pNavPanelCtl);
@@ -1249,7 +1260,11 @@ LRESULT CMainDlg::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL
 	CPoint mousePos(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
 	this->ScreenToClient(&mousePos);
 	if (m_pAdjustPanelCtl->IsPointInPanel(mousePos)) {
-		m_pAdjustPanelCtl->OnMouseWheel(nDelta);
+		if (m_pAdjustPanelCtl->OnMouseWheel(nDelta, mousePos, (::GetKeyState(VK_SHIFT) & 0x8000) != 0)) {
+			// all steps of the wheel until the user pauses are undone together
+			m_bAdjustingByWheel = true;
+			::SetTimer(m_hWnd, WHEEL_ADJUST_TIMER_EVENT_ID, WHEEL_ADJUST_TIMEOUT, NULL);
+		}
 		return 0;
 	}
 	if (m_pThumbnailPanelCtl->IsPointInPanel(mousePos)) {
@@ -1475,6 +1490,8 @@ LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL&
 		::KillTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID);
 		m_sToast.Empty();
 		this->Invalidate(FALSE);
+	} else if (wParam == WHEEL_ADJUST_TIMER_EVENT_ID) {
+		EndAdjustingByWheel();
 	} else if (wParam == FILE_MISSING_TIMER_EVENT_ID) {
 		OnDisplayedFileMissing();
 	} else if (wParam == ZOOM_TEXT_TIMER_EVENT_ID) {
@@ -1605,7 +1622,20 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 		::DeleteMenu(hMenuTrackPopup, IDM_STOP_MOVIE, MF_BYCOMMAND);
 	}
 
-	HMENU hMenuShown = (eMenu == Menu_Zoom) ? menus.CreateZoomMenu() : (eMenu == Menu_Browse) ? menus.CreateBrowseMenu() : menus.CreateMainMenu();
+	HMENU hMenuShown = NULL;
+	if (eMenu == Menu_Zoom) {
+		hMenuShown = menus.CreateZoomMenu();
+	} else if (eMenu == Menu_Browse) {
+		hMenuShown = menus.CreateBrowseMenu();
+	} else {
+		HMENU hMenuOpenWith = ::CreatePopupMenu();
+		bool bCanOpen = CanOpenWith();
+		if (bCanOpen) {
+			LoadOpenWith();
+			m_pOpenWith->FillMenu(hMenuOpenWith, GetLastOpenWith(), m_pKeyMap->GetKeyStringForCommand(IDM_OPEN_WITH), CNLS::GetString(_T("Choose another app...")));
+		}
+		hMenuShown = menus.CreateMainMenu(hMenuOpenWith, bCanOpen);
+	}
 
 	if (::GetMenuItemCount(hMenuShown) > 0) {
 		int nMenuCmd = TrackPopupMenu(pos, hMenuShown, pExcludeRect);
@@ -1689,6 +1719,10 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 	if ((nCommand == IDM_CHANGESIZE || nCommand == IDM_MIRROR_H || nCommand == IDM_MIRROR_V || nCommand == IDM_PERSPECTIVE) &&
 		!m_pModeBarCtl->IsEditingAllowed()) {
 		m_pModeBarCtl->ShowEditingNotAllowed();
+		return;
+	}
+	if (nCommand == IDM_OPEN_WITH || nCommand == IDM_OPEN_WITH_CHOOSE || (nCommand >= IDM_OPEN_WITH_FIRST && nCommand <= IDM_OPEN_WITH_LAST)) {
+		OpenWithOtherProgram(nCommand);
 		return;
 	}
 	CSettingsProvider& sp = CSettingsProvider::This();
@@ -2096,6 +2130,57 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 	if (m_pAdjustPanelCtl != NULL && ::IsWindow(m_hWnd) && m_pAdjustPanelCtl->IsVisible()) {
 		// the command may have changed a state that is shown in the panel
 		this->InvalidateRect(m_pAdjustPanelCtl->PanelRect(), FALSE);
+	}
+}
+
+bool CMainDlg::CanOpenWith() {
+	// also possible for files that SwiftPic cannot read
+	return !m_bMovieMode && CurrentFileName(false) != NULL && !(m_pCurrentImage != NULL && m_pCurrentImage->IsClipboardImage()) &&
+		::GetFileAttributes(CurrentFileName(false)) != INVALID_FILE_ATTRIBUTES;
+}
+
+void CMainDlg::LoadOpenWith() {
+	m_pOpenWith->Load(CurrentFileName(false), HelpersGUI::ScaleToScreen(CMenuPainter::ICON_SIZE));
+}
+
+int CMainDlg::GetLastOpenWith() {
+	return m_pOpenWith->Find(CSettingsProvider::This().GetOpenWithProgram());
+}
+
+void CMainDlg::OpenWithOtherProgram(int nCommand) {
+	if (!CanOpenWith()) {
+		return;
+	}
+	if (nCommand == IDM_OPEN_WITH) {
+		LoadOpenWith();
+		int nLastUsed = GetLastOpenWith();
+		if (nLastUsed >= 0) {
+			nCommand = IDM_OPEN_WITH_FIRST + nLastUsed;
+		} else {
+			// let the user select the program
+			MouseOn();
+			HMENU hMenu = ::CreatePopupMenu();
+			m_pOpenWith->FillMenu(hMenu, -1, _T(""), CNLS::GetString(_T("Choose another app...")));
+			CPoint pos(m_nMouseX, m_nMouseY);
+			if (!m_clientRect.PtInRect(pos)) {
+				pos = m_clientRect.CenterPoint();
+			}
+			this->ClientToScreen(&pos);
+			nCommand = TrackPopupMenu(pos, hMenu);
+			::DestroyMenu(hMenu);
+		}
+	}
+	// the other program only gets the file, without the changes that are not saved
+	if (nCommand == 0 || !QueryUnsavedChanges()) {
+		return;
+	}
+	CString sFileName(CurrentFileName(false));
+	if (nCommand == IDM_OPEN_WITH_CHOOSE) {
+		COpenWith::ChooseProgram(m_hWnd, sFileName);
+	} else if (m_pOpenWith->Open(nCommand - IDM_OPEN_WITH_FIRST, sFileName)) {
+		CSettingsProvider::This().SaveOpenWithProgram(m_pOpenWith->GetId(nCommand - IDM_OPEN_WITH_FIRST));
+	} else {
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The app could not be started.")), _T(JPEGVIEW_TITLE), MB_OK | MB_ICONERROR);
 	}
 }
 
@@ -2901,7 +2986,8 @@ void CMainDlg::MouseOff() {
 	if (m_bMouseOn) {
 		if (m_nMouseY < m_clientRect.bottom - m_pBottomAnchor->PanelRect().Height() && 
 			!IsPointInDockedPanel(CPoint(m_nMouseX, m_nMouseY)) &&
-			!m_bInTrackPopupMenu && !m_pSlideshowPanelCtl->IsVisible() && !m_pNavPanelCtl->PanelRect().PtInRect(CPoint(m_nMouseX, m_nMouseY))) {
+			!m_bInTrackPopupMenu && !m_pSlideshowPanelCtl->IsVisible() &&
+			!m_pPreviousArrowCtl->IsMouseOnArrow() && !m_pNextArrowCtl->IsMouseOnArrow() && !m_pNavPanelCtl->PanelRect().PtInRect(CPoint(m_nMouseX, m_nMouseY))) {
 			if (m_bFullScreenMode) {
 				// cursor only hides when in full screen mode
 				while (::ShowCursor(FALSE) >= 0);
@@ -3056,13 +3142,24 @@ bool CMainDlg::CanUndoEdit(bool bRedo) {
 	if (m_pCurrentImage == NULL || m_bMovieMode) {
 		return false;
 	}
-	if (::GetKeyState(VK_LBUTTON) >= 0) {
+	if (::GetKeyState(VK_LBUTTON) >= 0 && !m_bAdjustingByWheel) {
 		CommitAdjustments(); // not while a slider is dragged
 	}
 	return bRedo ? m_pEditHistory->CanRedo() : m_pEditHistory->CanUndo();
 }
 
+void CMainDlg::EndAdjustingByWheel() {
+	::KillTimer(m_hWnd, WHEEL_ADJUST_TIMER_EVENT_ID);
+	if (m_bAdjustingByWheel) {
+		m_bAdjustingByWheel = false;
+		if (IsAdjustPanelOpen()) {
+			this->InvalidateRect(m_pModeBarCtl->FooterRect(), FALSE); // the change can be undone now
+		}
+	}
+}
+
 bool CMainDlg::UndoEdit(bool bRedo) {
+	EndAdjustingByWheel();
 	if (::GetKeyState(VK_LBUTTON) < 0 || !CanUndoEdit(bRedo)) {
 		return false;
 	}

@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.3.0] 2026-12-27
+- Adjust: the mouse wheel changes the slider below the mouse by 1, with Shift by 10
+- Context menu: "Open with" opens the file with another app, E uses the last one again
+- Arrows at the left and right side of the image to go to the previous or next image, shown when the mouse gets near to them
+
 [1.2.2] 2026-12-27
 - Fixed: pressing the arrow keys quickly lost some of the key presses
 

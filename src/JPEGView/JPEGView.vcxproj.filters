@@ -177,6 +177,12 @@
     <ClCompile Include="NavigationPanelCtl.cpp">
       <Filter>Source Files\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="SideArrowCtl.cpp">
+      <Filter>Source Files\Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenWith.cpp">
+      <Filter>Source Files\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="SlideshowPanelCtl.cpp">
       <Filter>Source Files\Panels</Filter>
     </ClCompile>
@@ -450,6 +456,12 @@
       <Filter>Header Files\Panels</Filter>
     </ClInclude>
     <ClInclude Include="NavigationPanelCtl.h">
+      <Filter>Header Files\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="SideArrowCtl.h">
+      <Filter>Header Files\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenWith.h">
       <Filter>Header Files\Panels</Filter>
     </ClInclude>
     <ClInclude Include="SlideshowPanelCtl.h">

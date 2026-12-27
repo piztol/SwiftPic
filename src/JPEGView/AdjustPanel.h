@@ -106,6 +106,8 @@ public:
 	bool SetScrollPos(int nScrollPos);
 	int GetScrollPos() const { return m_nScrollPos; }
 	int GetVisibleHeight();
+	// Changes the slider below the mouse, returns false if there is none
+	bool OnMouseWheel(CPoint mousePos, int nPercents);
 	int GetContentHeight() const { return m_nContentHeight; }
 
 	// Releases the mouse if it is captured by a control

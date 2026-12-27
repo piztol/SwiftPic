@@ -48,6 +48,7 @@ const Shortcut SHORTCUTS[] = {
 	{ 'A', Mod_Ctrl | Mod_Shift, IDM_ANNOTATE, _T("A") },
 	{ 'I', Mod_None, IDM_SHOW_FILEINFO, _T("I") },
 	{ VK_F2, Mod_None, IDM_RENAME, _T("F2") },
+	{ 'E', Mod_None, IDM_OPEN_WITH, _T("E") },
 	{ 'P', Mod_None, IDM_TOGGLE_ANIMATION, _T("P") },
 	{ 'R', Mod_None, IDM_ROTATE_90, _T("R") },
 	{ 'T', Mod_None, IDM_ROTATE_270, _T("T") },

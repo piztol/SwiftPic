@@ -41,10 +41,10 @@ CContextMenus::~CContextMenus() {
 	}
 }
 
-HMENU CContextMenus::CreateMainMenu() {
+HMENU CContextMenus::CreateMainMenu(HMENU hOpenWith, bool bOpenWithEnabled) {
 	m_hNewMenu = ::CreatePopupMenu();
 	int nDeleteCommand = CSettingsProvider::This().AllowFileDeletion() ? CNavigationPanelCtl::GetDeleteCommandId() : 0;
-	FillMainMenu(m_hNewMenu, nDeleteCommand);
+	FillMainMenu(m_hNewMenu, nDeleteCommand, hOpenWith, bOpenWithEnabled);
 	return m_hNewMenu;
 }
 
@@ -92,7 +92,7 @@ void CContextMenus::AddDeleteItem(HMENU hMenu, int nDeleteCommand) {
 	}
 }
 
-void CContextMenus::FillMainMenu(HMENU hMenu, int nDeleteCommand) {
+void CContextMenus::FillMainMenu(HMENU hMenu, int nDeleteCommand, HMENU hOpenWith, bool bOpenWithEnabled) {
 	bool bHasImage = IsEnabled(IDM_COPY);
 	bool bHasFile = bHasImage && IsEnabled(IDM_EXPLORE); // not for the clipboard image
 	if (IsEnabled(IDM_STOP_MOVIE)) {
@@ -101,6 +101,8 @@ void CContextMenus::FillMainMenu(HMENU hMenu, int nDeleteCommand) {
 	}
 	CopyItem(hMenu, IDM_OPEN);
 	CopyItem(hMenu, IDM_RELOAD);
+	::AppendMenu(hMenu, MF_POPUP | MF_STRING | (bOpenWithEnabled ? 0 : MF_GRAYED), (UINT_PTR)hOpenWith, CNLS::GetString(_T("Open with")));
+	CMenuPainter::SetSubMenuIcon(hMenu, ::GetMenuItemCount(hMenu) - 1, UITheme::Icon_OpenExternal);
 	CopyItem(hMenu, IDM_EXPLORE, _T("Show in folder"));
 	CopyItem(hMenu, IDM_PASTE);
 	AddSeparator(hMenu);
