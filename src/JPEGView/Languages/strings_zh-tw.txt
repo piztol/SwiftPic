@@ -59,8 +59,6 @@ Show in folder	在資料夾中顯示
 Zoom in	放大
 Zoom of new images	新圖片的縮放方式
 Zoom out	縮小
-About SwiftPic (32-bit version)...	關於SwiftPic（32位版本）...
-About SwiftPic (64-bit version)...	關於SwiftPic（64位版本）...
 Actual size of image	圖片實際大小
 All Files	所有文件
 Amount	數量
@@ -112,7 +110,6 @@ Next image	下一張圖片
 No image loaded!	未加載圖片！
 None	無
 Not enough memory available	沒有足夠的可用內存
-Number of CPU cores used	所使用的CPU核心數量
 OK	確定
 Open new image or slideshow file	打開新的圖片或幻燈片文件
 Paste from clipboard	從剪貼板粘貼
@@ -131,7 +128,6 @@ Resize Image	重新調整圖片大小
 Right	右
 Right mouse button: Context menu	鼠標右鍵：上下文菜單
 Rotate image 90 deg clockwise	順時針旋轉90度
-SIMD mode used	SIMD 模式下使用
 Saturation	飽和度
 Save	保存
 Select file to display in 'File Open' dialog	選擇要在“打開文件”對話框中顯示的文件
@@ -242,7 +238,6 @@ Window size at startup	視窗啟動大小
 Windows	視窗數量
 Use only one window	只開一個視窗
 Other images are opened in the window that is already open	再開啟圖片時，在已有的視窗裡顯示
-System	系統
 Default image viewer	預設看圖程式
 Restore all defaults	全部還原預設
 Restore...	還原...
@@ -437,7 +432,6 @@ Stop slideshow	停止幻燈片
 Slide	滑入
 Edit: adjust, crop and annotate	編輯：調整、裁剪和標註
 Licensed under the GNU general public license (GPL)	依 GNU 通用公共授權條款 (GPL) 授權
-Website and new versions	網站和新版本
 Based on JPEGView	以 JPEGView 為基礎
 Select, move or change an annotation	選擇、移動或修改標註
 Freehand line	手繪線
@@ -470,3 +464,20 @@ Play animation	播放動畫
 Pause or play an animated image	暫停或播放動畫圖片
 Rename file	重新命名檔案
 Animated images can't be edited	動畫圖片不能編輯
+About	關於
+A small, fast image viewer	小巧快速的看圖工具
+Updates	更新
+Only checks when you click	僅在您點擊時檢查
+Check now	立即檢查
+Checking...	正在檢查...
+You have the latest version	已是最新版本
+SwiftPic %s is available	SwiftPic %s 已發布
+The check failed. Is there an internet connection?	檢查失敗，請確認是否已連上網路
+Download page	下載頁面
+Website	網站
+Open	開啟
+Feedback	意見回饋
+Report a problem or suggest something	回報問題或提出建議
+GitHub issues	GitHub Issues
+File types are not changed	不會變更檔案類型
+SwiftPic and the libraries it contains	SwiftPic 及其包含的程式庫

@@ -43,8 +43,6 @@
 ////////////////////
 
 // ::: Program Strings ::: (sorted alphabetically) //
-About SwiftPic (32-bit version)...	关于SwiftPic（32位版本）...
-About SwiftPic (64-bit version)...	关于SwiftPic（64位版本）...
 Actual size of image	图片实际大小
 All Files	所有文件
 Amount	数量
@@ -132,7 +130,6 @@ Next image	下一张图片
 No image loaded!	未加载图片！
 None	无
 Not enough memory available	没有足够的可用内存
-Number of CPU cores used	所使用的CPU核心数量
 OK	确定
 Open new image or slideshow file	打开新的图片或幻灯片文件
 Paste from clipboard	从剪贴板粘贴
@@ -151,7 +148,6 @@ Resize Image	重新调整图片大小
 Right	右
 Right mouse button: Context menu	鼠标右键：上下文菜单
 Rotate image 90 deg clockwise	顺时针旋转90度
-SIMD mode used	SIMD 模式下使用
 Saturation	饱和度
 Save	保存
 Select file to display in 'File Open' dialog	选择要在“打开文件”对话框中显示的文件
@@ -262,7 +258,6 @@ Window size at startup	窗口启动大小
 Windows	窗口数量
 Use only one window	只开一个窗口
 Other images are opened in the window that is already open	再打开图片时，在已有的窗口里显示
-System	系统
 Default image viewer	默认看图程序
 Restore all defaults	全部恢复默认
 Restore...	恢复...
@@ -456,7 +451,6 @@ Stop slideshow	停止幻灯片
 Slide	滑入
 Edit: adjust, crop and annotate	编辑：调整、裁剪和标注
 Licensed under the GNU general public license (GPL)	按 GNU 通用公共许可证 (GPL) 授权
-Website and new versions	网站和新版本
 Based on JPEGView	基于 JPEGView
 Licenses	许可证
 File types	文件类型
@@ -472,3 +466,20 @@ Play animation	播放动画
 Pause or play an animated image	暂停或播放动画图片
 Rename file	重命名文件
 Animated images can't be edited	动画图片不能编辑
+About	关于
+A small, fast image viewer	小巧快速的看图工具
+Updates	更新
+Only checks when you click	仅在您点击时检查
+Check now	立即检查
+Checking...	正在检查...
+You have the latest version	已是最新版本
+SwiftPic %s is available	SwiftPic %s 已发布
+The check failed. Is there an internet connection?	检查失败，请确认是否已联网
+Download page	下载页面
+Website	网站
+Open	打开
+Feedback	反馈
+Report a problem or suggest something	报告问题或提出建议
+GitHub issues	GitHub Issues
+File types are not changed	不会更改文件类型
+SwiftPic and the libraries it contains	SwiftPic 及其包含的库

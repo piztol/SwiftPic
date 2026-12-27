@@ -78,6 +78,8 @@ public:
 	void UpdateValues();
 	// Saves the number that is currently being edited
 	void CommitEdit();
+	// Shows the state of the search for a new version
+	void UpdateCheckState();
 
 	BEGIN_MSG_MAP(CSettingsPage)
 		MESSAGE_HANDLER(WM_PAINT, OnPaint)
@@ -105,6 +107,7 @@ private:
 		const SettingsItems::Item* pItem;
 		int nIndex; // index of item
 		CString sGroup;
+		CString sHelp; // translated, can be empty
 		std::vector<CString> values; // values of the entries in the list
 		CStatic lblGroup, lblText, lblHelp, lblTag;
 		CSettingsSwitch btnSwitch;
@@ -124,6 +127,8 @@ private:
 	CSettingsStyle* m_pStyle;
 	std::vector<Row*> m_rows;
 	CStatic m_lblTitle;
+	CStatic m_lblAbout; // below the title of the about page, not created on other pages
+	CIcon m_icon; // left of the title of the about page
 	CToolTipCtrl m_tooltip;
 	int m_nHeight; // total height of page
 	int m_nScrollPos;
@@ -163,7 +168,8 @@ class CSettingsDlg : public CDialogImpl<CSettingsDlg>
 public:
 	enum { IDD = IDD_SETTINGS };
 
-	CSettingsDlg(CMainDlg* pMainDlg, bool bShowShortcuts = false);
+	CSettingsDlg(CMainDlg* pMainDlg, int nPage = -1); // -1 for the last used page
+	~CSettingsDlg();
 
 	BEGIN_MSG_MAP(CSettingsDlg)
 		MESSAGE_HANDLER(WM_INITDIALOG, OnInitDialog)
@@ -177,6 +183,7 @@ public:
 		MESSAGE_HANDLER(WM_SETTINGCHANGE, OnSettingChange)
 		MESSAGE_HANDLER(WM_ACTIVATE, OnActivate)
 		MESSAGE_HANDLER(WM_UPDATE_THEME, OnUpdateTheme)
+		MESSAGE_HANDLER(WM_VERSION_READ, OnVersionRead)
 		MESSAGE_HANDLER(WM_CTLCOLORLISTBOX, OnCtlColorListBox)
 		MESSAGE_HANDLER(WM_MEASUREITEM, OnMeasureItem)
 		MESSAGE_HANDLER(WM_DRAWITEM, OnDrawItem)
@@ -195,9 +202,12 @@ public:
 	// Changes the stored setting and the running application. NULL to restore the default.
 	void SetValue(const SettingsItems::Item& item, LPCTSTR sValue);
 	void ExecuteCommand(int nCommand);
+	// Texts for the search for a new version
+	void GetUpdateTexts(CString& sHelp, CString& sButton);
 
 private:
-	enum { WM_UPDATE_THEME = WM_USER + 10 };
+	enum { WM_UPDATE_THEME = WM_USER + 10, WM_VERSION_READ = WM_APP + 40 };
+	enum EUpdateState { Update_NotChecked, Update_Checking, Update_Checked, Update_Failed };
 
 	CMainDlg* m_pMainDlg;
 	CSettingsStyle m_style;
@@ -211,6 +221,9 @@ private:
 	std::vector<CString> m_values; // values of all settings, used to find the changed ones
 	bool m_bInitialized;
 	bool m_bInWheelMessage;
+	EUpdateState m_eUpdateState;
+	int m_nLatestVersion; // see UpdateCheck
+	int m_nStartPage, m_nLastPage;
 
 	static int sm_nPage; // remembers the last used page
 
@@ -238,6 +251,7 @@ private:
 	LRESULT OnNotify(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return m_style.OnNotify(lParam, m_style.Page, bHandled); }
 	LRESULT OnSettingChange(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnActivate(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnVersionRead(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnUpdateTheme(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCtlColorListBox(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnMeasureItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);

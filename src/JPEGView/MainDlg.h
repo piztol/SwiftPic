@@ -468,7 +468,7 @@ private:
 	CRect ScreenToDIB(const CSize& sizeDIB, const CRect& rect);
 	CRect GetZoomTextRect(CRect imageProcessingArea);
 	void PaintToast(CDC& dc);
-	void ShowSettings(bool bShortcuts = false);
+	void ShowSettings(int nPage = -1); // SettingsItems::EPage, -1 for the last used page
 	int GetLoadErrorAfterOpenFile();
 	void PrefetchDIB(const CRect& clientRect);
 	bool UseSlideShowTransitionEffect();

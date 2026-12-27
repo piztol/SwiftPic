@@ -3,8 +3,6 @@
 //! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
 //: Language: Spanish (Español)
 
-About SwiftPic (32-bit version)...	Acerca de SwiftPic (versión de 32 bits)...
-About SwiftPic (64-bit version)...	Acerca de SwiftPic (versión de 64 bits)...
 Actual size of image	Tamaño real
 All Files	Todos los archivos
 Apply	Aplicar
@@ -79,7 +77,6 @@ Next image	Imagen siguiente
 No image loaded!	¡No hay ninguna imagen cargada!
 None	Ninguno
 Not enough memory available	No hay suficiente memoria disponible
-Number of CPU cores used	Núcleos de CPU utilizados
 OK	Aceptar
 Open new image or slideshow file	Abrir una imagen o un archivo de presentación
 Paste from clipboard	Pegar desde el portapapeles
@@ -96,7 +93,6 @@ Resize Image	Cambiar el tamaño de la imagen
 Right	Derecha
 Right mouse button: Context menu	Botón derecho del ratón: menú contextual
 Rotate image 90 deg clockwise	Girar la imagen 90° a la derecha
-SIMD mode used	Modo SIMD utilizado
 Saturation	Saturación
 Save	Guardar
 Select file to display in 'File Open' dialog	Seleccionar el archivo que se mostrará
@@ -181,7 +177,6 @@ Start in	Iniciar en
 Window size at startup	Tamaño de la ventana al iniciar
 Use only one window	Usar una sola ventana
 Other images are opened in the window that is already open	Las demás imágenes se abren en la ventana ya abierta
-System	Sistema
 Default image viewer	Visor de imágenes predeterminado
 Restore all defaults	Restablecer todos los valores
 Restore...	Restablecer...
@@ -321,7 +316,6 @@ Stop slideshow	Detener la presentación
 Slide	Deslizar
 Edit: adjust, crop and annotate	Editar: ajustar, recortar y anotar
 Licensed under the GNU general public license (GPL)	Con licencia GNU General Public License (GPL)
-Website and new versions	Sitio web y nuevas versiones
 Based on JPEGView	Basado en JPEGView
 Licenses	Licencias
 File types	Tipos de archivo
@@ -337,3 +331,20 @@ Play animation	Reproducir la animación
 Pause or play an animated image	Pausar o reproducir una imagen animada
 Rename file	Cambiar el nombre del archivo
 Animated images can't be edited	Las imágenes animadas no se pueden editar
+About	Acerca de
+A small, fast image viewer	Un visor de imágenes pequeño y rápido
+Updates	Actualizaciones
+Only checks when you click	Solo comprueba cuando hace clic
+Check now	Comprobar
+Checking...	Comprobando...
+You have the latest version	Tiene la última versión
+SwiftPic %s is available	SwiftPic %s está disponible
+The check failed. Is there an internet connection?	La comprobación falló. ¿Hay conexión a Internet?
+Download page	Página de descarga
+Website	Sitio web
+Open	Abrir
+Feedback	Comentarios
+Report a problem or suggest something	Informar de un problema o sugerir algo
+GitHub issues	GitHub Issues
+File types are not changed	Los tipos de archivo no se cambian
+SwiftPic and the libraries it contains	SwiftPic y las bibliotecas que contiene

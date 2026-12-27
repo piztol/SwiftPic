@@ -192,7 +192,7 @@
     <ClCompile Include="ZoomNavigatorCtl.cpp">
       <Filter>Source Files\Panels</Filter>
     </ClCompile>
-    <ClCompile Include="AboutDlg.cpp">
+    <ClCompile Include="UpdateCheck.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="LicensesDlg.cpp">
@@ -467,7 +467,7 @@
     <ClInclude Include="ZoomNavigatorCtl.h">
       <Filter>Header Files\Panels</Filter>
     </ClInclude>
-    <ClInclude Include="AboutDlg.h">
+    <ClInclude Include="UpdateCheck.h">
       <Filter>Header Files\Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="LicensesDlg.h">

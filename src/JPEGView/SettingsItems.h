@@ -3,6 +3,10 @@
 // Describes the settings and commands shown in the settings window
 namespace SettingsItems {
 
+	enum EPage {
+		Page_General, Page_FileTypes, Page_Appearance, Page_Browsing, Page_Shortcuts, Page_About
+	};
+
 	enum EType {
 		Type_Bool,   // switch, values 'true' and 'false'
 		Type_Choice, // list of values
@@ -15,7 +19,11 @@ namespace SettingsItems {
 	enum ECommand {
 		Command_ResetAll = 1,
 		Command_ShowShortcuts,
-		Command_ShowFileTypes
+		Command_ShowFileTypes,
+		Command_CheckUpdates,
+		Command_OpenWebsite,
+		Command_OpenIssues,
+		Command_ShowLicenses
 	};
 
 	struct Option {

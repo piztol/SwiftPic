@@ -15,6 +15,8 @@ public:
 		COMMAND_ID_HANDLER(IDCANCEL, OnClose)
 	END_MSG_MAP()
 
+	CLicensesDlg() { ::LoadLibraryEx(_T("riched20.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32); } // class of the text control
+
 	LRESULT OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnClose(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/);
 

@@ -3,8 +3,6 @@
 //! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
 //: Language: French (Français)
 
-About SwiftPic (32-bit version)...	À propos de SwiftPic (version 32 bits)...
-About SwiftPic (64-bit version)...	À propos de SwiftPic (version 64 bits)...
 Actual size of image	Taille réelle
 All Files	Tous les fichiers
 Apply	Appliquer
@@ -79,7 +77,6 @@ Next image	Image suivante
 No image loaded!	Aucune image chargée !
 None	Aucune
 Not enough memory available	Mémoire disponible insuffisante
-Number of CPU cores used	Cœurs de processeur utilisés
 OK	OK
 Open new image or slideshow file	Ouvrir une image ou un fichier de diaporama
 Paste from clipboard	Coller depuis le presse-papiers
@@ -96,7 +93,6 @@ Resize Image	Redimensionner l'image
 Right	Droite
 Right mouse button: Context menu	Bouton droit de la souris : menu contextuel
 Rotate image 90 deg clockwise	Pivoter l'image de 90° vers la droite
-SIMD mode used	Mode SIMD utilisé
 Saturation	Saturation
 Save	Enregistrer
 Select file to display in 'File Open' dialog	Sélectionner le fichier à afficher
@@ -181,7 +177,6 @@ Start in	Démarrer en
 Window size at startup	Taille de la fenêtre au démarrage
 Use only one window	Utiliser une seule fenêtre
 Other images are opened in the window that is already open	Les autres images s'ouvrent dans la fenêtre déjà ouverte
-System	Système
 Default image viewer	Visionneuse d'images par défaut
 Restore all defaults	Rétablir toutes les valeurs par défaut
 Restore...	Rétablir...
@@ -321,7 +316,6 @@ Stop slideshow	Arrêter le diaporama
 Slide	Glissement
 Edit: adjust, crop and annotate	Modifier : régler, rogner et annoter
 Licensed under the GNU general public license (GPL)	Sous licence publique générale GNU (GPL)
-Website and new versions	Site web et nouvelles versions
 Based on JPEGView	Basé sur JPEGView
 Licenses	Licences
 File types	Types de fichiers
@@ -337,3 +331,20 @@ Play animation	Lire l'animation
 Pause or play an animated image	Mettre en pause ou lire une image animée
 Rename file	Renommer le fichier
 Animated images can't be edited	Les images animées ne peuvent pas être modifiées
+About	À propos
+A small, fast image viewer	Une visionneuse d'images petite et rapide
+Updates	Mises à jour
+Only checks when you click	Vérifie seulement quand vous cliquez
+Check now	Vérifier
+Checking...	Vérification...
+You have the latest version	Vous avez la dernière version
+SwiftPic %s is available	SwiftPic %s est disponible
+The check failed. Is there an internet connection?	La vérification a échoué. Êtes-vous connecté à Internet ?
+Download page	Page de téléchargement
+Website	Site web
+Open	Ouvrir
+Feedback	Commentaires
+Report a problem or suggest something	Signaler un problème ou proposer une idée
+GitHub issues	GitHub Issues
+File types are not changed	Les types de fichiers ne sont pas modifiés
+SwiftPic and the libraries it contains	SwiftPic et les bibliothèques qu'il contient

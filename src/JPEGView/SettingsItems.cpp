@@ -13,6 +13,7 @@ static const LPCTSTR PAGES[] = {
 	_T("Appearance"),
 	_T("Browsing and mouse"),
 	_T("Shortcuts"),
+	_T("About"),
 };
 
 static const Option OPT_FULLSCREEN[] = {
@@ -80,10 +81,6 @@ static const Item ITEMS[] = {
 		_T("JPEG quality"),
 		_T("0 to 100, higher values give larger files"),
 		NULL, 0, 100, false, 0, NULL },
-	{ 0, _T("System"), Type_Command, NULL, NULL,
-		_T("Restore all defaults"),
-		NULL,
-		NULL, 0, 0, false, Command_ResetAll, _T("Restore...") },
 	{ 1, _T("File types"), Type_Command, NULL, NULL,
 		_T("Default image viewer"),
 		_T("See which programs open your images and change it"),
@@ -116,6 +113,26 @@ static const Item ITEMS[] = {
 		_T("All shortcuts"),
 		NULL,
 		NULL, 0, 0, false, Command_ShowShortcuts, _T("Show") },
+	{ 5, _T(""), Type_Command, NULL, NULL, // no title
+		_T("Updates"),
+		_T("Only checks when you click"), // replaced by the result
+		NULL, 0, 0, false, Command_CheckUpdates, _T("Check now") },
+	{ 5, NULL, Type_Command, NULL, NULL,
+		_T("Website"),
+		_T("github.com/piztol/SwiftPic"),
+		NULL, 0, 0, false, Command_OpenWebsite, _T("Open") },
+	{ 5, NULL, Type_Command, NULL, NULL,
+		_T("Feedback"),
+		_T("Report a problem or suggest something"),
+		NULL, 0, 0, false, Command_OpenIssues, _T("GitHub issues") },
+	{ 5, NULL, Type_Command, NULL, NULL,
+		_T("Restore all defaults"),
+		_T("File types are not changed"),
+		NULL, 0, 0, false, Command_ResetAll, _T("Restore...") },
+	{ 5, NULL, Type_Command, NULL, NULL,
+		_T("Licenses"),
+		_T("SwiftPic and the libraries it contains"),
+		NULL, 0, 0, false, Command_ShowLicenses, _T("Show") },
 };
 
 const int NUM_PAGES = sizeof(PAGES) / sizeof(PAGES[0]);

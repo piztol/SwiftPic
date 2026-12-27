@@ -28,7 +28,6 @@
 #include "HelpersGUI.h"
 #include "TimerEventIDs.h"
 #include "FileExtensionsRegistry.h"
-#include "AboutDlg.h"
 #include "ResizeDlg.h"
 #include "ResizeFilter.h"
 #include "EXIFReader.h"
@@ -1695,7 +1694,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 	CSettingsProvider& sp = CSettingsProvider::This();
 	switch (nCommand) {
 		case IDM_HELP:
-			ShowSettings(true);
+			ShowSettings(SettingsItems::Page_Shortcuts);
 			break;
 		case IDM_MINIMIZE:
 			this->ShowWindow(SW_MINIMIZE);
@@ -2018,13 +2017,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				break;
 			}
 		case IDM_ABOUT:
-			{
-				MouseOn();
-				HMODULE hMod = ::LoadLibrary(_T("RICHED32.DLL"));
-				CAboutDlg dlgAbout;
-				dlgAbout.DoModal();
-				::FreeLibrary(hMod);
-			}
+			ShowSettings(SettingsItems::Page_About);
 			break;
 		case IDM_EXIT:
 			CleanupAndTerminate();
@@ -3212,12 +3205,12 @@ CRect CMainDlg::GetZoomTextRect(CRect imageProcessingArea) {
 		nEndX, imageProcessingArea.bottom - HelpersGUI::ScaleToScreen(nZoomTextRectBottomOffset));
 }
 
-void CMainDlg::ShowSettings(bool bShortcuts) {
+void CMainDlg::ShowSettings(int nPage) {
 	if (m_bMovieMode) {
 		StopMovieMode();
 	}
 	MouseOn();
-	CSettingsDlg dlgSettings(this, bShortcuts);
+	CSettingsDlg dlgSettings(this, nPage);
 	dlgSettings.DoModal(m_hWnd);
 }
 

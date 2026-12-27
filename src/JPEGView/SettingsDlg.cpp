@@ -9,6 +9,8 @@
 #include "NLS.h"
 #include "Helpers.h"
 #include "ProcessParams.h"
+#include "UpdateCheck.h"
+#include "LicensesDlg.h"
 
 using namespace SettingsItems;
 
@@ -18,13 +20,16 @@ static const int COMMIT_DELAY_MS = 700;
 // Values of list entries that are not stored
 static const LPCTSTR VALUE_CHOOSE_COLOR = _T("\x01") _T("color");
 
-static const int PAGE_FILE_TYPES = 1;
-static const int PAGE_SHORTCUTS = 4;
+static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Dock, UITheme::Icon_Mouse, UITheme::Icon_Keyboard, UITheme::Icon_Info };
 
-static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Dock, UITheme::Icon_Mouse, UITheme::Icon_Keyboard };
+static const int ABOUT_ICON_SIZE = 64;
 
 static int Scale(int nPixels) {
 	return HelpersGUI::ScaleToScreen(nPixels);
+}
+
+static void OpenUrl(HWND hWnd, LPCTSTR sUrl) {
+	::ShellExecute(hWnd, _T("open"), sUrl, NULL, NULL, SW_SHOWNORMAL);
 }
 
 static bool ParseNumber(LPCTSTR sText, double& dValue) {
@@ -263,6 +268,7 @@ void CSettingsPage::Clear() {
 	m_bUpdating = true;
 	if (m_tooltip.IsWindow()) m_tooltip.DestroyWindow();
 	if (m_lblTitle.IsWindow()) m_lblTitle.DestroyWindow();
+	if (m_lblAbout.IsWindow()) m_lblAbout.DestroyWindow();
 	std::vector<Row*> rows;
 	rows.swap(m_rows);
 	for (size_t i = 0; i < rows.size(); i++) {
@@ -317,9 +323,20 @@ void CSettingsPage::ShowItems(int nPage, LPCTSTR sSearchText) {
 		CreateRow(i, sGroup);
 	}
 
+	bool bAbout = sSearch.IsEmpty() && nPage == Page_About;
 	LPCTSTR sTitle = sSearch.IsEmpty() ? GetPageName(nPage) : m_rows.empty() ? _T("No settings found") : _T("Search results");
-	m_lblTitle.Create(m_hWnd, rcDefault, CNLS::GetString(sTitle), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
+	m_lblTitle.Create(m_hWnd, rcDefault, bAbout ? _T("SwiftPic ") _T(SWIFTPIC_VERSION) : CNLS::GetString(sTitle), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblTitle.SetFont(m_pStyle->TitleFont);
+	if (bAbout) {
+		CString sAbout = CString(CNLS::GetString(_T("A small, fast image viewer"))) + _T("\nCopyright 2026 Luke W. ") +
+			CNLS::GetString(_T("Licensed under the GNU general public license (GPL)")) + _T("\n") +
+			CNLS::GetString(_T("Based on JPEGView")) + _T(", Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M");
+		m_lblAbout.Create(m_hWnd, rcDefault, sAbout, WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
+		m_lblAbout.SetFont(m_pStyle->Font);
+		if (m_icon.IsNull()) {
+			m_icon = AtlLoadIconImage(IDR_MAINFRAME, LR_DEFAULTCOLOR, Scale(ABOUT_ICON_SIZE), Scale(ABOUT_ICON_SIZE));
+		}
+	}
 
 	UITheme::ApplyToControls(m_hWnd);
 	UpdateValues();
@@ -336,6 +353,9 @@ void CSettingsPage::CreateRow(int nIndex, LPCTSTR sGroup) {
 	pRow->sGroup = sGroup;
 	pRow->color = CLR_INVALID;
 	m_rows.push_back(pRow);
+	CString sButton = (item.ButtonText == NULL) ? CString() : CString(CNLS::GetString(item.ButtonText));
+	if (item.Help != NULL) pRow->sHelp = CNLS::GetString(item.Help);
+	if (item.Command == Command_CheckUpdates) m_pParent->GetUpdateTexts(pRow->sHelp, sButton);
 
 	int nControlId = 1000 + 10 * (int)m_rows.size();
 	DWORD nStaticStyle = WS_CHILD | WS_VISIBLE | SS_NOPREFIX;
@@ -348,8 +368,8 @@ void CSettingsPage::CreateRow(int nIndex, LPCTSTR sGroup) {
 		pRow->lblTag.Create(m_hWnd, rcDefault, CNLS::GetString(_T("After restart")), nStaticStyle | SS_CENTER | SS_CENTERIMAGE);
 		pRow->lblTag.SetFont(m_pStyle->Font);
 	}
-	if (item.Help != NULL) {
-		pRow->lblHelp.Create(m_hWnd, rcDefault, CNLS::GetString(item.Help), nStaticStyle);
+	if (!pRow->sHelp.IsEmpty()) {
+		pRow->lblHelp.Create(m_hWnd, rcDefault, pRow->sHelp, nStaticStyle);
 		pRow->lblHelp.SetFont(m_pStyle->Font);
 	}
 	// The label must directly precede the control, screen readers use it as name of the control
@@ -384,7 +404,7 @@ void CSettingsPage::CreateRow(int nIndex, LPCTSTR sGroup) {
 			pRow->updNumber.SetBuddy(pRow->edtNumber);
 			break;
 		case Type_Command:
-			pRow->btnCommand.Create(m_hWnd, rcDefault, CNLS::GetString(item.ButtonText), nControlStyle | BS_PUSHBUTTON | BS_NOTIFY, 0, nControlId);
+			pRow->btnCommand.Create(m_hWnd, rcDefault, sButton, nControlStyle | BS_PUSHBUTTON | BS_NOTIFY, 0, nControlId);
 			pRow->btnCommand.SetFont(m_pStyle->Font);
 			break;
 	}
@@ -501,6 +521,19 @@ void CSettingsPage::UpdateRow(Row* pRow) {
 	UpdateResetButton(pRow);
 }
 
+void CSettingsPage::UpdateCheckState() {
+	for (Row* pRow : m_rows) {
+		if (pRow->pItem->Command == Command_CheckUpdates) {
+			CString sButton;
+			m_pParent->GetUpdateTexts(pRow->sHelp, sButton);
+			pRow->lblHelp.SetWindowText(pRow->sHelp);
+			pRow->btnCommand.SetWindowText(sButton);
+			::NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, pRow->lblHelp, OBJID_CLIENT, CHILDID_SELF);
+			Layout();
+		}
+	}
+}
+
 void CSettingsPage::UpdateResetButton(Row* pRow) {
 	const Item& item = *pRow->pItem;
 	bool bShow = !CSettingsDlg::AreValuesEqual(item, CSettingsDlg::GetValue(item), item.Default);
@@ -552,13 +585,19 @@ void CSettingsPage::Layout() {
 	int nLeft = nMargin, nRight = max(rectClient.right - nMargin, nLeft + Scale(300));
 	int nControlWidth = min(Scale(240), (nRight - nLeft) / 2);
 	int nY = Scale(16);
-	HDWP hDeferPos = ::BeginDeferWindowPos((int)m_rows.size() * 8 + 1);
+	HDWP hDeferPos = ::BeginDeferWindowPos((int)m_rows.size() * 8 + 2);
 	int nOffset = -m_nScrollPos;
 	#define PLACE(wnd, x, y, w, h) hDeferPos = ::DeferWindowPos(hDeferPos, wnd, NULL, x, (y) + nOffset, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS)
 
-	int nHeight = MeasureText(GetText(m_lblTitle), m_pStyle->TitleFont, nRight - nLeft);
-	PLACE(m_lblTitle, nLeft, nY, nRight - nLeft, nHeight);
+	int nTitleLeft = nLeft + ((m_lblAbout.m_hWnd != NULL) ? Scale(ABOUT_ICON_SIZE + 16) : 0);
+	int nHeight = MeasureText(GetText(m_lblTitle), m_pStyle->TitleFont, nRight - nTitleLeft);
+	PLACE(m_lblTitle, nTitleLeft, nY, nRight - nTitleLeft, nHeight);
 	nY += nHeight + Scale(4);
+	if (m_lblAbout.m_hWnd != NULL) {
+		int nAboutHeight = MeasureText(GetText(m_lblAbout), m_pStyle->Font, nRight - nTitleLeft);
+		PLACE(m_lblAbout, nTitleLeft, nY, nRight - nTitleLeft, nAboutHeight);
+		nY = max(nY + nAboutHeight, Scale(16 + ABOUT_ICON_SIZE)) + Scale(16);
+	}
 
 	for (size_t i = 0; i < m_rows.size(); i++) {
 		Row* pRow = m_rows[i];
@@ -598,7 +637,7 @@ void CSettingsPage::Layout() {
 		int nLabelWidth;
 		int nLabelHeight = MeasureText(sText, m_pStyle->Font, nTextWidth, &nLabelWidth);
 		bool bTagOnSameLine = nTagWidth == 0 || nLabelWidth + Scale(10) + nTagWidth <= nTextWidth;
-		int nHelpHeight = (item.Help == NULL) ? 0 : MeasureText(CNLS::GetString(item.Help), m_pStyle->Font, nTextWidth) + Scale(2);
+		int nHelpHeight = pRow->sHelp.IsEmpty() ? 0 : MeasureText(pRow->sHelp, m_pStyle->Font, nTextWidth) + Scale(2);
 		int nTextHeight = nLabelHeight + nHelpHeight + (bTagOnSameLine ? 0 : nTagHeight + Scale(2));
 		int nCardHeight = max(max(nTextHeight, nControlHeight) + 2 * nPadY, Scale(48));
 
@@ -613,7 +652,7 @@ void CSettingsPage::Layout() {
 				PLACE(pRow->lblTag, nLeft + nPadX, nTextY + nLabelHeight - nTagHeight, nTagWidth, nTagHeight);
 			}
 		}
-		if (item.Help != NULL) {
+		if (!pRow->sHelp.IsEmpty()) {
 			PLACE(pRow->lblHelp, nLeft + nPadX, nTextY + nLabelHeight + Scale(2), nTextWidth, nHelpHeight - Scale(2));
 		}
 
@@ -689,6 +728,9 @@ LRESULT CSettingsPage::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	bitmap.CreateCompatibleBitmap(paintDC, rectPaint.Width(), rectPaint.Height());
 	HBITMAP hOldBitmap = dc.SelectBitmap(bitmap);
 	dc.FillRect(CRect(0, 0, rectPaint.Width(), rectPaint.Height()), m_pStyle->PageBrush);
+	if (m_lblAbout.m_hWnd != NULL) {
+		dc.DrawIconEx(Scale(24) - rectPaint.left, Scale(16) - m_nScrollPos - rectPaint.top, m_icon, Scale(ABOUT_ICON_SIZE), Scale(ABOUT_ICON_SIZE));
+	}
 	for (size_t i = 0; i < m_rows.size(); i++) {
 		CRect rectCard = m_rows[i]->rectCard;
 		rectCard.OffsetRect(-rectPaint.left, -m_nScrollPos - rectPaint.top);
@@ -757,7 +799,8 @@ LRESULT CSettingsPage::OnCtlColorStatic(UINT /*uMsg*/, WPARAM wParam, LPARAM lPa
 	HWND hControl = (HWND)lParam;
 	COLORREF textColor = m_pStyle->Text, backColor = m_pStyle->Card;
 	HBRUSH hBrush = m_pStyle->CardBrush;
-	if (hControl == m_lblTitle.m_hWnd) {
+	if (hControl == m_lblTitle.m_hWnd || hControl == m_lblAbout.m_hWnd) {
+		if (hControl == m_lblAbout.m_hWnd) textColor = m_pStyle->TextDim;
 		backColor = m_pStyle->Page;
 		hBrush = m_pStyle->PageBrush;
 	} else {
@@ -909,11 +952,19 @@ LRESULT CSettingsPage::OnChooseColor(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lPar
 
 int CSettingsDlg::sm_nPage = 0;
 
-CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, bool bShowShortcuts) : m_page(this, &m_style), m_shortcutsPage(&m_style), m_fileTypesPage(&m_style) {
+CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, int nPage) : m_page(this, &m_style), m_shortcutsPage(&m_style), m_fileTypesPage(&m_style) {
 	m_pMainDlg = pMainDlg;
 	m_bInitialized = false;
 	m_bInWheelMessage = false;
-	if (bShowShortcuts) sm_nPage = PAGE_SHORTCUTS;
+	m_eUpdateState = Update_NotChecked;
+	m_nLatestVersion = 0;
+	m_nStartPage = nPage;
+	m_nLastPage = sm_nPage;
+	if (nPage >= 0) sm_nPage = nPage;
+}
+
+CSettingsDlg::~CSettingsDlg() {
+	if (sm_nPage == m_nStartPage) sm_nPage = m_nLastPage; // a page opened with its own command is not the last used one
 }
 
 CString CSettingsDlg::GetValue(const Item& item) {
@@ -1023,10 +1074,58 @@ void CSettingsDlg::ExecuteCommand(int nCommand) {
 			ResetAll();
 			break;
 		case Command_ShowShortcuts:
-			GotoPage(PAGE_SHORTCUTS);
+			GotoPage(Page_Shortcuts);
 			break;
 		case Command_ShowFileTypes:
-			GotoPage(PAGE_FILE_TYPES);
+			GotoPage(Page_FileTypes);
+			break;
+		case Command_CheckUpdates:
+			if (m_eUpdateState == Update_Checked && m_nLatestVersion > UpdateCheck::CurrentVersion()) {
+				OpenUrl(m_hWnd, UpdateCheck::DOWNLOAD_URL);
+			} else if (m_eUpdateState != Update_Checking) {
+				m_eUpdateState = Update_Checking;
+				m_page.UpdateCheckState();
+				UpdateCheck::Start(m_hWnd, WM_VERSION_READ);
+			}
+			break;
+		case Command_OpenWebsite:
+			OpenUrl(m_hWnd, UpdateCheck::WEBSITE_URL);
+			break;
+		case Command_OpenIssues:
+			OpenUrl(m_hWnd, UpdateCheck::ISSUES_URL);
+			break;
+		case Command_ShowLicenses:
+			CLicensesDlg().DoModal(m_hWnd);
+			break;
+	}
+}
+
+LRESULT CSettingsDlg::OnVersionRead(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	m_nLatestVersion = (int)lParam;
+	m_eUpdateState = (m_nLatestVersion > 0) ? Update_Checked : Update_Failed;
+	m_page.UpdateCheckState();
+	return 0;
+}
+
+void CSettingsDlg::GetUpdateTexts(CString& sHelp, CString& sButton) {
+	sButton = CNLS::GetString(_T("Check now"));
+	switch (m_eUpdateState) {
+		case Update_NotChecked:
+			sHelp = CNLS::GetString(_T("Only checks when you click"));
+			break;
+		case Update_Checking:
+			sHelp = CNLS::GetString(_T("Checking..."));
+			break;
+		case Update_Failed:
+			sHelp = CNLS::GetString(_T("The check failed. Is there an internet connection?"));
+			break;
+		case Update_Checked:
+			if (m_nLatestVersion > UpdateCheck::CurrentVersion()) {
+				sHelp.Format(CNLS::GetString(_T("SwiftPic %s is available")), (LPCTSTR)UpdateCheck::VersionText(m_nLatestVersion));
+				sButton = CNLS::GetString(_T("Download page"));
+			} else {
+				sHelp = CNLS::GetString(_T("You have the latest version"));
+			}
 			break;
 	}
 }
@@ -1056,8 +1155,8 @@ LRESULT CSettingsDlg::OnActivate(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/
 }
 
 void CSettingsDlg::ShowPage(LPCTSTR sSearchText) {
-	HWND hPage = (sSearchText[0] != 0) ? m_page.m_hWnd : (sm_nPage == PAGE_SHORTCUTS) ? m_shortcutsPage.m_hWnd :
-		(sm_nPage == PAGE_FILE_TYPES) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
+	HWND hPage = (sSearchText[0] != 0) ? m_page.m_hWnd : (sm_nPage == Page_Shortcuts) ? m_shortcutsPage.m_hWnd :
+		(sm_nPage == Page_FileTypes) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
 	if (hPage != m_page.m_hWnd) {
 		m_page.CommitEdit();
 	} else {

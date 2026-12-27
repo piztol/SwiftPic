@@ -3,8 +3,6 @@
 //! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
 //: Language: Japanese (日本語)
 
-About SwiftPic (32-bit version)...	SwiftPic（32 ビット版）について...
-About SwiftPic (64-bit version)...	SwiftPic（64 ビット版）について...
 Actual size of image	実際のサイズ
 All Files	すべてのファイル
 Apply	適用
@@ -79,7 +77,6 @@ Next image	次の画像
 No image loaded!	画像が読み込まれていません。
 None	なし
 Not enough memory available	メモリが不足しています
-Number of CPU cores used	使用する CPU コア数
 OK	OK
 Open new image or slideshow file	画像またはスライドショー ファイルを開く
 Paste from clipboard	クリップボードから貼り付け
@@ -96,7 +93,6 @@ Resize Image	画像サイズの変更
 Right	右
 Right mouse button: Context menu	マウスの右ボタン: コンテキスト メニュー
 Rotate image 90 deg clockwise	画像を右に 90° 回転
-SIMD mode used	使用中の SIMD モード
 Saturation	彩度
 Save	保存
 Select file to display in 'File Open' dialog	表示するファイルを選択
@@ -181,7 +177,6 @@ Start in	起動時の表示
 Window size at startup	起動時のウィンドウ サイズ
 Use only one window	ウィンドウを 1 つだけ使用
 Other images are opened in the window that is already open	他の画像は、すでに開いているウィンドウで開きます
-System	システム
 Default image viewer	既定の画像ビューアー
 Restore all defaults	すべて既定値に戻す
 Restore...	既定値に戻す...
@@ -321,7 +316,6 @@ Stop slideshow	スライドショーを停止
 Slide	スライド
 Edit: adjust, crop and annotate	編集: 調整、切り抜き、注釈
 Licensed under the GNU general public license (GPL)	GNU General Public License (GPL) でライセンスされています
-Website and new versions	Web サイトと新しいバージョン
 Based on JPEGView	JPEGView をもとに作成
 Licenses	ライセンス
 File types	ファイルの種類
@@ -337,3 +331,20 @@ Play animation	アニメーションを再生
 Pause or play an animated image	アニメーション画像を一時停止、再生
 Rename file	ファイル名の変更
 Animated images can't be edited	アニメーション画像は編集できません
+About	バージョン情報
+A small, fast image viewer	小さくて速い画像ビューアー
+Updates	更新
+Only checks when you click	クリックしたときだけ確認します
+Check now	今すぐ確認
+Checking...	確認中...
+You have the latest version	最新バージョンです
+SwiftPic %s is available	SwiftPic %s が利用できます
+The check failed. Is there an internet connection?	確認できませんでした。インターネットに接続していますか？
+Download page	ダウンロードページ
+Website	ウェブサイト
+Open	開く
+Feedback	フィードバック
+Report a problem or suggest something	問題の報告や提案
+GitHub issues	GitHub Issues
+File types are not changed	ファイルの種類は変更されません
+SwiftPic and the libraries it contains	SwiftPic と含まれるライブラリ

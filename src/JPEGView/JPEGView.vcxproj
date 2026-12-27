@@ -179,7 +179,7 @@
     <ClCompile Include="PanelMgr.cpp" />
     <ClCompile Include="WndButtonPanelCtl.cpp" />
     <ClCompile Include="ZoomNavigatorCtl.cpp" />
-    <ClCompile Include="AboutDlg.cpp" />
+    <ClCompile Include="UpdateCheck.cpp" />
     <ClCompile Include="LicensesDlg.cpp" />
     <ClCompile Include="CropCtl.cpp" />
     <ClCompile Include="FolderPicker.cpp">
@@ -281,7 +281,7 @@
     <ClInclude Include="PanelMgr.h" />
     <ClInclude Include="WndButtonPanelCtl.h" />
     <ClInclude Include="ZoomNavigatorCtl.h" />
-    <ClInclude Include="AboutDlg.h" />
+    <ClInclude Include="UpdateCheck.h" />
     <ClInclude Include="LicensesDlg.h" />
     <ClInclude Include="CropCtl.h" />
     <ClInclude Include="MainDlg.h" />
