@@ -2466,10 +2466,16 @@ void CMainDlg::GotoImage(EImagePosition ePos, int nFlags) {
 		this->UpdateWindow();
 	}
 
-	// remove key messages accumulated so far
+	// Remove the messages of a key that is held down, to stop as soon as it is released. A key that was pressed again is not lost.
 	if (!(nFlags & NO_REMOVE_KEY_MSG)) {
+		const LPARAM KEY_WAS_DOWN = 1 << 30;
 		MSG msg;
-		while (::PeekMessage(&msg, this->m_hWnd, WM_KEYFIRST, WM_KEYLAST, PM_REMOVE));
+		while (::PeekMessage(&msg, this->m_hWnd, WM_KEYFIRST, WM_KEYLAST, PM_NOREMOVE)) {
+			if ((msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN) && (msg.lParam & KEY_WAS_DOWN) == 0) {
+				break;
+			}
+			::PeekMessage(&msg, this->m_hWnd, msg.message, msg.message, PM_REMOVE);
+		}
 	}
 }
 
