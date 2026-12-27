@@ -207,6 +207,7 @@ Modification date	Дата изменения
 Mirror horizontally	Отразить по горизонтали
 Mirror vertically	Отразить по вертикали
 Auto correction	Автокоррекция
+This image needs no correction	Это изображение не требует коррекции
 Zoom	Масштаб
 About SwiftPic...	О программе SwiftPic...
 Exit	Выход

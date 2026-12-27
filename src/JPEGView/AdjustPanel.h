@@ -7,11 +7,12 @@ class CImageProcessingParams;
 class CAdjustPanel;
 class CHistogram;
 
-// Row on the adjust panel that can be clicked: Switch, check box, expander or link
+// Row on the adjust panel that can be clicked: Switch, button or link
 class CAdjustRowCtrl : public CUICtrl {
 public:
 	enum EKind {
 		Row_Switch,
+		Row_Button,
 		Row_Link
 	};
 	typedef void RowClickedHandler(void* pContext, int nParameter);
@@ -69,7 +70,7 @@ public:
 		// controls of the header, not scrolled
 		ID_scrollBar,
 		// scrolled controls
-		ID_swAutoCorrection,
+		ID_btnAutoCorrection,
 		ID_slBrightness,
 		ID_slContrast,
 		ID_slHighlights,

@@ -299,6 +299,7 @@ Movie	视频
 Mirror horizontally	水平翻转
 Mirror vertically	垂直翻转
 Auto correction	自动校正
+This image needs no correction	这张图片不需要校正
 Zoom	缩放
 About SwiftPic...	关于SwiftPic...
 Exit	退出

@@ -1,6 +1,9 @@
 SwiftPic Changelog
 ******************
 
+[1.2.1] 2026-12-27
+- Adjust: "Auto correction" is a button now, it sets the sliders for brightness, contrast, temperature and tint, which can then be changed
+
 [1.2.0] 2026-12-27
 - Settings: new page "File types" shows which program opens each of the supported types, with a switch to use SwiftPic
 - Embedded color profiles are used: photos with Display P3 or Adobe RGB are shown in their real colors

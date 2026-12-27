@@ -22,6 +22,9 @@ static inline bool GetProcessingFlag(EProcessingFlags eFlags, EProcessingFlags e
 	return (eFlags & eFlagToGet) != 0;
 }
 
+// Largest value of CyanRed, MagentaGreen and YellowBlue that can be set with the sliders for temperature and tint
+static const double COLOR_CAST_RANGE = 0.6;
+
 // Parameters for image processing, geometry independent
 class CImageProcessingParams {
 public:

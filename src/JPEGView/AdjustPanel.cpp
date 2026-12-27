@@ -11,7 +11,7 @@
 static const int PADDING_TOP = 6;
 static const int PADDING_X = 20;
 static const int SLIDER_ROW_HEIGHT = 30;
-static const int SWITCH_ROW_HEIGHT = 34;
+static const int BUTTON_ROW_HEIGHT = 32;
 static const int EXPANDER_ROW_HEIGHT = 30;
 static const int CAPTION_HEIGHT = 20;
 static const int CAPTION_GAP = 2;
@@ -19,8 +19,6 @@ static const int NAME_WIDTH = 88;
 static const int VALUE_WIDTH = 34;
 static const int SCROLL_BAR_WIDTH = 10;
 static const int HISTOGRAM_HEIGHT = 46;
-
-static const double COLOR_RANGE = 0.6; // of temperature and tint
 
 /////////////////////////////////////////////////////////////////////////////////////////////
 // CAdjustRowCtrl
@@ -105,6 +103,13 @@ void CAdjustRowCtrl::Draw(CDC & dc, CRect position, bool bBlack) {
 				fRadius - 4 * HelpersGUI::ScreenScaling, knobColor);
 			textRect.right = switchRect.left - HelpersGUI::ScaleToScreen(8);
 			break;
+		}
+		case Row_Button: {
+			bool bPressed = m_bPressed && m_bHighlight;
+			UITheme::FillRoundRect(dc, position, 6 * HelpersGUI::ScreenScaling, bPressed ? colors.Pressed : m_bHighlight ? colors.Hover : colors.Field, colors.Control);
+			dc.SetTextColor(textColor);
+			dc.DrawText(m_sText, m_sText.GetLength(), &textRect, DRAW_FLAGS | DT_CENTER);
+			return;
 		}
 		case Row_Link:
 			textColor = m_bEnabled ? colors.Accent : colors.TextDisabled;
@@ -201,7 +206,7 @@ CAdjustPanel::CAdjustPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture,
 	m_controls[ID_scrollBar] = new CAdjustScrollBar(this);
 	m_controls[ID_scrollBar]->SetShow(false, false);
 
-	AddRow(ID_swAutoCorrection, CAdjustRowCtrl::Row_Switch, CNLS::GetString(_T("Auto correction")));
+	AddRow(ID_btnAutoCorrection, CAdjustRowCtrl::Row_Button, CNLS::GetString(_T("Auto correction")));
 	AddInlineSlider(ID_slBrightness, _T("Brightness"), &(pParams->Gamma), NULL, 0.5, 2.0, 1.0, true, true);
 	AddInlineSlider(ID_slContrast, _T("Contrast"), &(pParams->Contrast), NULL, -0.5, 0.5, 0.0);
 	// a positive value makes highlights and shadows brighter
@@ -211,9 +216,9 @@ CAdjustPanel::CAdjustPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture,
 	GetControl<CSliderDouble*>(ID_slShadows)->SetAutoEnable(pEnableLDC, &(pParams->DarkenHighlights));
 	AddInlineSlider(ID_slSaturation, _T("Saturation"), &(pParams->Saturation), NULL, 0.0, 2.0, 1.0);
 	// warmer: more red, less blue
-	AddInlineSlider(ID_slTemperature, _T("Temperature"), &(pParams->CyanRed), NULL, -COLOR_RANGE, COLOR_RANGE, 0.0);
+	AddInlineSlider(ID_slTemperature, _T("Temperature"), &(pParams->CyanRed), NULL, -COLOR_CAST_RANGE, COLOR_CAST_RANGE, 0.0);
 	GetControl<CSliderDouble*>(ID_slTemperature)->SetLinkedValue(&(pParams->YellowBlue), -1.0);
-	AddInlineSlider(ID_slTint, _T("Tint"), &(pParams->MagentaGreen), NULL, -COLOR_RANGE, COLOR_RANGE, 0.0, false, true);
+	AddInlineSlider(ID_slTint, _T("Tint"), &(pParams->MagentaGreen), NULL, -COLOR_CAST_RANGE, COLOR_CAST_RANGE, 0.0, false, true);
 	AddInlineSlider(ID_slSharpen, _T("Sharpen"), &(pParams->UnsharpAmount), NULL, 0.0, 3.0, 0.0);
 	AddRow(ID_lnkZoom100, CAdjustRowCtrl::Row_Link, CNLS::GetString(_T("Zoom to 100 % to judge the sharpness")));
 	for (int nID = ID_slBrightness; nID <= ID_slSharpen; nID++) {
@@ -300,8 +305,8 @@ void CAdjustPanel::RepositionAll() {
 	const int nSliderHeight = Scale(SLIDER_ROW_HEIGHT);
 
 	m_histogramRect = CRect(nLeft, nY, nRight, nY + Scale(HISTOGRAM_HEIGHT));
-	nY += Scale(HISTOGRAM_HEIGHT + 6);
-	Place(ID_swAutoCorrection, Scale(SWITCH_ROW_HEIGHT), 0);
+	nY += Scale(HISTOGRAM_HEIGHT + 10);
+	Place(ID_btnAutoCorrection, Scale(BUTTON_ROW_HEIGHT), 0);
 
 	static const struct { LPCTSTR Caption; int FirstID; int LastID; } SECTIONS[] = {
 		{ _T("Lighting"), ID_slBrightness, ID_slShadows }, { _T("Color"), ID_slSaturation, ID_slTint }, { _T("Detail"), ID_slSharpen, ID_slSharpen }

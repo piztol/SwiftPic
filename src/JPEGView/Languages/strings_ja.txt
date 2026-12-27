@@ -207,6 +207,7 @@ Modification date	更新日時
 Mirror horizontally	左右に反転
 Mirror vertically	上下に反転
 Auto correction	自動補正
+This image needs no correction	この画像は補正の必要がありません
 Zoom	ズーム
 About SwiftPic...	SwiftPic について...
 Exit	終了

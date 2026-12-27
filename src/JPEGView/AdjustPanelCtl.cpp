@@ -23,7 +23,7 @@ CAdjustPanelCtl::CAdjustPanelCtl(CMainDlg* pMainDlg, CImageProcessingParams* pPa
 	m_bOpen = false;
 	m_pParams = pParams;
 	m_pPanel = m_pAdjustPanel = new CAdjustPanel(pMainDlg->GetHWND(), this, pParams, pEnableLDC, pEnableContrastCorr);
-	m_pAdjustPanel->GetRow(CAdjustPanel::ID_swAutoCorrection)->SetClickHandler(&OnCommand, this, IDM_AUTO_CORRECTION);
+	m_pAdjustPanel->GetRow(CAdjustPanel::ID_btnAutoCorrection)->SetClickHandler(&OnCommand, this, IDM_AUTO_CORRECTION);
 	m_pAdjustPanel->GetRow(CAdjustPanel::ID_lnkZoom100)->SetClickHandler(&OnCommand, this, IDM_ZOOM_100);
 }
 
@@ -68,7 +68,6 @@ void CAdjustPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 }
 
 void CAdjustPanelCtl::UpdateControls() {
-	m_pAdjustPanel->GetRow(CAdjustPanel::ID_swAutoCorrection)->SetOn(m_pMainDlg->IsAutoContrast());
 	m_pAdjustPanel->SetShowZoomHint(m_pParams->UnsharpAmount > 0 && m_pMainDlg->GetRealizedZoom() < 0.995);
 }
 

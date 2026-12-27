@@ -1919,9 +1919,14 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			}
 			break;
 		case IDM_AUTO_CORRECTION:
-			m_bAutoContrastSection = false;
-			m_bAutoContrast = !m_bAutoContrast;
-			this->Invalidate(FALSE);
+			if (m_pCurrentImage != NULL) {
+				CommitAdjustments();
+				if (!m_pCurrentImage->GetAutoAdjustments(*m_pImageProcParams)) {
+					ShowToast(CNLS::GetString(_T("This image needs no correction")));
+				}
+				CommitAdjustments();
+				this->Invalidate(FALSE);
+			}
 			break;
 		case IDM_FIT_TO_SCREEN:
 		case IDM_FIT_TO_SCREEN_NO_ENLARGE:

@@ -6,6 +6,8 @@
 #include "HelpersGUI.h"
 #include "SettingsProvider.h"
 #include "HistogramCorr.h"
+#include <array>
+#include <memory>
 #include "LocalDensityCorr.h"
 #include "EXIFReader.h"
 #include "RawMetadata.h"
@@ -244,6 +246,73 @@ const CHistogram* CJPEGImage::GetOriginalHistogram() {
 		m_pLDC = new CLocalDensityCorr(*this, true);
 	}
 	return m_pLDC->GetHistogram();
+}
+
+bool CJPEGImage::GetAutoAdjustments(CImageProcessingParams& params) {
+	const CHistogram* pHistogram = GetOriginalHistogram();
+	const int* channels[3] = { pHistogram->GetChannelB(), pHistogram->GetChannelG(), pHistogram->GetChannelR() };
+	const float fNoColorCast[3] = { 0, 0, 0 };
+	// The ideal correction works on each color channel and cannot be reached exactly with the sliders
+	std::unique_ptr<uint8[]> pIdeal(CHistogramCorr::CalculateCorrectionLUT(*pHistogram, (float)params.ColorCorrectionFactor, 1.0f,
+		fNoColorCast, m_fColorCorrectionFactors, (float)params.ContrastCorrectionFactor));
+
+	enum { Brightness, Contrast, Temperature, Tint, NumValues };
+	typedef std::array<int, NumValues> Percents;
+	auto Apply = [](const Percents& percents, CImageProcessingParams& p) {
+		p.Gamma = pow(2.0, -percents[Brightness] * 0.01);
+		p.Contrast = percents[Contrast] * 0.01 * 0.5;
+		p.CyanRed = percents[Temperature] * 0.01 * COLOR_CAST_RANGE;
+		p.YellowBlue = -p.CyanRed;
+		p.MagentaGreen = -percents[Tint] * 0.01 * COLOR_CAST_RANGE;
+	};
+	// Mean squared difference to the ideal correction over all pixels
+	auto Difference = [&](const Percents& percents) {
+		CImageProcessingParams p;
+		Apply(percents, p);
+		std::unique_ptr<uint8[]> pLight(CBasicProcessing::CreateSingleChannelLUT(p.Contrast, p.Gamma));
+		std::unique_ptr<uint8[]> pColor;
+		if (percents[Temperature] != 0 || percents[Tint] != 0) {
+			const float fColorCast[3] = { (float)p.CyanRed, (float)p.MagentaGreen, (float)p.YellowBlue };
+			pColor.reset(CHistogramCorr::CalculateCorrectionLUT(*pHistogram, 0.0f, 0.0f, fColorCast, m_fColorCorrectionFactorsNull, 0.0f));
+		}
+		std::unique_ptr<uint8[]> pLUT(CHistogramCorr::CombineLUTs(pLight.get(), pColor.get()));
+		double dSum = 0;
+		for (int nChannel = 0; nChannel < 3; nChannel++) {
+			for (int i = 0; i < 256; i++) {
+				double dDiff = (double)pLUT[nChannel * 256 + i] - pIdeal[nChannel * 256 + i];
+				dSum += dDiff * dDiff * channels[nChannel][i];
+			}
+		}
+		return dSum / max(1.0, 3.0 * pHistogram->GetTotalValues());
+	};
+
+	Percents best = { 0, 0, 0, 0 };
+	double dNeutral = Difference(best);
+	double dBest = dNeutral;
+	for (int nStep = 16; nStep > 0; nStep /= 2) {
+		bool bImproved = true;
+		for (int nPass = 0; nPass < 20 && bImproved; nPass++) {
+			bImproved = false;
+			for (int nValue = 0; nValue < NumValues; nValue++) {
+				for (int nSign = -1; nSign <= 1; nSign += 2) {
+					Percents test = best;
+					test[nValue] = max(-100, min(100, test[nValue] + nSign * nStep));
+					double dTest = Difference(test);
+					if (dTest < dBest - 1e-9) {
+						dBest = dTest;
+						best = test;
+						bImproved = true;
+					}
+				}
+			}
+		}
+	}
+	const double MIN_IMPROVEMENT = 1.0; // squared difference of the pixel values, a smaller change is not visible
+	if (dNeutral - dBest < MIN_IMPROVEMENT) {
+		best = Percents{ 0, 0, 0, 0 };
+	}
+	Apply(best, params);
+	return best != Percents{ 0, 0, 0, 0 };
 }
 
 const CHistogram* CJPEGImage::GetProcessedHistogram() {

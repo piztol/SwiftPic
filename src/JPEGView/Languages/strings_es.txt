@@ -207,6 +207,7 @@ Modification date	Fecha de modificación
 Mirror horizontally	Voltear horizontalmente
 Mirror vertically	Voltear verticalmente
 Auto correction	Corrección automática
+This image needs no correction	Esta imagen no necesita corrección
 Zoom	Zoom
 About SwiftPic...	Acerca de SwiftPic...
 Exit	Salir

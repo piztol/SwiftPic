@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,2,0,0
-#define SWIFTPIC_VERSION "1.2.0"
+#define SWIFTPIC_VERSION_NUMBER 1,2,1,0
+#define SWIFTPIC_VERSION "1.2.1"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -124,7 +124,7 @@
 #define IDM_ANNOTATE        9170		// annotate image (lines, arrows, shapes, text, mosaic)
 #define IDM_MIRROR_H        9200		// mirror image horizontally
 #define IDM_MIRROR_V        9300		// mirror image vertically
-#define IDM_AUTO_CORRECTION	10000		// toggle auto color and contrast correction
+#define IDM_AUTO_CORRECTION	10000		// set the sliders for light and color automatically
 #define IDM_AUTO_CORRECTION_SECTION	10100		// auto contrast correction on visible section only
 #define IDM_LDC				10500		// toggle local density correction (lighten shadows, darken highlights)
 #define IDM_LANDSCAPE_MODE	10700		// toogle landscape picture enhancement mode

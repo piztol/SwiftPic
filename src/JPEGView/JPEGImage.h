@@ -156,6 +156,10 @@ public:
 	// Gets the histogram of the processed image - histogram is over the whole image, not only the visible section
 	const CHistogram* GetProcessedHistogram();
 
+	// Sets brightness, contrast, temperature and tint to the values that improve this image best, in full percents of the sliders.
+	// The other parameters are kept. Returns false if the image needs no correction, the four values are neutral then.
+	bool GetAutoAdjustments(CImageProcessingParams& params);
+
 	// Gets the hash value of the pixels, for JPEGs the hash is on the compressed pixels
 	__int64 GetPixelHash() const { return m_nPixelHash; }
 
