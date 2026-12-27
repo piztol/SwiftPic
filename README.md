@@ -5,7 +5,7 @@ One program file, with or without installation.
 
 ![Browse, adjust, annotate and undo in SwiftPic](docs/demo.gif)
 
-[**Download**](https://github.com/piztol/SwiftPic/releases/latest) · [Features](#features) · [Coming from JPEGView?](#coming-from-jpegview) · [Shortcuts](#shortcuts) · [Build](COMPILING.txt)
+[**Download**](https://github.com/piztol/SwiftPic/releases/latest) · [Features](#features) · [Performance](#performance) · [Coming from JPEGView?](#coming-from-jpegview) · [Shortcuts](#shortcuts) · [Build](COMPILING.txt)
 
 ## Features
 
@@ -34,6 +34,31 @@ Light and dark theme. [Nine languages](#languages).
 | Adjust | Annotate |
 |---|---|
 | ![Adjust panel](docs/adjust.jpg) | ![Annotate panel](docs/annotate.jpg) |
+
+## Performance
+
+Measured on one PC with SwiftPic 1.2.0 and Windows Photos 2608.1401:
+
+| | SwiftPic | Windows Photos |
+|---|---|---|
+| Size on disk | **9.1 MB**, 1 file | 527 MB, 479 files |
+| Time to open a 12-megapixel JPEG | **0.54 s** | 1.70 s (0.87 s if still in the background) |
+| Time to open a 24-megapixel JPEG | **0.57 s** | 1.76 s (0.88 s if still in the background) |
+| Memory with the 12-megapixel JPEG | **128 MB** | 232 MB |
+| Memory with the 24-megapixel JPEG | **93 MB** | 260 MB |
+| Memory after closing the window | **0**, nothing keeps running | 72 MB, a process stays in the background |
+
+<details>
+<summary>How it was measured</summary>
+
+- PC: Intel Core i7-1165G7, 16 GB memory, Windows 11, on mains power, December 2026.
+- Time: from the start of the program until the picture is visible in its window, median of 10 rounds, the programs took turns. Memory: private working set of all processes of the program, about 3 seconds after opening, median of 3 rounds. The memory after closing was read a few seconds later.
+- Two generated JPEG files that were already in the disk cache. The first start after a reboot takes longer and was not measured.
+- SwiftPic was started directly with the file, Windows Photos through its file type registration, like a double-click.
+- The size of Windows Photos does not include components that it shares with other apps.
+
+Other PCs and pictures give other numbers.
+</details>
 
 ## Install
 
