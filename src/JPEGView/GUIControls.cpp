@@ -530,9 +530,9 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 		UITheme::FillRoundRect(dc, position, fRadius, colors.Accent, bPressed ? colors.Pressed : m_bHighlight ? colors.Text : colors.Accent);
 		textColor = colors.TextOnAccent;
 	} else if (m_bSoft) {
-		COLORREF fillColor = (bPressed || m_bHighlight) ? colors.Pressed : colors.Selected;
+		COLORREF fillColor = m_bGrayed ? colors.Hover : (bPressed || m_bHighlight) ? colors.Pressed : colors.Selected;
 		UITheme::FillRoundRect(dc, position, fRadius, fillColor, fillColor);
-		textColor = colors.TextSelected;
+		textColor = m_bGrayed ? colors.TextDisabled : colors.TextSelected;
 	} else if (m_bSegment) {
 		textColor = m_bGrayed ? colors.TextDisabled : (m_bActive || m_bHighlight) ? colors.Text : colors.TextDim;
 		if (m_bActive) {

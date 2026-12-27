@@ -196,6 +196,7 @@ public:
 	bool IsInZooming() { return m_bInZooming; }
 	bool IsShowZoomFactor() { return m_bShowZoomFactor; }
 	// Shows a short message over the image that disappears by itself
+	void OnDisplayedFileMissing(); // the file has been deleted or renamed by another program
 	void ShowToast(LPCTSTR sText);
 	// Tells if copying an image to the clipboard has worked. Pass ::GetClipboardSequenceNumber() from before copying.
 	void ShowCopyToast(DWORD nSequenceNumberBefore, bool bSelection);

@@ -24,7 +24,7 @@ static const Item ITEMS[] = {
 	{ NULL, IDM_COPY, NULL, _T("Copy image") },
 	{ NULL, IDM_PASTE, NULL, _T("Paste image") },
 	{ NULL, IDM_PRINT, NULL, _T("Print image") },
-	{ NULL, IDM_RELOAD, NULL, _T("Reload image") },
+	{ NULL, IDM_RELOAD, NULL, _T("Refresh image and folder") },
 	{ NULL, IDM_RENAME, NULL, _T("Rename file") },
 	{ NULL, IDM_MOVE_TO_RECYCLE_BIN_CONFIRM, NULL, _T("Delete file") },
 	{ NULL, IDM_DELETE_PERMANENTLY, NULL, _T("Delete file permanently") },

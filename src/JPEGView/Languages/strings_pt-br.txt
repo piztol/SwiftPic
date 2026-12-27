@@ -203,7 +203,7 @@ Show	Mostrar
 Restore default	Restaurar o padrão
 Open image...	Abrir imagem...
 Save processed image...	Salvar imagem editada...
-Reload image	Recarregar imagem
+Refresh image and folder	Atualizar imagem e pasta
 Open containing folder in Explorer	Abrir a pasta no Explorador de Arquivos
 Print image...	Imprimir imagem...
 Copy to clipboard	Copiar para a área de transferência
@@ -336,3 +336,4 @@ Pause animation	Pausar a animação
 Play animation	Reproduzir a animação
 Pause or play an animated image	Pausar ou reproduzir uma imagem animada
 Rename file	Renomear arquivo
+Animated images can't be edited	Imagens animadas não podem ser editadas

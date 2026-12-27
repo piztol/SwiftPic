@@ -74,6 +74,7 @@ static const int NUM_THREADS = 1; // number of readahead threads to use
 static const int READ_AHEAD_BUFFERS = 2; // number of readahead buffers to use (NUM_THREADS+1 is a good choice)
 static const int ZOOM_TIMEOUT = 200; // refinement done after this many milliseconds
 static const int ZOOM_TEXT_TIMEOUT = 1000; // zoom label disappears after this many milliseconds
+static const int FILE_MISSING_TIMEOUT = 700; // time to wait if a missing file appears again
 static const int TOAST_TIMEOUT = 2200; // short messages disappear after this many milliseconds
 
 
@@ -447,6 +448,35 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	return TRUE;
 }
 
+namespace {
+	// Paints to memory and copies the result to the screen when destroyed, or paints directly to the screen if not enabled
+	class CBackBuffer {
+	public:
+		CBackBuffer(CPaintDC& paintDC, HWND hWnd, bool bEnabled) : m_paintDC(paintDC), m_hOldBitmap(NULL) {
+			CRect rect;
+			::GetClientRect(hWnd, &rect);
+			if (bEnabled && !rect.IsRectEmpty() && m_bitmap.CreateCompatibleBitmap(paintDC, rect.Width(), rect.Height()) != NULL) {
+				m_memDC.CreateCompatibleDC(paintDC);
+				m_hOldBitmap = m_memDC.SelectBitmap(m_bitmap);
+			}
+		}
+		~CBackBuffer() {
+			if (m_hOldBitmap != NULL) {
+				CRect rect(m_paintDC.m_ps.rcPaint);
+				m_memDC.SelectClipRgn(NULL);
+				m_paintDC.BitBlt(rect.left, rect.top, rect.Width(), rect.Height(), m_memDC, rect.left, rect.top, SRCCOPY);
+				m_memDC.SelectBitmap(m_hOldBitmap);
+			}
+		}
+		CDC& GetDC() { return (m_hOldBitmap != NULL) ? m_memDC : m_paintDC; }
+	private:
+		CPaintDC& m_paintDC;
+		CBitmap m_bitmap; // deleted after the DC
+		CDC m_memDC;
+		HBITMAP m_hOldBitmap;
+	};
+}
+
 LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/)
 {
 	static bool s_bFirst = true;
@@ -473,7 +503,10 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 		UpdateLayout();
 	}
 
-	CPaintDC dc(m_hWnd);
+	CPaintDC paintDC(m_hWnd);
+	// Tooltips and messages lie over the image, they would flash with each frame of an animation when painting directly to the screen
+	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying);
+	CDC& dc = backBuffer.GetDC();
 	m_dRealizedZoom = 1.0;
 
 	UpdateClientRect();
@@ -495,7 +528,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	std::list<CRect> excludedClippingRects;
 
 	// Panels are handled over memory DCs to eliminate flickering
-	CPaintMemDCMgr memDCMgr(dc);
+	CPaintMemDCMgr memDCMgr(dc, CRect(paintDC.m_ps.rcPaint));
 
 	if (m_pCurrentImage == NULL) {
 		m_pPanelMgr->OnPrePaint(dc);
@@ -958,6 +991,8 @@ bool CMainDlg::IsAdjustPanelOpen() {
 void CMainDlg::ToggleAdjustPanel() {
 	if (m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
 		m_pModeBarCtl->SwitchTo(CModeBarCtl::Mode_Adjust);
+	} else if (!m_pAdjustPanelCtl->IsOpen() && !m_pModeBarCtl->IsEditingAllowed()) {
+		m_pModeBarCtl->ShowEditingNotAllowed();
 	} else if (m_pCurrentImage != NULL || m_pAdjustPanelCtl->IsOpen()) {
 		m_pAdjustPanelCtl->SetOpen(!m_pAdjustPanelCtl->IsOpen());
 	}
@@ -1332,11 +1367,42 @@ LRESULT CMainDlg::OnDisplayedFileChangedOnDisk(UINT /*uMsg*/, WPARAM /*wParam*/,
 }
 
 LRESULT CMainDlg::OnActiveDirectoryFilelistChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
-	if (CSettingsProvider::This().ReloadWhenDisplayedImageChanged() && m_pFileList != NULL && m_pFileList->CurrentFileExists()) {
+	if (m_pFileList != NULL && m_pFileList->CurrentFileExists()) {
 		m_pFileList->Reload();
 		Invalidate(FALSE);
+	} else if (m_pFileList != NULL && m_pFileList->Current() != NULL) {
+		// some programs save by replacing the file, wait if it appears again
+		::SetTimer(this->m_hWnd, FILE_MISSING_TIMER_EVENT_ID, FILE_MISSING_TIMEOUT, NULL);
 	}
 	return 0;
+}
+
+void CMainDlg::OnDisplayedFileMissing() {
+	if (!::IsWindowEnabled(m_hWnd) || m_bInTrackPopupMenu) {
+		return; // a dialog is shown, the timer is still running
+	}
+	::KillTimer(this->m_hWnd, FILE_MISSING_TIMER_EVENT_ID);
+	if (m_pFileList == NULL || m_pFileList->Current() == NULL) {
+		return;
+	}
+	if (m_pFileList->CurrentFileExists()) {
+		m_pFileList->Reload();
+		Invalidate(FALSE);
+		return;
+	}
+	bool bFolderExists = m_pFileList->CurrentDirectory() != NULL && ::GetFileAttributes(m_pFileList->CurrentDirectory()) != INVALID_FILE_ATTRIBUTES;
+	if (!bFolderExists || m_bMovieMode || m_pCurrentImage == NULL || m_pCurrentImage->IsClipboardImage() || m_pModeBarCtl->HasUnsavedChanges()) {
+		return; // keep the image, e.g. to be able to save it
+	}
+	CString sOldFileName(m_pFileList->Current());
+	if (m_pFileList->Reload()) {
+		m_pJPEGProvider->FileHasRenamed(sOldFileName, m_pFileList->Current());
+		m_pDirectoryWatcher->SetCurrentFile(CurrentFileName(false));
+		UpdateWindowTitle();
+		Invalidate(FALSE);
+	} else {
+		ReloadImage(false);
+	}
 }
 
 LRESULT CMainDlg::OnDropFiles(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
@@ -1410,6 +1476,8 @@ LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL&
 		::KillTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID);
 		m_sToast.Empty();
 		this->Invalidate(FALSE);
+	} else if (wParam == FILE_MISSING_TIMER_EVENT_ID) {
+		OnDisplayedFileMissing();
 	} else if (wParam == ZOOM_TEXT_TIMER_EVENT_ID) {
 		m_bShowZoomFactor = false;
 		::KillTimer(this->m_hWnd, ZOOM_TEXT_TIMER_EVENT_ID);
@@ -1619,6 +1687,11 @@ bool CMainDlg::IsCurrentImageFitToScreen(void* pContext) {
 ///////////////////////////////////////////////////////////////////////////////////
 
 void CMainDlg::ExecuteCommand(int nCommand) {
+	if ((nCommand == IDM_CHANGESIZE || nCommand == IDM_MIRROR_H || nCommand == IDM_MIRROR_V || nCommand == IDM_PERSPECTIVE) &&
+		!m_pModeBarCtl->IsEditingAllowed()) {
+		m_pModeBarCtl->ShowEditingNotAllowed();
+		return;
+	}
 	CSettingsProvider& sp = CSettingsProvider::This();
 	switch (nCommand) {
 		case IDM_HELP:
@@ -1661,7 +1734,11 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 					break;
 				}
 			}
-			ReloadImage(false);
+			if (m_pFileList != NULL && !m_bMovieMode) {
+				m_pFileList->Reload();
+				m_pJPEGProvider->ClearUnusedRequests(); // the other files can have been changed, too
+				ReloadImage(false);
+			}
 			break;
 		case IDM_PRINT:
 			if (m_pCurrentImage != NULL) {
@@ -2863,6 +2940,7 @@ void CMainDlg::AfterNewImageLoaded(bool bSynchronize, bool bAfterStartup, bool n
 	m_pDirectoryWatcher->SetCurrentFile(CurrentFileName(false));
 	if (!m_bIsAnimationPlaying) m_pNavPanelCtl->HideNavPanelTemporary();
 	m_pPanelMgr->AfterNewImageLoaded();
+	m_pModeBarCtl->AfterImageChanged();
 	m_pCropCtl->AbortCropping();
 	m_sSavedEdits.Empty();
 	if (bSynchronize) {

@@ -272,7 +272,7 @@ Restore default	還原預設值
 // ::: Popup Menu Strings ::: (unsorted to preserve context) //
 Open image...	打開圖片...
 Save processed image...	保存處理後的圖片...
-Reload image	重新加載圖片
+Refresh image and folder	重新整理圖片和資料夾
 Open containing folder in Explorer	打開圖片所在文件夾
 Print image...	打印圖片...
 Copy to clipboard	複製到剪貼板
@@ -469,3 +469,4 @@ Pause animation	暫停動畫
 Play animation	播放動畫
 Pause or play an animated image	暫停或播放動畫圖片
 Rename file	重新命名檔案
+Animated images can't be edited	動畫圖片不能編輯

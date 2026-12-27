@@ -203,7 +203,7 @@ Show	Anzeigen
 Restore default	Standard wiederherstellen
 Open image...	Bild öffnen...
 Save processed image...	Bearbeitetes Bild speichern...
-Reload image	Bild neu laden
+Refresh image and folder	Bild und Ordner aktualisieren
 Open containing folder in Explorer	Ordner im Explorer öffnen
 Print image...	Bild drucken...
 Copy to clipboard	In die Zwischenablage kopieren
@@ -336,3 +336,4 @@ Pause animation	Animation anhalten
 Play animation	Animation abspielen
 Pause or play an animated image	Animiertes Bild anhalten oder abspielen
 Rename file	Datei umbenennen
+Animated images can't be edited	Animierte Bilder können nicht bearbeitet werden

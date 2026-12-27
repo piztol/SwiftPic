@@ -77,6 +77,11 @@ void CNavigationPanel::AddToolbarItem(int nID, int nHideOrder, LPCTSTR sLabel) {
 	m_items.push_back(item);
 }
 
+static LPCTSTR EditTooltip(void* pContext) {
+	bool bGrayed = ((CNavigationPanel*)pContext)->GetBtnEdit()->IsGrayed();
+	return CNLS::GetString(bGrayed ? _T("Animated images can't be edited") : _T("Edit: adjust, crop and annotate"));
+}
+
 void CNavigationPanel::CreateModernToolbar() {
 	static UITheme::EIcon icons[] = { UITheme::Icon_ZoomOut, UITheme::Icon_ZoomIn, UITheme::Icon_More, UITheme::Icon_Thumbnails };
 
@@ -90,7 +95,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddUserPaintButton(ID_btnZoomIn, GetTooltip(ID_btnZoomIn, _T("Zoom in"), IDM_ZOOM_INC), &PaintIconBtn, NULL, &icons[1]);
 	AddUserPaintButton(ID_btnFitToScreen, &ZoomFitToggleTooltip, &PaintZoomFitToggleBtn, NULL, this);
 	AddUserPaintButton(ID_btnRotateCW, GetTooltip(ID_btnRotateCW, _T("Rotate image 90 deg clockwise"), IDM_ROTATE_90), &PaintRotateCWBtn);
-	AddUserPaintButton(ID_btnEdit, CNLS::GetString(_T("Edit: adjust, crop and annotate")), NULL);
+	AddUserPaintButton(ID_btnEdit, &EditTooltip, NULL, NULL, this);
 	GetControl<CButtonCtrl*>(ID_btnEdit)->SetSoft(true);
 	AddUserPaintButton(ID_btnShowInfo, GetTooltip(ID_btnShowInfo, _T("Display image (EXIF) information"), IDM_SHOW_FILEINFO), &PaintInfoBtn);
 	if (CSettingsProvider::This().AllowFileDeletion()) {

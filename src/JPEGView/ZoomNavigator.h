@@ -48,7 +48,7 @@ public:
 		const CPoint& mousePt,
 		const CImageProcessingParams& processingParams,
 		EProcessingFlags eFlags, double dRotation, const CTrapezoid* pTrapezoid,
-		bool bInUse, const CBackgroundImage& background, HBRUSH hBackgroundBrush, CPaintDC& paintDC);
+		bool bInUse, const CBackgroundImage& background, HBRUSH hBackgroundBrush, CDC& paintDC);
 
 	// Paints the pan rectangle
 	void PaintPanRectangle(CDC& dc, const CPoint& centerPt);

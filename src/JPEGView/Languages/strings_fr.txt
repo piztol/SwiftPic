@@ -203,7 +203,7 @@ Show	Afficher
 Restore default	Rétablir la valeur par défaut
 Open image...	Ouvrir une image...
 Save processed image...	Enregistrer l'image modifiée...
-Reload image	Recharger l'image
+Refresh image and folder	Actualiser l'image et le dossier
 Open containing folder in Explorer	Ouvrir le dossier dans l'Explorateur
 Print image...	Imprimer l'image...
 Copy to clipboard	Copier dans le presse-papiers
@@ -336,3 +336,4 @@ Pause animation	Mettre l'animation en pause
 Play animation	Lire l'animation
 Pause or play an animated image	Mettre en pause ou lire une image animée
 Rename file	Renommer le fichier
+Animated images can't be edited	Les images animées ne peuvent pas être modifiées

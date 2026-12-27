@@ -45,7 +45,7 @@ void CZoomNavigator::PaintZoomNavigator(CJPEGImage* pImage, const CRectF& visRec
 										const CPoint& mousePt,
 										const CImageProcessingParams& processingParams,
 										EProcessingFlags eFlags, double dRotation, const CTrapezoid* pTrapezoid, 
-										bool bInUse, const CBackgroundImage& background, HBRUSH hBackgroundBrush, CPaintDC& paintDC) {
+										bool bInUse, const CBackgroundImage& background, HBRUSH hBackgroundBrush, CDC& paintDC) {
 	
 	void* pDIBData = (fabs(dRotation) > 1e-3) ?
 		pImage->GetThumbnailDIBRotated(navigatorRect.Size(), processingParams, eFlags, dRotation) :

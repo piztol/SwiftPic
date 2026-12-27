@@ -124,6 +124,9 @@ void CNavigationPanelCtl::AdjustMaximalWidth(int nMaxWidth) {
 
 void CNavigationPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	m_pNavPanel->GetBtnThumbnails()->SetGrayed(m_pMainDlg->IsFullScreenMode() || m_pMainDlg->IsEditLayout()); // only shown while viewing in a window
+	if (m_pNavPanel->GetBtnEdit() != NULL) {
+		m_pNavPanel->GetBtnEdit()->SetGrayed(!m_pMainDlg->GetModeBarCtl()->IsEditingAllowed());
+	}
 }
 
 bool CNavigationPanelCtl::IsVisible() {

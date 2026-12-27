@@ -203,7 +203,7 @@ Show	表示
 Restore default	既定値に戻す
 Open image...	画像を開く...
 Save processed image...	編集した画像を保存...
-Reload image	画像を再読み込み
+Refresh image and folder	画像とフォルダーを更新
 Open containing folder in Explorer	フォルダーをエクスプローラーで開く
 Print image...	画像を印刷...
 Copy to clipboard	クリップボードにコピー
@@ -336,3 +336,4 @@ Pause animation	アニメーションを一時停止
 Play animation	アニメーションを再生
 Pause or play an animated image	アニメーション画像を一時停止、再生
 Rename file	ファイル名の変更
+Animated images can't be edited	アニメーション画像は編集できません

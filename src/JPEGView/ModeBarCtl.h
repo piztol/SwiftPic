@@ -69,11 +69,19 @@ public:
 	// Edits, a crop frame or annotations that are not saved
 	bool HasUnsavedChanges();
 
+	// Animations cannot be edited, only a single frame could be saved
+	bool IsEditingAllowed();
+	void ShowEditingNotAllowed();
+
+	// To be called when another image is shown: replaces the edit mode by the information while an animation is shown
+	void AfterImageChanged();
+
 private:
 	CModeBarPanel* m_pModeBarPanel;
 	CModeBarPanel* m_pFooterPanel;
 	CPanelController* m_pFooterCtl; // owned by the panel manager
 	EMode m_eLastMode;
+	bool m_bBackToEditing; // the edit mode is used again for the next image that can be edited
 	bool LeaveMode(EMode eOldMode); // returns false if the user wants to stay
 	void EnterMode(EMode eMode);
 	void SetInfoVisible(bool bVisible);

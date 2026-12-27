@@ -203,7 +203,7 @@ Show	Показать
 Restore default	Восстановить значение по умолчанию
 Open image...	Открыть изображение...
 Save processed image...	Сохранить изменённое изображение...
-Reload image	Перезагрузить изображение
+Refresh image and folder	Обновить изображение и папку
 Open containing folder in Explorer	Открыть папку в Проводнике
 Print image...	Печать изображения...
 Copy to clipboard	Копировать в буфер обмена
@@ -336,3 +336,4 @@ Pause animation	Приостановить анимацию
 Play animation	Воспроизвести анимацию
 Pause or play an animated image	Приостановить или воспроизвести анимацию
 Rename file	Переименовать файл
+Animated images can't be edited	Анимированные изображения нельзя редактировать

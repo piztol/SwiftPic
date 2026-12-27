@@ -92,6 +92,7 @@ Most translations were made with AI and not checked by native speakers. If somet
 | A, X, Ctrl+Shift+A, I | Adjust, crop, annotate, information |
 | P | Pause or play an animated image |
 | F2 | Rename the file |
+| F5 | Refresh the image and the folder |
 | R, T | Rotate right, left |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+S, Ctrl+Alt+S | Save, save as |

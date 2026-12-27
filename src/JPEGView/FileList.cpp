@@ -6,6 +6,7 @@
 #include "Shlwapi.h"
 #include "MessageDef.h"
 #include <system_error>
+#include <set>
 
 ///////////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -210,22 +211,53 @@ CString CFileList::GetSupportedFileEndings() {
 	return sList;
 }
 
-void CFileList::Reload() {
+bool CFileList::Reload() {
 	CompleteList();
-	LPCTSTR sCurrent = Current();
-	if (sCurrent == NULL) {
-		m_fileList.clear();
-		return;
+	if (Current() == NULL) {
+		if (m_bIsSlideShowList) {
+			m_fileList.clear();
+		} else {
+			FindFiles(); // there can be files now
+		}
+		m_iter = m_fileList.begin();
+		return false;
 	}
 
-	CString sCurrentFile = sCurrent;
-
-	if (!m_bIsSlideShowList) {
-		FindFiles();
-	} else {
+	CFileDesc current = *m_iter;
+	if (m_bIsSlideShowList) {
 		VerifyFiles(); // maybe some of the files got deleted or moved
+		m_iter = FindFile(current.GetName());
+		return false;
 	}
-	m_iter = FindFile(sCurrentFile); // go again to current file
+
+	std::list<CFileDesc> oldList;
+	oldList.swap(m_fileList);
+	FindFiles();
+	m_iter = FindFile(current.GetName()); // go again to current file
+	if (m_iter == m_fileList.end() || _tcsicmp(m_iter->GetTitle(), current.GetTitle()) == 0) {
+		return false;
+	}
+
+	// Renamed by another program: a new name, but the same size and modification time
+	std::set<CString> oldNames;
+	std::list<CFileDesc>::iterator iter;
+	for (iter = oldList.begin(); iter != oldList.end(); iter++) {
+		oldNames.insert(CString(iter->GetTitle()).MakeLower());
+	}
+	for (iter = m_fileList.begin(); iter != m_fileList.end(); iter++) {
+		if (iter->GetFileSize() == current.GetFileSize() && ::CompareFileTime(&iter->GetLastModTime(), &current.GetLastModTime()) == 0 &&
+			oldNames.count(CString(iter->GetTitle()).MakeLower()) == 0) {
+			m_iter = iter;
+			return true;
+		}
+	}
+
+	// Deleted: use the file that followed, or the last one
+	m_iter = m_fileList.begin();
+	while (std::next(m_iter) != m_fileList.end() && !(current < *m_iter)) {
+		m_iter++;
+	}
+	return false;
 }
 
 bool CFileList::CurrentFileExists() const {

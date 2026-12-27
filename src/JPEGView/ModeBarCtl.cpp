@@ -41,6 +41,7 @@ CModeBarCtl::CModeBarCtl(CMainDlg* pMainDlg) : CPanelController(pMainDlg, false)
 	m_nSwitching = 0;
 	m_bAskingToSave = false;
 	m_bToView = false;
+	m_bBackToEditing = false;
 	m_eLastMode = Mode_Adjust;
 	CModeFooterCtl* pFooterCtl = new CModeFooterCtl(pMainDlg, this);
 	m_pFooterCtl = pFooterCtl;
@@ -230,6 +231,9 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 		return;
 	}
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnInfo)->SetActive(eMode == Mode_Info);
+	for (int nID = CModeBarPanel::ID_btnAdjust; nID <= CModeBarPanel::ID_btnAnnotate; nID++) {
+		m_pModeBarPanel->GetButton(nID)->SetGrayed(!IsEditingAllowed());
+	}
 	if (eMode == Mode_Info) {
 		m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAdjust)->SetActive(false);
 		m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCrop)->SetActive(false);
@@ -253,7 +257,45 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetGrayed(!m_pMainDlg->AreAdjustmentsChanged() && !m_pMainDlg->IsAutoContrast());
 }
 
+bool CModeBarCtl::IsEditingAllowed() {
+	return CurrentImage() == NULL || !CurrentImage()->IsAnimation();
+}
+
+void CModeBarCtl::ShowEditingNotAllowed() {
+	m_pMainDlg->ShowToast(CNLS::GetString(_T("Animated images can't be edited")));
+}
+
+void CModeBarCtl::AfterImageChanged() {
+	EMode eMode = GetMode(), eNewMode;
+	if (m_nSwitching > 0 || CurrentImage() == NULL) {
+		return;
+	}
+	if (!IsEditingAllowed()) {
+		if (!IsEditing()) {
+			return;
+		}
+		m_eLastMode = eMode;
+		m_bBackToEditing = true;
+		eNewMode = Mode_Info;
+	} else {
+		bool bBackToEditing = m_bBackToEditing;
+		m_bBackToEditing = false;
+		if (!bBackToEditing || eMode != Mode_Info) {
+			return;
+		}
+		eNewMode = m_eLastMode;
+	}
+	m_nSwitching++; // painted later, together with the new image
+	SwitchTo(eNewMode);
+	m_nSwitching--;
+	InvalidateMainDlg();
+}
+
 bool CModeBarCtl::SwitchTo(EMode eMode) {
+	if (eMode != Mode_View && eMode != Mode_Info && !IsEditingAllowed()) {
+		ShowEditingNotAllowed();
+		return false;
+	}
 	m_pMainDlg->GetTiltCorrectionPanelCtl()->SetVisible(false);
 	EMode eOldMode = GetMode();
 	if (eMode == eOldMode) {
@@ -421,6 +463,9 @@ void CModeBarCtl::Save() {
 void CModeBarCtl::OnButton(void* pContext, int nParameter, CButtonCtrl & sender) {
 	CModeBarCtl* pThis = (CModeBarCtl*)pContext;
 	if (sender.IsGrayed()) {
+		if (nParameter == CModeBarPanel::ID_btnAdjust || nParameter == CModeBarPanel::ID_btnCrop || nParameter == CModeBarPanel::ID_btnAnnotate) {
+			pThis->ShowEditingNotAllowed();
+		}
 		return;
 	}
 	pThis->m_pModeBarPanel->GetTooltipMgr().RemoveActiveTooltip();

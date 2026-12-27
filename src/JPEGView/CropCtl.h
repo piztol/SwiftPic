@@ -39,7 +39,7 @@ public:
 	CropMode GetCropMode() { return m_eCropMode; }
 	CSize GetCropRectAspectRatio() { return m_sizeCropRectAspectRatio; } // only valid for CM_FixedAspectRatio
 
-	void OnPaint(CPaintDC& dc); // paints cropping rectangle when in cropping
+	void OnPaint(CDC& dc); // paints cropping rectangle when in cropping
 	bool OnTimer(int nTimerId);
 
 	// nX, nY is the current mouse coordinate

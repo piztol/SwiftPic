@@ -72,8 +72,9 @@ public:
 	// Returns if only the initial file is known so far
 	bool IsLoading() const { return m_pLoader != NULL; }
 
-	// Reads the folder again, stays at the current file
-	void Reload();
+	// Reads the folder again, stays at the current file. If this file does not exist anymore, goes to the next one.
+	// Returns true if the file has been renamed and the list is now at the file with the new name.
+	bool Reload();
 
 	// Tells the file list that a file has been renamed externally
 	void FileHasRenamed(LPCTSTR sOldFileName, LPCTSTR sNewFileName);

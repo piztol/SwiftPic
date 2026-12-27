@@ -52,7 +52,7 @@ void CCropCtl::SetCropRectAR(CSize sizeAR) {
 	m_sizeCropRectAspectRatio.cy = sizeAR.cy;
 }
 
-void CCropCtl::OnPaint(CPaintDC& dc) {
+void CCropCtl::OnPaint(CDC& dc) {
 	if (m_bCropping) {
 		CPoint mousePos = m_pMainDlg->GetMousePos();
 		if (m_eHitHandle != HH_None) {

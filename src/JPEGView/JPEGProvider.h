@@ -87,6 +87,7 @@ private:
 		bool ExceptionError; // true if the image failed loading due to an unhandled exception
 		int AccessTimeStamp; // LRU handling
 		CImageLoadThread* HandlingThread; // thread that is loading the image, NULL when image is ready
+		FILETIME LastWriteTime; // of the file when the request was started
 		HANDLE EventFinished; // event fired when image has finished loading
 
 		CImageRequest(LPCTSTR fileName, int nFrameIndex) {
@@ -102,7 +103,14 @@ private:
 			ExceptionError = false;
 			AccessTimeStamp = -1;
 			HandlingThread = NULL;
+			LastWriteTime = GetLastWriteTime(fileName);
 			EventFinished = ::CreateEvent(NULL, TRUE, FALSE, NULL);
+		}
+
+		static FILETIME GetLastWriteTime(LPCTSTR fileName) {
+			WIN32_FILE_ATTRIBUTE_DATA data{ 0 };
+			::GetFileAttributesEx(fileName, GetFileExInfoStandard, &data);
+			return data.ftLastWriteTime;
 		}
 
 		~CImageRequest() {

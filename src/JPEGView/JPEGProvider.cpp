@@ -42,6 +42,13 @@ CJPEGImage* CJPEGProvider::RequestImage(CFileList* pFileList, EReadAheadDirectio
 
 	// Search if we have the requested image already present or in progress
 	CImageRequest* pRequest = FindRequest(strFileName, nFrameIndex);
+	if (pRequest != NULL && pRequest->Ready && !pRequest->InUse && nFrameIndex == 0) {
+		FILETIME lastWriteTime = CImageRequest::GetLastWriteTime(strFileName);
+		if (::CompareFileTime(&lastWriteTime, &pRequest->LastWriteTime) != 0) {
+			DeleteElement(pRequest); // the file has been changed since it was read ahead
+			pRequest = NULL;
+		}
+	}
 	bool bDirectionChanged = eDirection != m_eOldDirection;
 	bool bRemoveAlsoActiveRequests = bDirectionChanged; // if direction changed, all read-ahead requests are wrongly guessed
 	bool bWasOutOfMemory = false;
