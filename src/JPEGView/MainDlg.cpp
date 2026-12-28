@@ -207,7 +207,6 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_bKeepParams = false;
 	m_bShowOriginal = false;
 	m_bHoldOriginal = false;
-	m_nTaskbarPosition = m_nTaskbarCount = 0;
 	m_eAutoZoomModeWindowed = sp.AutoZoomMode();
 	m_eAutoZoomModeFullscreen = sp.AutoZoomModeFullscreen();
 
@@ -718,7 +717,6 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	PaintLens(dc);
 	m_pAnnotationPanelCtl->PaintCaret(dc);
 	PaintToast(dc);
-	UpdateTaskbarPosition();
 
 	SetCursorForMoveSection();
 
@@ -3587,35 +3585,6 @@ void CMainDlg::UpdateWindowTitle() {
 		sWindowText += " - " + CString(JPEGVIEW_TITLE);
 		this->SetWindowText(sWindowText);
 	}
-}
-
-// Shows the position of the image in the folder as progress bar on the taskbar button
-void CMainDlg::UpdateTaskbarPosition() {
-	int nCount = 0, nPosition = 0;
-	if (CSettingsProvider::This().ShowTaskbarPosition() && m_pFileList != NULL && m_pCurrentImage != NULL && !m_pCurrentImage->IsClipboardImage() && m_pFileList->Size() > 1) {
-		nCount = m_pFileList->Size();
-		nPosition = m_pFileList->CurrentIndex() + 1;
-	}
-	if (nCount == m_nTaskbarCount && nPosition == m_nTaskbarPosition) {
-		return;
-	}
-	m_nTaskbarCount = nCount;
-	m_nTaskbarPosition = nPosition;
-	if (m_pTaskbarList == NULL && FAILED(m_pTaskbarList.CoCreateInstance(CLSID_TaskbarList))) {
-		return;
-	}
-	m_pTaskbarList->HrInit();
-	if (nCount == 0) {
-		m_pTaskbarList->SetProgressState(m_hWnd, TBPF_NOPROGRESS);
-	} else {
-		m_pTaskbarList->SetProgressValue(m_hWnd, nPosition, nCount);
-	}
-}
-
-LRESULT CMainDlg::OnTaskbarButtonCreated(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
-	m_nTaskbarCount = m_nTaskbarPosition = 0; // values set before were ignored
-	UpdateTaskbarPosition();
-	return 0;
 }
 
 bool CMainDlg::PrepareForModalPanel() {

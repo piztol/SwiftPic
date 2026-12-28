@@ -365,4 +365,3 @@ Magnifier lens, while the key is pressed	Lupe, solange die Taste gedrückt ist
 Hold the button	Maustaste gedrückt halten
 Magnifier lens, while the whole image is visible	Lupe, wenn das ganze Bild sichtbar ist
 Original image, while adjusting	Originalbild, während des Anpassens
-Show the position in the folder on the taskbar	Position im Ordner in der Taskleiste anzeigen
