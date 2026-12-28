@@ -354,7 +354,11 @@ Choose another app...	Andere App auswählen...
 The app could not be started.	Die App konnte nicht gestartet werden.
 Open with the last used app	Mit der zuletzt verwendeten App öffnen
 Wheel on a slider	Mausrad auf einem Regler
-Change the value, with Shift in steps of 10	Wert ändern, mit Umschalt in 10er-Schritten
+Change the value in steps of 3, with Shift in steps of 10	Wert in 3er-Schritten ändern, mit Umschalt in 10er-Schritten
+Keep settings next to the program	Einstellungen neben dem Programm speichern
+Stored in Windows for the current user	In Windows für den aktuellen Benutzer gespeichert
+Saved in SwiftPic.ini in the program folder	In SwiftPic.ini im Programmordner gespeichert
+The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	Der Programmordner ist schreibgeschützt. Verschieben Sie SwiftPic in einen anderen Ordner, zum Beispiel auf einen USB-Stick.
 This is a %s file named .%s	Dies ist eine %s-Datei mit der Endung .%s
 Rename to .%s	In .%s umbenennen
 Magnifier lens, while the key is pressed	Lupe, solange die Taste gedrückt ist

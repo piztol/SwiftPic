@@ -16,6 +16,8 @@
 #include "NLS.h"
 
 
+static const int WHEEL_STEP = 3; // percents
+static const int WHEEL_LARGE_STEP = 10;
 static const int WHEEL_SCROLL_DISTANCE = 60;
 static const DWORD SCROLL_PAUSE = 500; // in milliseconds
 
@@ -86,7 +88,7 @@ bool CAdjustPanelCtl::OnMouseWheel(int nDelta, CPoint mousePos, bool bLargeSteps
 		m_nWheelRest += nDelta;
 		int nSteps = m_nWheelRest / WHEEL_DELTA;
 		m_nWheelRest -= nSteps * WHEEL_DELTA;
-		m_pAdjustPanel->OnMouseWheel(mousePos, nSteps * (bLargeSteps ? 10 : 1));
+		m_pAdjustPanel->OnMouseWheel(mousePos, nSteps * (bLargeSteps ? WHEEL_LARGE_STEP : WHEEL_STEP));
 		return true;
 	}
 	m_nWheelRest = 0;

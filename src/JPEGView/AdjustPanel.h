@@ -63,6 +63,23 @@ private:
 	int m_nScrollAtDragStart;
 };
 
+// Button that sets a slider to its default value, only shown if the slider has another value
+class CSliderResetButton : public CUICtrl {
+public:
+	CSliderResetButton(CPanel* pPanel, CSliderDouble* pSlider) : CUICtrl(pPanel), m_pSlider(pSlider), m_bPressed(false) {}
+
+	virtual CSize GetMinSize() { return CSize(0, 0); }
+	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
+	virtual bool OnMouseMove(int nX, int nY);
+
+protected:
+	virtual void Draw(CDC & dc, CRect position, bool bBlack);
+
+private:
+	CSliderDouble* m_pSlider;
+	bool m_bPressed;
+};
+
 // Panel docked at the right side of the window with all sliders to adjust the image.
 class CAdjustPanel : public CPanel {
 public:
@@ -80,6 +97,8 @@ public:
 		ID_slTint,
 		ID_slSharpen,
 		ID_lnkZoom100,
+		// button beside a slider: this number plus the ID of the slider
+		ID_btnResetSlider = 100,
 	};
 
 	// The sliders modify the given parameters

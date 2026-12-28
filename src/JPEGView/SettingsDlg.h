@@ -202,6 +202,8 @@ public:
 	// Changes the stored setting and the running application. NULL to restore the default.
 	void SetValue(const SettingsItems::Item& item, LPCTSTR sValue);
 	void ExecuteCommand(int nCommand);
+	// Stores the settings beside the program or in the registry
+	void SetPortable(bool bPortable);
 	// Texts for the search for a new version
 	void GetUpdateTexts(CString& sHelp, CString& sButton);
 

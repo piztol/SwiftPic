@@ -299,6 +299,7 @@ void CSettingsPage::ShowItems(int nPage, LPCTSTR sSearchText) {
 	CString sLastGroup;
 	for (int i = 0; i < NUM_ITEMS; i++) {
 		const Item& item = GetItem(i);
+		if (item.Command == Command_Portable && !CSettingsProvider::This().CanBePortable()) continue;
 		if (item.Group != NULL) {
 			sLastGroup = CNLS::GetString(item.Group);
 		}
@@ -485,6 +486,18 @@ void CSettingsPage::FillValues(Row* pRow) {
 
 void CSettingsPage::UpdateRow(Row* pRow) {
 	const Item& item = *pRow->pItem;
+	if (item.Command == Command_Portable) {
+		bool bPortable = CSettingsProvider::This().IsPortable();
+		pRow->btnSwitch.SetCheck(bPortable ? BST_CHECKED : BST_UNCHECKED);
+		CString sHelp = CNLS::GetString(bPortable ? _T("Saved in SwiftPic.ini in the program folder") : item.Help);
+		if (sHelp != pRow->sHelp) {
+			pRow->sHelp = sHelp;
+			pRow->lblHelp.SetWindowText(sHelp);
+			::NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, pRow->lblHelp, OBJID_CLIENT, CHILDID_SELF);
+			Layout();
+		}
+		return;
+	}
 	if (item.Key == NULL) return;
 	CString sValue = CSettingsDlg::GetValue(item);
 	switch (item.Type) {
@@ -877,6 +890,10 @@ LRESULT CSettingsPage::OnCommand(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BO
 		case Type_Bool:
 			if (nCode == BN_SETFOCUS) {
 				MakeVisible(pRow);
+			} else if (nCode == BN_CLICKED && item.Command == Command_Portable) {
+				CommitEdit();
+				m_pParent->SetPortable(pRow->btnSwitch.GetCheck() == BST_CHECKED);
+				UpdateValues();
 			} else if (nCode == BN_CLICKED) {
 				m_pParent->SetValue(item, (pRow->btnSwitch.GetCheck() == BST_CHECKED) ? _T("true") : _T("false"));
 				UpdateValues();
@@ -1047,6 +1064,19 @@ void CSettingsDlg::SetValue(const Item& item, LPCTSTR sValue) {
 	ApplyChanges();
 	if (!bSuccess) {
 		ShowSaveError();
+	}
+}
+
+void CSettingsDlg::SetPortable(bool bPortable) {
+	bool bSuccess = CSettingsProvider::This().SetPortable(bPortable);
+	ApplyChanges();
+	if (!bSuccess) {
+		if (bPortable) {
+			CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.")),
+				CNLS::GetString(_T("Settings")), MB_OK | MB_ICONERROR);
+		} else {
+			ShowSaveError();
+		}
 	}
 }
 

@@ -81,6 +81,10 @@ static const Item ITEMS[] = {
 		_T("JPEG quality"),
 		_T("0 to 100, higher values give larger files"),
 		NULL, 0, 100, false, 0, NULL },
+	{ 0, _T("Settings"), Type_Bool, NULL, _T("false"),
+		_T("Keep settings next to the program"),
+		_T("Stored in Windows for the current user"), // replaced if the switch is on
+		NULL, 0, 0, false, Command_Portable, NULL },
 	{ 1, _T("File types"), Type_Command, NULL, NULL,
 		_T("Default image viewer"),
 		_T("See which programs open your images and change it"),

@@ -487,7 +487,11 @@ Choose another app...	選擇其他應用程式...
 The app could not be started.	無法啟動該應用程式。
 Open with the last used app	用上次使用的應用程式開啟
 Wheel on a slider	在滑桿上捲動滾輪
-Change the value, with Shift in steps of 10	調整數值，按住 Shift 每次調整 10
+Change the value in steps of 3, with Shift in steps of 10	每次調整 3，按住 Shift 每次調整 10
+Keep settings next to the program	將設定保存在程式旁邊
+Stored in Windows for the current user	保存在 Windows 中，僅供目前使用者使用
+Saved in SwiftPic.ini in the program folder	保存在程式資料夾的 SwiftPic.ini 中
+The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	程式資料夾無法寫入。請將 SwiftPic 移到其他資料夾，例如 USB 隨身碟。
 This is a %s file named .%s	這是一個 %s 檔案，副檔名卻是 .%s
 Rename to .%s	重新命名為 .%s
 Magnifier lens, while the key is pressed	放大鏡，按住此鍵時顯示

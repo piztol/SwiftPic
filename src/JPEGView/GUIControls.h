@@ -364,7 +364,12 @@ public:
 	void SetStacked(bool bStacked) { m_bStacked = bStacked; }
 
 	// Name, slider and value are on one line, in columns of the given widths. The slider uses the remaining width.
-	void SetInline(int nNameWidth, int nValueWidth) { m_nInlineNameWidth = nNameWidth; m_nInlineValueWidth = nValueWidth; }
+	// Some space can be kept free at the right side for another control on the same line.
+	void SetInline(int nNameWidth, int nValueWidth, int nFreeWidth = 0) { m_nInlineNameWidth = nNameWidth; m_nInlineValueWidth = nValueWidth; m_nInlineFreeWidth = nFreeWidth; }
+
+	// If the value is not the default value
+	bool IsChanged() const;
+	void SetToDefault();
 
 public:
 	virtual CSize GetMinSize();
@@ -407,7 +412,7 @@ private:
 	bool m_bHighlightRow;
 	bool m_bAllowPreviewAndReset;
 	bool m_bStacked;
-	int m_nInlineNameWidth, m_nInlineValueWidth;
+	int m_nInlineNameWidth, m_nInlineValueWidth, m_nInlineFreeWidth;
 	bool m_bPercent;
 	double* m_pLinkedValue;
 	double m_dLinkFactor;
@@ -415,13 +420,13 @@ private:
 	double* m_pOtherValue;
 
 	double Value() const { return (m_pAutoEnable != NULL && !*m_pAutoEnable) ? 0.0 : *m_pValue; }
-	bool IsChanged() const;
 	int GetPercent(double dSliderValue) const;
 	double PercentToValue(int nPercent) const;
 	void DrawModern(CDC & dc, CRect position);
 	void DrawModernTrack(CDC & dc, int nYMid, bool bEnabled);
 	CString GetValueText();
 	CRect GetNumberRect();
+	CRect GetRowRect();
 	void InvalidateSlider();
 	void SetValue(double dValue);
 	int ValueToSliderPos(double dValue, int nSliderStart, int nSliderEnd);

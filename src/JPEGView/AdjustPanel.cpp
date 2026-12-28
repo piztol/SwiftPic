@@ -17,6 +17,9 @@ static const int CAPTION_HEIGHT = 20;
 static const int CAPTION_GAP = 2;
 static const int NAME_WIDTH = 88;
 static const int VALUE_WIDTH = 34;
+static const int RESET_BUTTON_SIZE = 22;
+static const int RESET_BUTTON_GAP = 2;
+static const int RESET_BUTTON_OVERHANG = 8; // into the free space at the right side of the panel
 static const int SCROLL_BAR_WIDTH = 10;
 static const int HISTOGRAM_HEIGHT = 46;
 
@@ -192,6 +195,53 @@ void CAdjustScrollBar::Draw(CDC & dc, CRect position, bool bBlack) {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
+// CSliderResetButton
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+bool CSliderResetButton::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY) {
+	bool bInside = m_position.PtInRect(CPoint(nX, nY)) != FALSE;
+	if (eMouseEvent == MouseEvent_BtnUp) {
+		bool bClicked = m_bPressed && bInside;
+		if (m_bPressed) {
+			m_bPressed = false;
+			m_pPanel->ReleaseMouse(this);
+			::InvalidateRect(m_pPanel->GetHWND(), &m_position, FALSE);
+		}
+		if (bClicked) {
+			m_bHighlight = false;
+			m_pSlider->SetToDefault();
+		}
+		return bClicked;
+	}
+	if (bInside) {
+		m_bPressed = true;
+		m_pPanel->CaptureMouse(this);
+		::InvalidateRect(m_pPanel->GetHWND(), &m_position, FALSE);
+	}
+	return bInside;
+}
+
+bool CSliderResetButton::OnMouseMove(int nX, int nY) {
+	bool bHighlight = m_position.PtInRect(CPoint(nX, nY)) != FALSE;
+	if (bHighlight != m_bHighlight) {
+		m_bHighlight = bHighlight;
+		::InvalidateRect(m_pPanel->GetHWND(), &m_position, FALSE);
+	}
+	return false;
+}
+
+void CSliderResetButton::Draw(CDC & dc, CRect position, bool bBlack) {
+	const UITheme::Palette& colors = UITheme::Colors();
+	if (m_bHighlight) {
+		COLORREF color = m_bPressed ? colors.Control : colors.Pressed;
+		UITheme::FillRoundRect(dc, position, 5 * HelpersGUI::ScreenScaling, color, color);
+	}
+	int nSize = HelpersGUI::ScaleToScreen(16);
+	UITheme::DrawIconInSquare(dc, UITheme::Icon_Undo, CRect(CPoint(position.CenterPoint().x - nSize / 2, position.CenterPoint().y - nSize / 2), CSize(nSize, nSize)),
+		m_bHighlight ? colors.Text : colors.TextDim);
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////
 // CAdjustPanel
 /////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -223,7 +273,12 @@ CAdjustPanel::CAdjustPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture,
 	AddRow(ID_lnkZoom100, CAdjustRowCtrl::Row_Link, CNLS::GetString(_T("Zoom to 100 % to judge the sharpness")));
 	for (int nID = ID_slBrightness; nID <= ID_slSharpen; nID++) {
 		CSliderDouble* pSlider = dynamic_cast<CSliderDouble*>(GetControl(nID));
-		if (pSlider != NULL) pSlider->SetPercent();
+		if (pSlider != NULL) {
+			pSlider->SetPercent();
+			CSliderResetButton* pButton = new CSliderResetButton(this, pSlider);
+			m_controls[ID_btnResetSlider + nID] = pButton;
+			pButton->SetTooltip(CNLS::GetString(_T("Reset")));
+		}
 	}
 }
 
@@ -233,7 +288,8 @@ void CAdjustPanel::AddRow(int nID, CAdjustRowCtrl::EKind eKind, LPCTSTR sText) {
 
 void CAdjustPanel::AddInlineSlider(int nID, LPCTSTR sName, double* pdValue, bool* pbEnable, double dMin, double dMax, double dDefaultValue,
 	bool bLogarithmic, bool bInvert) {
-	AddSlider(nID, CNLS::GetString(sName), pdValue, pbEnable, dMin, dMax, dDefaultValue, true, bLogarithmic, bInvert, 100)->SetInline(NAME_WIDTH, VALUE_WIDTH);
+	AddSlider(nID, CNLS::GetString(sName), pdValue, pbEnable, dMin, dMax, dDefaultValue, true, bLogarithmic, bInvert, 100)->SetInline(NAME_WIDTH, VALUE_WIDTH,
+		RESET_BUTTON_SIZE + RESET_BUTTON_GAP);
 }
 
 CRect CAdjustPanel::PanelRect() {
@@ -314,7 +370,14 @@ void CAdjustPanel::RepositionAll() {
 	for (const auto& section : SECTIONS) {
 		Section(section.Caption);
 		for (int nID = section.FirstID; nID <= section.LastID; nID++) {
-			Place(nID, nSliderHeight, 0);
+			CSliderDouble* pSlider = GetControl<CSliderDouble*>(nID);
+			int nSize = Scale(RESET_BUTTON_SIZE), nRowRight = nRight + Scale(RESET_BUTTON_OVERHANG);
+			CUICtrl* pButton = GetControl(ID_btnResetSlider + nID);
+			pButton->SetPosition(CRect(CPoint(nRowRight - nSize, nY + (nSliderHeight - nSize) / 2), CSize(nSize, nSize)));
+			pButton->SetShow(pSlider->IsChanged(), false);
+			pSlider->SetShow(true, false);
+			pSlider->SetPosition(CRect(nLeft, nY, nRowRight, nY + nSliderHeight));
+			nY += nSliderHeight;
 		}
 	}
 	if (m_bShowZoomHint) Place(ID_lnkZoom100, Scale(22), 0); else Hide(ID_lnkZoom100);

@@ -354,7 +354,11 @@ Choose another app...	Elegir otra aplicación...
 The app could not be started.	No se pudo iniciar la aplicación.
 Open with the last used app	Abrir con la última aplicación usada
 Wheel on a slider	Rueda sobre un control deslizante
-Change the value, with Shift in steps of 10	Cambiar el valor, con Mayús en pasos de 10
+Change the value in steps of 3, with Shift in steps of 10	Cambiar el valor en pasos de 3, con Mayús en pasos de 10
+Keep settings next to the program	Guardar la configuración junto al programa
+Stored in Windows for the current user	Guardada en Windows para el usuario actual
+Saved in SwiftPic.ini in the program folder	Guardada en SwiftPic.ini en la carpeta del programa
+The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	La carpeta del programa está protegida contra escritura. Mueva SwiftPic a otra carpeta, por ejemplo a una memoria USB.
 This is a %s file named .%s	Este es un archivo %s con la extensión .%s
 Rename to .%s	Cambiar a .%s
 Magnifier lens, while the key is pressed	Lupa, mientras se mantiene pulsada la tecla

@@ -1,6 +1,12 @@
 SwiftPic Changelog
 ******************
 
+[1.6.0] 2026-12-28
+- Adjust: an arrow beside each changed slider resets this slider
+- Adjust: the mouse wheel changes a slider in steps of 3 instead of 1, with Shift still in steps of 10. It always stops at the default value.
+- The information panel shows the version of the program at the bottom
+- Settings: "Keep settings next to the program" stores the settings in SwiftPic.ini in the program folder, e.g. on a USB stick. Not available for the installed program.
+
 [1.5.0] 2026-12-28
 - Magnifier lens: hold the left mouse button on the image, or the Z key also when zoomed in, to see the image below the mouse in original size
 - CMYK images (JPEG and TIFF) are shown with the color profile in the file instead of a standard profile

@@ -8,7 +8,7 @@
 
 // Settings of the application
 // The settings that can be changed in the settings window are stored in the registry, in HKEY_CURRENT_USER\Software\SwiftPic\Settings.
-// All others are constants, defined here.
+// The user can choose to store them in a file beside the EXE instead (portable). All others are constants, defined here.
 class CSettingsProvider
 {
 public:
@@ -122,6 +122,13 @@ public:
 	// Reads the stored settings again
 	void ReloadSettings() { ReadSettings(); }
 
+	// If the settings are stored in a file beside the EXE
+	bool IsPortable() { return m_bPortable; }
+	// Not for an installed program, its folder is write-protected or replaced with each update
+	bool CanBePortable();
+	// Moves the settings to the file or back to the registry. Returns false if this is not possible, nothing is changed then.
+	bool SetPortable(bool bPortable);
+
 	// Saves the size and position of the window for the next start
 	void SaveStickyWindowRect(CRect rect);
 	void SaveSlideshowSeconds(int nSeconds);
@@ -139,6 +146,8 @@ private:
 	static CSettingsProvider* sm_instance;
 	CString m_sEXEPath;
 	CString m_sRegistryKey;
+	CString m_sPortableFile;
+	bool m_bPortable;
 
 	CString m_sLanguage;
 	CString m_sUITheme;
@@ -166,6 +175,7 @@ private:
 	CString m_sFileEndingsRAW;
 
 	void ReadSettings();
+	bool HasPortableFile();
 	void ImportOldSettings();
 
 	CString GetString(LPCTSTR sKey, LPCTSTR sDefault);

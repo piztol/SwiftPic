@@ -5,6 +5,7 @@
 #include "HistogramCorr.h"
 #include "UITheme.h"
 #include "NLS.h"
+#include "resource.h"
 #include <math.h>
 
 // All sizes are for a screen scaling of 100 %
@@ -28,6 +29,7 @@ CEXIFDisplay::CEXIFDisplay(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture,
 	m_pHistogram = NULL;
 	m_hTitleFont = NULL;
 	m_hSmallFont = NULL;
+	m_hVersionFont = NULL;
 	m_nHoveredItem = m_nPressedItem = -1;
 	m_pTextClickedHandler = pTextClickedHandler;
 	m_pContext = pContext;
@@ -44,7 +46,8 @@ CEXIFDisplay::~CEXIFDisplay() {
 void CEXIFDisplay::OnDPIScaleChanged() {
 	if (m_hTitleFont != NULL) ::DeleteObject(m_hTitleFont);
 	if (m_hSmallFont != NULL) ::DeleteObject(m_hSmallFont);
-	m_hTitleFont = m_hSmallFont = NULL;
+	if (m_hVersionFont != NULL) ::DeleteObject(m_hVersionFont);
+	m_hTitleFont = m_hSmallFont = m_hVersionFont = NULL;
 }
 
 void CEXIFDisplay::SetInfo(const CImageInfo& info) {
@@ -114,6 +117,7 @@ void CEXIFDisplay::OnPaint(CDC & dc, const CPoint& offset) {
 	HFONT hFont = (HFONT)::GetCurrentObject(dc, OBJ_FONT);
 	if (m_hTitleFont == NULL) m_hTitleFont = CreateFontLike(dc, 1.25, FW_SEMIBOLD);
 	if (m_hSmallFont == NULL) m_hSmallFont = CreateFontLike(dc, 0.92, 0);
+	if (m_hVersionFont == NULL) m_hVersionFont = CreateFontLike(dc, 0.84, 0);
 	dc.SetBkMode(TRANSPARENT);
 	m_items.clear();
 
@@ -257,6 +261,16 @@ void CEXIFDisplay::OnPaint(CDC & dc, const CPoint& offset) {
 		dc.SetBkMode(TRANSPARENT);
 		DrawWrapped(CNLS::GetString(_T("Histogram")), m_hSmallFont, colors.TextDim, nLeft, nY + Scale(12), nRight, 1, true);
 		PaintHistogram(dc, CRect(nLeft, nTop, nRight, nTop + nHeight));
+		nY = nTop + nHeight;
+	}
+
+	// version of the program at the bottom, only if there is enough space
+	::SelectObject(dc, m_hVersionFont);
+	CSize versionSize(0, 0);
+	dc.GetTextExtent(_T("Mg"), 2, &versionSize);
+	int nVersionTop = panelRect.bottom - Scale(12) - versionSize.cy;
+	if (nVersionTop >= nY + Scale(12)) {
+		DrawWrapped(_T("SwiftPic ") _T(SWIFTPIC_VERSION), m_hVersionFont, colors.TextDim, nLeft, nVersionTop, nRight, 1, true);
 	}
 	::SelectObject(dc, hFont);
 }

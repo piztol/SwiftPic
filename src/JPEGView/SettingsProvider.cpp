@@ -5,6 +5,10 @@
 #include "UITheme.h"
 #include <shlobj.h>
 
+// Section of the file with the settings, only used if it contains the key Portable
+static LPCTSTR PORTABLE_SECTION = _T("Settings");
+static LPCTSTR KEY_PORTABLE = _T("Portable");
+
 static LPCTSTR KEY_STICKY_WINDOW_RECT = _T("StickyWindowRect");
 
 CSettingsProvider* CSettingsProvider::sm_instance;
@@ -44,7 +48,13 @@ CSettingsProvider::CSettingsProvider(void) {
 
 	// The parent key is also used to register the file types, it can exist without any settings
 	m_sRegistryKey = CString(_T("Software\\")) + Helpers::SettingsName() + _T("\\Settings");
-	ImportOldSettings();
+	TCHAR sFile[MAX_PATH];
+	DWORD nLen = ::GetModuleFileName(NULL, sFile, MAX_PATH);
+	if (nLen > 0 && nLen < MAX_PATH) {
+		m_sPortableFile = CString(sFile);
+		m_sPortableFile = m_sPortableFile.Left(m_sPortableFile.ReverseFind(_T('\\')) + 1) + Helpers::SettingsName() + _T(".ini");
+	}
+	if (!HasPortableFile()) ImportOldSettings();
 	ReadSettings();
 
 	m_eCPUAlgorithm = Helpers::ProbeCPU();
@@ -71,6 +81,7 @@ COLORREF CSettingsProvider::ColorBackground() {
 
 // The default values must be the same as in SettingsItems.cpp
 void CSettingsProvider::ReadSettings() {
+	m_bPortable = HasPortableFile();
 	m_sLanguage = GetString(_T("Language"), _T("auto"));
 	m_sUITheme = GetString(_T("UITheme"), _T("auto"));
 	m_bShowFullScreen = GetBool(_T("ShowFullScreen"), false);
@@ -146,7 +157,99 @@ void CSettingsProvider::ImportOldSettings() {
 	}
 }
 
+bool CSettingsProvider::HasPortableFile() {
+	return !m_sPortableFile.IsEmpty() && ::GetPrivateProfileInt(PORTABLE_SECTION, KEY_PORTABLE, 0, m_sPortableFile) == 1;
+}
+
+bool CSettingsProvider::CanBePortable() {
+	if (m_sPortableFile.IsEmpty()) {
+		return false;
+	}
+	CString sFolder = m_sPortableFile.Left(m_sPortableFile.ReverseFind(_T('\\')) + 1);
+	bool bInstalled = ::GetFileAttributes(sFolder + _T("unins000.exe")) != INVALID_FILE_ATTRIBUTES;
+	bool bScoop = CString(sFolder).MakeLower().Find(_T("\\scoop\\apps\\")) >= 0;
+	return m_bPortable || (!bInstalled && !bScoop);
+}
+
+bool CSettingsProvider::SetPortable(bool bPortable) {
+	m_bPortable = HasPortableFile();
+	if (bPortable == m_bPortable) {
+		return true;
+	}
+	const int MAX_CHARS = 32767; // of a section
+	CRegKey key;
+	if (bPortable) {
+		// list of texts, each with a terminating zero, plus another zero at the end
+		std::vector<TCHAR> section;
+		auto Add = [&](const CString& sLine) { section.insert(section.end(), (LPCTSTR)sLine, (LPCTSTR)sLine + sLine.GetLength() + 1); };
+		Add(CString(KEY_PORTABLE) + _T("=1"));
+		if (key.Open(HKEY_CURRENT_USER, m_sRegistryKey, KEY_READ) == ERROR_SUCCESS) {
+			TCHAR sName[256];
+			DWORD nNameLen = _countof(sName);
+			for (DWORD i = 0; ::RegEnumValue(key, i, sName, &nNameLen, NULL, NULL, NULL, NULL) == ERROR_SUCCESS; i++) {
+				TCHAR sValue[1024];
+				ULONG nChars = _countof(sValue);
+				if (nNameLen > 0 && key.QueryStringValue(sName, sValue, &nChars) == ERROR_SUCCESS) {
+					Add(CString(sName) + _T("=\"") + sValue + _T("\"")); // the quotes are removed when reading
+				}
+				nNameLen = _countof(sName);
+			}
+		}
+		section.push_back(0);
+		if (section.size() >= MAX_CHARS) {
+			return false;
+		}
+		// Windows only writes Unicode if the file already is a Unicode file. An existing file is not overwritten.
+		HANDLE hFile = ::CreateFile(m_sPortableFile, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hFile != INVALID_HANDLE_VALUE) {
+			const BYTE BOM[2] = { 0xff, 0xfe };
+			DWORD nWritten;
+			::WriteFile(hFile, BOM, 2, &nWritten, NULL);
+			::CloseHandle(hFile);
+		} else if (::GetLastError() != ERROR_FILE_EXISTS) {
+			return false;
+		}
+		::WritePrivateProfileSection(PORTABLE_SECTION, &section[0], m_sPortableFile);
+	} else {
+		std::vector<TCHAR> names(MAX_CHARS);
+		::GetPrivateProfileString(PORTABLE_SECTION, NULL, _T(""), &names[0], MAX_CHARS, m_sPortableFile);
+		if (key.Create(HKEY_CURRENT_USER, m_sRegistryKey) != ERROR_SUCCESS) {
+			return false;
+		}
+		// check first if the file can be changed, else it would still be used
+		if (!::WritePrivateProfileString(PORTABLE_SECTION, KEY_PORTABLE, _T("0"), m_sPortableFile)) {
+			return false;
+		}
+		TCHAR sName[256];
+		DWORD nNameLen = _countof(sName);
+		while (::RegEnumValue(key, 0, sName, &nNameLen, NULL, NULL, NULL, NULL) == ERROR_SUCCESS && key.DeleteValue(sName) == ERROR_SUCCESS) {
+			nNameLen = _countof(sName);
+		}
+		for (LPCTSTR pName = &names[0]; *pName != 0; pName += _tcslen(pName) + 1) {
+			TCHAR sValue[1024];
+			if (_tcsicmp(pName, KEY_PORTABLE) != 0) {
+				::GetPrivateProfileString(PORTABLE_SECTION, pName, _T(""), sValue, _countof(sValue), m_sPortableFile);
+				key.SetStringValue(pName, sValue);
+			}
+		}
+		// the file is only deleted if it contains nothing else
+		::WritePrivateProfileString(PORTABLE_SECTION, NULL, NULL, m_sPortableFile);
+		::WritePrivateProfileString(NULL, NULL, NULL, m_sPortableFile);
+		WIN32_FILE_ATTRIBUTE_DATA data;
+		if (::GetFileAttributesEx(m_sPortableFile, GetFileExInfoStandard, &data) && data.nFileSizeHigh == 0 && data.nFileSizeLow <= 6) {
+			::DeleteFile(m_sPortableFile);
+		}
+	}
+	m_bPortable = HasPortableFile();
+	return m_bPortable == bPortable;
+}
+
 bool CSettingsProvider::ChangeSetting(LPCTSTR sKey, LPCTSTR sValue) {
+	m_bPortable = HasPortableFile(); // can have been changed by another window
+	if (m_bPortable) {
+		CString sQuoted = CString(_T("\"")) + sValue + _T("\"");
+		return ::WritePrivateProfileString(PORTABLE_SECTION, sKey, (sValue == NULL) ? NULL : (LPCTSTR)sQuoted, m_sPortableFile) != FALSE;
+	}
 	CRegKey key;
 	if (key.Create(HKEY_CURRENT_USER, m_sRegistryKey) != ERROR_SUCCESS) {
 		return false;
@@ -180,6 +283,12 @@ void CSettingsProvider::SaveStickyWindowRect(CRect rect) {
 }
 
 CString CSettingsProvider::GetString(LPCTSTR sKey, LPCTSTR sDefault) {
+	if (m_bPortable) {
+		const TCHAR* const NOT_FOUND = _T("\x01");
+		TCHAR sText[1024];
+		::GetPrivateProfileString(PORTABLE_SECTION, sKey, NOT_FOUND, sText, _countof(sText), m_sPortableFile);
+		return (_tcscmp(sText, NOT_FOUND) == 0) ? CString(sDefault) : CString(sText);
+	}
 	CRegKey key;
 	TCHAR sValue[256];
 	ULONG nChars = _countof(sValue);

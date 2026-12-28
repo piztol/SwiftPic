@@ -621,7 +621,7 @@ CSliderDouble::CSliderDouble(CPanel* pPanel, LPCTSTR sName, int nSliderLen, doub
 	m_bNumberClicked = false;
 	m_bAllowPreviewAndReset = bAllowPreviewAndReset;
 	m_bStacked = false;
-	m_nInlineNameWidth = m_nInlineValueWidth = 0;
+	m_nInlineNameWidth = m_nInlineValueWidth = m_nInlineFreeWidth = 0;
 	m_bPercent = false;
 	m_pLinkedValue = NULL;
 	m_dLinkFactor = 1.0;
@@ -668,7 +668,9 @@ bool CSliderDouble::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY) {
 	bool bEatEvent = false;
 
 	if (eMouseEvent == MouseEvent_BtnDown) {
-		if (m_position.PtInRect(mousePos) || m_sliderRect.PtInRect(mousePos)) m_pPanel->CaptureMouse(this);
+		CRect ownRect(m_position);
+		ownRect.right -= HelpersGUI::ScaleToScreen(m_nInlineFreeWidth);
+		if (ownRect.PtInRect(mousePos) || m_sliderRect.PtInRect(mousePos)) m_pPanel->CaptureMouse(this);
 	} else if (eMouseEvent == MouseEvent_BtnUp) {
 		m_pPanel->ReleaseMouse(this);
 		bEatEvent = true;
@@ -687,8 +689,7 @@ bool CSliderDouble::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY) {
 	} else if (eMouseEvent == MouseEvent_BtnDblClk) {
 		CRect resetRect(m_sliderRect.left, m_position.top, m_sliderRect.right, m_position.bottom);
 		if ((!m_pEnable || *m_pEnable) && resetRect.PtInRect(mousePos)) {
-			m_dSavedValue = m_dDefaultValue;
-			SetValue(m_dDefaultValue);
+			SetToDefault();
 		}
 	} else if (m_bHighlightNumber) {
 		OnMouseMove(nX, nY);
@@ -721,8 +722,7 @@ bool CSliderDouble::OnMouseMove(int nX, int nY) {
 	bool bOnRow = m_bPercent && m_position.PtInRect(mousePos);
 	if (bOnRow != m_bHighlightRow && !m_bDragging) {
 		m_bHighlightRow = bOnRow;
-		CRect rowRect(m_position);
-		rowRect.InflateRect(HelpersGUI::ScaleToScreen(10), 0);
+		CRect rowRect = GetRowRect();
 		::InvalidateRect(m_pPanel->GetHWND(), &rowRect, FALSE);
 	}
 
@@ -767,7 +767,8 @@ void CSliderDouble::OnPaint(CDC & dc, const CPoint& offset)  {
 
 CRect CSliderDouble::GetNumberRect() {
 	if (m_nInlineNameWidth > 0) {
-		return CRect(m_position.right - HelpersGUI::ScaleToScreen(m_nInlineValueWidth), m_position.top, m_position.right, m_position.bottom);
+		int nRight = m_position.right - HelpersGUI::ScaleToScreen(m_nInlineFreeWidth);
+		return CRect(nRight - HelpersGUI::ScaleToScreen(m_nInlineValueWidth), m_position.top, nRight, m_position.bottom);
 	}
 	if (m_bStacked) {
 		return CRect(m_position.right - m_nNumberWidth, m_position.top, m_position.right, m_sliderRect.top);
@@ -775,7 +776,23 @@ CRect CSliderDouble::GetNumberRect() {
 	return CRect(m_sliderRect.right + HelpersGUI::ScaleToScreen(2), m_position.top, m_position.right, m_position.bottom);
 }
 
+// The area highlighted if the mouse wheel changes this slider
+CRect CSliderDouble::GetRowRect() {
+	CRect rowRect(m_position);
+	rowRect.InflateRect(HelpersGUI::ScaleToScreen(10), 0);
+	if (m_nInlineFreeWidth > 0) rowRect.right = m_position.right + HelpersGUI::ScaleToScreen(2);
+	return rowRect;
+}
+
+void CSliderDouble::SetToDefault() {
+	m_dSavedValue = m_dDefaultValue;
+	SetValue(m_dDefaultValue);
+}
+
 bool CSliderDouble::IsChanged() const {
+	if (m_bPercent) {
+		return GetPercent(m_nSign * (m_bLogarithmic ? log10(Value()) : Value())) != 0;
+	}
 	return fabs(Value() - m_dDefaultValue) > 5e-3;
 }
 
@@ -811,8 +828,8 @@ void CSliderDouble::DrawModern(CDC & dc, CRect position) {
 	bool bEnabled = m_pEnable == NULL || *m_pEnable;
 	if (m_bHighlightRow && bEnabled) {
 		// the mouse wheel changes this slider
-		CRect rowRect(position);
-		rowRect.InflateRect(HelpersGUI::ScaleToScreen(10), 0);
+		CRect rowRect = GetRowRect();
+		rowRect.OffsetRect(position.TopLeft() - m_position.TopLeft());
 		UITheme::FillRoundRect(dc, rowRect, (float)HelpersGUI::ScaleToScreen(6), colors.Hover, colors.Hover);
 	}
 	// the value is highlighted if a click on it shows the image with the default value
@@ -829,6 +846,7 @@ void CSliderDouble::DrawModern(CDC & dc, CRect position) {
 		DrawModernTrack(dc, position.bottom - HelpersGUI::ScaleToScreen(15), bEnabled);
 		return;
 	}
+	position.right -= HelpersGUI::ScaleToScreen(m_nInlineFreeWidth);
 	dc.DrawText(sValue, sValue.GetLength(), &position, DT_VCENTER | DT_SINGLELINE | DT_RIGHT | DT_NOPREFIX);
 
 	if (m_nInlineNameWidth > 0) {
@@ -933,6 +951,7 @@ bool CSliderDouble::OnMouseWheel(CPoint mousePos, int nPercents) {
 	if (nPercents != 0 && !m_bDragging && !m_bNumberClicked && !(m_pEnable && !*m_pEnable)) {
 		int nOld = GetPercent(m_nSign * (m_bLogarithmic ? log10(Value()) : Value()));
 		int nNew = max(GetPercent(m_dMin), min(GetPercent(m_dMax), nOld + nPercents));
+		if ((nOld > 0 && nNew < 0) || (nOld < 0 && nNew > 0)) nNew = 0; // do not jump over the default value
 		if (nNew != nOld) {
 			SetValue(PercentToValue(nNew));
 		}

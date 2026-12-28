@@ -23,7 +23,8 @@ namespace SettingsItems {
 		Command_CheckUpdates,
 		Command_OpenWebsite,
 		Command_OpenIssues,
-		Command_ShowLicenses
+		Command_ShowLicenses,
+		Command_Portable // a switch, not a button
 	};
 
 	struct Option {

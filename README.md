@@ -67,13 +67,13 @@ Other PCs and pictures give other numbers.
 From the [latest release](https://github.com/piztol/SwiftPic/releases/latest), take one of these:
 
 - **Installer** (`-setup.exe`): adds SwiftPic to the Start menu. Started normally, it installs for the current user and needs no administrator rights. Started with "Run as administrator", it installs for all users.
-- **Portable** (`.zip`): contains only `SwiftPic.exe`; unzip it anywhere and run it.
+- **Portable** (`.zip`): contains only `SwiftPic.exe`; unzip it anywhere and run it. To take your settings with you, for example on a USB stick, turn on Settings > General > "Keep settings next to the program".
 - **[Scoop](https://scoop.sh)**: `scoop bucket add swiftpic https://github.com/piztol/SwiftPic`, then `scoop install swiftpic/swiftpic`
 
 To open images with SwiftPic by default: Settings > File types.
 
 Needs 64-bit Windows 10 or 11. The program is not code signed, so Windows may show a SmartScreen warning at the first start.
-Settings are stored in the registry, in `HKEY_CURRENT_USER\Software\SwiftPic`.
+Settings are stored in the registry, in `HKEY_CURRENT_USER\Software\SwiftPic`, or in `SwiftPic.ini` in the program folder if you choose this for the portable version.
 
 ## Coming from JPEGView?
 
@@ -118,7 +118,7 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Mouse wheel, + and - | Zoom |
 | Hold the left mouse button | Magnifier lens, while the whole image is visible |
 | Hold Z | Magnifier lens, also when zoomed in |
-| Mouse wheel on a slider | Change the value, with Shift in steps of 10 |
+| Mouse wheel on a slider | Change the value in steps of 3, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
 | A, X, Ctrl+Shift+A, I | Adjust, crop, annotate, information |

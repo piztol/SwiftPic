@@ -75,6 +75,7 @@ private:
 	const CHistogram* m_pHistogram;
 	HFONT m_hTitleFont;
 	HFONT m_hSmallFont;
+	HFONT m_hVersionFont;
 	std::vector<CTextItem> m_items;
 	int m_nHoveredItem; // -1 if none
 	int m_nPressedItem;
