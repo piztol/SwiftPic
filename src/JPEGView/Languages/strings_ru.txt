@@ -11,7 +11,7 @@ Freehand line	Произвольная линия
 Highlighter	Маркер
 Line	Линия
 Arrow	Стрелка
-Rectangle	Прямоугольник
+Rectangle	Рамка
 Ellipse	Эллипс
 Text	Текст
 Mosaic (make area unrecognizable)	Мозаика (делает область неразборчивой)
@@ -365,3 +365,5 @@ Magnifier lens, while the key is pressed	Лупа, пока клавиша на�
 Hold the button	Удерживать кнопку
 Magnifier lens, while the whole image is visible	Лупа, когда видно всё изображение
 Original image, while adjusting	Исходное изображение, во время коррекции
+Numbers, each click adds the next one	Номера, каждый щелчок добавляет следующий
+Number	Номер

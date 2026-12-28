@@ -37,7 +37,7 @@ namespace UITheme {
 		Icon_Settings, Icon_Eye, Icon_Mouse, Icon_Save, Icon_Keyboard, Icon_OpenExternal, Icon_Commands, Icon_Reset,
 		Icon_Back, Icon_MirrorH, Icon_MirrorV, Icon_Resize, Icon_Copy,
 		Icon_Paste, Icon_Folder, Icon_Print, Icon_Play, Icon_Stop, Icon_Pause, Icon_Sort, Icon_Image,
-		Icon_Reload, Icon_Rename, Icon_Calendar, Icon_Camera, Icon_Place, Icon_Thumbnails,
+		Icon_Reload, Icon_Rename, Icon_Calendar, Icon_Camera, Icon_Place, Icon_Thumbnails, Icon_Number,
 		Icon_Count
 	};
 

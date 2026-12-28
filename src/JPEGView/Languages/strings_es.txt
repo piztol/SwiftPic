@@ -365,3 +365,5 @@ Magnifier lens, while the key is pressed	Lupa, mientras se mantiene pulsada la t
 Hold the button	Mantener el botón
 Magnifier lens, while the whole image is visible	Lupa, cuando se ve toda la imagen
 Original image, while adjusting	Imagen original, durante el ajuste
+Numbers, each click adds the next one	Números, cada clic añade el siguiente
+Number	Número

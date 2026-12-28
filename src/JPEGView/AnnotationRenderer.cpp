@@ -147,6 +147,27 @@ static void DrawTwoPointShape(Gdiplus::Graphics& graphics, const Annotation& ann
 	}
 }
 
+// White or black number in a filled circle
+static void DrawNumber(Gdiplus::Graphics& graphics, const Annotation& annotation) {
+	Gdiplus::REAL fSize = (Gdiplus::REAL)annotation.width, fX = (Gdiplus::REAL)annotation.points[0].x, fY = (Gdiplus::REAL)annotation.points[0].y;
+	Gdiplus::SolidBrush brush(ToGdiplusColor(annotation.color, 255));
+	graphics.FillEllipse(&brush, fX - fSize / 2, fY - fSize / 2, fSize, fSize);
+
+	// drawn as a path, this allows to center the visible part of the digits
+	static const double FONT_SIZES[] = { 0.62, 0.52, 0.40, 0.31 };
+	Gdiplus::FontFamily family(TEXT_FONT);
+	Gdiplus::GraphicsPath path;
+	path.AddString(annotation.text.c_str(), -1, family.IsAvailable() ? &family : Gdiplus::FontFamily::GenericSansSerif(), Gdiplus::FontStyleRegular,
+		fSize * (Gdiplus::REAL)FONT_SIZES[min((size_t)3, max((size_t)1, annotation.text.size()) - 1)], Gdiplus::PointF(0, 0), Gdiplus::StringFormat::GenericTypographic());
+	Gdiplus::RectF bounds;
+	path.GetBounds(&bounds);
+	Gdiplus::Matrix matrix;
+	matrix.Translate(fX - bounds.X - bounds.Width / 2, fY - bounds.Y - bounds.Height / 2);
+	path.Transform(&matrix);
+	Gdiplus::SolidBrush textBrush(ToGdiplusColor(IsLightColor(annotation.color) ? 0x000000 : 0xFFFFFF, 255));
+	graphics.FillPath(&textBrush, &path);
+}
+
 CAnnotationRenderer::CTarget::CTarget(void* pPixels, CSize size, int nChannels) : Pixels(pPixels), Size(size) {
 	Channels = nChannels;
 	HasAlpha = false;
@@ -210,6 +231,9 @@ void CAnnotationRenderer::Render(const CTarget& target, const Annotation& annota
 			graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), ToGdiplusPoint(annotation.points[0]),
 				Gdiplus::StringFormat::GenericTypographic(), &brush);
 		}
+		break;
+	case TYPE_Number:
+		DrawNumber(graphics, annotation);
 		break;
 	default:
 		DrawTwoPointShape(graphics, annotation);

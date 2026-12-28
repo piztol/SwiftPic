@@ -498,3 +498,5 @@ Magnifier lens, while the key is pressed	放大鏡，按住此鍵時顯示
 Hold the button	按住左鍵
 Magnifier lens, while the whole image is visible	放大鏡，整張圖片可見時可用
 Original image, while adjusting	調整時顯示原圖
+Numbers, each click adds the next one	數字標記，每次點擊自動加一
+Number	數字

@@ -37,16 +37,17 @@ namespace Annotations {
 		TYPE_Rectangle,
 		TYPE_Ellipse,
 		TYPE_Text,
-		TYPE_Mosaic
+		TYPE_Mosaic,
+		TYPE_Number // number in a filled circle
 	};
 
 	struct Annotation {
 		EType type;
-		std::vector<Point> points; // Pen and highlighter: all points, text: top left corner, all others: start and end point of drag operation
+		std::vector<Point> points; // Pen and highlighter: all points, text: top left corner, number: center, all others: start and end point of drag operation
 		unsigned int color;        // 0x00RRGGBB
-		double width;              // line width, block size for mosaic, font size for text
+		double width;              // line width, block size for mosaic, font size for text, diameter for number
 		bool filled;               // for rectangle, ellipse and text (the text then has a background)
-		std::wstring text;         // for text only
+		std::wstring text;         // for text and number only
 		std::wstring fontName;     // for text only
 		double textWidth;          // for text only: measured size of text
 		double textHeight;
@@ -54,7 +55,7 @@ namespace Annotations {
 		Annotation() : type(TYPE_Line), color(0xFF0000), width(1), filled(false), textWidth(0), textHeight(0) {}
 
 		// Gets if start and end point define the shape
-		bool IsTwoPointShape() const { return type != TYPE_Pen && type != TYPE_Highlighter && type != TYPE_Text; }
+		bool IsTwoPointShape() const { return type != TYPE_Pen && type != TYPE_Highlighter && type != TYPE_Text && type != TYPE_Number; }
 		// Gets if the annotation is large enough to be useful. Avoids invisible annotations created by accidental clicks.
 		bool IsValid(double dMinSize) const;
 		// Gets the bounding rectangle of all pixels touched by this annotation
@@ -98,6 +99,9 @@ namespace Annotations {
 		int Add(const Annotation& annotation); // returns index of added annotation
 		void Replace(int nIndex, const Annotation& annotation);
 		void Remove(int nIndex);
+
+		// Gets the number following the highest number used, thus undoing or deleting the last number makes it available again
+		int GetNextNumber() const;
 
 		// Gets the topmost annotation at the given point, -1 if none
 		int HitTest(const Point& p, double dTolerance) const;

@@ -264,6 +264,9 @@ void CEXIFDisplayCtl::OnTextClicked(void* pContext, CEXIFDisplay::EAction eActio
 	case CEXIFDisplay::Action_Resize:
 		pThis->m_pMainDlg->ExecuteCommand(IDM_CHANGESIZE);
 		return;
+	case CEXIFDisplay::Action_Settings:
+		pThis->m_pMainDlg->ExecuteCommand(IDM_SETTINGS);
+		return;
 	case CEXIFDisplay::Action_CorrectEnding: {
 			CString sNewName(pThis->m_pMainDlg->GetFileList()->CurrentFileTitle());
 			sNewName = sNewName.Left(sNewName.ReverseFind(_T('.')) + 1) + sText;

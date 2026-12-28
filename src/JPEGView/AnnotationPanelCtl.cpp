@@ -39,9 +39,12 @@ static const double TEXT_SIZE_FACTORS[] = { 2.5, 3.5, 5.0, 6.5, 8.0, 11.0, 14.0,
 static const double MOSAIC_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 2.0, 3.0, 5.0, 9.0, 15.0 };
 // the thickest one covers a line of text like a box
 static const double HIGHLIGHTER_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 6.0, 10.0, 16.0, 26.0, 42.0 };
+// diameter of the circle
+static const double NUMBER_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 5.5, 7.5, 10.0, 14.0, 20.0 };
 static const UINT_PTR CARET_TIMER_ID = 0x5350;
 static const double MIN_MOSAIC_SIZE = 8.0;
 static const double MIN_TEXT_SIZE = 8.0;
+static const double MIN_NUMBER_SIZE = 14.0;
 
 static EType ToolToType(CAnnotationPanel::ETool eTool) {
 	switch (eTool) {
@@ -52,6 +55,7 @@ static EType ToolToType(CAnnotationPanel::ETool eTool) {
 	case CAnnotationPanel::TOOL_Ellipse: return TYPE_Ellipse;
 	case CAnnotationPanel::TOOL_Text: return TYPE_Text;
 	case CAnnotationPanel::TOOL_Mosaic: return TYPE_Mosaic;
+	case CAnnotationPanel::TOOL_Number: return TYPE_Number;
 	default: return TYPE_Line;
 	}
 }
@@ -288,7 +292,7 @@ bool CAnnotationPanelCtl::OnKeyDown(unsigned int nVirtualKey, bool bShift, bool 
 			return true;
 		}
 	} else if (!bAlt && !bShift) {
-		static const TCHAR TOOL_KEYS[] = _T("VPHLARETM"); // same order as in CAnnotationPanel::ETool
+		static const TCHAR TOOL_KEYS[] = _T("VPHLARETMN"); // same order as in CAnnotationPanel::ETool
 		for (int i = 0; i < CAnnotationPanel::NUM_TOOLS; i++) {
 			if (nVirtualKey == (unsigned int)TOOL_KEYS[i]) {
 				SetTool((CAnnotationPanel::ETool)i);
@@ -522,6 +526,8 @@ double CAnnotationPanelCtl::GetSizeForType(EType eType) {
 		return GetTextSize(m_nTextSizeIndex);
 	case TYPE_Mosaic:
 		return max(MIN_MOSAIC_SIZE, GetBaseSize() * MOSAIC_SIZE_FACTORS[m_nWidthIndex]);
+	case TYPE_Number:
+		return max(MIN_NUMBER_SIZE + 4 * m_nWidthIndex, GetBaseSize() * NUMBER_SIZE_FACTORS[m_nWidthIndex]);
 	case TYPE_Highlighter:
 		return GetBaseSize() * HIGHLIGHTER_FACTORS[m_nWidthIndex];
 	default:
@@ -536,6 +542,7 @@ Annotation CAnnotationPanelCtl::CreateAnnotation(EType eType, const Point& p) {
 	annotation.width = GetSizeForType(eType);
 	annotation.filled = (eType == TYPE_Text) ? m_bFillText : m_bFill && (eType == TYPE_Rectangle || eType == TYPE_Ellipse);
 	if (eType == TYPE_Text) annotation.fontName = (LPCTSTR)m_sFontName;
+	if (eType == TYPE_Number) annotation.text = std::to_wstring(m_model.GetNextNumber());
 	annotation.points.push_back(p);
 	if (annotation.IsTwoPointShape()) {
 		annotation.points.push_back(p);
@@ -580,6 +587,8 @@ void CAnnotationPanelCtl::DoDragging(int nX, int nY) {
 	case DRAG_Draw:
 		if (m_dragged.IsTwoPointShape()) {
 			m_dragged.points[1] = bConstrain ? ConstrainPoint(m_dragged.type, m_dragged.points[0], p) : p;
+		} else if (m_dragged.type == TYPE_Number) {
+			m_dragged.points[0] = p; // follows the mouse until the button is released
 		} else if (bConstrain && m_dragged.type == TYPE_Highlighter) {
 			// a straight line instead of a freehand line
 			m_dragged.points.resize(1);

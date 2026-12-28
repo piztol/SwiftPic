@@ -18,13 +18,13 @@ static const int OPTION_GAP = 8;
 static const int GROUP_GAP = 16;
 static const int TOOL_HEIGHT = 50;
 static const int TOOL_SIZE_NO_LABEL = 36;
-static const int TOOL_COLUMNS = 3;
+static const int TOOL_COLUMNS = 4;
 static const int TOOL_COLUMNS_COMPACT = 5;
 static const int DELETE_HEIGHT = 36;
 // Order of the tools on the panel in modern style, the most frequently used tools are first
 static const CAnnotationPanel::ETool TOOLS_MODERN[CAnnotationPanel::NUM_TOOLS] = {
 	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Line, CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Ellipse,
-	CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Text, CAnnotationPanel::TOOL_Mosaic
+	CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Text, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Mosaic
 };
 
 static const unsigned int DEFAULT_COLORS[CAnnotationPanel::NUM_COLORS] = {
@@ -59,7 +59,8 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 		{ _T("Rectangle"), _T("Rectangle"), _T("R"), &PaintRectangleBtn },
 		{ _T("Ellipse"), _T("Ellipse"), _T("E"), &PaintEllipseBtn },
 		{ _T("Text"), _T("Text"), _T("T"), &PaintTextBtn },
-		{ _T("Mosaic (make area unrecognizable)"), _T("Mosaic"), _T("M"), &PaintMosaicBtn }
+		{ _T("Mosaic (make area unrecognizable)"), _T("Mosaic"), _T("M"), &PaintMosaicBtn },
+		{ _T("Numbers, each click adds the next one"), _T("Number"), _T("N"), &PaintNumberBtn }
 	};
 	for (int i = 0; i < NUM_TOOLS; i++) {
 		CString sTooltip = CString(CNLS::GetString(tools[i].Tooltip)) + _T(" (") + tools[i].Key + _T(")");
@@ -84,6 +85,7 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	};
 	for (int i = 0; i < NUM_WIDTHS; i++) {
 		AddUserPaintButton(ID_btnWidth + i, CNLS::GetString(WIDTHS[i].Tooltip), &PaintWidthBtn, NULL, (void*)&(WIDTHS[i].DotRadius));
+		GetBtnWidth(i)->SetOutlined(true);
 	}
 	AddUserPaintButton(ID_btnOutline, CNLS::GetString(_T("Without background")), &PaintOutlineBtn, NULL, this);
 	GetBtnOutline()->SetLabel(CNLS::GetString(_T("Outline")));
@@ -130,8 +132,11 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 		positions[ID_btnColor + i] = CRect(CPoint(nLeft + i * nColorWidth, nY), CSize(nColorWidth, nHeight));
 	}
 	nY += nHeight + nGap;
+	const int nWidthGap = Scale(6);
 	for (int i = 0; i < NUM_WIDTHS; i++) {
-		positions[ID_btnWidth + i] = CRect(CPoint(nLeft + i * (nInnerWidth / NUM_WIDTHS), nY), CSize(nInnerWidth / NUM_WIDTHS, nHeight));
+		// equal gaps, the last button ends at the right border
+		int nStart = i * (nInnerWidth + nWidthGap) / NUM_WIDTHS, nEnd = (i + 1) * (nInnerWidth + nWidthGap) / NUM_WIDTHS - nWidthGap;
+		positions[ID_btnWidth + i] = CRect(nLeft + nStart, nY, nLeft + nEnd, nY + nHeight);
 	}
 	int nSizeWidth = Scale(84);
 	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nGap, nHeight));
@@ -261,6 +266,10 @@ void CAnnotationPanel::PaintTextBtn(void* pContext, const CRect& rect, CDC& dc) 
 void CAnnotationPanel::PaintMosaicBtn(void* pContext, const CRect& rect, CDC& dc) {
 	UITheme::DrawIcon(dc, UITheme::Icon_Mosaic, rect, dc.GetTextColor());
 	return;
+}
+
+void CAnnotationPanel::PaintNumberBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Number, rect, dc.GetTextColor());
 }
 
 static COLORREF ToColorRef(unsigned int nColor) {

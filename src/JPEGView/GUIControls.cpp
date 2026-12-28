@@ -380,6 +380,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, LPCTSTR sButtonText,
 	m_bSegment = false;
 	m_bFlat = false;
 	m_bSoft = false;
+	m_bOutlined = false;
 	m_holdHandler = NULL;
 	m_dSwapProgress = 1;
 }
@@ -402,6 +403,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, PaintHandler* paintHandler, ButtonPress
 	m_bSegment = false;
 	m_bFlat = false;
 	m_bSoft = false;
+	m_bOutlined = false;
 	m_holdHandler = NULL;
 	m_dSwapProgress = 1;
 }
@@ -547,7 +549,7 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 	} else {
 		bool bHover = m_bHighlight && !m_bGrayed;
 		COLORREF fillColor = (bPressed && !m_bGrayed) ? colors.Pressed : m_bActive ? colors.Selected : bHover ? colors.Hover : bTextButton ? colors.Field : colors.Panel;
-		COLORREF borderColor = bTextButton ? (m_bActive ? colors.Selected : colors.Control) : fillColor;
+		COLORREF borderColor = (bTextButton || m_bOutlined) ? (m_bActive ? colors.Selected : colors.Control) : fillColor;
 		if (fillColor != colors.Panel || borderColor != fillColor) {
 			UITheme::FillRoundRect(dc, position, fRadius, fillColor, borderColor);
 		}

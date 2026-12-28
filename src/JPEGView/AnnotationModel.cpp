@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cwchar>
 
 namespace Annotations {
 
@@ -60,6 +61,7 @@ bool Annotation::IsValid(double dMinSize) const {
 	switch (type) {
 	case TYPE_Pen:
 	case TYPE_Highlighter:
+	case TYPE_Number:
 		return !points.empty(); // a single click creates a dot
 	case TYPE_Text:
 		return !points.empty() && !text.empty();
@@ -119,6 +121,7 @@ bool Annotation::HitTest(const Point& p, double dTolerance) const {
 		return true;
 	case TYPE_Pen:
 	case TYPE_Highlighter:
+	case TYPE_Number:
 		for (size_t i = 1; i < points.size(); i++) {
 			if (DistanceToSegment(p, points[i - 1], points[i]) <= dMaxDistance) {
 				return true;
@@ -294,6 +297,16 @@ void Model::Remove(int nIndex) {
 		BeginChange();
 		m_current.list.erase(m_current.list.begin() + nIndex);
 	}
+}
+
+int Model::GetNextNumber() const {
+	int nHighest = 0;
+	for (int i = 0; i < Count(); i++) {
+		if (m_current.list[i]->type == TYPE_Number) {
+			nHighest = (std::max)(nHighest, (int)std::wcstol(m_current.list[i]->text.c_str(), NULL, 10));
+		}
+	}
+	return nHighest + 1;
 }
 
 int Model::HitTest(const Point& p, double dTolerance) const {

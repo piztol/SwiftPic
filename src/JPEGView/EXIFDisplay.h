@@ -31,7 +31,8 @@ class CEXIFDisplay : public CPanel
 public:
 	enum {
 		ID_btnMap,
-		ID_btnCorrectEnding
+		ID_btnCorrectEnding,
+		ID_btnSettings
 	};
 	// What a click on a text does
 	enum EAction {
@@ -39,7 +40,8 @@ public:
 		Action_OpenFolder,
 		Action_Resize,
 		Action_Map,
-		Action_CorrectEnding // the text is the new ending
+		Action_CorrectEnding, // the text is the new ending
+		Action_Settings
 	};
 	typedef void TextClickedHandler(void* pContext, EAction eAction, LPCTSTR sText);
 
@@ -86,5 +88,7 @@ private:
 	void PaintHistogram(CDC & dc, const CRect& rect);
 	static void OnCorrectEnding(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnMap(void* pContext, int nParameter, CButtonCtrl & sender);
+	static void OnSettings(void* pContext, int nParameter, CButtonCtrl & sender);
+	static void PaintSettingsBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintMapBtn(void* pContext, const CRect& rect, CDC& dc);
 };

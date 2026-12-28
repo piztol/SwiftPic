@@ -365,3 +365,5 @@ Magnifier lens, while the key is pressed	Lupe, solange die Taste gedrückt ist
 Hold the button	Maustaste gedrückt halten
 Magnifier lens, while the whole image is visible	Lupe, wenn das ganze Bild sichtbar ist
 Original image, while adjusting	Originalbild, während des Anpassens
+Numbers, each click adds the next one	Nummern, jeder Klick fügt die nächste hinzu
+Number	Nummer

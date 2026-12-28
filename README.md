@@ -22,7 +22,7 @@ One program file, with or without installation.
 **Edit**, in one panel at the side
 - Adjust: brightness, contrast, highlights, shadows, saturation, temperature, tint, sharpness
 - Crop: fixed ratios, straighten, rotate, flip, correct perspective, resize
-- Annotate: arrows, lines, shapes, pen, highlighter, text, mosaic
+- Annotate: arrows, lines, shapes, pen, highlighter, text, numbered steps, mosaic
 - Undo and redo for every step
 
 **Save**

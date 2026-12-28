@@ -16,6 +16,7 @@ public:
 		TOOL_Ellipse,
 		TOOL_Text,
 		TOOL_Mosaic,
+		TOOL_Number,
 		NUM_TOOLS
 	};
 
@@ -102,6 +103,7 @@ private:
 	static void PaintEllipseBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintTextBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintMosaicBtn(void* pContext, const CRect& rect, CDC& dc);
+	static void PaintNumberBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintColorBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the color
 	static void PaintUserColorBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintWidthBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the size of the dot

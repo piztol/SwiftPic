@@ -365,3 +365,5 @@ Magnifier lens, while the key is pressed	キーを押している間、拡大鏡
 Hold the button	ボタンを押し続ける
 Magnifier lens, while the whole image is visible	拡大鏡（画像全体が見えているとき）
 Original image, while adjusting	調整中に元の画像を表示
+Numbers, each click adds the next one	番号（クリックするたびに次の番号を追加）
+Number	番号

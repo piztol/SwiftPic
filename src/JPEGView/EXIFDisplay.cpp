@@ -37,6 +37,8 @@ CEXIFDisplay::CEXIFDisplay(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture,
 	GetControl(ID_btnMap)->SetShow(false, false);
 	AddButton(ID_btnCorrectEnding, _T(""), &OnCorrectEnding, this);
 	GetControl(ID_btnCorrectEnding)->SetShow(false, false);
+	AddUserPaintButton(ID_btnSettings, (LPCTSTR)(CString(CNLS::GetString(_T("Settings"))) + _T(" (Ctrl+,)")), &PaintSettingsBtn, &OnSettings, this, this);
+	GetControl(ID_btnSettings)->SetShow(false, false);
 }
 
 CEXIFDisplay::~CEXIFDisplay() {
@@ -264,13 +266,20 @@ void CEXIFDisplay::OnPaint(CDC & dc, const CPoint& offset) {
 		nY = nTop + nHeight;
 	}
 
-	// version of the program at the bottom, only if there is enough space
+	// version of the program and button for the settings at the bottom, only if there is enough space
 	::SelectObject(dc, m_hVersionFont);
 	CSize versionSize(0, 0);
 	dc.GetTextExtent(_T("Mg"), 2, &versionSize);
 	int nVersionTop = panelRect.bottom - Scale(12) - versionSize.cy;
 	if (nVersionTop >= nY + Scale(12)) {
 		DrawWrapped(_T("SwiftPic ") _T(SWIFTPIC_VERSION), m_hVersionFont, colors.TextDim, nLeft, nVersionTop, nRight, 1, true);
+	}
+	CUICtrl* pButtonSettings = GetControl(ID_btnSettings);
+	int nButtonTop = nVersionTop + versionSize.cy / 2 - Scale(14);
+	pButtonSettings->SetShow(nButtonTop >= nY + Scale(6), false);
+	if (pButtonSettings->IsShown()) {
+		pButtonSettings->SetPosition(CRect(CPoint(nRight - Scale(24) - offset.x, nButtonTop - offset.y), CSize(Scale(28), Scale(28))));
+		pButtonSettings->OnPaint(dc, offset);
 	}
 	::SelectObject(dc, hFont);
 }
@@ -304,6 +313,15 @@ void CEXIFDisplay::OnCorrectEnding(void* pContext, int nParameter, CButtonCtrl &
 
 void CEXIFDisplay::OpenMap() {
 	if (!m_info.MapURL.IsEmpty()) ::ShellExecute(m_hWnd, _T("open"), m_info.MapURL, NULL, NULL, SW_SHOW);
+}
+
+void CEXIFDisplay::OnSettings(void* pContext, int nParameter, CButtonCtrl & sender) {
+	CEXIFDisplay* pThis = (CEXIFDisplay*)pContext;
+	pThis->m_pTextClickedHandler(pThis->m_pContext, Action_Settings, _T(""));
+}
+
+void CEXIFDisplay::PaintSettingsBtn(void* pContext, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Settings, rect, dc.GetTextColor());
 }
 
 void CEXIFDisplay::PaintMapBtn(void* pContext, const CRect& rect, CDC& dc) {
