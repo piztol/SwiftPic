@@ -106,6 +106,8 @@ private:
 	CPoint m_dragStartScreen;
 	bool m_bDragMoved;
 	int m_nDraggedHandle;
+	int m_nKeyMoveState; // state of the model after moving with the arrow keys, -1 if none
+	DWORD m_nKeyMoveTime;
 
 	// Transformation from image to screen as of last painting
 	double m_dOriginX, m_dOriginY;
@@ -148,6 +150,7 @@ private:
 	void DoDragging(int nX, int nY);
 	void EndDragging();
 	void CancelDragging();
+	void MoveSelected(double dX, double dY); // with the arrow keys, in pixels of the screen
 	void SetMouseCursor(int nX, int nY);
 	bool IsPointOnOtherPanel(int nX, int nY);
 

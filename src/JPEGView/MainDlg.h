@@ -489,6 +489,7 @@ private:
 	void UpdateClientRect();
 	// Updates zoom and panels after the size of the window or of the docked panels has changed
 	bool IsAdjustPanelOpen();
+	bool IsEditing(); // adjusting, cropping or annotating. It is not possible to browse to another image then.
 	void ToggleAdjustPanel();
 	void RenameCurrentFileWithDialog();
 

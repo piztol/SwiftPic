@@ -1130,6 +1130,10 @@ void CMainDlg::AnimateImage(const CRect& fromRect, const CRect& toRect) {
 	}
 	memDC.SelectBitmap(hOldBitmap);
 }
+bool CMainDlg::IsEditing() {
+	return !m_bMovieMode && (IsAdjustPanelOpen() || m_pPanelMgr->IsModalPanelShown());
+}
+
 bool CMainDlg::IsAdjustPanelOpen() {
 	return m_pAdjustPanelCtl->IsOpen();
 }
@@ -1350,7 +1354,7 @@ LRESULT CMainDlg::OnLButtonDblClk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lPara
 }
 
 LRESULT CMainDlg::OnXButtonDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
-	if (!m_pPanelMgr->IsModalPanelShown()) {
+	if (!IsEditing() && !m_pPanelMgr->IsModalPanelShown()) {
 		bool bExchangeXButtons = CSettingsProvider::This().ExchangeXButtons();
 		if (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) {
 			GotoImage(bExchangeXButtons ? POS_Next : POS_Previous);
@@ -1443,7 +1447,7 @@ LRESULT CMainDlg::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL
 		if (m_pCropPanelCtl->IsPointInPanel(mousePos)) m_pCropPanelCtl->OnMouseWheel(nDelta);
 		return 0;
 	}
-	if (!bCtrl && CSettingsProvider::This().NavigateWithMouseWheel() && !m_pPanelMgr->IsModalPanelShown()) {
+	if (!bCtrl && CSettingsProvider::This().NavigateWithMouseWheel() && !IsEditing() && !m_pPanelMgr->IsModalPanelShown()) {
 		if (nDelta < 0) {
 			GotoImage(POS_Next);
 		} else if (nDelta > 0) {
@@ -1476,7 +1480,7 @@ LRESULT CMainDlg::OnKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOO
 	} else if (wParam == VK_ESCAPE && !m_bMovieMode && m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
 		bHandled = true;
 		m_pModeBarCtl->SwitchToView();
-	} else if (wParam >= '1' && wParam <= '9' && !bShift && !bCtrl) {
+	} else if (wParam >= '1' && wParam <= '9' && !bShift && !bCtrl && !IsEditing()) {
 		// Start the slideshow
 		bHandled = true;
 		m_nSlideshowSeconds = (int)wParam - '0';
@@ -2035,16 +2039,16 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			}
 			break;
 		case IDM_NEXT:
-			GotoImage(POS_Next);
+			if (!IsEditing()) GotoImage(POS_Next);
 			break;
 		case IDM_PREV:
-			GotoImage(POS_Previous);
+			if (!IsEditing()) GotoImage(POS_Previous);
 			break;
 		case IDM_FIRST:
-			GotoImage(POS_First);
+			if (!IsEditing()) GotoImage(POS_First);
 			break;
 		case IDM_LAST:
-			GotoImage(POS_Last);
+			if (!IsEditing()) GotoImage(POS_Last);
 			break;
 		case IDM_SORT_MOD_DATE:
 		case IDM_SORT_NAME:

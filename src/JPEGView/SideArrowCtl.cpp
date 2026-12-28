@@ -10,13 +10,13 @@
 #include "HelpersGUI.h"
 #include "UITheme.h"
 
-static const int ARROW_SIZE = 48;
-static const int ARROW_MARGIN = 16;
-static const int ARROW_ICON_SIZE = 24;
+static const int ARROW_SIZE = 64;
+static const int ARROW_MARGIN = 32;
+static const int ARROW_ICON_SIZE = 32;
 static const double ARROW_OPACITY = 0.88;
-static const int MIN_NEAR_WIDTH = 80;
+static const int MIN_NEAR_WIDTH = 112;
 static const int MAX_NEAR_WIDTH = 240;
-static const int MIN_AREA_WIDTH = 280; // no arrows if the image area is smaller
+static const int MIN_AREA_WIDTH = 360; // no arrows if the image area is smaller
 static const int MIN_AREA_HEIGHT = 120;
 static const int HIDE_TIMEOUT = 2000; // in milliseconds
 

@@ -367,3 +367,5 @@ Magnifier lens, while the whole image is visible	拡大鏡（画像全体が見�
 Original image, while adjusting	調整中に元の画像を表示
 Numbers, each click adds the next one	番号（クリックするたびに次の番号を追加）
 Number	番号
+Arrow keys	矢印キー
+Move the selected annotation, with Shift in larger steps	選択した注釈を移動（Shift で大きく移動）

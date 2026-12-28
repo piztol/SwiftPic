@@ -367,3 +367,5 @@ Magnifier lens, while the whole image is visible	Loupe, lorsque toute l'image es
 Original image, while adjusting	Image d'origine, pendant le réglage
 Numbers, each click adds the next one	Numéros, chaque clic ajoute le suivant
 Number	Numéro
+Arrow keys	Touches fléchées
+Move the selected annotation, with Shift in larger steps	Déplacer l’annotation sélectionnée, avec Maj par pas plus grands

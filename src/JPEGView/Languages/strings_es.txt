@@ -367,3 +367,5 @@ Magnifier lens, while the whole image is visible	Lupa, cuando se ve toda la imag
 Original image, while adjusting	Imagen original, durante el ajuste
 Numbers, each click adds the next one	Números, cada clic añade el siguiente
 Number	Número
+Arrow keys	Teclas de flecha
+Move the selected annotation, with Shift in larger steps	Mover la anotación seleccionada, con Mayús en pasos mayores

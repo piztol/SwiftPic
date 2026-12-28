@@ -98,7 +98,7 @@ namespace Annotations {
 
 		// Below methods create one undo step each
 		int Add(const Annotation& annotation); // returns index of added annotation
-		void Replace(int nIndex, const Annotation& annotation);
+		void Replace(int nIndex, const Annotation& annotation, bool bSameStep = false); // bSameStep: is undone together with the last change
 		void Remove(int nIndex);
 
 		// Gets the number following the highest number used, thus undoing or deleting the last number makes it available again
@@ -106,6 +106,9 @@ namespace Annotations {
 
 		// Gets the topmost annotation at the given point, -1 if none
 		int HitTest(const Point& p, double dTolerance) const;
+
+		// Identifies the current state, different after each change
+		int GetStateId() const { return m_current.id; }
 
 		bool CanUndo() const { return !m_undo.empty(); }
 		bool CanRedo() const { return !m_redo.empty(); }

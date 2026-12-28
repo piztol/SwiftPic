@@ -502,3 +502,5 @@ Magnifier lens, while the whole image is visible	放大镜，整张图片可见�
 Original image, while adjusting	调整时显示原图
 Numbers, each click adds the next one	数字标记，每次点击自动加一
 Number	数字
+Arrow keys	方向键
+Move the selected annotation, with Shift in larger steps	移动选中的标注，按住 Shift 移动更远

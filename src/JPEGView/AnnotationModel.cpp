@@ -285,9 +285,13 @@ int Model::Add(const Annotation& annotation) {
 	return Count() - 1;
 }
 
-void Model::Replace(int nIndex, const Annotation& annotation) {
+void Model::Replace(int nIndex, const Annotation& annotation, bool bSameStep) {
 	if (nIndex >= 0 && nIndex < Count()) {
-		BeginChange();
+		if (bSameStep) {
+			m_current.id = m_nNextId++;
+		} else {
+			BeginChange();
+		}
 		m_current.list[nIndex] = std::make_shared<const Annotation>(annotation);
 	}
 }

@@ -45,6 +45,7 @@ static const double NUMBER_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 5.5, 7
 static const UINT_PTR CARET_TIMER_ID = 0x5350;
 static const double MIN_MOSAIC_SIZE = 8.0;
 static const double MIN_TEXT_SIZE = 8.0;
+static const DWORD KEY_MOVE_TIMEOUT = 1000; // moving with the arrow keys is one step to undo until there is a pause of this many milliseconds
 static const double MIN_NUMBER_SIZE = 14.0;
 
 static EType ToolToType(CAnnotationPanel::ETool eTool) {
@@ -81,6 +82,8 @@ CAnnotationPanelCtl::CAnnotationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	m_eDragMode = DRAG_None;
 	m_bDragMoved = false;
 	m_nDraggedHandle = -1;
+	m_nKeyMoveState = -1;
+	m_nKeyMoveTime = 0;
 	m_dOriginX = m_dOriginY = 0;
 	m_dScaleX = m_dScaleY = 1;
 	m_pDIB = NULL;
@@ -277,6 +280,12 @@ bool CAnnotationPanelCtl::OnKeyDown(unsigned int nVirtualKey, bool bShift, bool 
 		return true;
 	}
 	if (m_eDragMode != DRAG_None) {
+		return true;
+	}
+
+	if (!bCtrl && !bAlt && nVirtualKey >= VK_LEFT && nVirtualKey <= VK_DOWN && m_nSelected >= 0) {
+		double dStep = bShift ? 10 : 1;
+		MoveSelected((nVirtualKey == VK_LEFT) ? -dStep : (nVirtualKey == VK_RIGHT) ? dStep : 0, (nVirtualKey == VK_UP) ? -dStep : (nVirtualKey == VK_DOWN) ? dStep : 0);
 		return true;
 	}
 
@@ -630,6 +639,20 @@ void CAnnotationPanelCtl::EndDragging() {
 	}
 	UpdateButtons();
 	InvalidateMainDlg();
+}
+
+void CAnnotationPanelCtl::MoveSelected(double dX, double dY) {
+	Annotation annotation = *m_model.GetAnnotations()[m_nSelected];
+	annotation.Move(dX / m_dScaleX, dY / m_dScaleY);
+	if (IsOnImage(annotation)) {
+		DWORD nTime = ::GetTickCount();
+		// another change or undo results in another state
+		m_model.Replace(m_nSelected, annotation, m_model.GetStateId() == m_nKeyMoveState && nTime - m_nKeyMoveTime < KEY_MOVE_TIMEOUT);
+		m_nKeyMoveState = m_model.GetStateId();
+		m_nKeyMoveTime = nTime;
+		UpdateButtons();
+		InvalidateMainDlg();
+	}
 }
 
 void CAnnotationPanelCtl::CancelDragging() {

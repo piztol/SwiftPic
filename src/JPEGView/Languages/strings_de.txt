@@ -367,3 +367,5 @@ Magnifier lens, while the whole image is visible	Lupe, wenn das ganze Bild sicht
 Original image, while adjusting	Originalbild, während des Anpassens
 Numbers, each click adds the next one	Nummern, jeder Klick fügt die nächste hinzu
 Number	Nummer
+Arrow keys	Pfeiltasten
+Move the selected annotation, with Shift in larger steps	Ausgewählte Anmerkung verschieben, mit Umschalt in größeren Schritten

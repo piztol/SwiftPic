@@ -367,3 +367,5 @@ Magnifier lens, while the whole image is visible	Лупа, когда видно
 Original image, while adjusting	Исходное изображение, во время коррекции
 Numbers, each click adds the next one	Номера, каждый щелчок добавляет следующий
 Number	Номер
+Arrow keys	Клавиши со стрелками
+Move the selected annotation, with Shift in larger steps	Переместить выбранную пометку, с Shift — большими шагами

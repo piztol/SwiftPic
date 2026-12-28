@@ -35,6 +35,7 @@ static const Item ITEMS[] = {
 	{ NULL, IDM_ADJUST_PANEL, NULL, _T("Adjust") },
 	{ NULL, IDM_CROP_MODE, NULL, _T("Crop") },
 	{ NULL, IDM_ANNOTATE, NULL, _T("Annotate") },
+	{ NULL, 0, _T("Arrow keys"), _T("Move the selected annotation, with Shift in larger steps") },
 	{ NULL, IDM_SHOW_FILEINFO, NULL, _T("Image information") },
 	{ NULL, IDM_ROTATE_90, NULL, _T("Rotate right") },
 	{ NULL, IDM_ROTATE_270, NULL, _T("Rotate left") },
