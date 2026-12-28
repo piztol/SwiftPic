@@ -94,7 +94,7 @@ SwiftPic is based on JPEGView 1.3.46, but it is not a drop-in replacement. It tr
 |---|---|
 | Own shortcuts in `KeyMap.txt` | A fixed, short set of shortcuts |
 | Many options in `JPEGView.ini` | Only the common ones, in the settings window |
-| User commands, "Open with" menu | Removed |
+| User commands | Removed |
 | Batch rename and copy, set as wallpaper | Removed |
 | Movie mode, loop through subfolders | Slideshow of the current folder |
 | Remembered settings for each image | Removed |

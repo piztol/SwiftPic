@@ -61,6 +61,10 @@ static inline void ThrowIf(bool bShouldThrow) {
 	}
 }
 
+// The file pointer is moved with signed 32 bit offsets
+static const unsigned int MAX_RESOURCE_SIZE = 0x7FFFFFFE;
+static const unsigned int MAX_ICC_PROFILE_SIZE = 16 * 1024 * 1024;
+
 // Read exactly sz bytes of the file into p
 static inline void ReadFromFile(void* dst, HANDLE file, DWORD sz) {
 	unsigned int nNumBytesRead;
@@ -212,17 +216,21 @@ CJPEGImage* PsdReader::ReadImage(LPCTSTR strFileName, bool& bOutOfMemory)
 
 			// Resource size
 			unsigned int nResourceSize = ReadUIntFromFile(hFile);
+			if (nResourceSize > MAX_RESOURCE_SIZE) {
+				break; // manipulated file, a larger size would move backwards and never end
+			}
 
 			// Parse image resources
 			switch (nResourceID) {
 				case 0x040F: // ICC Profile
-					if (nColorMode == MODE_RGB && pICCProfile == NULL) {
+					// Only the first profile is used, the buffer has its size
+					if (nColorMode == MODE_RGB && pICCProfile == NULL && nResourceSize <= MAX_ICC_PROFILE_SIZE) {
 						pICCProfile = new(std::nothrow) char[nResourceSize];
-					}
-					if (pICCProfile != NULL) {
-						ReadFromFile(pICCProfile, hFile, nResourceSize);
-						SeekFile(hFile, -nResourceSize);
-						nICCProfileSize = nResourceSize;
+						if (pICCProfile != NULL) {
+							ReadFromFile(pICCProfile, hFile, nResourceSize);
+							SeekFile(hFile, -nResourceSize);
+							nICCProfileSize = nResourceSize;
+						}
 					}
 					break;
 				case 0x041D: // 0x041D 1053 (Photoshop 6.0) Alpha Identifiers. 4 bytes of length, followed by 4 bytes each for every alpha identifier.
@@ -489,6 +497,9 @@ CJPEGImage* PsdReader::ReadThumb(LPCTSTR strFileName, bool& bOutOfMemory)
 
 			// Resource size
 			unsigned int nResourceSize = ReadUIntFromFile(hFile);
+			if (nResourceSize > MAX_RESOURCE_SIZE) {
+				break; // manipulated file, a larger size would move backwards and never end
+			}
 
 			// Parse image resources
 			switch (nResourceID) {

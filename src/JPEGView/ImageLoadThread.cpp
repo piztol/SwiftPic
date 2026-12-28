@@ -623,6 +623,7 @@ void CImageLoadThread::ProcessReadWEBPRequest(CRequest * request) {
 			}
 			else {
 				delete[] pPixelData;
+				free(pEXIFData);
 				DeleteCachedWebpDecoder();
 			}
 		}

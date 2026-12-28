@@ -333,7 +333,7 @@ Pause or play an animated image	Приостановить или воспрои
 Rename file	Переименовать файл
 Animated images can't be edited	Анимированные изображения нельзя редактировать
 About	О программе
-A small, fast image viewer	Небольшая и быстрая программа просмотра изображений
+A small, fast image viewer with basic editing: crop, adjust and annotate	Быстрая программа просмотра изображений с правкой: обрезка, коррекция, пометки
 Updates	Обновления
 Only checks when you click	Проверяет только по нажатию
 Check now	Проверить

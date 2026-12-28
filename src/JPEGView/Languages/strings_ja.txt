@@ -333,7 +333,7 @@ Pause or play an animated image	アニメーション画像を一時停止、再
 Rename file	ファイル名の変更
 Animated images can't be edited	アニメーション画像は編集できません
 About	バージョン情報
-A small, fast image viewer	小さくて速い画像ビューアー
+A small, fast image viewer with basic editing: crop, adjust and annotate	小さくて速い画像ビューアー。基本的な編集（切り抜き、調整、注釈）もできます
 Updates	更新
 Only checks when you click	クリックしたときだけ確認します
 Check now	今すぐ確認

@@ -63,6 +63,16 @@ void* AvifReader::ReadImage(int& width,
 		cache.data_size = sizebytes;
 	}
 	
+	if (cache.decoder->image->width > MAX_IMAGE_DIMENSION || cache.decoder->image->height > MAX_IMAGE_DIMENSION) {
+		DeleteCache();
+		return NULL;
+	}
+	if ((double)cache.decoder->image->width * cache.decoder->image->height > MAX_IMAGE_PIXELS) {
+		outOfMemory = true;
+		DeleteCache();
+		return NULL;
+	}
+
 	// Decode a frame
 	result = avifDecoderNthImage(cache.decoder, frame_index);
 	if (result != AVIF_RESULT_OK) {
@@ -80,7 +90,7 @@ void* AvifReader::ReadImage(int& width,
 	frame_count = cache.decoder->imageCount;
 	frame_time = (int)(cache.decoder->imageTiming.duration * 1000.0);
 
-	size_t size = width * nchannels * height;
+	size_t size = (size_t)width * nchannels * height;
 	cache.rgb.pixels = new(std::nothrow) unsigned char[size];
 	if (cache.rgb.pixels == NULL) {
 		outOfMemory = true;

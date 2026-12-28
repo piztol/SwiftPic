@@ -350,7 +350,7 @@ CRect GetImageAreaRect(HWND hMainWnd) {
 
 	void DisableInputMethod(HWND hWnd) {
 		typedef HANDLE (WINAPI *ImmAssociateContextFn)(HWND, HANDLE);
-		static ImmAssociateContextFn pImmAssociateContext = (ImmAssociateContextFn)(void*)::GetProcAddress(::LoadLibrary(_T("imm32.dll")), "ImmAssociateContext");
+		static ImmAssociateContextFn pImmAssociateContext = (ImmAssociateContextFn)(void*)::GetProcAddress(::LoadLibraryEx(_T("imm32.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32), "ImmAssociateContext");
 		if (pImmAssociateContext != NULL) {
 			pImmAssociateContext(hWnd, NULL);
 		}

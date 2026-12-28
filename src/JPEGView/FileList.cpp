@@ -287,15 +287,14 @@ bool CFileList::DriveHasRecycleBin(LPCTSTR filePath) {
 
 bool CFileList::DeleteFile(LPCTSTR fileNameWithPath, bool permanently) const {
 	if (fileNameWithPath != NULL) {
-		// append a double null character
-		TCHAR fileName[MAX_PATH + 1];
-		_tcscpy(fileName, fileNameWithPath);
-		fileName[_tcslen(fileName) + 1] = 0;
+		// append a double null character, the path can be longer than MAX_PATH
+		std::vector<TCHAR> fileName(fileNameWithPath, fileNameWithPath + _tcslen(fileNameWithPath));
+		fileName.resize(fileName.size() + 2, 0);
 
 		SHFILEOPSTRUCT fileOp{ 0 };
 		fileOp.hwnd = NULL;
 		fileOp.wFunc = FO_DELETE;
-		fileOp.pFrom = fileName;
+		fileOp.pFrom = fileName.data();
 		fileOp.pTo = NULL;
 		fileOp.fFlags = (permanently ? 0 : FOF_ALLOWUNDO) | FOF_NOCONFIRMATION;
 		fileOp.hNameMappings = NULL;

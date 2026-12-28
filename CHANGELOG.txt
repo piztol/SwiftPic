@@ -1,6 +1,12 @@
 SwiftPic Changelog
 ******************
 
+[1.7.2] 2026-12-29
+- Security: a manipulated PSD file could overwrite memory or let SwiftPic hang
+- Security: additional protection by Windows (Control Flow Guard, hardware stack protection), size check for AVIF
+- Fixed a small memory leak with damaged WebP files
+- About: the text mentions the editing functions
+
 [1.7.1] 2026-12-28
 - "Copy image" and Ctrl+C copy the image in its original size, not in the size shown on the screen
 - An image pasted from the clipboard is not lost anymore without asking to save it. Ctrl+S saves it.

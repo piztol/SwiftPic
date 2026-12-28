@@ -466,7 +466,7 @@ Pause or play an animated image	暫停或播放動畫圖片
 Rename file	重新命名檔案
 Animated images can't be edited	動畫圖片不能編輯
 About	關於
-A small, fast image viewer	小巧快速的看圖工具
+A small, fast image viewer with basic editing: crop, adjust and annotate	小巧快速的看圖工具，附基本編輯：裁剪、調整和標註
 Updates	更新
 Only checks when you click	僅在您點擊時檢查
 Check now	立即檢查

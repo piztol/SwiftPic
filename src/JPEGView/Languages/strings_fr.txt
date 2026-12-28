@@ -333,7 +333,7 @@ Pause or play an animated image	Mettre en pause ou lire une image animée
 Rename file	Renommer le fichier
 Animated images can't be edited	Les images animées ne peuvent pas être modifiées
 About	À propos
-A small, fast image viewer	Une visionneuse d'images petite et rapide
+A small, fast image viewer with basic editing: crop, adjust and annotate	Une visionneuse d'images petite et rapide avec des retouches simples : recadrer, ajuster et annoter
 Updates	Mises à jour
 Only checks when you click	Vérifie seulement quand vous cliquez
 Check now	Vérifier

@@ -329,7 +329,7 @@ void CSettingsPage::ShowItems(int nPage, LPCTSTR sSearchText) {
 	m_lblTitle.Create(m_hWnd, rcDefault, bAbout ? _T("SwiftPic ") _T(SWIFTPIC_VERSION) : CNLS::GetString(sTitle), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblTitle.SetFont(m_pStyle->TitleFont);
 	if (bAbout) {
-		CString sAbout = CString(CNLS::GetString(_T("A small, fast image viewer"))) + _T("\nCopyright 2026 Luke W. ") +
+		CString sAbout = CString(CNLS::GetString(_T("A small, fast image viewer with basic editing: crop, adjust and annotate"))) + _T("\nCopyright 2026 Luke W. ") +
 			CNLS::GetString(_T("Licensed under the GNU general public license (GPL)")) + _T("\n") +
 			CNLS::GetString(_T("Based on JPEGView")) + _T(", Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M");
 		m_lblAbout.Create(m_hWnd, rcDefault, sAbout, WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
