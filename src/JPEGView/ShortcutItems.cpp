@@ -40,6 +40,7 @@ static const Item ITEMS[] = {
 	{ NULL, IDM_ROTATE_270, NULL, _T("Rotate left") },
 	{ _T("Mouse"), 0, _T("Click"), _T("Show or hide toolbar") },
 	{ NULL, 0, _T("Hold the button"), _T("Magnifier lens, while the whole image is visible") },
+	{ NULL, 0, _T("Hold the button"), _T("Original image, while adjusting") },
 	{ NULL, 0, _T("Double-click"), _T("Switch between fit to window and 100%") },
 	{ NULL, 0, _T("Wheel"), _T("Zoom") },
 	{ NULL, 0, _T("Wheel on a slider"), _T("Change the value in steps of 3, with Shift in steps of 10") },

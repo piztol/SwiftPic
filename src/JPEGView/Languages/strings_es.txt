@@ -364,3 +364,5 @@ Rename to .%s	Cambiar a .%s
 Magnifier lens, while the key is pressed	Lupa, mientras se mantiene pulsada la tecla
 Hold the button	Mantener el botón
 Magnifier lens, while the whole image is visible	Lupa, cuando se ve toda la imagen
+Original image, while adjusting	Imagen original, durante el ajuste
+Show the position in the folder on the taskbar	Mostrar la posición en la carpeta en la barra de tareas

@@ -364,3 +364,5 @@ Rename to .%s	.%s に変更
 Magnifier lens, while the key is pressed	キーを押している間、拡大鏡を表示
 Hold the button	ボタンを押し続ける
 Magnifier lens, while the whole image is visible	拡大鏡（画像全体が見えているとき）
+Original image, while adjusting	調整中に元の画像を表示
+Show the position in the folder on the taskbar	フォルダー内の位置をタスクバーに表示

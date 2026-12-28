@@ -20,6 +20,10 @@
 #include <math.h>
 #include <new>
 #include <vector>
+#include <algorithm>
+#include <imm.h>
+
+#pragma comment(lib, "imm32.lib")
 
 using namespace Annotations;
 
@@ -33,7 +37,9 @@ static const int MIN_DRAG_DISTANCE = 3;
 static const double LINE_WIDTH_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 0.25, 0.5, 1.0, 2.0, 3.5 };
 static const double TEXT_SIZE_FACTORS[] = { 2.5, 3.5, 5.0, 6.5, 8.0, 11.0, 14.0, 18.0, 24.0, 32.0 };
 static const double MOSAIC_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 2.0, 3.0, 5.0, 9.0, 15.0 };
-static const double HIGHLIGHTER_WIDTH_FACTOR = 6.0;
+// the thickest one covers a line of text like a box
+static const double HIGHLIGHTER_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 6.0, 10.0, 16.0, 26.0, 42.0 };
+static const UINT_PTR CARET_TIMER_ID = 0x5350;
 static const double MIN_MOSAIC_SIZE = 8.0;
 static const double MIN_TEXT_SIZE = 8.0;
 
@@ -75,8 +81,11 @@ CAnnotationPanelCtl::CAnnotationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	m_pDIB = NULL;
 	m_nDIBSize = 0;
 	m_origEditProc = NULL;
-	m_hEditFont = NULL;
 	m_nEditedIndex = -1;
+	m_nSelStart = m_nSelEnd = 0;
+	m_nSelAnchor = -1;
+	m_bCaretShown = false;
+	m_caretRect = CRect(0, 0, 0, 0);
 
 	m_pPanel = m_pAnnotationPanel = new CAnnotationPanel(pMainDlg->m_hWnd, this, pImageProcPanel);
 	for (int i = 0; i < CAnnotationPanel::NUM_TOOLS; i++) {
@@ -100,9 +109,6 @@ CAnnotationPanelCtl::~CAnnotationPanelCtl() {
 	m_pAnnotationPanel = NULL;
 	delete[] (char*)m_pDIB;
 	m_pDIB = NULL;
-	if (m_hEditFont != NULL) {
-		::DeleteObject(m_hEditFont);
-	}
 }
 
 void CAnnotationPanelCtl::SetVisible(bool bVisible) {
@@ -130,6 +136,10 @@ bool CAnnotationPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY
 			EndDragging();
 			return true;
 		}
+		if (m_nSelAnchor >= 0) {
+			m_nSelAnchor = -1;
+			return true;
+		}
 		return CPanelController::OnMouseLButton(eMouseEvent, nX, nY);
 	}
 
@@ -143,6 +153,22 @@ bool CAnnotationPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY
 			if (nID != CAnnotationPanel::ID_gap2 && pCtrl->IsShown() && pCtrl->GetPosition().PtInRect(pt)) {
 				return CPanelController::OnMouseLButton(MouseEvent_BtnDown, nX, nY);
 			}
+		}
+		if (IsInEditedText(nX, nY)) {
+			int nIndex = CAnnotationRenderer::GetTextIndex(m_shownText, ScreenToImage(nX, nY));
+			if (eMouseEvent == MouseEvent_BtnDblClk) {
+				// select the word
+				const std::wstring& sText = m_shownText.text;
+				int nStart = nIndex, nEnd = nIndex;
+				while (nStart > 0 && !iswspace(sText[nStart - 1])) nStart--;
+				while (nEnd < (int)sText.size() && !iswspace(sText[nEnd])) nEnd++;
+				SelectText(nStart, nEnd);
+			} else {
+				::SetCapture(m_pMainDlg->GetHWND());
+				m_nSelAnchor = nIndex;
+				SelectText(nIndex, nIndex);
+			}
+			return true;
 		}
 	}
 	EndTextEdit(true);
@@ -207,6 +233,14 @@ bool CAnnotationPanelCtl::OnMouseMove(int nX, int nY) {
 			DoDragging(nX, nY);
 		}
 		SetMouseCursor(nX, nY);
+		return true;
+	}
+	if (m_nSelAnchor >= 0) {
+		if (IsEditingText() && (::GetKeyState(VK_LBUTTON) & 0x8000) != 0) {
+			SelectText(m_nSelAnchor, CAnnotationRenderer::GetTextIndex(m_shownText, ScreenToImage(nX, nY)));
+		} else {
+			m_nSelAnchor = -1;
+		}
 		return true;
 	}
 	bool bHandled = CPanelController::OnMouseMove(nX, nY);
@@ -311,9 +345,9 @@ void* CAnnotationPanelCtl::GetDIBWithAnnotations(void* pDIB, CSize fullSize, CSi
 	m_dOriginX = dibStart.x - offsetsInImage.x;
 	m_dOriginY = dibStart.y - offsetsInImage.y;
 	if (IsEditingText()) {
-		PositionTextEdit();
+		UpdateCaretRect();
 	}
-	if (m_model.IsEmpty() && m_eDragMode == DRAG_None) {
+	if (m_model.IsEmpty() && m_eDragMode == DRAG_None && !IsEditingText()) {
 		return pDIB;
 	}
 
@@ -340,14 +374,26 @@ void* CAnnotationPanelCtl::GetDIBWithAnnotations(void* pDIB, CSize fullSize, CSi
 	for (int i = 0; i < (int)annotations.size(); i++) {
 		if (bReplace && i == m_nSelected) {
 			CAnnotationRenderer::Render(target, m_dragged);
-		} else if (!IsEditingText() || i != m_nEditedIndex) {
+		} else if (IsEditingText() && i == m_nEditedIndex) {
+			CAnnotationRenderer::Render(target, m_shownText);
+		} else {
 			CAnnotationRenderer::Render(target, *annotations[i]);
 		}
 	}
 	if (m_eDragMode == DRAG_Draw) {
 		CAnnotationRenderer::Render(target, m_dragged);
 	}
-	if (m_nSelected >= 0 && !IsEditingText()) {
+	if (IsEditingText()) {
+		if (m_nEditedIndex < 0) {
+			CAnnotationRenderer::Render(target, m_shownText);
+		}
+		if (!m_sComposition.empty()) {
+			CAnnotationRenderer::RenderTextRange(target, m_shownText, m_nSelStart, m_nSelStart + (int)m_sComposition.size(), true);
+		} else {
+			CAnnotationRenderer::RenderTextRange(target, m_shownText, m_nSelStart, m_nSelEnd, false);
+		}
+		CAnnotationRenderer::RenderSelection(target, m_shownText, 0);
+	} else if (m_nSelected >= 0) {
 		CAnnotationRenderer::RenderSelection(target, bReplace ? m_dragged : *annotations[m_nSelected], HelpersGUI::ScaleToScreen(HANDLE_SIZE));
 	}
 	return m_pDIB;
@@ -477,7 +523,7 @@ double CAnnotationPanelCtl::GetSizeForType(EType eType) {
 	case TYPE_Mosaic:
 		return max(MIN_MOSAIC_SIZE, GetBaseSize() * MOSAIC_SIZE_FACTORS[m_nWidthIndex]);
 	case TYPE_Highlighter:
-		return GetBaseSize() * LINE_WIDTH_FACTORS[m_nWidthIndex] * HIGHLIGHTER_WIDTH_FACTOR;
+		return GetBaseSize() * HIGHLIGHTER_FACTORS[m_nWidthIndex];
 	default:
 		return GetBaseSize() * LINE_WIDTH_FACTORS[m_nWidthIndex];
 	}
@@ -534,6 +580,10 @@ void CAnnotationPanelCtl::DoDragging(int nX, int nY) {
 	case DRAG_Draw:
 		if (m_dragged.IsTwoPointShape()) {
 			m_dragged.points[1] = bConstrain ? ConstrainPoint(m_dragged.type, m_dragged.points[0], p) : p;
+		} else if (bConstrain && m_dragged.type == TYPE_Highlighter) {
+			// a straight line instead of a freehand line
+			m_dragged.points.resize(1);
+			m_dragged.points.push_back(ConstrainPoint(TYPE_Line, m_dragged.points[0], p));
 		} else {
 			const Point& last = m_dragged.points.back();
 			double dMinDistance = ScreenToImageDistance(1.0);
@@ -582,7 +632,7 @@ void CAnnotationPanelCtl::SetMouseCursor(int nX, int nY) {
 	LPCTSTR sCursor = IDC_ARROW;
 	if (m_eDragMode == DRAG_None && (m_pAnnotationPanel->PanelRect().PtInRect(CPoint(nX, nY)) || IsPointOnOtherPanel(nX, nY))) {
 		sCursor = IDC_ARROW;
-	} else if (m_eTool == CAnnotationPanel::TOOL_Text) {
+	} else if (m_eTool == CAnnotationPanel::TOOL_Text || IsInEditedText(nX, nY)) {
 		sCursor = IDC_IBEAM;
 	} else if (m_eTool != CAnnotationPanel::TOOL_Select) {
 		sCursor = IDC_CROSS;
@@ -609,6 +659,8 @@ void CAnnotationPanelCtl::SetMouseCursor(int nX, int nY) {
 void CAnnotationPanelCtl::StartTextEdit(const Annotation& annotation, int nIndex) {
 	EndTextEdit(true);
 	m_editedText = annotation;
+	m_sTextBeforeEdit = annotation.text;
+	m_sComposition.clear();
 	m_nEditedIndex = nIndex;
 	m_bEditedChanged = false;
 	m_nSelected = -1;
@@ -617,57 +669,21 @@ void CAnnotationPanelCtl::StartTextEdit(const Annotation& annotation, int nIndex
 	CString sText(annotation.text.c_str());
 	sText.Replace(_T("\n"), _T("\r\n"));
 
-	// Main window must not paint over the edit control
-	::SetWindowLongPtr(m_pMainDlg->GetHWND(), GWL_STYLE, ::GetWindowLongPtr(m_pMainDlg->GetHWND(), GWL_STYLE) | WS_CLIPCHILDREN);
-
-	m_editPos = CPoint(INT_MIN, INT_MIN);
-	CRect rect(0, 0, 10, 10);
-	m_edit.Create(m_pMainDlg->GetHWND(), rect, sText, WS_CHILD | WS_BORDER | ES_MULTILINE | ES_WANTRETURN | ES_AUTOHSCROLL | ES_AUTOVSCROLL);
+	CRect rect(0, 0, 1, 1);
+	m_edit.Create(m_pMainDlg->GetHWND(), rect, sText, WS_CHILD | ES_MULTILINE | ES_WANTRETURN | ES_AUTOHSCROLL | ES_AUTOVSCROLL);
 	if (m_edit.m_hWnd == NULL) {
 		return;
 	}
+	m_edit.SetWindowRgn(::CreateRectRgn(0, 0, 0, 0), FALSE); // nothing is visible, but it can have the focus
 	::SetProp(m_edit.m_hWnd, ANNOTATION_EDIT_THIS, (HANDLE)this);
 	m_origEditProc = (WNDPROC)::SetWindowLongPtr(m_edit.m_hWnd, GWLP_WNDPROC, (LONG_PTR)EditSubclassProc);
-	PositionTextEdit();
 	m_edit.ShowWindow(SW_SHOW);
 	m_edit.SetFocus();
-	m_edit.SetSel(sText.GetLength(), sText.GetLength());
+	SelectText((int)annotation.text.size(), (int)annotation.text.size());
 	UpdateButtons();
-	InvalidateMainDlg();
 }
 
-void CAnnotationPanelCtl::OnScreenScalingChanged() {
-	CPanelController::OnScreenScalingChanged();
-	m_editPos = CPoint(INT_MIN, INT_MIN); // the edit control gets its new size when painting the window
-}
-
-void CAnnotationPanelCtl::PositionTextEdit() {
-	CPoint pos((int)(m_dOriginX + m_editedText.points[0].x * m_dScaleX), (int)(m_dOriginY + m_editedText.points[0].y * m_dScaleY));
-	if (pos == m_editPos) {
-		return;
-	}
-	m_editPos = pos;
-
-	// Text as on image but always readable
-	int nFontHeight = (int)(m_editedText.width * m_dScaleY + 0.5);
-	nFontHeight = min(HelpersGUI::ScaleToScreen(60), max(HelpersGUI::ScaleToScreen(13), nFontHeight));
-	HFONT hOldFont = m_hEditFont;
-	m_hEditFont = ::CreateFont(-nFontHeight, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, m_editedText.fontName.empty() ? _T("Segoe UI") : m_editedText.fontName.c_str());
-	m_edit.SetFont(m_hEditFont);
-	if (hOldFont != NULL) {
-		::DeleteObject(hOldFont);
-	}
-
-	const CRect& clientRect = m_pMainDlg->ClientRect();
-	int nWidth = min(clientRect.Width(), max(HelpersGUI::ScaleToScreen(240), nFontHeight * 12));
-	int nHeight = min(clientRect.Height(), nFontHeight * 4 + 8);
-	int nLeft = max(clientRect.left, min(pos.x, clientRect.right - nWidth));
-	int nTop = max(clientRect.top, min(pos.y, clientRect.bottom - nHeight));
-	m_edit.SetWindowPos(HWND_TOP, nLeft, nTop, nWidth, nHeight, SWP_NOACTIVATE);
-}
-
-void CAnnotationPanelCtl::EndTextEdit(bool bAccept) {
+void CAnnotationPanelCtl::OnTextEditChanged() {
 	if (!IsEditingText()) {
 		return;
 	}
@@ -675,19 +691,105 @@ void CAnnotationPanelCtl::EndTextEdit(bool bAccept) {
 	int nLength = m_edit.GetWindowTextLength();
 	m_edit.GetWindowText(sText.GetBuffer(nLength + 1), nLength + 1);
 	sText.ReleaseBuffer();
+	int nStart, nEnd;
+	m_edit.GetSel(nStart, nEnd);
+	// lines are separated by two characters in the edit control but only by one in the annotation
+	CString sBeforeStart = sText.Left(nStart), sBeforeEnd = sText.Left(nEnd);
+	m_nSelStart = nStart - sBeforeStart.Remove(_T('\r'));
+	m_nSelEnd = nEnd - sBeforeEnd.Remove(_T('\r'));
+	sText.Remove(_T('\r'));
+	m_editedText.text = (LPCTSTR)sText;
+
+	m_shownText = m_editedText;
+	if (!m_sComposition.empty()) {
+		m_shownText.text.replace(m_nSelStart, m_nSelEnd - m_nSelStart, m_sComposition);
+	}
+	// the frame has the size of one character if there is no text yet
+	bool bEmpty = m_shownText.text.empty();
+	if (bEmpty) m_shownText.text = L"n";
+	CAnnotationRenderer::MeasureText(m_shownText);
+	if (bEmpty) m_shownText.text.clear();
+
+	m_bCaretShown = true;
+	UINT nBlinkTime = ::GetCaretBlinkTime();
+	if (nBlinkTime != 0 && nBlinkTime != INFINITE) {
+		::SetTimer(m_edit.m_hWnd, CARET_TIMER_ID, nBlinkTime, NULL);
+	}
+	InvalidateMainDlg();
+}
+
+void CAnnotationPanelCtl::UpdateCaretRect() {
+	int nIndex = m_sComposition.empty() ? m_nSelEnd : m_nSelStart + (int)m_sComposition.size();
+	Rect caret = CAnnotationRenderer::GetTextCaret(m_shownText, nIndex);
+	CPoint pos((int)(m_dOriginX + caret.left * m_dScaleX), (int)(m_dOriginY + caret.top * m_dScaleY));
+	CSize size(HelpersGUI::ScaleToScreen(2), max(4, (int)(caret.Height() * m_dScaleY + 0.5)));
+	CRect rect(pos, size);
+	if (rect == m_caretRect) {
+		return;
+	}
+	m_caretRect = rect;
+	// The window of the input method appears beside the caret
+	m_edit.SetWindowPos(NULL, pos.x, pos.y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW);
+	HIMC hIMC = ::ImmGetContext(m_edit.m_hWnd);
+	if (hIMC != NULL) {
+		COMPOSITIONFORM composition = { CFS_POINT, { 0, 0 }, { 0, 0, 0, 0 } };
+		::ImmSetCompositionWindow(hIMC, &composition);
+		CANDIDATEFORM candidates = { 0, CFS_EXCLUDE, { 0, size.cy }, { 0, 0, size.cx, size.cy } };
+		::ImmSetCandidateWindow(hIMC, &candidates);
+		::ImmReleaseContext(m_edit.m_hWnd, hIMC);
+	}
+}
+
+void CAnnotationPanelCtl::PaintCaret(HDC hDC) {
+	if (IsEditingText() && m_bCaretShown && (m_nSelStart == m_nSelEnd || !m_sComposition.empty())) {
+		// inverted, thus visible on any background
+		CRect rect;
+		if (rect.IntersectRect(m_caretRect, m_pMainDlg->ClientRect())) ::PatBlt(hDC, rect.left, rect.top, rect.Width(), rect.Height(), DSTINVERT);
+	}
+}
+
+void CAnnotationPanelCtl::SelectText(int nStart, int nEnd) {
+	// index in the edit control, see OnTextEditChanged()
+	const std::wstring& sText = m_editedText.text;
+	int nEditStart = nStart + (int)std::count(sText.begin(), sText.begin() + min(nStart, (int)sText.size()), L'\n');
+	int nEditEnd = nEnd + (int)std::count(sText.begin(), sText.begin() + min(nEnd, (int)sText.size()), L'\n');
+	m_edit.SetSel(nEditStart, nEditEnd); // calls OnTextEditChanged()
+}
+
+bool CAnnotationPanelCtl::IsInEditedText(int nX, int nY) {
+	return IsEditingText() && m_shownText.GetBounds().Contains(ScreenToImage(nX, nY), ScreenToImageDistance(HelpersGUI::ScaleToScreen(HIT_TOLERANCE)));
+}
+
+void CAnnotationPanelCtl::EndTextEdit(bool bAccept) {
+	if (!IsEditingText()) {
+		return;
+	}
+	if (!m_sComposition.empty()) {
+		// accept what the input method shows
+		HIMC hIMC = ::ImmGetContext(m_edit.m_hWnd);
+		if (hIMC != NULL) {
+			::ImmNotifyIME(hIMC, NI_COMPOSITIONSTR, CPS_COMPLETE, 0);
+			::ImmReleaseContext(m_edit.m_hWnd, hIMC);
+		}
+	}
+	CString sText;
+	int nLength = m_edit.GetWindowTextLength();
+	m_edit.GetWindowText(sText.GetBuffer(nLength + 1), nLength + 1);
+	sText.ReleaseBuffer();
 	sText.Replace(_T("\r\n"), _T("\n"));
 	sText.TrimRight();
+	::KillTimer(m_edit.m_hWnd, CARET_TIMER_ID);
+	m_nSelAnchor = -1;
 
 	HWND hWndEdit = m_edit.Detach(); // editing has ended now, also for messages received while destroying the window
 	::SetWindowLongPtr(hWndEdit, GWLP_WNDPROC, (LONG_PTR)m_origEditProc);
 	::RemoveProp(hWndEdit, ANNOTATION_EDIT_THIS);
 	::DestroyWindow(hWndEdit);
 	::SetFocus(m_pMainDlg->GetHWND()); // after destroying - a dialog passes the focus to its child window if there is one
-	::SetWindowLongPtr(m_pMainDlg->GetHWND(), GWL_STYLE, ::GetWindowLongPtr(m_pMainDlg->GetHWND(), GWL_STYLE) & ~(LONG_PTR)WS_CLIPCHILDREN);
 
 	int nIndex = m_nEditedIndex;
 	m_nEditedIndex = -1;
-	if (bAccept && (m_bEditedChanged || m_editedText.text != (LPCTSTR)sText) && !(sText.IsEmpty() && nIndex < 0)) {
+	if (bAccept && (m_bEditedChanged || m_sTextBeforeEdit != (LPCTSTR)sText) && !(sText.IsEmpty() && nIndex < 0)) {
 		m_editedText.text = (LPCTSTR)sText;
 		CAnnotationRenderer::MeasureText(m_editedText);
 		if (sText.IsEmpty()) {
@@ -702,12 +804,35 @@ void CAnnotationPanelCtl::EndTextEdit(bool bAccept) {
 	InvalidateMainDlg();
 }
 
+static std::wstring GetCompositionText(HWND hWnd) {
+	std::wstring sText;
+	HIMC hIMC = ::ImmGetContext(hWnd);
+	if (hIMC != NULL) {
+		LONG nBytes = ::ImmGetCompositionString(hIMC, GCS_COMPSTR, NULL, 0);
+		if (nBytes > 0) {
+			sText.resize(nBytes / sizeof(wchar_t));
+			::ImmGetCompositionString(hIMC, GCS_COMPSTR, &sText[0], nBytes);
+		}
+		::ImmReleaseContext(hWnd, hIMC);
+	}
+	return sText;
+}
+
 LRESULT APIENTRY CAnnotationPanelCtl::EditSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	CAnnotationPanelCtl* pThis = (CAnnotationPanelCtl*)::GetProp(hWnd, ANNOTATION_EDIT_THIS);
 	if (pThis == NULL) {
 		return ::DefWindowProc(hWnd, uMsg, wParam, lParam);
 	}
+	bool bCanChange = false; // the text or the selection
 	switch (uMsg) {
+	case WM_PAINT:
+		::ValidateRect(hWnd, NULL); // invisible
+		return 0;
+	case WM_ERASEBKGND:
+		return 1;
+	case WM_PRINT:
+	case WM_PRINTCLIENT:
+		return 0;
 	case WM_GETDLGCODE:
 		return DLGC_WANTALLKEYS; // else we never get the ESC key...
 	case WM_KEYDOWN:
@@ -719,12 +844,52 @@ LRESULT APIENTRY CAnnotationPanelCtl::EditSubclassProc(HWND hWnd, UINT uMsg, WPA
 			pThis->EndTextEdit(true);
 			return 0;
 		}
+		bCanChange = true;
 		break;
+	case WM_CHAR:
+	case WM_PASTE:
+	case WM_CUT:
+	case WM_CLEAR:
+	case WM_UNDO:
+	case EM_UNDO:
+	case EM_SETSEL:
+		bCanChange = true;
+		break;
+	case WM_TIMER:
+		if (wParam == CARET_TIMER_ID) {
+			pThis->m_bCaretShown = !pThis->m_bCaretShown;
+			::InvalidateRect(pThis->m_pMainDlg->GetHWND(), &(pThis->m_caretRect), FALSE);
+			return 0;
+		}
+		break;
+	case WM_IME_SETCONTEXT:
+		lParam &= ~ISC_SHOWUICOMPOSITIONWINDOW; // the text is shown on the image instead
+		break;
+	case WM_IME_STARTCOMPOSITION:
+		return 0;
+	case WM_IME_ENDCOMPOSITION:
+		pThis->m_sComposition.clear();
+		pThis->OnTextEditChanged();
+		return 0;
+	case WM_IME_COMPOSITION:
+		pThis->m_sComposition.clear();
+		if (lParam & GCS_RESULTSTR) {
+			::CallWindowProc(pThis->m_origEditProc, hWnd, uMsg, wParam, GCS_RESULTSTR);
+		}
+		if (lParam & GCS_COMPSTR) {
+			pThis->m_sComposition = GetCompositionText(hWnd);
+		}
+		pThis->OnTextEditChanged();
+		return 0;
 	case WM_MOUSEWHEEL:
 		// zoom image
 		return ::SendMessage(pThis->m_pMainDlg->GetHWND(), uMsg, wParam, lParam);
 	}
-	return ::CallWindowProc(pThis->m_origEditProc, hWnd, uMsg, wParam, lParam);
+	LRESULT nResult = ::CallWindowProc(pThis->m_origEditProc, hWnd, uMsg, wParam, lParam);
+	if (bCanChange) {
+		pThis->OnTextEditChanged();
+	}
+	return nResult;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -795,8 +960,7 @@ void CAnnotationPanelCtl::ChangeSelected(bool bColor, bool bWidth, bool bFill, b
 		if (IsEditingText()) {
 			m_editedText = annotation; // the text itself is set when editing ends
 			m_bEditedChanged = true;
-			m_editPos = CPoint(INT_MIN, INT_MIN);
-			PositionTextEdit();
+			OnTextEditChanged();
 			m_edit.SetFocus();
 		} else {
 			if (annotation.type == TYPE_Text) {

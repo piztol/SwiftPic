@@ -497,3 +497,5 @@ Rename to .%s	重新命名為 .%s
 Magnifier lens, while the key is pressed	放大鏡，按住此鍵時顯示
 Hold the button	按住左鍵
 Magnifier lens, while the whole image is visible	放大鏡，整張圖片可見時可用
+Original image, while adjusting	調整時顯示原圖
+Show the position in the folder on the taskbar	在工作列上顯示目前圖片在資料夾中的位置

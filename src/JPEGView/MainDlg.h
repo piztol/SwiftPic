@@ -100,7 +100,7 @@ public:
 		MESSAGE_HANDLER(WM_CONTEXTMENU, OnContextMenu)
 		MESSAGE_HANDLER(WM_MEASUREITEM, OnMeasureItem)
 		MESSAGE_HANDLER(WM_DRAWITEM, OnDrawItem)
-		MESSAGE_HANDLER(WM_CTLCOLOREDIT, OnCtlColorEdit)
+		MESSAGE_HANDLER(TaskbarButtonCreatedMessage(), OnTaskbarButtonCreated)
 		MESSAGE_HANDLER(WM_SETTINGCHANGE, OnSystemColorsChanged)
 		MESSAGE_HANDLER(WM_DPICHANGED, OnDPIChanged)
 		MESSAGE_HANDLER(WM_SYSCOLORCHANGE, OnSystemColorsChanged)
@@ -155,7 +155,7 @@ public:
 	LRESULT OnDrawItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnDPIChanged(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnContextMenu(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
-	LRESULT OnCtlColorEdit(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
+	LRESULT OnTaskbarButtonCreated(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled);
 	LRESULT OnFileListLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
 	LRESULT OnThumbnailLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/);
@@ -377,6 +377,9 @@ private:
 	bool m_bAutoContrastSection;
 	bool m_bLDC;
 	bool m_bShowOriginal; // see SetShowOriginal()
+	bool m_bHoldOriginal; // the original image is shown while the mouse button is pressed on the image
+	void UpdateTaskbarPosition();
+	static UINT TaskbarButtonCreatedMessage() { static const UINT MESSAGE = ::RegisterWindowMessage(_T("TaskbarButtonCreated")); return MESSAGE; }
 	bool m_bLandscapeMode;
 	bool m_bKeepParams;
 
@@ -400,7 +403,8 @@ private:
 	bool m_bInTrackPopupMenu;
 	CMenuPainter* m_pMenuPainter; // draws the open popup menu, NULL if there is none
 	bool m_bClickOnImage; // left mouse button was pressed on an image that cannot be dragged
-	CBrush m_brushEditField;
+	CComPtr<ITaskbarList3> m_pTaskbarList; // created when needed
+	int m_nTaskbarPosition, m_nTaskbarCount;
 
 	enum EMenu { Menu_Main, Menu_Zoom, Menu_Browse };
 	void ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect = NULL);

@@ -34,6 +34,15 @@ public:
 	// Calculates the size of the text of a text annotation
 	static void MeasureText(Annotations::Annotation& annotation);
 
+	// For editing a text: gets the line before the character with the given index, in coordinates of the image
+	static Annotations::Rect GetTextCaret(const Annotations::Annotation& annotation, int nIndex);
+
+	// For editing a text: gets the index of the character that starts closest to the given point
+	static int GetTextIndex(const Annotations::Annotation& annotation, const Annotations::Point& p);
+
+	// Marks a part of a text as selected or as not yet confirmed by the input method (underlined)
+	static void RenderTextRange(const CTarget& target, const Annotations::Annotation& annotation, int nStart, int nEnd, bool bUnderline);
+
 private:
 	CAnnotationRenderer();
 };

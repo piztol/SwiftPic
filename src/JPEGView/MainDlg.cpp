@@ -206,6 +206,8 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 
 	m_bKeepParams = false;
 	m_bShowOriginal = false;
+	m_bHoldOriginal = false;
+	m_nTaskbarPosition = m_nTaskbarCount = 0;
 	m_eAutoZoomModeWindowed = sp.AutoZoomMode();
 	m_eAutoZoomModeFullscreen = sp.AutoZoomModeFullscreen();
 
@@ -714,7 +716,9 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	dc.RestoreDC(nSavedDC);
 	m_pPanelMgr->OnPostPaint(dc);
 	PaintLens(dc);
+	m_pAnnotationPanelCtl->PaintCaret(dc);
 	PaintToast(dc);
+	UpdateTaskbarPosition();
 
 	SetCursorForMoveSection();
 
@@ -1225,6 +1229,10 @@ LRESULT CMainDlg::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam,
 				m_pCropCtl->StartCropping(pointClicked.x, pointClicked.y);
 			} else if (bDraggingRequired && !bTransformPanelShown) {
 				StartDragging(pointClicked.x, pointClicked.y, false);
+			} else if (IsAdjustPanelOpen()) {
+				// compare with the original image while the button is pressed
+				m_bHoldOriginal = true;
+				SetShowOriginal(true);
 			} else if (!bTransformPanelShown) {
 				// the whole image is visible: a click shows or hides the toolbar, holding the button shows the lens
 				m_bClickOnImage = true;
@@ -1243,6 +1251,9 @@ LRESULT CMainDlg::OnLButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, B
 	::KillTimer(m_hWnd, LENS_TIMER_EVENT_ID);
 	if (m_lens.IsTriggeredBy(CMagnifierLens::Trigger_Mouse)) {
 		PressLens(CMagnifierLens::Trigger_Mouse, false);
+	} else if (m_bHoldOriginal) {
+		m_bHoldOriginal = false;
+		SetShowOriginal(false);
 	} else if (m_bZoomMode) {
 		m_bZoomMode = false;
 		AdjustWindowToImage(false);
@@ -1367,6 +1378,11 @@ LRESULT CMainDlg::OnMouseMove(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, B
 				MouseOn();
 			}
 		}
+	}
+
+	if (m_bHoldOriginal && (::GetKeyState(VK_LBUTTON) & 0x8000) == 0) {
+		m_bHoldOriginal = false; // the button was released while another window had the mouse capture
+		SetShowOriginal(false);
 	}
 
 	// Do dragging or cropping when needed, else pass event to panel manager and zoom navigator
@@ -1856,16 +1872,6 @@ LRESULT CMainDlg::OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM
 	}
 	bHandled = FALSE;
 	return 0;
-}
-
-// Make the text edit control for renaming image colored black/white
-LRESULT CMainDlg::OnCtlColorEdit(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
-	HDC hDC = (HDC) wParam;
-	if (m_brushEditField.m_hBrush != NULL) m_brushEditField.DeleteObject();
-	m_brushEditField.CreateSolidBrush(UITheme::Colors().Field);
-	::SetTextColor(hDC, UITheme::Colors().Text);
-	::SetBkColor(hDC, UITheme::Colors().Field);
-	return (LRESULT)m_brushEditField.m_hBrush;
 }
 
 LRESULT CMainDlg::OnEraseBackground(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& bHandled) {
@@ -3581,6 +3587,35 @@ void CMainDlg::UpdateWindowTitle() {
 		sWindowText += " - " + CString(JPEGVIEW_TITLE);
 		this->SetWindowText(sWindowText);
 	}
+}
+
+// Shows the position of the image in the folder as progress bar on the taskbar button
+void CMainDlg::UpdateTaskbarPosition() {
+	int nCount = 0, nPosition = 0;
+	if (CSettingsProvider::This().ShowTaskbarPosition() && m_pFileList != NULL && m_pCurrentImage != NULL && !m_pCurrentImage->IsClipboardImage() && m_pFileList->Size() > 1) {
+		nCount = m_pFileList->Size();
+		nPosition = m_pFileList->CurrentIndex() + 1;
+	}
+	if (nCount == m_nTaskbarCount && nPosition == m_nTaskbarPosition) {
+		return;
+	}
+	m_nTaskbarCount = nCount;
+	m_nTaskbarPosition = nPosition;
+	if (m_pTaskbarList == NULL && FAILED(m_pTaskbarList.CoCreateInstance(CLSID_TaskbarList))) {
+		return;
+	}
+	m_pTaskbarList->HrInit();
+	if (nCount == 0) {
+		m_pTaskbarList->SetProgressState(m_hWnd, TBPF_NOPROGRESS);
+	} else {
+		m_pTaskbarList->SetProgressValue(m_hWnd, nPosition, nCount);
+	}
+}
+
+LRESULT CMainDlg::OnTaskbarButtonCreated(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	m_nTaskbarCount = m_nTaskbarPosition = 0; // values set before were ignored
+	UpdateTaskbarPosition();
+	return 0;
 }
 
 bool CMainDlg::PrepareForModalPanel() {

@@ -73,7 +73,7 @@ private:
 	Gdiplus::Graphics m_graphics;
 };
 
-static void DrawFreehand(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::Color& color) {
+static void DrawFreehand(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::Color& color, bool bFlatEnds) {
 	// Two identical points are not drawn by GDI+
 	std::vector<Gdiplus::PointF> points;
 	for (size_t i = 0; i < annotation.points.size(); i++) {
@@ -82,15 +82,25 @@ static void DrawFreehand(Gdiplus::Graphics& graphics, const Annotation& annotati
 			points.push_back(p);
 		}
 	}
+	if (bFlatEnds) {
+		// The ends are at a right angle to the last segment, small movements when pressing or releasing the button must not turn them
+		double dMinLength = annotation.width / 2;
+		while (points.size() > 2 && hypot(points[1].X - points[0].X, points[1].Y - points[0].Y) < dMinLength) {
+			points.erase(points.begin() + 1);
+		}
+		while (points.size() > 2 && hypot(points[points.size() - 2].X - points.back().X, points[points.size() - 2].Y - points.back().Y) < dMinLength) {
+			points.erase(points.end() - 2);
+		}
+	}
 	if (points.size() == 1) {
 		Gdiplus::SolidBrush brush(color);
 		Gdiplus::REAL fSize = (Gdiplus::REAL)annotation.width;
-		graphics.FillEllipse(&brush, points[0].X - fSize / 2, points[0].Y - fSize / 2, fSize, fSize);
+		if (!bFlatEnds) graphics.FillEllipse(&brush, points[0].X - fSize / 2, points[0].Y - fSize / 2, fSize, fSize);
 	} else if (points.size() > 1) {
 		// All lines must be drawn with one single call, else the transparent color gets darker where the lines are connected
 		Gdiplus::Pen pen(color, (Gdiplus::REAL)annotation.width);
-		pen.SetStartCap(Gdiplus::LineCapRound);
-		pen.SetEndCap(Gdiplus::LineCapRound);
+		pen.SetStartCap(bFlatEnds ? Gdiplus::LineCapFlat : Gdiplus::LineCapRound);
+		pen.SetEndCap(bFlatEnds ? Gdiplus::LineCapFlat : Gdiplus::LineCapRound);
 		pen.SetLineJoin(Gdiplus::LineJoinRound);
 		graphics.DrawLines(&pen, &(points[0]), (INT)points.size());
 	}
@@ -173,10 +183,10 @@ void CAnnotationRenderer::Render(const CTarget& target, const Annotation& annota
 	Gdiplus::Graphics& graphics = section.Graphics();
 	switch (annotation.type) {
 	case TYPE_Pen:
-		DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, 255));
+		DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, 255), false);
 		break;
 	case TYPE_Highlighter:
-		DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, HIGHLIGHTER_ALPHA));
+		DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, HIGHLIGHTER_ALPHA), true);
 		break;
 	case TYPE_Text:
 		{
@@ -247,4 +257,92 @@ void CAnnotationRenderer::MeasureText(Annotation& annotation) {
 	// Some additional space - with fractional scaling factors, the text may be slightly larger
 	annotation.textWidth = rect.Width + annotation.width * 0.1;
 	annotation.textHeight = rect.Height;
+}
+
+// Measures parts of the lines of a text annotation, with the same settings as used for drawing
+class CTextMeasurer {
+public:
+	CTextMeasurer(const Annotation& annotation) : m_annotation(annotation), m_bitmap(1, 1, PixelFormat32bppRGB), m_graphics(&m_bitmap),
+		m_pFont(CreateTextFont(annotation)), m_format(Gdiplus::StringFormat::GenericTypographic()) {
+		m_graphics.SetTextRenderingHint(Gdiplus::TextRenderingHintAntiAlias);
+		m_format.SetFormatFlags(m_format.GetFormatFlags() | Gdiplus::StringFormatFlagsMeasureTrailingSpaces);
+	}
+
+	double LineHeight() { return m_pFont->GetHeight(&m_graphics); }
+
+	double Width(size_t nStart, size_t nEnd) {
+		if (nEnd <= nStart) {
+			return 0;
+		}
+		Gdiplus::RectF rect;
+		m_graphics.MeasureString(m_annotation.text.c_str() + nStart, (INT)(nEnd - nStart), m_pFont.get(), Gdiplus::PointF(0, 0), &m_format, &rect);
+		return rect.Width;
+	}
+
+	size_t LineEnd(size_t nStart) {
+		size_t nEnd = m_annotation.text.find(L'\n', nStart);
+		return (nEnd == std::wstring::npos) ? m_annotation.text.size() : nEnd;
+	}
+
+private:
+	const Annotation& m_annotation;
+	Gdiplus::Bitmap m_bitmap;
+	Gdiplus::Graphics m_graphics;
+	std::unique_ptr<Gdiplus::Font> m_pFont;
+	Gdiplus::StringFormat m_format;
+};
+
+Rect CAnnotationRenderer::GetTextCaret(const Annotation& annotation, int nIndex) {
+	CTextMeasurer measurer(annotation);
+	size_t nStart = 0, nPos = min((size_t)max(0, nIndex), annotation.text.size());
+	double dY = annotation.points[0].y, dHeight = measurer.LineHeight();
+	for (size_t nEnd = measurer.LineEnd(0); nEnd < nPos; nEnd = measurer.LineEnd(nStart)) {
+		nStart = nEnd + 1;
+		dY += dHeight;
+	}
+	double dX = annotation.points[0].x + measurer.Width(nStart, nPos);
+	return Rect(dX, dY, dX, dY + dHeight);
+}
+
+int CAnnotationRenderer::GetTextIndex(const Annotation& annotation, const Point& p) {
+	CTextMeasurer measurer(annotation);
+	size_t nStart = 0, nEnd = measurer.LineEnd(0);
+	for (double dY = p.y - annotation.points[0].y - measurer.LineHeight(); dY > 0 && nEnd < annotation.text.size(); dY -= measurer.LineHeight()) {
+		nStart = nEnd + 1;
+		nEnd = measurer.LineEnd(nStart);
+	}
+	// the widths are increasing
+	double dX = p.x - annotation.points[0].x;
+	size_t nLow = nStart, nHigh = nEnd;
+	while (nLow < nHigh) {
+		size_t nMiddle = (nLow + nHigh) / 2;
+		if ((measurer.Width(nStart, nMiddle) + measurer.Width(nStart, nMiddle + 1)) / 2 < dX) {
+			nLow = nMiddle + 1;
+		} else {
+			nHigh = nMiddle;
+		}
+	}
+	return (int)nLow;
+}
+
+void CAnnotationRenderer::RenderTextRange(const CTarget& target, const Annotation& annotation, int nStart, int nEnd, bool bUnderline) {
+	CRect rect = GetTargetRect(target, annotation.GetBounds(), 2);
+	if (rect.IsRectEmpty() || nStart >= nEnd) {
+		return;
+	}
+	CTextMeasurer measurer(annotation);
+	CSectionGraphics section(target, rect);
+	section.SetImageTransform(target, rect);
+	Gdiplus::SolidBrush brush(bUnderline ? Gdiplus::Color(255, 128, 128, 128) : Gdiplus::Color(110, 0, 120, 215));
+	double dHeight = measurer.LineHeight(), dY = annotation.points[0].y;
+	for (size_t nLine = 0; nLine < (size_t)nEnd; dY += dHeight) {
+		size_t nLineEnd = measurer.LineEnd(nLine);
+		size_t nFrom = max(nLine, (size_t)nStart), nTo = min(nLineEnd, (size_t)nEnd);
+		if (nFrom < nTo) {
+			double dThickness = bUnderline ? max(1 / target.ScaleY, dHeight * 0.04) : dHeight;
+			section.Graphics().FillRectangle(&brush, (Gdiplus::REAL)(annotation.points[0].x + measurer.Width(nLine, nFrom)), (Gdiplus::REAL)(dY + dHeight - dThickness),
+				(Gdiplus::REAL)measurer.Width(nFrom, nTo), (Gdiplus::REAL)dThickness);
+		}
+		nLine = nLineEnd + 1;
+	}
 }

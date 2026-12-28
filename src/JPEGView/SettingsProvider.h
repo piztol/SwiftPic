@@ -28,6 +28,7 @@ public:
 	bool SingleInstance() { return m_bSingleInstance; }
 	int SlideshowSeconds() { return m_nSlideshowSeconds; }
 	bool ShowThumbnails() { return m_bShowThumbnails; }
+	bool ShowTaskbarPosition() { return m_bShowTaskbarPosition; }
 	int JPEGSaveQuality() { return m_nJPEGSaveQuality; }
 	LPCTSTR UITheme() { return m_sUITheme; }
 	// Color of the window around the image
@@ -163,6 +164,7 @@ private:
 	int m_nSlideshowSeconds;
 	Helpers::ETransitionEffect m_eTransitionEffect;
 	bool m_bShowThumbnails;
+	bool m_bShowTaskbarPosition;
 	bool m_bAutoBackgroundColor;
 	COLORREF m_colorBackground;
 	Helpers::ESorting m_eSorting;

@@ -28,7 +28,6 @@ public:
 	virtual void CancelModalPanel() { SetVisible(false); }
 
 	virtual void AfterNewImageLoaded();
-	virtual void OnScreenScalingChanged();
 
 	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
 	virtual bool OnMouseMove(int nX, int nY);
@@ -60,11 +59,15 @@ public:
 	const Annotations::AnnotationList* PrepareOverwrite() { EndTextEdit(true); return &(m_model.GetAnnotations()); }
 	void SetSaved() { m_model.SetSaved(); }
 	void Apply();
+
+	// The text cursor, painted last
+	void PaintCaret(HDC hDC);
 	void Close();
 
 	bool CanUndo() { return m_model.CanUndo(); }
 	bool CanRedo() { return m_model.CanRedo(); }
 	bool HasAnnotations() { return !m_model.IsEmpty(); }
+	bool IsTextEntered() { return IsEditingText() && !m_shownText.text.empty(); } // not yet accepted
 
 	// Height that is reserved for the panel at the bottom of the window, zero if not visible or not docked
 
@@ -114,10 +117,16 @@ private:
 	// In-place text editing
 	CEdit m_edit;
 	WNDPROC m_origEditProc;
-	HFONT m_hEditFont;
 	Annotations::Annotation m_editedText;
 	int m_nEditedIndex; // index of annotation that is edited, -1 for new text
-	CPoint m_editPos;
+	// The edit control is invisible, it only handles the keyboard and the input method. The text is drawn like all other texts.
+	std::wstring m_sTextBeforeEdit;
+	std::wstring m_sComposition; // not yet confirmed by the input method
+	Annotations::Annotation m_shownText; // m_editedText including m_sComposition
+	int m_nSelStart, m_nSelEnd; // selection in the edited text
+	int m_nSelAnchor; // where selecting with the mouse has started, -1 if not selecting
+	bool m_bCaretShown; // the caret is blinking
+	CRect m_caretRect;
 	bool m_bEditedChanged; // color, font, size or background
 
 	Annotations::Point ScreenToImage(int nX, int nY) const;
@@ -144,7 +153,10 @@ private:
 
 	bool IsEditingText() const { return m_edit.m_hWnd != NULL; }
 	void StartTextEdit(const Annotations::Annotation& annotation, int nIndex);
-	void PositionTextEdit();
+	void OnTextEditChanged(); // text, selection or appearance
+	void UpdateCaretRect();
+	void SelectText(int nStart, int nEnd);
+	bool IsInEditedText(int nX, int nY);
 	void EndTextEdit(bool bAccept);
 	static LRESULT APIENTRY EditSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 

@@ -93,6 +93,7 @@ void CSettingsProvider::ReadSettings() {
 	m_eTransitionEffect = (sEffect.CompareNoCase(_T("None")) == 0) ? Helpers::TE_None :
 		(sEffect.CompareNoCase(_T("Slide")) == 0) ? Helpers::TE_Slide : Helpers::TE_Blend;
 	m_bShowThumbnails = GetBool(_T("ShowThumbnails"), false);
+	m_bShowTaskbarPosition = GetBool(_T("ShowTaskbarPosition"), false);
 	m_bIsSortedAscending = GetBool(_T("FileSortAscending"), true);
 	m_bNavigateMouseWheel = GetBool(_T("NavigateWithMouseWheel"), false);
 

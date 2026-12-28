@@ -121,7 +121,7 @@ bool CModeBarCtl::IsModified() {
 	case Mode_Crop:
 		return m_pMainDlg->GetCropPanelCtl()->HasPendingChanges();
 	case Mode_Annotate:
-		return m_pMainDlg->GetAnnotationPanelCtl()->HasAnnotations();
+		return m_pMainDlg->GetAnnotationPanelCtl()->HasAnnotations() || m_pMainDlg->GetAnnotationPanelCtl()->IsTextEntered();
 	}
 	return false;
 }

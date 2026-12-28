@@ -364,3 +364,5 @@ Rename to .%s	Переименовать в .%s
 Magnifier lens, while the key is pressed	Лупа, пока клавиша нажата
 Hold the button	Удерживать кнопку
 Magnifier lens, while the whole image is visible	Лупа, когда видно всё изображение
+Original image, while adjusting	Исходное изображение, во время коррекции
+Show the position in the folder on the taskbar	Показывать положение в папке на панели задач

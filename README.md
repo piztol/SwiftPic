@@ -118,6 +118,8 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Mouse wheel, + and - | Zoom |
 | Hold the left mouse button | Magnifier lens, while the whole image is visible |
 | Hold Z | Magnifier lens, also when zoomed in |
+| Hold the left mouse button in Adjust | Original image |
+| Shift with the highlighter | Straight line |
 | Mouse wheel on a slider | Change the value in steps of 3, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
