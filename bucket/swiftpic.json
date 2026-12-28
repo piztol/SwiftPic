@@ -1,12 +1,12 @@
 {
-    "version": "1.7.1",
+    "version": "1.7.2",
     "description": "Small, fast image viewer with tools to adjust, crop and annotate, based on JPEGView.",
     "homepage": "https://github.com/piztol/SwiftPic",
     "license": "GPL-2.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/piztol/SwiftPic/releases/download/v1.7.1/SwiftPic-1.7.1-x64.zip",
-            "hash": "781f48dc539cc60768093b385890aa34ca8171f2367620f2fc37a70d9d34cf2b",
+            "url": "https://github.com/piztol/SwiftPic/releases/download/v1.7.2/SwiftPic-1.7.2-x64.zip",
+            "hash": "ae717f4dd49a0c3f6474547a661b1b38abbdadfa213e18a5d4a989752f8f8c95",
             "extract_dir": "SwiftPic"
         }
     },
