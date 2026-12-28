@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,7,0,0
-#define SWIFTPIC_VERSION "1.7.0"
+#define SWIFTPIC_VERSION_NUMBER 1,7,1,0
+#define SWIFTPIC_VERSION "1.7.1"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -80,7 +80,7 @@
 #define IDM_TOGGLE_ANIMATION	1593		// pause or continue an animated image
 #define IDM_RELOAD			1600		// reload image
 #define IDM_PRINT			1700		// print image
-#define IDM_COPY			2000		// copy image to clipboard in screen size
+#define IDM_COPY			2000		// copy image to clipboard, same as IDM_COPY_FULL
 #define IDM_COPY_FULL		2500		// copy image to clipboard in original size
 #define IDM_PASTE			2550		// paste image from clipboard
 #define IDM_OPEN_WITH		2560		// open the file with the last used other program, shows the list of programs if there is none

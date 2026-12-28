@@ -369,3 +369,4 @@ Numbers, each click adds the next one	Nummern, jeder Klick fügt die nächste hi
 Number	Nummer
 Arrow keys	Pfeiltasten
 Move the selected annotation, with Shift in larger steps	Ausgewählte Anmerkung verschieben, mit Umschalt in größeren Schritten
+Do you want to save the pasted image?	Möchten Sie das eingefügte Bild speichern?

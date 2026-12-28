@@ -369,3 +369,4 @@ Numbers, each click adds the next one	Números, cada clic añade el siguiente
 Number	Número
 Arrow keys	Teclas de flecha
 Move the selected annotation, with Shift in larger steps	Mover la anotación seleccionada, con Mayús en pasos mayores
+Do you want to save the pasted image?	¿Quiere guardar la imagen pegada?

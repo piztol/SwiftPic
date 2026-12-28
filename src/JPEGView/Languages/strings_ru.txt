@@ -369,3 +369,4 @@ Numbers, each click adds the next one	Номера, каждый щелчок д
 Number	Номер
 Arrow keys	Клавиши со стрелками
 Move the selected annotation, with Shift in larger steps	Переместить выбранную пометку, с Shift — большими шагами
+Do you want to save the pasted image?	Сохранить вставленное изображение?

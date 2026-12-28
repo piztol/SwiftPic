@@ -369,3 +369,4 @@ Numbers, each click adds the next one	番号（クリックするたびに次の
 Number	番号
 Arrow keys	矢印キー
 Move the selected annotation, with Shift in larger steps	選択した注釈を移動（Shift で大きく移動）
+Do you want to save the pasted image?	貼り付けた画像を保存しますか？

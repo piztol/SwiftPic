@@ -1978,19 +1978,14 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				}
 			}
 			break;
-		case IDM_COPY:
-			if (m_pCurrentImage != NULL) {
-				DWORD nSequenceNumber = ::GetClipboardSequenceNumber();
-				CClipboard::CopyImageToClipboard(this->m_hWnd, m_pCurrentImage, m_pCurrentImage->IsAnnotated() ? NULL : m_pFileList->Current());
-				ShowCopyToast(nSequenceNumber, false);
-			}
-			break;
+		case IDM_COPY: // in original size, not in the size on the screen
 		case IDM_COPY_FULL:
 			if (m_pCurrentImage != NULL) {
 				DWORD nSequenceNumber = ::GetClipboardSequenceNumber();
 				CClipboard::CopyFullImageToClipboard(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, CreateDefaultProcessingFlags(),
 					m_pCurrentImage->IsAnnotated() ? NULL : m_pFileList->Current());
 				ShowCopyToast(nSequenceNumber, false);
+				this->Invalidate(FALSE); // the pixels processed for the screen have been replaced
 			}
 			break;
 		case IDM_PASTE:
@@ -3398,7 +3393,8 @@ bool CMainDlg::HasUnsavedEdits() {
 	if (m_pCurrentImage->IsAnimation() && !m_pCurrentImage->IsDestructivelyProcessed()) {
 		return false; // playing an animation changes the processing flags
 	}
-	return IsImageEdited() && GetEditSignature() != m_sSavedEdits;
+	// a pasted image does not exist as a file before it is saved
+	return (IsImageEdited() || m_pCurrentImage->IsClipboardImage()) && GetEditSignature() != m_sSavedEdits;
 }
 
 bool CMainDlg::QueryUnsavedChanges() {

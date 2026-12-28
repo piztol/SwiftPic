@@ -1,6 +1,12 @@
 SwiftPic Changelog
 ******************
 
+[1.7.1] 2026-12-28
+- "Copy image" and Ctrl+C copy the image in its original size, not in the size shown on the screen
+- An image pasted from the clipboard is not lost anymore without asking to save it. Ctrl+S saves it.
+- Resize: the mouse wheel changes the size in steps of 5 %, with Shift in steps of 10 %
+- Annotate: outline while drawing a mosaic area
+
 [1.7.0] 2026-12-28
 - Annotate: a text is typed directly on the image and looks the same while typing as afterwards
 - Annotate: the highlighter is thicker and has straight ends. With Shift, it draws a straight line.

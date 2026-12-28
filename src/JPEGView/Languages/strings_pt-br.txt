@@ -369,3 +369,4 @@ Numbers, each click adds the next one	Números, cada clique adiciona o próximo
 Number	Número
 Arrow keys	Teclas de seta
 Move the selected annotation, with Shift in larger steps	Mover a anotação selecionada, com Shift em passos maiores
+Do you want to save the pasted image?	Deseja salvar a imagem colada?

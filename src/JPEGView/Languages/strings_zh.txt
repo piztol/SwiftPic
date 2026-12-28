@@ -504,3 +504,4 @@ Numbers, each click adds the next one	数字标记，每次点击自动加一
 Number	数字
 Arrow keys	方向键
 Move the selected annotation, with Shift in larger steps	移动选中的标注，按住 Shift 移动更远
+Do you want to save the pasted image?	是否保存粘贴的图片？

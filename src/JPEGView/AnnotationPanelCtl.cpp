@@ -396,6 +396,10 @@ void* CAnnotationPanelCtl::GetDIBWithAnnotations(void* pDIB, CSize fullSize, CSi
 	}
 	if (m_eDragMode == DRAG_Draw) {
 		CAnnotationRenderer::Render(target, m_dragged);
+		if (m_dragged.type == TYPE_Mosaic) {
+			// the border of a mosaic is hard to see, only shown while drawing
+			CAnnotationRenderer::RenderSelection(target, m_dragged, 0);
+		}
 	}
 	if (IsEditingText()) {
 		if (m_nEditedIndex < 0) {

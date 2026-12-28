@@ -159,7 +159,8 @@ bool CModeBarCtl::QueryUnsavedChanges() {
 	m_bAskingToSave = true;
 	m_pMainDlg->MouseOn();
 	bool bCanOverwrite = CanOverwrite();
-	CString sQuestion(CNLS::GetString(_T("Do you want to save the changes to this image?")));
+	CString sQuestion(CurrentImage()->IsClipboardImage() ? CNLS::GetString(_T("Do you want to save the pasted image?")) :
+		CNLS::GetString(_T("Do you want to save the changes to this image?")));
 	CString sText;
 	if (!CurrentImage()->IsClipboardImage()) {
 		sText = m_pMainDlg->CurrentFileName(true);
@@ -187,7 +188,7 @@ bool CModeBarCtl::QueryUnsavedChanges() {
 
 bool CModeBarCtl::DoOverwrite(bool bAsk) {
 	// saving an unchanged image would only compress it again
-	if (CurrentImage() == NULL || !IsModified()) {
+	if (CurrentImage() == NULL || (!IsModified() && !CurrentImage()->IsClipboardImage())) {
 		return false;
 	}
 	if (!CanOverwrite()) {

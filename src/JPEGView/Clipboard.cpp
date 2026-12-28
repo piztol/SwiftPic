@@ -46,17 +46,6 @@ static bool IsValidDIB(const BITMAPINFO* pbmInfo, SIZE_T nMemorySize) {
 	return header.biSize + nNumColors * sizeof(RGBQUAD) + nPixelBytes <= nMemorySize;
 }
 
-void CClipboard::CopyImageToClipboard(HWND hWnd, CJPEGImage * pImage, LPCTSTR fileName) {
-	if (pImage == NULL || pImage->DIBPixelsLastProcessed(true) == NULL) {
-		return;
-	}
-
-	CJPEGImage::CAlphaModeScope alphaMode(pImage, CJPEGImage::Alpha_White);
-	pImage->EnableDimming(false);
-	DoCopy(hWnd, pImage->DIBWidth(), pImage->DIBHeight(), pImage->DIBPixelsLastProcessed(true), pImage->IsClipboardImage() ? NULL : fileName);
-	pImage->EnableDimming(true);
-}
-
 void CClipboard::CopyFullImageToClipboard(HWND hWnd, CJPEGImage * pImage, const CImageProcessingParams& procParams,
 										  EProcessingFlags eFlags, LPCTSTR fileName, const Annotations::AnnotationList* pAnnotations) {
 	if (pImage != NULL && pAnnotations != NULL && !pAnnotations->empty()) {
@@ -94,7 +83,7 @@ void CClipboard::CopyFullImageToClipboard(HWND hWnd, CJPEGImage * pImage, const 
 
 	pImage->EnableDimming(false);
 	void* pDIB = pImage->GetDIB(pImage->OrigSize(), clipRect.Size(), clipRect.TopLeft(), procParams, eFlags);
-	DoCopy(hWnd, clipRect.Width(), clipRect.Height(), pDIB, pImage->IsClipboardImage() ? NULL : fileName);
+	if (pDIB != NULL) DoCopy(hWnd, clipRect.Width(), clipRect.Height(), pDIB, pImage->IsClipboardImage() ? NULL : fileName);
 	pImage->EnableDimming(true);
 }
 

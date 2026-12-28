@@ -15,6 +15,7 @@ double CResizeDlg::sm_dPercents = 100.0;
 CResizeDlg::CResizeDlg(CSize originalSize) {
 	m_blockUpdate = false;
 	m_bDraggingSlider = false;
+	m_nWheelRest = 0;
 	m_originalSize = originalSize;
 	m_newSize = CSize(0, 0);
 }
@@ -215,6 +216,26 @@ LRESULT CResizeDlg::OnMouseMove(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam,
 
 LRESULT CResizeDlg::OnLButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
 	if (m_bDraggingSlider) ::ReleaseCapture();
+	return 0;
+}
+
+LRESULT CResizeDlg::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	int nDelta = GET_WHEEL_DELTA_WPARAM(wParam);
+	if ((nDelta > 0) != (m_nWheelRest > 0)) m_nWheelRest = 0;
+	m_nWheelRest += nDelta;
+	int nSteps = m_nWheelRest / WHEEL_DELTA;
+	m_nWheelRest -= nSteps * WHEEL_DELTA;
+	if (nSteps == 0 || m_bDraggingSlider) {
+		return 0;
+	}
+	// to the next multiple of the step
+	int nStep = (GET_KEYSTATE_WPARAM(wParam) & MK_SHIFT) ? 10 : 5;
+	double dPosition = m_dLastPercent / nStep;
+	int nPercent = nStep * (nSteps + (int)((nSteps > 0) ? floor(dPosition + 1e-6) : ceil(dPosition - 1e-6)));
+	nPercent = min((int)MAX_SLIDER_PERCENT, max(1, nPercent));
+	if ((nSteps > 0) == (nPercent > m_dLastPercent)) { // a larger number can have been entered
+		SetNumber(m_edtPercents, nPercent); // updates the other fields
+	}
 	return 0;
 }
 

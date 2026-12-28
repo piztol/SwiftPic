@@ -24,6 +24,7 @@ public:
 		MESSAGE_HANDLER(WM_MOUSEMOVE, OnMouseMove)
 		MESSAGE_HANDLER(WM_LBUTTONUP, OnLButtonUp)
 		MESSAGE_HANDLER(WM_CAPTURECHANGED, OnCaptureChanged)
+		MESSAGE_HANDLER(WM_MOUSEWHEEL, OnMouseWheel)
 		COMMAND_CODE_HANDLER(EN_SETFOCUS, OnEditFocus)
 		COMMAND_CODE_HANDLER(EN_KILLFOCUS, OnEditFocus)
 		COMMAND_ID_HANDLER(IDOK, OnResizeAndClose)
@@ -47,6 +48,7 @@ public:
 	LRESULT OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCaptureChanged(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnDrawItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnEditFocus(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled);
 
@@ -83,6 +85,7 @@ private:
 	CRect m_fields[3]; // frames painted around the edit fields
 	CRect m_sliderRect;
 	bool m_bDraggingSlider;
+	int m_nWheelRest; // for mice that send parts of a step
 	CRect m_sizeRect; // text with the current size of the image
 
 	static double sm_dPercents;
