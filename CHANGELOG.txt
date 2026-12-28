@@ -5,6 +5,7 @@ SwiftPic Changelog
 - Annotate: a text is typed directly on the image and looks the same while typing as afterwards
 - Annotate: the highlighter is thicker and has straight ends. With Shift, it draws a straight line.
 - Adjust: hold the left mouse button on the image to see the original
+- "Show in folder" is no longer active in the menu when no image is open
 
 [1.6.0] 2026-12-28
 - Adjust: an arrow beside each changed slider resets this slider
