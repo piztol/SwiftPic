@@ -5,7 +5,8 @@ SwiftPic Changelog
 - Annotate: a text is typed directly on the image and looks the same while typing as afterwards
 - Annotate: the highlighter is thicker and has straight ends. With Shift, it draws a straight line.
 - Annotate: new tool for numbers in a circle, each click adds the next number
-- Annotate: the buttons for the line width have an outline
+- Annotate: rectangles have round corners
+- Annotate: tools in a new order, more space between the options, buttons for the options have an outline
 - Adjust: hold the left mouse button on the image to see the original
 - Information panel: button for the settings at the bottom
 - "Show in folder" is no longer active in the menu when no image is open

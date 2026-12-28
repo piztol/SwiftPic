@@ -39,6 +39,7 @@ static const double TEXT_SIZE_FACTORS[] = { 2.5, 3.5, 5.0, 6.5, 8.0, 11.0, 14.0,
 static const double MOSAIC_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 2.0, 3.0, 5.0, 9.0, 15.0 };
 // the thickest one covers a line of text like a box
 static const double HIGHLIGHTER_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 6.0, 10.0, 16.0, 26.0, 42.0 };
+static const double CORNER_RADIUS_FACTOR = 3.0;
 // diameter of the circle
 static const double NUMBER_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 5.5, 7.5, 10.0, 14.0, 20.0 };
 static const UINT_PTR CARET_TIMER_ID = 0x5350;
@@ -540,6 +541,7 @@ Annotation CAnnotationPanelCtl::CreateAnnotation(EType eType, const Point& p) {
 	annotation.type = eType;
 	annotation.color = m_pAnnotationPanel->GetColor(m_nColorIndex);
 	annotation.width = GetSizeForType(eType);
+	if (eType == TYPE_Rectangle) annotation.cornerRadius = GetBaseSize() * CORNER_RADIUS_FACTOR;
 	annotation.filled = (eType == TYPE_Text) ? m_bFillText : m_bFill && (eType == TYPE_Rectangle || eType == TYPE_Ellipse);
 	if (eType == TYPE_Text) annotation.fontName = (LPCTSTR)m_sFontName;
 	if (eType == TYPE_Number) annotation.text = std::to_wstring(m_model.GetNextNumber());

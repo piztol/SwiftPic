@@ -46,13 +46,14 @@ namespace Annotations {
 		std::vector<Point> points; // Pen and highlighter: all points, text: top left corner, number: center, all others: start and end point of drag operation
 		unsigned int color;        // 0x00RRGGBB
 		double width;              // line width, block size for mosaic, font size for text, diameter for number
+		double cornerRadius;       // for rectangle only, smaller for small rectangles
 		bool filled;               // for rectangle, ellipse and text (the text then has a background)
 		std::wstring text;         // for text and number only
 		std::wstring fontName;     // for text only
 		double textWidth;          // for text only: measured size of text
 		double textHeight;
 
-		Annotation() : type(TYPE_Line), color(0xFF0000), width(1), filled(false), textWidth(0), textHeight(0) {}
+		Annotation() : type(TYPE_Line), color(0xFF0000), width(1), cornerRadius(0), filled(false), textWidth(0), textHeight(0) {}
 
 		// Gets if start and end point define the shape
 		bool IsTwoPointShape() const { return type != TYPE_Pen && type != TYPE_Highlighter && type != TYPE_Text && type != TYPE_Number; }

@@ -14,17 +14,18 @@
 static const int PADDING_X = 20;
 static const int PADDING_TOP = 10;
 static const int OPTION_HEIGHT = 30;
-static const int OPTION_GAP = 8;
-static const int GROUP_GAP = 16;
+static const int OPTION_GAP = 16; // between the rows
+static const int BUTTON_GAP = 6; // between the buttons of a row
+static const int GROUP_GAP = 20;
 static const int TOOL_HEIGHT = 50;
 static const int TOOL_SIZE_NO_LABEL = 36;
 static const int TOOL_COLUMNS = 4;
 static const int TOOL_COLUMNS_COMPACT = 5;
 static const int DELETE_HEIGHT = 36;
-// Order of the tools on the panel in modern style, the most frequently used tools are first
+// Order of the tools on the panel
 static const CAnnotationPanel::ETool TOOLS_MODERN[CAnnotationPanel::NUM_TOOLS] = {
-	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Line, CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Ellipse,
-	CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Text, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Mosaic
+	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Line, CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Ellipse,
+	CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Mosaic, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Text
 };
 
 static const unsigned int DEFAULT_COLORS[CAnnotationPanel::NUM_COLORS] = {
@@ -91,6 +92,8 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	GetBtnOutline()->SetLabel(CNLS::GetString(_T("Outline")));
 	AddUserPaintButton(ID_btnFill, CNLS::GetString(_T("With background in the selected color")), &PaintFillBtn, NULL, this);
 	GetBtnFill()->SetLabel(CNLS::GetString(_T("Filled")));
+	GetBtnOutline()->SetOutlined(true);
+	GetBtnFill()->SetOutlined(true);
 	AddUserPaintButton(ID_btnFont, CNLS::GetString(_T("Font")), &PaintFontBtn, NULL, this);
 	AddUserPaintButton(ID_btnTextSize, CNLS::GetString(_T("Text size in pixels of the image")), &PaintTextSizeBtn, NULL, this);
 	ShowTextOptions(false, _T(""), _T(""));
@@ -108,12 +111,18 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 	::GetClientRect(m_hWnd, &clientRect);
 	CSize size(Scale(SIDE_PANEL_WIDTH), max(0, clientRect.Height() - Scale(SIDE_HEADER_HEIGHT) - Scale(SIDE_FOOTER_HEIGHT)));
 	const int nLeft = Scale(PADDING_X), nInnerWidth = size.cx - 2 * nLeft;
-	const int nHeight = Scale(OPTION_HEIGHT), nGap = Scale(OPTION_GAP);
+	const int nHeight = Scale(OPTION_HEIGHT);
+	int nGap = Scale(OPTION_GAP), nGroupGap = Scale(GROUP_GAP);
 
 	// Tools: with labels if the window is high enough
 	int nRowsWithLabels = (NUM_TOOLS + TOOL_COLUMNS - 1) / TOOL_COLUMNS;
 	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 3 * nHeight + 2 * nGap + Scale(GROUP_GAP) + Scale(DELETE_HEIGHT) + Scale(PADDING_TOP);
 	bool bLabels = nNeeded <= size.cy;
+	if (!bLabels) {
+		// the rows are closer together in low windows
+		nGap /= 2;
+		nGroupGap /= 2;
+	}
 	int nColumns = bLabels ? TOOL_COLUMNS : TOOL_COLUMNS_COMPACT;
 	int nToolWidth = nInnerWidth / nColumns;
 	int nToolHeight = bLabels ? Scale(TOOL_HEIGHT) : Scale(TOOL_SIZE_NO_LABEL);
@@ -124,7 +133,7 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 		CPoint pos(nLeft + (i % nColumns) * nToolWidth, Scale(PADDING_TOP) + (i / nColumns) * nToolHeight);
 		positions[ID_btnTool + TOOLS_MODERN[i]] = CRect(pos, CSize(nToolWidth, nToolHeight));
 	}
-	int nY = Scale(PADDING_TOP) + ((NUM_TOOLS + nColumns - 1) / nColumns) * nToolHeight + Scale(GROUP_GAP);
+	int nY = Scale(PADDING_TOP) + ((NUM_TOOLS + nColumns - 1) / nColumns) * nToolHeight + nGroupGap;
 
 	// Options: colors, line width, outline or filled. Below them the button to delete the selected annotation.
 	int nColorWidth = nInnerWidth / NUM_COLORS;
@@ -132,19 +141,20 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 		positions[ID_btnColor + i] = CRect(CPoint(nLeft + i * nColorWidth, nY), CSize(nColorWidth, nHeight));
 	}
 	nY += nHeight + nGap;
-	const int nWidthGap = Scale(6);
+	const int nButtonGap = Scale(BUTTON_GAP);
 	for (int i = 0; i < NUM_WIDTHS; i++) {
 		// equal gaps, the last button ends at the right border
-		int nStart = i * (nInnerWidth + nWidthGap) / NUM_WIDTHS, nEnd = (i + 1) * (nInnerWidth + nWidthGap) / NUM_WIDTHS - nWidthGap;
+		int nStart = i * (nInnerWidth + nButtonGap) / NUM_WIDTHS, nEnd = (i + 1) * (nInnerWidth + nButtonGap) / NUM_WIDTHS - nButtonGap;
 		positions[ID_btnWidth + i] = CRect(nLeft + nStart, nY, nLeft + nEnd, nY + nHeight);
 	}
 	int nSizeWidth = Scale(84);
-	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nGap, nHeight));
+	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nButtonGap, nHeight));
 	positions[ID_btnTextSize] = CRect(CPoint(nLeft + nInnerWidth - nSizeWidth, nY), CSize(nSizeWidth, nHeight));
 	nY += nHeight + nGap;
-	positions[ID_btnOutline] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth / 2, nHeight));
-	positions[ID_btnFill] = CRect(CPoint(nLeft + nInnerWidth / 2, nY), CSize(nInnerWidth / 2, nHeight));
-	nY += nHeight + Scale(GROUP_GAP);
+	int nHalfWidth = (nInnerWidth - nButtonGap) / 2;
+	positions[ID_btnOutline] = CRect(CPoint(nLeft, nY), CSize(nHalfWidth, nHeight));
+	positions[ID_btnFill] = CRect(CPoint(nLeft + nInnerWidth - nHalfWidth, nY), CSize(nHalfWidth, nHeight));
+	nY += nHeight + nGroupGap;
 	positions[ID_btnDelete] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth, Scale(DELETE_HEIGHT)));
 	return size;
 }

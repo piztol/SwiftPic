@@ -106,6 +106,16 @@ static void DrawFreehand(Gdiplus::Graphics& graphics, const Annotation& annotati
 	}
 }
 
+static void AddRoundRect(Gdiplus::GraphicsPath& path, const Rect& rect, double dRadius) {
+	Gdiplus::REAL fX = (Gdiplus::REAL)rect.left, fY = (Gdiplus::REAL)rect.top, fWidth = (Gdiplus::REAL)rect.Width(), fHeight = (Gdiplus::REAL)rect.Height();
+	Gdiplus::REAL fDiameter = (Gdiplus::REAL)(2 * dRadius);
+	path.AddArc(fX, fY, fDiameter, fDiameter, 180, 90);
+	path.AddArc(fX + fWidth - fDiameter, fY, fDiameter, fDiameter, 270, 90);
+	path.AddArc(fX + fWidth - fDiameter, fY + fHeight - fDiameter, fDiameter, fDiameter, 0, 90);
+	path.AddArc(fX, fY + fHeight - fDiameter, fDiameter, fDiameter, 90, 90);
+	path.CloseFigure();
+}
+
 static void DrawTwoPointShape(Gdiplus::Graphics& graphics, const Annotation& annotation) {
 	if (annotation.points.size() != 2) {
 		return;
@@ -132,11 +142,19 @@ static void DrawTwoPointShape(Gdiplus::Graphics& graphics, const Annotation& ann
 		}
 		break;
 	case TYPE_Rectangle:
-		pen.SetLineJoin(Gdiplus::LineJoinMiter);
-		if (annotation.filled) {
-			graphics.FillRectangle(&brush, rectF);
+		{
+			double dRadius = min(annotation.cornerRadius, 0.25 * min(rect.Width(), rect.Height()));
+			Gdiplus::GraphicsPath path;
+			if (dRadius > 0) {
+				AddRoundRect(path, rect, dRadius);
+			} else {
+				path.AddRectangle(rectF); // while starting to draw
+			}
+			if (annotation.filled) {
+				graphics.FillPath(&brush, &path);
+			}
+			graphics.DrawPath(&pen, &path);
 		}
-		graphics.DrawRectangle(&pen, rectF);
 		break;
 	case TYPE_Ellipse:
 		if (annotation.filled) {
@@ -215,14 +233,8 @@ void CAnnotationRenderer::Render(const CTarget& target, const Annotation& annota
 			unsigned int nTextColor = annotation.color;
 			if (annotation.filled) {
 				Rect box = annotation.GetBounds();
-				Gdiplus::REAL fX = (Gdiplus::REAL)box.left, fY = (Gdiplus::REAL)box.top, fWidth = (Gdiplus::REAL)box.Width(), fHeight = (Gdiplus::REAL)box.Height();
-				Gdiplus::REAL fDiameter = (Gdiplus::REAL)(annotation.width * 0.4);
 				Gdiplus::GraphicsPath path;
-				path.AddArc(fX, fY, fDiameter, fDiameter, 180, 90);
-				path.AddArc(fX + fWidth - fDiameter, fY, fDiameter, fDiameter, 270, 90);
-				path.AddArc(fX + fWidth - fDiameter, fY + fHeight - fDiameter, fDiameter, fDiameter, 0, 90);
-				path.AddArc(fX, fY + fHeight - fDiameter, fDiameter, fDiameter, 90, 90);
-				path.CloseFigure();
+				AddRoundRect(path, box, annotation.width * 0.2);
 				Gdiplus::SolidBrush backBrush(ToGdiplusColor(annotation.color, 255));
 				graphics.FillPath(&backBrush, &path);
 				nTextColor = IsLightColor(annotation.color) ? 0x000000 : 0xFFFFFF;
