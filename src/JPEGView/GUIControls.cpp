@@ -536,7 +536,7 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 			return RGB(Channel(GetRValue(m_backColor), GetRValue(m_backTextColor)), Channel(GetGValue(m_backColor), GetGValue(m_backTextColor)), Channel(GetBValue(m_backColor), GetBValue(m_backTextColor)));
 		};
 		bool bFill = m_bPrimary && !bPressed && !m_bGrayed;
-		UITheme::FillRoundRect(dc, position, fRadius, bFill ? colors.Accent : Mix(m_bGrayed ? 0.04 : bPressed ? 0.3 : m_bHighlight ? 0.2 : 0.1), Mix(m_bGrayed ? 0.15 : m_bHighlight ? 0.75 : 0.4));
+		if (bTextButton || m_bHighlight) UITheme::FillRoundRect(dc, position, fRadius, bFill ? colors.Accent : Mix(m_bGrayed ? 0.04 : bPressed ? 0.3 : m_bHighlight ? 0.2 : 0.1), Mix(m_bGrayed ? 0.15 : m_bHighlight ? 0.75 : 0.4));
 		textColor = m_bGrayed ? Mix(0.45) : bFill ? colors.TextOnAccent : m_backTextColor;
 	} else if (m_bPrimary) {
 		UITheme::FillRoundRect(dc, position, fRadius, colors.Accent, bPressed ? colors.Pressed : m_bHighlight ? colors.Text : colors.Accent);

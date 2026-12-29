@@ -125,20 +125,16 @@ View and window	表示とウィンドウ
 Switch between fit to window and 100%	ウィンドウに合わせると 100% を切り替え
 Full screen or window	全画面またはウィンドウ
 Open settings	設定を開く
-Search settings	設定を検索
 Settings...	設定...
 After restart	再起動後に有効
 On	オン
 Off	オフ
-Search results	検索結果
-No settings found	設定が見つかりません
 Choose color...	色を選択...
 Current window size and position	現在のウィンドウのサイズと位置
 Restore the default values of all settings in this window?	このウィンドウのすべての設定を既定値に戻しますか？
 Same as Windows	Windows と同じ
 General	全般
 Full screen	全画面
-Window	ウィンドウ
 Two thirds of the screen	画面の 3 分の 2
 Maximized	最大化
 Fit to image	画像に合わせる
@@ -158,8 +154,7 @@ Gray	灰色
 White	白
 Language	言語
 Use only one window	ウィンドウを 1 つだけ使用
-Other images are opened in the window that is already open	他の画像は、すでに開いているウィンドウで開きます
-Default image viewer	既定の画像ビューアー
+Other images open in the same window	他の画像は、すでに開いているウィンドウで開きます
 Restore all defaults	すべて既定値に戻す
 Restore...	既定値に戻す...
 Color theme	配色テーマ
@@ -167,8 +162,6 @@ Background around the image	画像の周りの背景色
 Mouse	マウス
 Change the image with the mouse wheel	マウス ホイールで画像を切り替え
 Zoom with Ctrl and the mouse wheel	Ctrl + マウス ホイールで拡大と縮小
-Keyboard and mouse	キーボードとマウス
-All shortcuts	すべてのショートカット
 Show	表示
 Restore default	既定値に戻す
 Open image...	画像を開く...
@@ -264,7 +257,6 @@ Seconds per image	1 枚あたりの秒数
 Always on top	常に手前に表示
 Sort order and slideshow	並べ替えとスライドショー
 No program	プログラムなし
-See which programs open your images and change it	画像を開くプログラムを確認、変更
 Delete file	ファイルを削除
 Click	クリック
 Double-click	ダブルクリック
@@ -336,9 +328,6 @@ Number	番号
 Arrow keys	矢印キー
 Move the selected annotation, with Shift in larger steps	選択した注釈を移動（Shift で大きく移動）
 Do you want to save the pasted image?	貼り付けた画像を保存しますか？
-Look	外観
-Viewing	表示
-Storage	保存場所
 Window at startup	起動時のウィンドウ
 Check automatically	自動的に確認
 Once a day. Nothing is installed without your click.	1 日 1 回。クリックするまで何もインストールしません。
@@ -361,7 +350,7 @@ Close the other SwiftPic windows first.	先に他の SwiftPic ウィンドウを
 Drop an image here	ここに画像をドロップ
 Paste	貼り付け
 Set	設定
-Choose in Windows...	Windows で選択...
+Default Apps Settings	既定のアプリの設定
 Windows asks you to confirm the common types	一般的な形式は Windows での確認が必要です
 Help	ヘルプ
 Keyboard	キーボード

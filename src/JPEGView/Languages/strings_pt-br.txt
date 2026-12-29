@@ -125,20 +125,16 @@ View and window	Exibição e janela
 Switch between fit to window and 100%	Alternar entre ajustar à janela e 100%
 Full screen or window	Tela cheia ou janela
 Open settings	Abrir as configurações
-Search settings	Pesquisar configurações
 Settings...	Configurações...
 After restart	Após reiniciar
 On	Sim
 Off	Não
-Search results	Resultados da pesquisa
-No settings found	Nenhuma configuração encontrada
 Choose color...	Escolher cor...
 Current window size and position	Tamanho e posição atuais da janela
 Restore the default values of all settings in this window?	Restaurar os valores padrão de todas as configurações desta janela?
 Same as Windows	Igual ao Windows
 General	Geral
 Full screen	Tela cheia
-Window	Janela
 Two thirds of the screen	Dois terços da tela
 Maximized	Maximizada
 Fit to image	Ajustada à imagem
@@ -158,8 +154,7 @@ Gray	Cinza
 White	Branco
 Language	Idioma
 Use only one window	Usar apenas uma janela
-Other images are opened in the window that is already open	Outras imagens são abertas na janela que já está aberta
-Default image viewer	Visualizador de imagens padrão
+Other images open in the same window	Outras imagens são abertas na janela que já está aberta
 Restore all defaults	Restaurar todos os padrões
 Restore...	Restaurar...
 Color theme	Tema de cores
@@ -167,8 +162,6 @@ Background around the image	Fundo ao redor da imagem
 Mouse	Mouse
 Change the image with the mouse wheel	Trocar de imagem com a roda do mouse
 Zoom with Ctrl and the mouse wheel	Zoom com Ctrl e a roda do mouse
-Keyboard and mouse	Teclado e mouse
-All shortcuts	Todos os atalhos
 Show	Mostrar
 Restore default	Restaurar o padrão
 Open image...	Abrir imagem...
@@ -264,7 +257,6 @@ Seconds per image	Segundos por imagem
 Always on top	Sempre visível
 Sort order and slideshow	Ordem e apresentação de slides
 No program	Nenhum programa
-See which programs open your images and change it	Ver e alterar os programas que abrem suas imagens
 Delete file	Excluir arquivo
 Click	Clique
 Double-click	Clique duplo
@@ -336,9 +328,6 @@ Number	Número
 Arrow keys	Teclas de seta
 Move the selected annotation, with Shift in larger steps	Mover a anotação selecionada, com Shift em passos maiores
 Do you want to save the pasted image?	Deseja salvar a imagem colada?
-Look	Aparência
-Viewing	Visualização
-Storage	Armazenamento
 Window at startup	Janela ao iniciar
 Check automatically	Verificar automaticamente
 Once a day. Nothing is installed without your click.	Uma vez por dia. Nada é instalado sem o seu clique.
@@ -361,7 +350,7 @@ Close the other SwiftPic windows first.	Feche primeiro as outras janelas do Swif
 Drop an image here	Solte uma imagem aqui
 Paste	Colar
 Set	Definir
-Choose in Windows...	Escolher no Windows...
+Default Apps Settings	Configurações de aplicativos padrão
 Windows asks you to confirm the common types	O Windows pede confirmação para os tipos comuns
 Help	Ajuda
 Keyboard	Teclado

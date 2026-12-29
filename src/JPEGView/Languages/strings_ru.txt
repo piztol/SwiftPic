@@ -125,20 +125,16 @@ View and window	Вид и окно
 Switch between fit to window and 100%	Переключить между «вписать в окно» и 100 %
 Full screen or window	Во весь экран или в окне
 Open settings	Открыть настройки
-Search settings	Поиск настроек
 Settings...	Настройки...
 After restart	После перезапуска
 On	Вкл.
 Off	Выкл.
-Search results	Результаты поиска
-No settings found	Настройки не найдены
 Choose color...	Выбрать цвет...
 Current window size and position	Текущие размер и положение окна
 Restore the default values of all settings in this window?	Восстановить значения по умолчанию для всех настроек в этом окне?
 Same as Windows	Как в Windows
 General	Общие
 Full screen	Во весь экран
-Window	Окно
 Two thirds of the screen	Две трети экрана
 Maximized	Развёрнуто
 Fit to image	По размеру изображения
@@ -158,8 +154,7 @@ Gray	Серый
 White	Белый
 Language	Язык
 Use only one window	Использовать только одно окно
-Other images are opened in the window that is already open	Другие изображения открываются в уже открытом окне
-Default image viewer	Просмотр изображений по умолчанию
+Other images open in the same window	Другие изображения открываются в том же окне
 Restore all defaults	Восстановить все значения
 Restore...	Восстановить...
 Color theme	Цветовая тема
@@ -167,8 +162,6 @@ Background around the image	Фон вокруг изображения
 Mouse	Мышь
 Change the image with the mouse wheel	Листать изображения колесом мыши
 Zoom with Ctrl and the mouse wheel	Масштаб с помощью Ctrl и колеса мыши
-Keyboard and mouse	Клавиатура и мышь
-All shortcuts	Все сочетания клавиш
 Show	Показать
 Restore default	Восстановить значение по умолчанию
 Open image...	Открыть изображение...
@@ -264,7 +257,6 @@ Seconds per image	Секунд на изображение
 Always on top	Поверх других окон
 Sort order and slideshow	Сортировка и слайд-шоу
 No program	Нет программы
-See which programs open your images and change it	Посмотреть и изменить программы, открывающие изображения
 Delete file	Удалить файл
 Click	Щелчок
 Double-click	Двойной щелчок
@@ -334,11 +326,8 @@ Original image, while adjusting	Исходное изображение, во в
 Numbers, each click adds the next one	Номера, каждый щелчок добавляет следующий
 Number	Номер
 Arrow keys	Клавиши со стрелками
-Move the selected annotation, with Shift in larger steps	Переместить выбранную пометку, с Shift — большими шагами
+Move the selected annotation, with Shift in larger steps	Переместить пометку, с Shift — большими шагами
 Do you want to save the pasted image?	Сохранить вставленное изображение?
-Look	Внешний вид
-Viewing	Просмотр
-Storage	Хранение
 Window at startup	Окно при запуске
 Check automatically	Проверять автоматически
 Once a day. Nothing is installed without your click.	Раз в день. Без вашего щелчка ничего не устанавливается.
@@ -361,7 +350,7 @@ Close the other SwiftPic windows first.	Сначала закройте друг
 Drop an image here	Перетащите изображение сюда
 Paste	Вставить
 Set	Выбрать
-Choose in Windows...	Выбрать в Windows...
+Default Apps Settings	Параметры приложений по умолчанию
 Windows asks you to confirm the common types	Для распространённых типов Windows запросит подтверждение
 Help	Справка
 Keyboard	Клавиатура

@@ -275,7 +275,7 @@ void CSettingsPage::Clear() {
 	rows.swap(m_rows);
 	for (size_t i = 0; i < rows.size(); i++) {
 		Row* pRow = rows[i];
-		HWND windows[] = { pRow->lblGroup, pRow->lblText, pRow->lblTag, pRow->lblHelp, pRow->btnSwitch, pRow->cbValues, pRow->updNumber, pRow->edtNumber, 
+		HWND windows[] = { pRow->lblText, pRow->lblTag, pRow->lblHelp, pRow->btnSwitch, pRow->cbValues, pRow->updNumber, pRow->edtNumber, 
 			pRow->btnCommand, pRow->btnReset };
 		for (int w = 0; w < sizeof(windows) / sizeof(windows[0]); w++) {
 			if (windows[w] != NULL) ::DestroyWindow(windows[w]);
@@ -285,53 +285,24 @@ void CSettingsPage::Clear() {
 	m_bUpdating = false;
 }
 
-void CSettingsPage::ShowItems(int nPage, LPCTSTR sSearchText) {
+void CSettingsPage::ShowItems(int nPage) {
 	SetRedraw(FALSE);
 	Clear();
 	m_nScrollPos = 0;
 
-	CString sSearch(sSearchText);
-	sSearch.TrimLeft();
-	sSearch.TrimRight();
-	sSearch.MakeLower();
-
 	m_tooltip.Create(m_hWnd, rcDefault, NULL, WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP, WS_EX_TOPMOST);
 
-	int nLastPage = -1;
-	CString sLastGroup;
 	for (int i = 0; i < NUM_ITEMS; i++) {
 		const Item& item = GetItem(i);
-		if (item.Command == Command_Portable && !CSettingsProvider::This().CanBePortable()) continue;
-		if (item.Group != NULL) {
-			sLastGroup = CNLS::GetString(item.Group);
-		}
-		CString sGroup;
-		if (sSearch.IsEmpty()) {
-			if (item.Page != nPage) continue;
-			sGroup = sLastGroup;
-			sLastGroup.Empty();
-		} else {
-			CString sText = CString(CNLS::GetString(GetPageName(item.Page))) + _T('\n') + CNLS::GetString(item.Label) + _T('\n') + item.Label;
-			if (item.Help != NULL) sText += CString(_T('\n')) + CNLS::GetString(item.Help) + _T('\n') + item.Help;
-			if (item.Key != NULL) sText += CString(_T('\n')) + item.Key;
-			for (const Option* pOption = item.Options; pOption != NULL && pOption->Value != NULL; pOption++) {
-				sText += CString(_T('\n')) + CNLS::GetString(pOption->Label);
-			}
-			sText.Replace(_T("SwiftPic"), _T("")); // or a search for JPEG finds each text naming the program
-			sText.MakeLower();
-			if (sText.Find(sSearch) < 0) continue;
-			if (item.Page != nLastPage) sGroup = CNLS::GetString(GetPageName(item.Page));
-			nLastPage = item.Page;
-		}
-		CreateRow(i, sGroup);
+		if (item.Page != nPage || (item.Command == Command_Portable && !CSettingsProvider::This().CanBePortable())) continue;
+		CreateRow(i);
 	}
 
-	bool bAbout = sSearch.IsEmpty() && nPage == Page_About;
-	LPCTSTR sTitle = sSearch.IsEmpty() ? GetPageName(nPage) : m_rows.empty() ? _T("No settings found") : _T("Search results");
-	m_lblTitle.Create(m_hWnd, rcDefault, bAbout ? _T("SwiftPic ") _T(SWIFTPIC_VERSION) : CNLS::GetString(sTitle), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
+	bool bAbout = nPage == Page_About;
+	m_lblTitle.Create(m_hWnd, rcDefault, bAbout ? _T("SwiftPic ") _T(SWIFTPIC_VERSION) : CNLS::GetString(GetPageName(nPage)), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblTitle.SetFont(m_pStyle->TitleFont);
 	if (bAbout) {
-		CString sAbout = CString(CNLS::GetString(_T("A small, fast image viewer with basic editing: crop, adjust and annotate"))) + _T("\nCopyright 2026 Luke W. ") +
+		CString sAbout = CString(CNLS::GetString(_T("A small, fast image viewer with basic editing: crop, adjust and annotate"))) + _T("\nCopyright 2026 Luke W\n") +
 			CNLS::GetString(_T("Licensed under the GNU general public license (GPL)")) + _T("\n") +
 			CNLS::GetString(_T("Based on JPEGView")) + _T(", Copyright 2006-2018 David Kleiner, 2020-2023 Kevin M");
 		m_lblAbout.Create(m_hWnd, rcDefault, sAbout, WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
@@ -348,12 +319,11 @@ void CSettingsPage::ShowItems(int nPage, LPCTSTR sSearchText) {
 	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
 }
 
-void CSettingsPage::CreateRow(int nIndex, LPCTSTR sGroup) {
+void CSettingsPage::CreateRow(int nIndex) {
 	const Item& item = GetItem(nIndex);
 	Row* pRow = new Row();
 	pRow->pItem = &item;
 	pRow->nIndex = nIndex;
-	pRow->sGroup = sGroup;
 	pRow->color = CLR_INVALID;
 	m_rows.push_back(pRow);
 	CString sButton = (item.ButtonText == NULL) ? CString() : CString(CNLS::GetString(item.ButtonText));
@@ -363,10 +333,6 @@ void CSettingsPage::CreateRow(int nIndex, LPCTSTR sGroup) {
 	int nControlId = 1000 + 10 * (int)m_rows.size();
 	DWORD nStaticStyle = WS_CHILD | WS_VISIBLE | SS_NOPREFIX;
 	DWORD nControlStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP;
-	if (!pRow->sGroup.IsEmpty()) {
-		pRow->lblGroup.Create(m_hWnd, rcDefault, pRow->sGroup, nStaticStyle);
-		pRow->lblGroup.SetFont(m_pStyle->GroupFont);
-	}
 	if (item.Restart) {
 		pRow->lblTag.Create(m_hWnd, rcDefault, CNLS::GetString(_T("After restart")), nStaticStyle | SS_CENTER | SS_CENTERIMAGE);
 		pRow->lblTag.SetFont(m_pStyle->Font);
@@ -598,7 +564,7 @@ void CSettingsPage::Layout() {
 	GetClientRect(&rectClient);
 	int nMargin = Scale(24), nPadX = Scale(16), nPadY = Scale(9);
 	int nLeft = nMargin, nRight = max(rectClient.right - nMargin, nLeft + Scale(300));
-	int nControlWidth = min(Scale(240), (nRight - nLeft) / 2);
+	int nControlWidth = min(Scale(210), (nRight - nLeft) / 2);
 	int nY = Scale(16);
 	HDWP hDeferPos = ::BeginDeferWindowPos((int)m_rows.size() * 8 + 2);
 	int nOffset = -m_nScrollPos;
@@ -607,7 +573,7 @@ void CSettingsPage::Layout() {
 	int nTitleLeft = nLeft + ((m_lblAbout.m_hWnd != NULL) ? Scale(ABOUT_ICON_SIZE + 16) : 0);
 	int nHeight = MeasureText(GetText(m_lblTitle), m_pStyle->TitleFont, nRight - nTitleLeft);
 	PLACE(m_lblTitle, nTitleLeft, nY, nRight - nTitleLeft, nHeight);
-	nY += nHeight + Scale(4);
+	nY += nHeight + Scale((m_lblAbout.m_hWnd != NULL) ? 4 : 14);
 	if (m_lblAbout.m_hWnd != NULL) {
 		int nAboutHeight = MeasureText(GetText(m_lblAbout), m_pStyle->Font, nRight - nTitleLeft);
 		PLACE(m_lblAbout, nTitleLeft, nY, nRight - nTitleLeft, nAboutHeight);
@@ -617,12 +583,6 @@ void CSettingsPage::Layout() {
 	for (size_t i = 0; i < m_rows.size(); i++) {
 		Row* pRow = m_rows[i];
 		const Item& item = *pRow->pItem;
-		if (pRow->lblGroup.m_hWnd != NULL) {
-			nY += Scale(10);
-			PLACE(pRow->lblGroup, nLeft, nY, nRight - nLeft, m_pStyle->TextHeight + Scale(2));
-			nY += m_pStyle->TextHeight + Scale(8);
-		}
-
 		// Size of the control
 		int nWidth = nControlWidth, nControlHeight = m_pStyle->TextHeight + Scale(12);
 		if (item.Type == Type_Bool) {
@@ -726,8 +686,8 @@ void CSettingsPage::MakeVisible(Row* pRow) {
 	GetClientRect(&rectClient);
 	int nTop = pRow->rectCard.top - Scale(12), nBottom = pRow->rectCard.bottom + Scale(12);
 	if (nTop < m_nScrollPos) {
-		// show also the title of the page or group
-		ScrollTo((pRow == m_rows.front()) ? 0 : (pRow->lblGroup.m_hWnd != NULL) ? nTop - m_pStyle->TextHeight - Scale(8) : nTop);
+		// show also the title of the page
+		ScrollTo((pRow == m_rows.front()) ? 0 : nTop);
 	} else if (nBottom > m_nScrollPos + rectClient.Height()) {
 		ScrollTo(nBottom - rectClient.Height());
 	}
@@ -820,10 +780,7 @@ LRESULT CSettingsPage::OnCtlColorStatic(UINT /*uMsg*/, WPARAM wParam, LPARAM lPa
 		hBrush = m_pStyle->PageBrush;
 	} else {
 		for (size_t i = 0; i < m_rows.size(); i++) {
-			if (hControl == m_rows[i]->lblGroup.m_hWnd) {
-				backColor = m_pStyle->Page;
-				hBrush = m_pStyle->PageBrush;
-			} else if (hControl == m_rows[i]->lblHelp.m_hWnd) {
+			if (hControl == m_rows[i]->lblHelp.m_hWnd) {
 				textColor = m_pStyle->TextDim;
 			} else if (hControl == m_rows[i]->lblTag.m_hWnd) {
 				textColor = m_pStyle->TagText;
@@ -971,6 +928,8 @@ LRESULT CSettingsPage::OnChooseColor(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lPar
 
 int CSettingsDlg::sm_nPage = 0;
 
+static const int NAV_WIDTH = 176; // list of the pages
+
 CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, int nPage) : m_page(this, &m_style), m_shortcutsPage(&m_style), m_fileTypesPage(&m_style) {
 	m_pMainDlg = pMainDlg;
 	m_bInitialized = false;
@@ -1110,12 +1069,6 @@ void CSettingsDlg::ExecuteCommand(int nCommand) {
 		case Command_ResetAll:
 			ResetAll();
 			break;
-		case Command_ShowShortcuts:
-			GotoPage(Page_Help);
-			break;
-		case Command_ShowFileTypes:
-			GotoPage(Page_FileTypes);
-			break;
 		case Command_CheckUpdates:
 			if (m_eUpdateState == Update_Checked && m_nLatestVersion > UpdateCheck::CurrentVersion()) {
 				::PostMessage(m_pMainDlg->m_hWnd, WM_SHOW_UPDATE, 0, m_nLatestVersion);
@@ -1168,14 +1121,6 @@ void CSettingsDlg::GetUpdateTexts(CString& sHelp, CString& sButton) {
 	}
 }
 
-// Leaves the search result
-void CSettingsDlg::GotoPage(int nPage) {
-	m_lbPages.SetCurSel(nPage);
-	sm_nPage = nPage;
-	m_edtSearch.SetWindowText(_T(""));
-	m_lbPages.SetFocus();
-}
-
 HWND CSettingsDlg::VisiblePage() {
 	HWND pages[] = { m_shortcutsPage.m_hWnd, m_fileTypesPage.m_hWnd };
 	for (HWND hPage : pages) {
@@ -1192,13 +1137,13 @@ LRESULT CSettingsDlg::OnActivate(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/
 	return 0;
 }
 
-void CSettingsDlg::ShowPage(LPCTSTR sSearchText) {
-	HWND hPage = (sSearchText[0] != 0) ? m_page.m_hWnd : (sm_nPage == Page_Help) ? m_shortcutsPage.m_hWnd :
+void CSettingsDlg::ShowPage() {
+	HWND hPage = (sm_nPage == Page_Help) ? m_shortcutsPage.m_hWnd :
 		(sm_nPage == Page_FileTypes) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
 	if (hPage != m_page.m_hWnd) {
 		m_page.CommitEdit();
 	} else {
-		m_page.ShowItems(sm_nPage, sSearchText);
+		m_page.ShowItems(sm_nPage);
 	}
 	HWND hOldPage = VisiblePage();
 	if (hPage != hOldPage) {
@@ -1211,12 +1156,10 @@ void CSettingsDlg::ShowPage(LPCTSTR sSearchText) {
 void CSettingsDlg::Layout() {
 	CRect rect;
 	GetClientRect(&rect);
-	int nNavWidth = Scale(214), nPad = Scale(12);
+	int nNavWidth = Scale(NAV_WIDTH), nPad = Scale(12);
 	int nButtonHeight = m_style.TextHeight + Scale(12);
 	int nFooterHeight = nButtonHeight + 2 * nPad;
-	int nEditHeight = m_style.TextHeight + Scale(8);
-	m_edtSearch.MoveWindow(nPad, nPad + Scale(4), nNavWidth - 2 * nPad, nEditHeight);
-	int nListTop = nPad + nEditHeight + Scale(16);
+	int nListTop = Scale(14);
 	m_lbPages.MoveWindow(Scale(8), nListTop, nNavWidth - Scale(16), max(0, rect.bottom - nListTop - nPad));
 	m_page.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
 	m_shortcutsPage.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
@@ -1247,9 +1190,6 @@ LRESULT CSettingsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lP
 	ReadValues(m_values);
 
 	DWORD nStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP;
-	m_edtSearch.Create(m_hWnd, rcDefault, NULL, nStyle | ES_AUTOHSCROLL, WS_EX_CLIENTEDGE, IDC_SETTINGS_SEARCH);
-	m_edtSearch.SetFont(m_style.Font);
-	m_edtSearch.SetCueBannerText(CNLS::GetString(_T("Search settings")), TRUE);
 	m_lbPages.Create(m_hWnd, rcDefault, NULL, nStyle | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, 0, IDC_SETTINGS_PAGES);
 	m_lbPages.SetFont(m_style.Font);
 	for (int i = 0; i < NUM_PAGES; i++) {
@@ -1274,7 +1214,7 @@ LRESULT CSettingsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lP
 	if (::GetMonitorInfo(::MonitorFromWindow(m_pMainDlg->m_hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo)) {
 		rectWork = monitorInfo.rcWork;
 	}
-	int nWidth = min(Scale(940), rectWork.Width()), nHeight = min(Scale(704), rectWork.Height());
+	int nWidth = min(Scale(720), rectWork.Width()), nHeight = min(Scale(664), rectWork.Height());
 	CRect rectMain;
 	m_pMainDlg->GetWindowRect(&rectMain);
 	if (rectMain.Width() < nWidth / 2 || rectMain.Height() < nHeight / 2) rectMain = rectWork;
@@ -1283,7 +1223,7 @@ LRESULT CSettingsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lP
 	m_bInitialized = true;
 	SetWindowPos(NULL, nX, nY, nWidth, nHeight, SWP_NOZORDER | SWP_NOACTIVATE);
 	Layout();
-	ShowPage(_T(""));
+	ShowPage();
 
 	m_lbPages.SetFocus();
 	return FALSE; // focus has been set
@@ -1299,7 +1239,7 @@ LRESULT CSettingsDlg::OnSize(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BO
 
 LRESULT CSettingsDlg::OnGetMinMaxInfo(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
 	MINMAXINFO* pInfo = (MINMAXINFO*)lParam;
-	pInfo->ptMinTrackSize = CPoint(min(Scale(680), ::GetSystemMetrics(SM_CXSCREEN)), min(Scale(420), ::GetSystemMetrics(SM_CYSCREEN)));
+	pInfo->ptMinTrackSize = CPoint(min(Scale(600), ::GetSystemMetrics(SM_CXSCREEN)), min(Scale(420), ::GetSystemMetrics(SM_CYSCREEN)));
 	return 0;
 }
 
@@ -1307,7 +1247,7 @@ LRESULT CSettingsDlg::OnEraseBackground(UINT /*uMsg*/, WPARAM wParam, LPARAM /*l
 	if (!m_bInitialized) return 1;
 	CRect rect;
 	GetClientRect(&rect);
-	CRect rectNav(0, 0, Scale(214), rect.bottom);
+	CRect rectNav(0, 0, Scale(NAV_WIDTH), rect.bottom);
 	::FillRect((HDC)wParam, &rectNav, m_style.NavBrush);
 	rect.left = rectNav.right;
 	::FillRect((HDC)wParam, &rect, m_style.PageBrush);
@@ -1318,12 +1258,6 @@ LRESULT CSettingsDlg::OnCtlColorStatic(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lP
 	::SetTextColor((HDC)wParam, m_style.TextDim);
 	::SetBkColor((HDC)wParam, m_style.Page);
 	return (LRESULT)(HBRUSH)m_style.PageBrush;
-}
-
-LRESULT CSettingsDlg::OnCtlColorField(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
-	::SetTextColor((HDC)wParam, m_style.Text);
-	::SetBkColor((HDC)wParam, m_style.Card);
-	return (LRESULT)(HBRUSH)m_style.CardBrush;
 }
 
 LRESULT CSettingsDlg::OnCtlColorButton(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
@@ -1387,24 +1321,11 @@ LRESULT CSettingsDlg::OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL
 	return 0;
 }
 
-LRESULT CSettingsDlg::OnSearchChanged(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
-	CString sSearch = GetText(m_edtSearch);
-	sSearch.TrimLeft();
-	sSearch.TrimRight();
-	m_lbPages.SetCurSel(sSearch.IsEmpty() ? sm_nPage : -1);
-	ShowPage(sSearch);
-	return 0;
-}
-
 LRESULT CSettingsDlg::OnPageChanged(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
 	int nPage = m_lbPages.GetCurSel();
 	if (nPage >= 0) {
 		sm_nPage = nPage;
-		if (m_edtSearch.GetWindowTextLength() > 0) {
-			m_edtSearch.SetWindowText(_T("")); // shows the page
-		} else {
-			ShowPage(_T(""));
-		}
+		ShowPage();
 	}
 	return 0;
 }
@@ -1416,10 +1337,6 @@ LRESULT CSettingsDlg::OnOK(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/,
 }
 
 LRESULT CSettingsDlg::OnCancel(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
-	if (m_edtSearch.GetWindowTextLength() > 0 && ::GetFocus() == m_edtSearch.m_hWnd) {
-		m_edtSearch.SetWindowText(_T("")); // first use of escape key only leaves the search
-		return 0;
-	}
 	m_page.CommitEdit();
 	EndDialog(IDCANCEL);
 	return 0;

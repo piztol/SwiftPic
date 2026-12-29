@@ -35,7 +35,7 @@ CFileTypesPage::~CFileTypesPage() {
 LRESULT CFileTypesPage::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
 	m_lblTitle.Create(m_hWnd, rcDefault, CNLS::GetString(_T("File types")), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblTitle.SetFont(m_pStyle->TitleFont);
-	m_btnSettings.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Choose in Windows...")), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, ID_OPEN_SETTINGS);
+	m_btnSettings.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Default Apps Settings")), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, ID_OPEN_SETTINGS);
 	m_btnSettings.SetFont(m_pStyle->Font);
 	m_pStyle->PrimaryButton = m_btnSettings;
 
@@ -115,7 +115,7 @@ void CFileTypesPage::Layout() {
 
 	CClientDC dc(m_hWnd);
 	HFONT hOldFont = dc.SelectFont(m_pStyle->Font);
-	CString sButton(CNLS::GetString(_T("Choose in Windows..."))), sSet(CNLS::GetString(_T("Set")));
+	CString sButton(CNLS::GetString(_T("Default Apps Settings"))), sSet(CNLS::GetString(_T("Set")));
 	CSize buttonSize;
 	dc.GetTextExtent(sButton, sButton.GetLength(), &buttonSize);
 	CSize setSize;

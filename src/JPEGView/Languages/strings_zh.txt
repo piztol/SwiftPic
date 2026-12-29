@@ -197,13 +197,10 @@ About SwiftPic	关于 SwiftPic
 Do nothing	什么都不做
 
 // Settings window
-Search settings	搜索设置
 Settings...	设置...
 After restart	重启后生效
 On	开
 Off	关
-Search results	搜索结果
-No settings found	没有找到相关设置
 Choose color...	选择颜色...
 Current window size and position	现在的窗口大小和位置
 Restore the default values of all settings in this window?	把这个窗口里的所有设置恢复为默认值？
@@ -211,7 +208,6 @@ Same as Windows	跟随 Windows
 General	常规
 Advanced	高级
 Full screen	全屏
-Window	窗口
 Automatic	自动
 Two thirds of the screen	屏幕的三分之二
 Maximized	最大化
@@ -239,8 +235,7 @@ White	白色
 Language	界面语言
 Windows	窗口数量
 Use only one window	只开一个窗口
-Other images are opened in the window that is already open	再打开图片时，在已有的窗口里显示
-Default image viewer	默认看图程序
+Other images open in the same window	再打开图片时，在已有的窗口里显示
 Restore all defaults	全部恢复默认
 Restore...	恢复...
 Color theme	颜色主题
@@ -254,8 +249,6 @@ Zoom with Ctrl and the mouse wheel	缩放改用 Ctrl 加滚轮
 Transition effect	过场效果
 Quality	画质
 Restore	恢复
-Keyboard and mouse	键盘和鼠标
-All shortcuts	全部快捷键
 Show	查看
 Restore default	恢复默认值
 
@@ -399,7 +392,6 @@ Seconds per image	每张秒数
 Always on top	窗口总在最前
 Sort order and slideshow	排序和幻灯片
 No program	没有程序
-See which programs open your images and change it	查看并更改打开图片的程序
 Delete file	删除文件
 Click	单击
 Double-click	双击
@@ -471,9 +463,6 @@ Number	数字
 Arrow keys	方向键
 Move the selected annotation, with Shift in larger steps	移动选中的标注，按住 Shift 移动更远
 Do you want to save the pasted image?	是否保存粘贴的图片？
-Look	外观
-Viewing	浏览
-Storage	存储
 Window at startup	启动时的窗口
 Check automatically	自动检查
 Once a day. Nothing is installed without your click.	每天一次，不经你点击不会安装任何内容。
@@ -496,7 +485,7 @@ Close the other SwiftPic windows first.	请先关闭其他 SwiftPic 窗口。
 Drop an image here	把图片拖到这里
 Paste	粘贴
 Set	设为默认
-Choose in Windows...	在 Windows 中选择...
+Default Apps Settings	默认应用设置
 Windows asks you to confirm the common types	常用格式需要在 Windows 中确认
 Help	帮助
 Keyboard	键盘

@@ -29,6 +29,41 @@ private:
 	CString GetShortcuts();
 };
 
+// Button in the lower right corner that opens the settings, there is no toolbar without an image
+class CStartSettingsPanel : public CPanel {
+public:
+	enum { ID_btnSettings };
+
+	CStartSettingsPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, CMainDlg* pMainDlg);
+
+	virtual CRect PanelRect();
+	virtual void RequestRepositioning() { RepositionAll(); }
+	virtual void OnPaint(CDC & dc, const CPoint& offset);
+
+protected:
+	virtual void RepositionAll();
+	virtual void PaintBackground(CDC & dc, const CPoint& offset);
+
+private:
+	CMainDlg* m_pMainDlg;
+
+	static void PaintSettingsBtn(void* pContext, const CRect& rect, CDC& dc);
+};
+
+class CStartSettingsPanelCtl : public CPanelController
+{
+public:
+	CStartSettingsPanelCtl(CMainDlg* pMainDlg);
+	virtual ~CStartSettingsPanelCtl();
+
+	virtual float DimFactor() { return 0.0f; }
+
+	virtual bool IsVisible();
+	virtual bool IsActive() { return IsVisible(); }
+	virtual void SetVisible(bool bVisible) {}
+	virtual void SetActive(bool bActive) {}
+};
+
 class CStartPanelCtl : public CPanelController
 {
 public:

@@ -387,6 +387,7 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	m_pSlideshowPanelCtl = new CSlideshowPanelCtl(this, m_pBottomAnchor);
 	m_pPanelMgr->AddPanelController(m_pSlideshowPanelCtl);
 	m_pPanelMgr->AddPanelController(new CStartPanelCtl(this));
+	m_pPanelMgr->AddPanelController(new CStartSettingsPanelCtl(this));
 	m_pPreviousArrowCtl = new CSideArrowCtl(this, false);
 	m_pPanelMgr->AddPanelController(m_pPreviousArrowCtl);
 	m_pNextArrowCtl = new CSideArrowCtl(this, true);
@@ -923,7 +924,7 @@ bool CMainDlg::IsEditLayout() {
 }
 
 bool CMainDlg::IsBottomBarShown() {
-	return m_pNavPanelCtl != NULL && !m_bFullScreenMode && !m_bMovieMode;
+	return m_pNavPanelCtl != NULL && !m_bFullScreenMode && !m_bMovieMode && !IsStartPage();
 }
 
 bool CMainDlg::IsStartPage() {
@@ -3188,6 +3189,7 @@ void CMainDlg::InitParametersForNewImage() {
 }
 
 void CMainDlg::AfterNewImageLoaded(bool bSynchronize, bool bAfterStartup, bool noAdjustWindow) {
+	UpdateClientRect(); // there is no bottom bar on the start page
 	UpdateWindowTitle();
 	m_pDirectoryWatcher->SetCurrentFile(CurrentFileName(false));
 	if (!m_bIsAnimationPlaying) m_pNavPanelCtl->HideNavPanelTemporary();

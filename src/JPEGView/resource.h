@@ -26,7 +26,6 @@
 #define IDC_FE_OK 1004
 
 #define IDD_SETTINGS                    7050
-#define IDC_SETTINGS_SEARCH             7051
 #define IDC_SETTINGS_PAGES              7052
 
 #ifndef IDC_STATIC

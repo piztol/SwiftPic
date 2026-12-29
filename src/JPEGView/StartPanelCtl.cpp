@@ -15,6 +15,8 @@ static const int HINT_HEIGHT = 20;
 static const int GAP = 14;
 static const int BUTTON_GAP = 10;
 static const int BUTTON_PADDING = 18;
+static const int CORNER_BUTTON_SIZE = 36;
+static const int CORNER_MARGIN = 12;
 
 static int Scale(int nPixels) {
 	return HelpersGUI::ScaleToScreen(nPixels);
@@ -124,4 +126,53 @@ bool CStartPanelCtl::OnMouseMove(int nX, int nY) {
 
 void CStartPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	m_pStartPanel->GetBtnPaste()->SetGrayed(!::IsClipboardFormatAvailable(CF_DIB));
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+// CStartSettingsPanel
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+CStartSettingsPanel::CStartSettingsPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, CMainDlg* pMainDlg) : CPanel(hWnd, pNotifyMouseCapture) {
+	m_pMainDlg = pMainDlg;
+	CString sTooltip = CString(CNLS::GetString(_T("Settings"))) + _T(" (") + pMainDlg->GetKeyMap()->GetKeyStringForCommand(IDM_SETTINGS) + _T(")");
+	AddUserPaintButton(ID_btnSettings, (LPCTSTR)sTooltip, &PaintSettingsBtn, &CMainDlg::OnExecuteCommand, NULL, pMainDlg, IDM_SETTINGS);
+}
+
+void CStartSettingsPanel::PaintSettingsBtn(void* /*pContext*/, const CRect& rect, CDC& dc) {
+	UITheme::DrawIcon(dc, UITheme::Icon_Settings, rect, dc.GetTextColor());
+}
+
+CRect CStartSettingsPanel::PanelRect() {
+	CRect rect = m_pMainDlg->ClientRect();
+	int nSize = Scale(CORNER_BUTTON_SIZE), nMargin = Scale(CORNER_MARGIN);
+	return CRect(CPoint(rect.right - nMargin - nSize, rect.bottom - nMargin - nSize), CSize(nSize, nSize));
+}
+
+void CStartSettingsPanel::RepositionAll() {
+	GetControl(ID_btnSettings)->SetPosition(PanelRect());
+}
+
+void CStartSettingsPanel::PaintBackground(CDC & dc, const CPoint& offset) {
+	CRect rect = PanelRect();
+	rect.OffsetRect(offset);
+	dc.FillSolidRect(&rect, CSettingsProvider::This().ColorBackground());
+}
+
+void CStartSettingsPanel::OnPaint(CDC & dc, const CPoint& offset) {
+	GetControl<CButtonCtrl*>(ID_btnSettings)->SetBackground(CSettingsProvider::This().ColorBackground(), m_pMainDlg->GetErrorTextColor());
+	CPanel::OnPaint(dc, offset);
+}
+
+CStartSettingsPanelCtl::CStartSettingsPanelCtl(CMainDlg* pMainDlg) : CPanelController(pMainDlg, false) {
+	m_pPanel = new CStartSettingsPanel(pMainDlg->m_hWnd, this, pMainDlg);
+	m_pPanel->GetTooltipMgr().EnableTooltips(true);
+}
+
+CStartSettingsPanelCtl::~CStartSettingsPanelCtl() {
+	delete m_pPanel;
+	m_pPanel = NULL;
+}
+
+bool CStartSettingsPanelCtl::IsVisible() {
+	return m_pMainDlg->IsStartPage();
 }

@@ -65,7 +65,6 @@ CNavigationPanelCtl::CNavigationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	SetHandler(m_pNavPanel->GetBtnZoomIn(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_INC);
 	SetHandler(m_pNavPanel->GetBtnAnimation(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_TOGGLE_ANIMATION);
 	SetHandler(m_pNavPanel->GetBtnUpdate(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_UPDATE);
-	SetHandler(m_pNavPanel->GetBtnSettings(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_SETTINGS);
 	SetHandler(m_pNavPanel->GetBtnMore(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_MORE_MENU);
 	if (m_pNavPanel->GetBtnEdit() != NULL) {
 		m_pNavPanel->GetBtnEdit()->SetButtonPressedHandler(&OnEdit, this);
@@ -89,10 +88,6 @@ CString CNavigationPanelCtl::GetToolbarText(void* pContext, CNavigationPanel::ET
 		}
 	} else if (eText == CNavigationPanel::Text_Update) {
 		sText = pMainDlg->GetUpdateText();
-	} else if (eText == CNavigationPanel::Text_StartPage) {
-		if (pMainDlg->IsStartPage()) {
-			sText = _T("shown");
-		}
 	} else if (eText == CNavigationPanel::Text_Thumbnails) {
 		if (!pMainDlg->IsFullScreenMode() && !pMainDlg->IsEditLayout()) {
 			sText = _T("available");
@@ -156,7 +151,7 @@ void CNavigationPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 bool CNavigationPanelCtl::IsVisible() {
 	bool bMouseInNavPanel = m_bMouseInNavPanel;
 	// not while adjusting, like in crop and annotate mode
-	if (m_pMainDlg->GetAdjustPanelCtl()->IsVisible()) {
+	if (m_pMainDlg->GetAdjustPanelCtl()->IsVisible() || m_pMainDlg->IsStartPage()) {
 		return false;
 	}
 	if (m_pNavPanel->IsDocked()) {

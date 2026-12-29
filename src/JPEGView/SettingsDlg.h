@@ -65,7 +65,7 @@ private:
 	LRESULT OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 };
 
-// Scrollable area showing the settings of one page or the result of a search
+// Scrollable area showing the settings of one page
 class CSettingsPage : public CWindowImpl<CSettingsPage> {
 public:
 	DECLARE_WND_CLASS_EX(_T("SwiftPicSettingsPage"), CS_DBLCLKS, COLOR_WINDOW)
@@ -73,8 +73,8 @@ public:
 	CSettingsPage(CSettingsDlg* pParent, CSettingsStyle* pStyle);
 	~CSettingsPage();
 
-	// Shows the given page or all settings containing the search text if the search text is not empty
-	void ShowItems(int nPage, LPCTSTR sSearchText);
+	// Shows the settings of the given page
+	void ShowItems(int nPage);
 	// Updates the controls to the current value of the settings
 	void UpdateValues();
 	// Saves the number that is currently being edited
@@ -107,10 +107,9 @@ private:
 	struct Row {
 		const SettingsItems::Item* pItem;
 		int nIndex; // index of item
-		CString sGroup;
 		CString sHelp; // translated, can be empty
 		std::vector<CString> values; // values of the entries in the list
-		CStatic lblGroup, lblText, lblHelp, lblTag;
+		CStatic lblText, lblHelp, lblTag;
 		CSettingsSwitch btnSwitch;
 		CSettingsCombo cbValues;
 		CEdit edtNumber;
@@ -137,7 +136,7 @@ private:
 	Row* m_pEditedRow; // row with a number not yet saved
 
 	void Clear();
-	void CreateRow(int nIndex, LPCTSTR sGroup);
+	void CreateRow(int nIndex);
 	void FillValues(Row* pRow);
 	void UpdateRow(Row* pRow);
 	void UpdateResetButton(Row* pRow);
@@ -179,7 +178,6 @@ public:
 		MESSAGE_HANDLER(WM_ERASEBKGND, OnEraseBackground)
 		MESSAGE_HANDLER(WM_CTLCOLORSTATIC, OnCtlColorStatic)
 		MESSAGE_HANDLER(WM_CTLCOLORBTN, OnCtlColorButton)
-		MESSAGE_HANDLER(WM_CTLCOLOREDIT, OnCtlColorField)
 		MESSAGE_HANDLER(WM_NOTIFY, OnNotify)
 		MESSAGE_HANDLER(WM_SETTINGCHANGE, OnSettingChange)
 		MESSAGE_HANDLER(WM_ACTIVATE, OnActivate)
@@ -189,7 +187,6 @@ public:
 		MESSAGE_HANDLER(WM_MEASUREITEM, OnMeasureItem)
 		MESSAGE_HANDLER(WM_DRAWITEM, OnDrawItem)
 		MESSAGE_HANDLER(WM_MOUSEWHEEL, OnMouseWheel)
-		COMMAND_HANDLER(IDC_SETTINGS_SEARCH, EN_CHANGE, OnSearchChanged)
 		COMMAND_HANDLER(IDC_SETTINGS_PAGES, LBN_SELCHANGE, OnPageChanged)
 		COMMAND_ID_HANDLER(IDOK, OnOK)
 		COMMAND_ID_HANDLER(IDCANCEL, OnCancel)
@@ -217,7 +214,6 @@ private:
 	CSettingsPage m_page;
 	CShortcutsPage m_shortcutsPage; // shown instead of m_page
 	CFileTypesPage m_fileTypesPage; // shown instead of m_page
-	CEdit m_edtSearch;
 	CListBox m_lbPages;
 	CStatic m_lblInfo;
 	CButton m_btnClose;
@@ -233,9 +229,8 @@ private:
 	void Layout();
 	// Gets the window of the page that is currently shown
 	HWND VisiblePage();
-	void GotoPage(int nPage);
-	// Shows the page or the search result
-	void ShowPage(LPCTSTR sSearchText);
+	// Shows the selected page
+	void ShowPage();
 	void ReadValues(std::vector<CString>& values);
 	void ShowSaveError();
 	// Uses the colors of the theme if it has changed
@@ -250,7 +245,6 @@ private:
 	LRESULT OnEraseBackground(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCtlColorStatic(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCtlColorButton(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
-	LRESULT OnCtlColorField(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnNotify(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return m_style.OnNotify(lParam, m_style.Page, bHandled); }
 	LRESULT OnSettingChange(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnActivate(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
@@ -260,7 +254,6 @@ private:
 	LRESULT OnMeasureItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnDrawItem(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
-	LRESULT OnSearchChanged(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled);
 	LRESULT OnPageChanged(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled);
 	LRESULT OnOK(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled);
 	LRESULT OnCancel(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled);

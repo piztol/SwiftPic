@@ -18,8 +18,6 @@ namespace SettingsItems {
 	// Commands of the settings window itself
 	enum ECommand {
 		Command_ResetAll = 1,
-		Command_ShowShortcuts,
-		Command_ShowFileTypes,
 		Command_CheckUpdates,
 		Command_OpenWebsite,
 		Command_OpenIssues,
@@ -34,7 +32,6 @@ namespace SettingsItems {
 
 	struct Item {
 		int Page;
-		LPCTSTR Group;   // title of the group starting with this item, NULL if the item belongs to the same group as the last item
 		EType Type;
 		LPCTSTR Key;     // name of the stored setting
 		LPCTSTR Default; // value when the user has not changed the setting

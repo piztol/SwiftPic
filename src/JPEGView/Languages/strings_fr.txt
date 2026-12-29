@@ -125,20 +125,16 @@ View and window	Affichage et fenêtre
 Switch between fit to window and 100%	Basculer entre ajusté à la fenêtre et 100 %
 Full screen or window	Plein écran ou fenêtre
 Open settings	Ouvrir les paramètres
-Search settings	Rechercher un paramètre
 Settings...	Paramètres...
 After restart	Après redémarrage
 On	Oui
 Off	Non
-Search results	Résultats de la recherche
-No settings found	Aucun paramètre trouvé
 Choose color...	Choisir une couleur...
 Current window size and position	Taille et position actuelles de la fenêtre
 Restore the default values of all settings in this window?	Rétablir les valeurs par défaut de tous les paramètres de cette fenêtre ?
 Same as Windows	Comme Windows
 General	Général
 Full screen	Plein écran
-Window	Fenêtre
 Two thirds of the screen	Deux tiers de l'écran
 Maximized	Agrandie
 Fit to image	Ajustée à l'image
@@ -158,8 +154,7 @@ Gray	Gris
 White	Blanc
 Language	Langue
 Use only one window	Utiliser une seule fenêtre
-Other images are opened in the window that is already open	Les autres images s'ouvrent dans la fenêtre déjà ouverte
-Default image viewer	Visionneuse d'images par défaut
+Other images open in the same window	Les autres images s'ouvrent dans la fenêtre déjà ouverte
 Restore all defaults	Rétablir toutes les valeurs par défaut
 Restore...	Rétablir...
 Color theme	Thème de couleurs
@@ -167,8 +162,6 @@ Background around the image	Arrière-plan autour de l'image
 Mouse	Souris
 Change the image with the mouse wheel	Changer d'image avec la molette
 Zoom with Ctrl and the mouse wheel	Zoomer avec Ctrl et la molette
-Keyboard and mouse	Clavier et souris
-All shortcuts	Tous les raccourcis
 Show	Afficher
 Restore default	Rétablir la valeur par défaut
 Open image...	Ouvrir une image...
@@ -264,7 +257,6 @@ Seconds per image	Secondes par image
 Always on top	Toujours au premier plan
 Sort order and slideshow	Tri et diaporama
 No program	Aucun programme
-See which programs open your images and change it	Voir et changer les programmes qui ouvrent vos images
 Delete file	Supprimer le fichier
 Click	Clic
 Double-click	Double-clic
@@ -336,9 +328,6 @@ Number	Numéro
 Arrow keys	Touches fléchées
 Move the selected annotation, with Shift in larger steps	Déplacer l’annotation sélectionnée, avec Maj par pas plus grands
 Do you want to save the pasted image?	Voulez-vous enregistrer l’image collée ?
-Look	Apparence
-Viewing	Affichage
-Storage	Stockage
 Window at startup	Fenêtre au démarrage
 Check automatically	Vérifier automatiquement
 Once a day. Nothing is installed without your click.	Une fois par jour. Rien n'est installé sans votre clic.
@@ -361,7 +350,7 @@ Close the other SwiftPic windows first.	Fermez d'abord les autres fenêtres de S
 Drop an image here	Déposez une image ici
 Paste	Coller
 Set	Définir
-Choose in Windows...	Choisir dans Windows...
+Default Apps Settings	Paramètres des applications par défaut
 Windows asks you to confirm the common types	Windows demande une confirmation pour les types courants
 Help	Aide
 Keyboard	Clavier
