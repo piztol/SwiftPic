@@ -86,13 +86,10 @@ public:
 		}
 		m_nType = nType;
 		m_nQuality = (pOptions->Quality > 0) ? pOptions->Quality : pOptions->DefaultQuality(nType);
-		m_pCustomize->StartVisualGroup(ID_GroupQuality, pOptions->QualityLabel.c_str());
+		m_pCustomize->StartVisualGroup(ID_GroupQuality, pOptions->SizeLabel.c_str());
 		m_pCustomize->AddComboBox(ID_Quality);
 		m_pCustomize->EndVisualGroup();
-		m_pCustomize->MakeProminent(ID_GroupQuality); // beside the buttons, the label is there aligned with the list
-		// The size is the label of a group, a text control has a gray background. Windows breaks labels that are not short.
-		m_pCustomize->StartVisualGroup(ID_GroupSize, (pOptions->SizeLabel + L" -").c_str());
-		m_pCustomize->EndVisualGroup();
+		m_pCustomize->MakeProminent(ID_GroupQuality); // beside the buttons, only possible for one group
 		FillQualities();
 		sm_pThis = this;
 		m_nTimer = ::SetTimer(NULL, 0, 150, &TimerProc);
@@ -115,7 +112,7 @@ public:
 	}
 
 private:
-	enum { ID_GroupQuality = 101, ID_Quality, ID_GroupSize };
+	enum { ID_GroupQuality = 101, ID_Quality };
 
 	IFileDialog* m_pDialog;
 	IFileDialogCustomize* m_pCustomize;
@@ -125,6 +122,19 @@ private:
 	int m_nQuality;
 	std::wstring m_sSize;
 	static CSaveOptionsControls* sm_pThis;
+
+	// The size is a part of the label, it is also shown for the types without a quality.
+	// Windows calculates the width of the label only once, therefore the first text contains spaces for the longest one.
+	void UpdateLabel() {
+		bool bFirst = m_sSize.size() <= 3; // not yet calculated
+		std::wstring sLabel = m_pOptions->SizeLabel + L" " + (m_sSize.empty() ? L"-" : m_sSize) + (bFirst ? std::wstring(4, 0x2003) : L"");
+		if (m_pOptions->HasQuality(m_nType)) {
+			sLabel += std::wstring(2, 0x2003) + m_pOptions->QualityLabel;
+		} else if (bFirst) {
+			sLabel += std::wstring(2 + m_pOptions->QualityLabel.size(), 0x2003);
+		}
+		m_pCustomize->SetControlLabel(ID_GroupQuality, sLabel.c_str());
+	}
 
 	// The ID of an item is the quality
 	void FillQualities() {
@@ -140,7 +150,7 @@ private:
 		m_pCustomize->SetSelectedControlItem(ID_Quality, m_nQuality);
 		CDCONTROLSTATEF nState = m_pOptions->HasQuality(m_nType) ? CDCS_ENABLEDVISIBLE : CDCS_INACTIVE; // hidden for lossless types
 		m_pCustomize->SetControlState(ID_Quality, nState);
-		m_pCustomize->SetControlState(ID_GroupQuality, nState);
+		UpdateLabel();
 	}
 
 	void ReadQuality() {
@@ -164,7 +174,7 @@ private:
 		std::wstring sSize = m_pOptions->GetSizeText(m_nType, m_nQuality);
 		if (sSize != m_sSize) {
 			m_sSize = sSize;
-			m_pCustomize->SetControlLabel(ID_GroupSize, (m_pOptions->SizeLabel + L" " + sSize).c_str());
+			UpdateLabel();
 		}
 	}
 

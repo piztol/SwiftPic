@@ -3,6 +3,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include <memory>
 #include "MessageDlg.h"
 #include "resource.h"
 #include <vector>
@@ -1052,8 +1053,51 @@ static void WaitForNextFrame() {
 	if (pFlush != NULL) pFlush();
 }
 
+// Shows what is on the screen while the left side of the window is moved. Without this, Windows displays the old content of
+// the window at the wrong place for a moment. nNewLeft and nOldLeft are the left sides of the visible window.
+class CStillImage {
+public:
+	CStillImage(HWND hWnd, const CRect& oldRect, int nOldLeft, int nNewLeft, int nTitleHeight) : m_hCover(NULL) {
+		CRect rect(nNewLeft, oldRect.top, oldRect.right, oldRect.bottom);
+		CWindowDC screenDC(NULL);
+		CDC memDC;
+		if (memDC.CreateCompatibleDC(screenDC) == NULL || m_bitmap.CreateCompatibleBitmap(screenDC, rect.Width(), rect.Height()) == NULL) {
+			return;
+		}
+		HBITMAP hOldBitmap = memDC.SelectBitmap(m_bitmap);
+		int nAdded = max(0, nOldLeft - nNewLeft);
+		memDC.BitBlt(nAdded, 0, rect.Width() - nAdded, rect.Height(), screenDC, rect.left + nAdded, rect.top, SRCCOPY);
+		if (nAdded > 0) {
+			// place of the thumbnails
+			memDC.StretchBlt(0, 0, nAdded, nTitleHeight, screenDC, nOldLeft + 3, rect.top, 1, nTitleHeight, SRCCOPY);
+			memDC.FillSolidRect(0, nTitleHeight, nAdded, rect.Height() - nTitleHeight, UITheme::Colors().Panel);
+		}
+		memDC.SelectBitmap(hOldBitmap);
+		m_hCover = ::CreateWindowEx(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, _T("STATIC"), NULL, WS_POPUP | SS_BITMAP, rect.left, rect.top, rect.Width(), rect.Height(),
+			hWnd, NULL, _Module.GetModuleInstance(), NULL);
+		if (m_hCover != NULL) {
+			::SendMessage(m_hCover, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)(HBITMAP)m_bitmap);
+			::SetWindowPos(m_hCover, HWND_TOP, rect.left, rect.top, rect.Width(), rect.Height(), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+			::UpdateWindow(m_hCover);
+			WaitForNextFrame();
+			WaitForNextFrame();
+		}
+	}
+	~CStillImage() {
+		if (m_hCover != NULL) {
+			WaitForNextFrame();
+			WaitForNextFrame();
+			::DestroyWindow(m_hCover);
+		}
+	}
+private:
+	HWND m_hCover;
+	CBitmap m_bitmap;
+};
+
 void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth) {
 	m_bBufferPaint = true; // the whole window is painted in one step, without flashing
+	std::unique_ptr<CStillImage> pStillImage;
 	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && !IsAdjustWindowToImage() && (bOpen || bWasVisible)) {
 		// The window gets wider or narrower at its left side, the image keeps its size and its place on the screen
 		CRect rect;
@@ -1079,8 +1123,13 @@ void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWi
 		}
 		CPoint mousePos;
 		::GetCursorPos(&mousePos);
-		WaitForNextFrame();
 		m_bKeepRightSide = rect.right == oldRect.right;
+		if (m_bKeepRightSide && rect.left != oldRect.left) {
+			CPoint client(0, 0);
+			ClientToScreen(&client);
+			int nBorder = client.x - oldRect.left;
+			pStillImage.reset(new CStillImage(m_hWnd, oldRect, client.x, rect.left + nBorder, client.y - oldRect.top));
+		}
 		SetWindowPos(NULL, &rect, SWP_NOZORDER | SWP_NOACTIVATE);
 		m_bKeepRightSide = false;
 		if (rect.left != oldRect.left && oldRect.PtInRect(mousePos) && ::GetForegroundWindow() == m_hWnd) {
