@@ -210,27 +210,12 @@ BEGIN
             MENUITEM "Ascending",                   IDM_SORT_ASCENDING
             MENUITEM "Descending",                  IDM_SORT_DESCENDING
         END
-        POPUP "Slideshow"
+        MENUITEM "Start slideshow",             IDM_SLIDESHOW_START
+        POPUP "Transition Effect"
         BEGIN
-            MENUITEM "Start slideshow",             IDM_SLIDESHOW_START
-            POPUP "Seconds per image"
-            BEGIN
-                MENUITEM "1",                           IDM_SLIDESHOW_1
-                MENUITEM "2",                           IDM_SLIDESHOW_2
-                MENUITEM "3",                           IDM_SLIDESHOW_3
-                MENUITEM "4",                           IDM_SLIDESHOW_4
-                MENUITEM "5",                           IDM_SLIDESHOW_5
-                MENUITEM "7",                           IDM_SLIDESHOW_7
-                MENUITEM "10",                          IDM_SLIDESHOW_10
-                MENUITEM "20",                          IDM_SLIDESHOW_20
-            END
-            MENUITEM SEPARATOR
-            POPUP "Transition Effect"
-            BEGIN
-                MENUITEM "None",                        IDM_EFFECT_NONE
-                MENUITEM "Blend",                       IDM_EFFECT_BLEND
-                MENUITEM "Slide",                       IDM_EFFECT_SLIDE
-            END
+            MENUITEM "None",                        IDM_EFFECT_NONE
+            MENUITEM "Blend",                       IDM_EFFECT_BLEND
+            MENUITEM "Slide",                       IDM_EFFECT_SLIDE
         END
         POPUP "Zoom"
         BEGIN

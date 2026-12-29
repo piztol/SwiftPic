@@ -26,7 +26,7 @@ protected:
 private:
 	CMainDlg* m_pMainDlg;
 
-	CString GetShortcuts();
+	int GetButtonWidth();
 };
 
 // Button in the lower right corner that opens the settings, there is no toolbar without an image

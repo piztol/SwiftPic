@@ -128,7 +128,6 @@ Show grid lines	顯示網格
 Show next image	顯示下一張圖片
 Show previous image	顯示上一張圖片
 Size:	大小：
-Slideshow	幻燈片
 Software:	軟體:
 Source:	紙張來源：
 The directory '%s' does not contain any image files!	目錄'%s'沒有圖片文件！
@@ -368,7 +367,6 @@ Stop	停止
 To correct only one side, drag left or right near that side.	只校正一側時，在靠近該側的位置左右拖曳。
 Overwrite	覆寫
 Start slideshow	開始幻燈片
-Seconds per image	每張秒數
 Always on top	視窗永遠在最上層
 Sort order and slideshow	排序和幻燈片
 No program	沒有程式

@@ -148,7 +148,6 @@ Show grid lines	显示网格
 Show next image	显示下一张图片
 Show previous image	显示上一张图片
 Size:	大小：
-Slideshow	幻灯片
 Software:	软件:
 Source:	纸张来源：
 The directory '%s' does not contain any image files!	目录'%s'没有图片文件！
@@ -387,7 +386,6 @@ Stop	停止
 To correct only one side, drag left or right near that side.	只校正一侧时，在靠近该侧的位置左右拖动。
 Overwrite	覆盖
 Start slideshow	开始幻灯片
-Seconds per image	每张秒数
 Always on top	窗口总在最前
 Sort order and slideshow	排序和幻灯片
 No program	没有程序

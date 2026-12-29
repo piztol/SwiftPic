@@ -92,7 +92,6 @@ Save	Enregistrer
 Show grid lines	Afficher la grille
 Show next image	Afficher l'image suivante
 Show previous image	Afficher l'image précédente
-Slideshow	Diaporama
 Software:	Logiciel :
 The directory '%s' does not contain any image files!	Le dossier '%s' ne contient aucune image !
 The file '%s' could not be read!	Impossible de lire le fichier '%s' !
@@ -252,7 +251,6 @@ Stop	Arrêter
 To correct only one side, drag left or right near that side.	Pour corriger un seul côté, faire glisser vers la gauche ou la droite près de ce côté.
 Overwrite	Remplacer
 Start slideshow	Lancer le diaporama
-Seconds per image	Secondes par image
 Always on top	Toujours au premier plan
 Sort order and slideshow	Tri et diaporama
 No program	Aucun programme

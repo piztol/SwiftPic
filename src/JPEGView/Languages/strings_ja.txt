@@ -92,7 +92,6 @@ Save	保存
 Show grid lines	グリッド線を表示
 Show next image	次の画像を表示
 Show previous image	前の画像を表示
-Slideshow	スライドショー
 Software:	ソフトウェア:
 The directory '%s' does not contain any image files!	フォルダー '%s' に画像ファイルがありません。
 The file '%s' could not be read!	ファイル '%s' を読み込めませんでした。
@@ -252,7 +251,6 @@ Stop	停止
 To correct only one side, drag left or right near that side.	片側だけを補正するには、その側の近くで左右にドラッグします。
 Overwrite	上書き
 Start slideshow	スライドショーを開始
-Seconds per image	1 枚あたりの秒数
 Always on top	常に手前に表示
 Sort order and slideshow	並べ替えとスライドショー
 No program	プログラムなし

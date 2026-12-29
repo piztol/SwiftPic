@@ -92,7 +92,6 @@ Save	Сохранить
 Show grid lines	Показывать сетку
 Show next image	Показать следующее изображение
 Show previous image	Показать предыдущее изображение
-Slideshow	Слайд-шоу
 Software:	Программа:
 The directory '%s' does not contain any image files!	В папке '%s' нет изображений!
 The file '%s' could not be read!	Не удалось прочитать файл '%s'!
@@ -252,7 +251,6 @@ Stop	Остановить
 To correct only one side, drag left or right near that side.	Чтобы исправить только одну сторону, тяните влево или вправо рядом с ней.
 Overwrite	Заменить
 Start slideshow	Начать слайд-шоу
-Seconds per image	Секунд на изображение
 Always on top	Поверх других окон
 Sort order and slideshow	Сортировка и слайд-шоу
 No program	Нет программы

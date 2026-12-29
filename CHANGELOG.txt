@@ -6,6 +6,7 @@ SwiftPic Changelog
 - Started without an image: a double click on the empty area opens an image, the version is shown in the lower left corner
 - Settings: a click on the color square chooses the background color, the version is shown below the list of the pages
 - The button to close the right panel is now a gray circle
+- "Start slideshow" is directly in the menu of the image counter. The seconds per image are set in the bar of the slideshow.
 - Improved Russian texts, thanks to Dimmitrius
 
 [1.8.0] 2026-12-29

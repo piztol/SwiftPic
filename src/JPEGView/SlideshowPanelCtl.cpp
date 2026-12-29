@@ -103,11 +103,11 @@ void CSlideshowPanel::PaintNextBtn(void* pContext, const CRect& rect, CDC& dc) {
 }
 
 void CSlideshowPanel::PaintShorterBtn(void* pContext, const CRect& rect, CDC& dc) {
-	UITheme::DrawIcon(dc, UITheme::Icon_ZoomOut, rect, dc.GetTextColor());
+	UITheme::DrawIcon(dc, UITheme::Icon_Minus, rect, dc.GetTextColor());
 }
 
 void CSlideshowPanel::PaintLongerBtn(void* pContext, const CRect& rect, CDC& dc) {
-	UITheme::DrawIcon(dc, UITheme::Icon_ZoomIn, rect, dc.GetTextColor());
+	UITheme::DrawIcon(dc, UITheme::Icon_Plus, rect, dc.GetTextColor());
 }
 
 void CSlideshowPanel::PaintStopBtn(void* pContext, const CRect& rect, CDC& dc) {

@@ -92,7 +92,6 @@ Save	Salvar
 Show grid lines	Mostrar linhas de grade
 Show next image	Mostrar a próxima imagem
 Show previous image	Mostrar a imagem anterior
-Slideshow	Apresentação de slides
 Software:	Software:
 The directory '%s' does not contain any image files!	A pasta '%s' não contém nenhuma imagem!
 The file '%s' could not be read!	Não foi possível ler o arquivo '%s'!
@@ -252,7 +251,6 @@ Stop	Parar
 To correct only one side, drag left or right near that side.	Para corrigir apenas um lado, arraste para a esquerda ou para a direita perto desse lado.
 Overwrite	Substituir
 Start slideshow	Iniciar apresentação
-Seconds per image	Segundos por imagem
 Always on top	Sempre visível
 Sort order and slideshow	Ordem e apresentação de slides
 No program	Nenhum programa

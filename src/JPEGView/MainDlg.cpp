@@ -1792,25 +1792,10 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 		::EnableMenuItem(hMenuOrdering, IDM_SORT_ASCENDING, MF_BYCOMMAND | MF_GRAYED);
 		::EnableMenuItem(hMenuOrdering, IDM_SORT_DESCENDING, MF_BYCOMMAND | MF_GRAYED);
 	}
-	HMENU hMenuMovie = menus.Movie;
-	::CheckMenuItem(hMenuMovie, IDM_SLIDESHOW_START + m_nSlideshowSeconds, MF_CHECKED);
 	if (m_bAlwaysOnTop) ::CheckMenuItem(hMenuTrackPopup, IDM_ALWAYS_ON_TOP, MF_CHECKED);
 	::CheckMenuItem(menus.AutoZoomMode, GetAutoZoomMode() * 10 + IDM_AUTO_ZOOM_FIT_NO_ZOOM, MF_CHECKED);
 
-	if (!m_bFullScreenMode) {
-		// The transition effect is only used in full screen mode
-		HMENU hMenuEffect = CContextMenus::FindSubMenu(hMenuMovie, IDM_EFFECT_NONE);
-		for (int i = ::GetMenuItemCount(hMenuMovie) - 1; i >= 0; i--) {
-			bool bLast = ::GetSubMenu(hMenuMovie, i) == hMenuEffect;
-			::DeleteMenu(hMenuMovie, i, MF_BYPOSITION);
-			if (bLast) {
-				::DeleteMenu(hMenuMovie, i - 1, MF_BYPOSITION); // separator
-				break;
-			}
-		}
-	} else {
-		::CheckMenuItem(hMenuMovie, m_eTransitionEffect + IDM_EFFECT_NONE, MF_CHECKED);
-	}
+	::CheckMenuItem(menus.TransitionEffect, m_eTransitionEffect + IDM_EFFECT_NONE, MF_CHECKED);
 
 	bool bCanPaste = ::IsClipboardFormatAvailable(CF_DIB);
 	if (!bCanPaste) ::EnableMenuItem(hMenuTrackPopup, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
@@ -1841,7 +1826,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 	if (eMenu == Menu_Zoom) {
 		hMenuShown = menus.CreateZoomMenu();
 	} else if (eMenu == Menu_Browse) {
-		hMenuShown = menus.CreateBrowseMenu();
+		hMenuShown = menus.CreateBrowseMenu(m_bFullScreenMode); // the transition effect is only used in full screen mode
 	} else {
 		HMENU hMenuOpenWith = ::CreatePopupMenu();
 		bool bCanOpen = CanOpenWith();
@@ -2069,18 +2054,6 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			break;
 		case IDM_SLIDESHOW_START:
 			StartMovieMode();
-			break;
-		case IDM_SLIDESHOW_1:
-		case IDM_SLIDESHOW_2:
-		case IDM_SLIDESHOW_3:
-		case IDM_SLIDESHOW_4:
-		case IDM_SLIDESHOW_5:
-		case IDM_SLIDESHOW_7:
-		case IDM_SLIDESHOW_10:
-		case IDM_SLIDESHOW_20:
-			m_nSlideshowSeconds = nCommand - IDM_SLIDESHOW_START;
-			sp.SaveSlideshowSeconds(m_nSlideshowSeconds);
-			if (m_bMovieMode) StartMovieMode();
 			break;
 		case IDM_EFFECT_NONE:
 		case IDM_EFFECT_BLEND:

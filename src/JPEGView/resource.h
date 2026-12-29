@@ -107,14 +107,6 @@
 #define IDM_SORT_DESCENDING 7110		// sort descending (decreasing in value, e.g. Z->A, 9->0)
 #define IDM_SLIDESHOW_RESUME 7399		// resume slide show (after stop)
 #define IDM_SLIDESHOW_START 7400
-#define IDM_SLIDESHOW_1		7401
-#define IDM_SLIDESHOW_2		7402
-#define IDM_SLIDESHOW_3		7403
-#define IDM_SLIDESHOW_4		7404
-#define IDM_SLIDESHOW_5		7405
-#define IDM_SLIDESHOW_7		7407
-#define IDM_SLIDESHOW_10	7410
-#define IDM_SLIDESHOW_20	7420
 #define IDM_EFFECT_NONE     7450
 #define IDM_EFFECT_BLEND    7451
 #define IDM_EFFECT_SLIDE    7452

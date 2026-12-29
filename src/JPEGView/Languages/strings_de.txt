@@ -92,7 +92,6 @@ Save	Speichern
 Show grid lines	Gitterlinien anzeigen
 Show next image	Nächstes Bild anzeigen
 Show previous image	Vorheriges Bild anzeigen
-Slideshow	Diashow
 Software:	Software:
 The directory '%s' does not contain any image files!	Der Ordner '%s' enthält keine Bilddateien!
 The file '%s' could not be read!	Die Datei '%s' konnte nicht gelesen werden!
@@ -252,7 +251,6 @@ Stop	Beenden
 To correct only one side, drag left or right near that side.	Um nur eine Seite zu korrigieren, nahe dieser Seite nach links oder rechts ziehen.
 Overwrite	Überschreiben
 Start slideshow	Diashow starten
-Seconds per image	Sekunden pro Bild
 Always on top	Immer im Vordergrund
 Sort order and slideshow	Sortierung und Diashow
 No program	Kein Programm

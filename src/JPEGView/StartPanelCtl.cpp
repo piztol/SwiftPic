@@ -38,12 +38,12 @@ CStartPanel::CStartPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, C
 	GetBtnOpen()->SetPrimary(true);
 }
 
-CString CStartPanel::GetShortcuts() {
-	return m_pMainDlg->GetKeyMap()->GetKeyStringForCommand(IDM_OPEN) + _T("   \xB7   ") + m_pMainDlg->GetKeyMap()->GetKeyStringForCommand(IDM_PASTE);
+int CStartPanel::GetButtonWidth() {
+	return max(GetBtnOpen()->GetTextLabelWidth(), GetBtnPaste()->GetTextLabelWidth()) + 2 * Scale(BUTTON_PADDING);
 }
 
 CRect CStartPanel::PanelRect() {
-	int nButtons = GetBtnOpen()->GetTextLabelWidth() + GetBtnPaste()->GetTextLabelWidth() + 4 * Scale(BUTTON_PADDING) + Scale(BUTTON_GAP);
+	int nButtons = 2 * GetButtonWidth() + Scale(BUTTON_GAP);
 	int nTitle = TextWidth(CNLS::GetString(_T("Drop an image here"))) * 3 / 2; // larger font
 	CSize size(max(nTitle, nButtons) + 2 * Scale(8), Scale(ICON_SIZE) + Scale(TITLE_HEIGHT) + Scale(BUTTON_HEIGHT) + Scale(HINT_HEIGHT) + 3 * Scale(GAP));
 	CPoint center = m_pMainDlg->ClientRect().CenterPoint();
@@ -52,11 +52,11 @@ CRect CStartPanel::PanelRect() {
 
 void CStartPanel::RepositionAll() {
 	CRect rect = PanelRect();
-	int nOpen = GetBtnOpen()->GetTextLabelWidth() + 2 * Scale(BUTTON_PADDING), nPaste = GetBtnPaste()->GetTextLabelWidth() + 2 * Scale(BUTTON_PADDING);
-	int nLeft = (rect.left + rect.right - nOpen - nPaste - Scale(BUTTON_GAP)) / 2;
+	int nWidth = GetButtonWidth(); // the same for both, the gap is in the middle below the text
+	int nLeft = (rect.left + rect.right - 2 * nWidth - Scale(BUTTON_GAP)) / 2;
 	int nTop = rect.top + Scale(ICON_SIZE) + Scale(TITLE_HEIGHT) + 2 * Scale(GAP);
-	GetBtnOpen()->SetPosition(CRect(CPoint(nLeft, nTop), CSize(nOpen, Scale(BUTTON_HEIGHT))));
-	GetBtnPaste()->SetPosition(CRect(CPoint(nLeft + nOpen + Scale(BUTTON_GAP), nTop), CSize(nPaste, Scale(BUTTON_HEIGHT))));
+	GetBtnOpen()->SetPosition(CRect(CPoint(nLeft, nTop), CSize(nWidth, Scale(BUTTON_HEIGHT))));
+	GetBtnPaste()->SetPosition(CRect(CPoint(nLeft + nWidth + Scale(BUTTON_GAP), nTop), CSize(nWidth, Scale(BUTTON_HEIGHT))));
 }
 
 void CStartPanel::PaintBackground(CDC & dc, const CPoint& offset) {
@@ -89,9 +89,16 @@ void CStartPanel::OnPaint(CDC & dc, const CPoint& offset) {
 	dc.SetTextColor(textColor);
 	dc.DrawText(CNLS::GetString(_T("Drop an image here")), -1, &rectText, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 	dc.SelectFont(hOldFont);
-	rectText = CRect(rect.left, rect.bottom - Scale(HINT_HEIGHT), rect.right, rect.bottom);
+	// each shortcut below its button
 	dc.SetTextColor(Mix(backColor, textColor, 0.7));
-	dc.DrawText(GetShortcuts(), -1, &rectText, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	CButtonCtrl* buttons[] = { GetBtnOpen(), GetBtnPaste() };
+	const int COMMANDS[] = { IDM_OPEN, IDM_PASTE };
+	for (int i = 0; i < 2; i++) {
+		CRect rectButton = buttons[i]->GetPosition();
+		rectButton.OffsetRect(offset);
+		rectText = CRect(rectButton.left, rect.bottom - Scale(HINT_HEIGHT), rectButton.right, rect.bottom);
+		dc.DrawText(m_pMainDlg->GetKeyMap()->GetKeyStringForCommand(COMMANDS[i]), -1, &rectText, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	}
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////

@@ -92,7 +92,6 @@ Save	Guardar
 Show grid lines	Mostrar la cuadrícula
 Show next image	Mostrar la imagen siguiente
 Show previous image	Mostrar la imagen anterior
-Slideshow	Presentación
 Software:	Software:
 The directory '%s' does not contain any image files!	¡La carpeta '%s' no contiene ninguna imagen!
 The file '%s' could not be read!	¡No se pudo leer el archivo '%s'!
@@ -252,7 +251,6 @@ Stop	Detener
 To correct only one side, drag left or right near that side.	Para corregir solo un lado, arrastre a la izquierda o a la derecha cerca de ese lado.
 Overwrite	Sobrescribir
 Start slideshow	Iniciar presentación
-Seconds per image	Segundos por imagen
 Always on top	Siempre visible
 Sort order and slideshow	Orden y presentación
 No program	Ningún programa
