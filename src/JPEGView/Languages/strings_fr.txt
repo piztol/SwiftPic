@@ -73,14 +73,12 @@ New height:	Nouvelle hauteur :
 New name contains backslash character!	Le nouveau nom contient une barre oblique inverse !
 New size:	Nouvelle taille :
 New width:	Nouvelle largeur :
-Next image	Image suivante
 None	Aucune
 Not enough memory available	Mémoire disponible insuffisante
 OK	OK
 Paste from clipboard	Coller depuis le presse-papiers
 Pasting image from clipboard failed!	Impossible de coller l'image du presse-papiers !
 Pixels	Pixels
-Previous image	Image précédente
 Random	Aléatoire
 Reason:	Raison :
 Rename	Renommer
@@ -122,14 +120,10 @@ Open image	Ouvrir une image
 Print image	Imprimer l'image
 Paste image	Coller une image
 Browse	Parcourir
-First image	Première image
-Last image	Dernière image
 Resume slideshow	Reprendre le diaporama
 View and window	Affichage et fenêtre
 Switch between fit to window and 100%	Basculer entre ajusté à la fenêtre et 100 %
-Fit to window	Ajuster à la fenêtre
 Full screen or window	Plein écran ou fenêtre
-Show or hide toolbar	Afficher ou masquer la barre d'outils
 Open settings	Ouvrir les paramètres
 Search settings	Rechercher un paramètre
 Settings...	Paramètres...
@@ -143,7 +137,6 @@ Current window size and position	Taille et position actuelles de la fenêtre
 Restore the default values of all settings in this window?	Rétablir les valeurs par défaut de tous les paramètres de cette fenêtre ?
 Same as Windows	Comme Windows
 General	Général
-Shortcuts	Raccourcis
 Full screen	Plein écran
 Window	Fenêtre
 Two thirds of the screen	Deux tiers de l'écran
@@ -248,7 +241,6 @@ Reload the image?	Recharger l'image ?
 Your unsaved changes will be lost.	Les modifications non enregistrées seront perdues.
 Reload	Recharger
 Delete this file?	Supprimer ce fichier ?
-Permanently delete this file?	Supprimer définitivement ce fichier ?
 Apply the crop before switching?	Appliquer le rognage avant de changer d'onglet ?
 Drag up or down on the image to correct converging lines.	Faire glisser vers le haut ou le bas sur l'image pour corriger les lignes convergentes.
 Crop black edges	Rogner les bords noirs
@@ -273,9 +265,7 @@ Always on top	Toujours au premier plan
 Sort order and slideshow	Tri et diaporama
 No program	Aucun programme
 See which programs open your images and change it	Voir et changer les programmes qui ouvrent vos images
-Start slideshow, seconds per image	Lancer le diaporama, secondes par image
 Delete file	Supprimer le fichier
-Delete file permanently	Supprimer définitivement le fichier
 Click	Clic
 Double-click	Double-clic
 Wheel	Molette
@@ -283,7 +273,6 @@ Drag	Glisser
 Ctrl+Drag	Ctrl+Glisser
 Move the enlarged image	Déplacer l'image agrandie
 Program	Programme
-Show this list	Afficher cette liste
 Close panel, stop slideshow or exit	Fermer le volet, arrêter le diaporama ou quitter
 Show each image for a shorter time	Afficher chaque image moins longtemps
 Show each image for a longer time	Afficher chaque image plus longtemps
@@ -309,7 +298,6 @@ Camera RAW	RAW d'appareil photo
 In the Windows settings, click the program below %s and choose SwiftPic.	Dans les paramètres Windows, cliquez sur le programme sous %s et choisissez SwiftPic.
 Pause animation	Mettre l'animation en pause
 Play animation	Lire l'animation
-Pause or play an animated image	Mettre en pause ou lire une image animée
 Rename file	Renommer le fichier
 Animated images can't be edited	Les images animées ne peuvent pas être modifiées
 About	À propos
@@ -331,7 +319,6 @@ SwiftPic and the libraries it contains	SwiftPic et les bibliothèques qu'il cont
 Open with	Ouvrir avec
 Choose another app...	Choisir une autre application...
 The app could not be started.	L'application n'a pas pu être démarrée.
-Open with the last used app	Ouvrir avec la dernière application utilisée
 Wheel on a slider	Molette sur un curseur
 Change the value in steps of 3, with Shift in steps of 10	Modifier la valeur par pas de 3, avec Maj par pas de 10
 Keep settings next to the program	Conserver les paramètres à côté du programme
@@ -376,3 +363,10 @@ Paste	Coller
 Set	Définir
 Choose in Windows...	Choisir dans Windows...
 Windows asks you to confirm the common types	Windows demande une confirmation pour les types courants
+Help	Aide
+Keyboard	Clavier
+Previous or next image	Image précédente ou suivante
+First or last image	Première ou dernière image
+Zoom out or in	Zoom arrière ou avant
+Undo or redo	Annuler ou rétablir
+Show or hide the toolbar in full screen	Afficher ou masquer la barre d'outils en plein écran

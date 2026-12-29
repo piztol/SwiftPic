@@ -478,7 +478,6 @@ private:
 	void ExploreFile();
 	bool CanOpenWith();
 	void LoadOpenWith(); // finds the programs for the current file
-	int GetLastOpenWith(); // index of the last used program, -1 if it does not support the current file
 	void OpenWithOtherProgram(int nCommand);
 	void EndAdjustingByWheel();
 	bool OpenFileWithDialog(bool bFullScreen, bool bAfterStartup);

@@ -14,12 +14,13 @@ struct Shortcut {
 };
 
 // The first key of a command is shown in menus and tooltips.
-// The keys 1 to 9 (slideshow) and F1 (list of the shortcuts) are handled by the main window.
+// F1 (help) and the key for the lens are handled by the main window.
+// Only common commands have a key. Commands that change the image are in the edit panel, without a key.
 const Shortcut SHORTCUTS[] = {
 	{ VK_RIGHT, Mod_None, IDM_NEXT, _T("Right") },
-	{ VK_PAGE_DOWN, Mod_None, IDM_NEXT, _T("PgDn") },
+	{ VK_PAGE_DOWN, Mod_None, IDM_NEXT, NULL },
 	{ VK_LEFT, Mod_None, IDM_PREV, _T("Left") },
-	{ VK_PAGE_UP, Mod_None, IDM_PREV, _T("PgUp") },
+	{ VK_PAGE_UP, Mod_None, IDM_PREV, NULL },
 	{ VK_HOME, Mod_None, IDM_FIRST, _T("Home") },
 	{ VK_END, Mod_None, IDM_LAST, _T("End") },
 	{ VK_PLUS, Mod_None, IDM_ZOOM_INC, _T("+") }, // numeric keypad
@@ -28,7 +29,6 @@ const Shortcut SHORTCUTS[] = {
 	{ VK_MINUS, Mod_None, IDM_ZOOM_DEC, _T("-") }, // numeric keypad
 	{ VK_OEM_MINUS, Mod_None, IDM_ZOOM_DEC, NULL },
 	{ VK_SPACE, Mod_None, IDM_TOGGLE_FIT_TO_SCREEN_100_PERCENTS, _T("Space") },
-	{ VK_RETURN, Mod_None, IDM_FIT_TO_SCREEN, _T("Enter") },
 	{ VK_F11, Mod_None, IDM_FULL_SCREEN_MODE, _T("F11") },
 	{ 'O', Mod_Ctrl, IDM_OPEN, _T("O") },
 	{ 'S', Mod_Ctrl, IDM_OVERWRITE, _T("S") },
@@ -42,16 +42,7 @@ const Shortcut SHORTCUTS[] = {
 	{ VK_F5, Mod_None, IDM_RELOAD, _T("F5") },
 	{ 'R', Mod_Ctrl, IDM_RELOAD, NULL },
 	{ VK_DELETE, Mod_None, IDM_MOVE_TO_RECYCLE_BIN_CONFIRM, _T("Del") },
-	{ VK_DELETE, Mod_Shift, IDM_DELETE_PERMANENTLY, _T("Del") },
-	{ 'A', Mod_None, IDM_ADJUST_PANEL, _T("A") },
-	{ 'X', Mod_None, IDM_CROP_MODE, _T("X") },
-	{ 'A', Mod_Ctrl | Mod_Shift, IDM_ANNOTATE, _T("A") },
-	{ 'I', Mod_None, IDM_SHOW_FILEINFO, _T("I") },
 	{ VK_F2, Mod_None, IDM_RENAME, _T("F2") },
-	{ 'E', Mod_None, IDM_OPEN_WITH, _T("E") },
-	{ 'P', Mod_None, IDM_TOGGLE_ANIMATION, _T("P") },
-	{ 'R', Mod_None, IDM_ROTATE_90, _T("R") },
-	{ 'T', Mod_None, IDM_ROTATE_270, _T("T") },
 	{ VK_OEM_COMMA, Mod_Ctrl, IDM_SETTINGS, _T(",") },
 	{ VK_ESCAPE, Mod_None, IDM_DEFAULT_ESC, _T("Esc") },
 };

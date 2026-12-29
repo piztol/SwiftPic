@@ -73,14 +73,12 @@ New height:	Nova altura:
 New name contains backslash character!	O novo nome contém uma barra invertida!
 New size:	Novo tamanho:
 New width:	Nova largura:
-Next image	Próxima imagem
 None	Nenhum
 Not enough memory available	Memória disponível insuficiente
 OK	OK
 Paste from clipboard	Colar da área de transferência
 Pasting image from clipboard failed!	Não foi possível colar a imagem da área de transferência!
 Pixels	Pixels
-Previous image	Imagem anterior
 Random	Aleatório
 Reason:	Motivo:
 Rename	Renomear
@@ -122,14 +120,10 @@ Open image	Abrir imagem
 Print image	Imprimir imagem
 Paste image	Colar imagem
 Browse	Navegar
-First image	Primeira imagem
-Last image	Última imagem
 Resume slideshow	Retomar a apresentação
 View and window	Exibição e janela
 Switch between fit to window and 100%	Alternar entre ajustar à janela e 100%
-Fit to window	Ajustar à janela
 Full screen or window	Tela cheia ou janela
-Show or hide toolbar	Mostrar ou ocultar a barra de ferramentas
 Open settings	Abrir as configurações
 Search settings	Pesquisar configurações
 Settings...	Configurações...
@@ -143,7 +137,6 @@ Current window size and position	Tamanho e posição atuais da janela
 Restore the default values of all settings in this window?	Restaurar os valores padrão de todas as configurações desta janela?
 Same as Windows	Igual ao Windows
 General	Geral
-Shortcuts	Atalhos
 Full screen	Tela cheia
 Window	Janela
 Two thirds of the screen	Dois terços da tela
@@ -248,7 +241,6 @@ Reload the image?	Recarregar a imagem?
 Your unsaved changes will be lost.	As alterações não salvas serão perdidas.
 Reload	Recarregar
 Delete this file?	Excluir este arquivo?
-Permanently delete this file?	Excluir este arquivo permanentemente?
 Apply the crop before switching?	Aplicar o corte antes de mudar?
 Drag up or down on the image to correct converging lines.	Arraste para cima ou para baixo na imagem para corrigir linhas convergentes.
 Crop black edges	Cortar bordas pretas
@@ -273,9 +265,7 @@ Always on top	Sempre visível
 Sort order and slideshow	Ordem e apresentação de slides
 No program	Nenhum programa
 See which programs open your images and change it	Ver e alterar os programas que abrem suas imagens
-Start slideshow, seconds per image	Iniciar apresentação, segundos por imagem
 Delete file	Excluir arquivo
-Delete file permanently	Excluir arquivo permanentemente
 Click	Clique
 Double-click	Clique duplo
 Wheel	Roda
@@ -283,7 +273,6 @@ Drag	Arrastar
 Ctrl+Drag	Ctrl+Arrastar
 Move the enlarged image	Mover a imagem ampliada
 Program	Programa
-Show this list	Mostrar esta lista
 Close panel, stop slideshow or exit	Fechar o painel, parar a apresentação ou sair
 Show each image for a shorter time	Mostrar cada imagem por menos tempo
 Show each image for a longer time	Mostrar cada imagem por mais tempo
@@ -309,7 +298,6 @@ Camera RAW	RAW de câmera
 In the Windows settings, click the program below %s and choose SwiftPic.	Nas configurações do Windows, clique no programa abaixo de %s e escolha o SwiftPic.
 Pause animation	Pausar a animação
 Play animation	Reproduzir a animação
-Pause or play an animated image	Pausar ou reproduzir uma imagem animada
 Rename file	Renomear arquivo
 Animated images can't be edited	Imagens animadas não podem ser editadas
 About	Sobre
@@ -331,7 +319,6 @@ SwiftPic and the libraries it contains	O SwiftPic e as bibliotecas que ele cont�
 Open with	Abrir com
 Choose another app...	Escolher outro aplicativo...
 The app could not be started.	Não foi possível iniciar o aplicativo.
-Open with the last used app	Abrir com o último aplicativo usado
 Wheel on a slider	Roda sobre um controle deslizante
 Change the value in steps of 3, with Shift in steps of 10	Alterar o valor em passos de 3, com Shift em passos de 10
 Keep settings next to the program	Manter as configurações junto ao programa
@@ -376,3 +363,10 @@ Paste	Colar
 Set	Definir
 Choose in Windows...	Escolher no Windows...
 Windows asks you to confirm the common types	O Windows pede confirmação para os tipos comuns
+Help	Ajuda
+Keyboard	Teclado
+Previous or next image	Imagem anterior ou próxima
+First or last image	Primeira ou última imagem
+Zoom out or in	Reduzir ou ampliar
+Undo or redo	Desfazer ou refazer
+Show or hide the toolbar in full screen	Mostrar ou ocultar a barra em tela cheia

@@ -73,14 +73,12 @@ New height:	Новая высота:
 New name contains backslash character!	Новое имя содержит обратную косую черту!
 New size:	Новый размер:
 New width:	Новая ширина:
-Next image	Следующее изображение
 None	Нет
 Not enough memory available	Недостаточно памяти
 OK	ОК
 Paste from clipboard	Вставить из буфера обмена
 Pasting image from clipboard failed!	Не удалось вставить изображение из буфера обмена!
 Pixels	Пиксели
-Previous image	Предыдущее изображение
 Random	Случайно
 Reason:	Причина:
 Rename	Переименовать
@@ -122,14 +120,10 @@ Open image	Открыть изображение
 Print image	Печать изображения
 Paste image	Вставить изображение
 Browse	Просмотр
-First image	Первое изображение
-Last image	Последнее изображение
 Resume slideshow	Продолжить слайд-шоу
 View and window	Вид и окно
 Switch between fit to window and 100%	Переключить между «вписать в окно» и 100 %
-Fit to window	Вписать в окно
 Full screen or window	Во весь экран или в окне
-Show or hide toolbar	Показать или скрыть панель инструментов
 Open settings	Открыть настройки
 Search settings	Поиск настроек
 Settings...	Настройки...
@@ -143,7 +137,6 @@ Current window size and position	Текущие размер и положени
 Restore the default values of all settings in this window?	Восстановить значения по умолчанию для всех настроек в этом окне?
 Same as Windows	Как в Windows
 General	Общие
-Shortcuts	Клавиши
 Full screen	Во весь экран
 Window	Окно
 Two thirds of the screen	Две трети экрана
@@ -248,7 +241,6 @@ Reload the image?	Перезагрузить изображение?
 Your unsaved changes will be lost.	Несохранённые изменения будут потеряны.
 Reload	Перезагрузить
 Delete this file?	Удалить этот файл?
-Permanently delete this file?	Удалить этот файл безвозвратно?
 Apply the crop before switching?	Применить обрезку перед переключением?
 Drag up or down on the image to correct converging lines.	Перетащите вверх или вниз по изображению, чтобы исправить сходящиеся линии.
 Crop black edges	Обрезать чёрные края
@@ -273,9 +265,7 @@ Always on top	Поверх других окон
 Sort order and slideshow	Сортировка и слайд-шоу
 No program	Нет программы
 See which programs open your images and change it	Посмотреть и изменить программы, открывающие изображения
-Start slideshow, seconds per image	Начать слайд-шоу, секунд на изображение
 Delete file	Удалить файл
-Delete file permanently	Удалить файл безвозвратно
 Click	Щелчок
 Double-click	Двойной щелчок
 Wheel	Колесо
@@ -283,7 +273,6 @@ Drag	Перетаскивание
 Ctrl+Drag	Ctrl+перетаскивание
 Move the enlarged image	Переместить увеличенное изображение
 Program	Программа
-Show this list	Показать этот список
 Close panel, stop slideshow or exit	Закрыть панель, остановить слайд-шоу или выйти
 Show each image for a shorter time	Показывать каждое изображение меньше времени
 Show each image for a longer time	Показывать каждое изображение дольше
@@ -309,7 +298,6 @@ Camera RAW	RAW-форматы камер
 In the Windows settings, click the program below %s and choose SwiftPic.	В параметрах Windows нажмите программу под %s и выберите SwiftPic.
 Pause animation	Приостановить анимацию
 Play animation	Воспроизвести анимацию
-Pause or play an animated image	Приостановить или воспроизвести анимацию
 Rename file	Переименовать файл
 Animated images can't be edited	Анимированные изображения нельзя редактировать
 About	О программе
@@ -331,7 +319,6 @@ SwiftPic and the libraries it contains	SwiftPic и входящие в него 
 Open with	Открыть с помощью
 Choose another app...	Выбрать другое приложение...
 The app could not be started.	Не удалось запустить приложение.
-Open with the last used app	Открыть в последнем использованном приложении
 Wheel on a slider	Колесо на ползунке
 Change the value in steps of 3, with Shift in steps of 10	Изменить значение шагами по 3, с Shift шагами по 10
 Keep settings next to the program	Хранить настройки рядом с программой
@@ -376,3 +363,10 @@ Paste	Вставить
 Set	Выбрать
 Choose in Windows...	Выбрать в Windows...
 Windows asks you to confirm the common types	Для распространённых типов Windows запросит подтверждение
+Help	Справка
+Keyboard	Клавиатура
+Previous or next image	Предыдущее или следующее изображение
+First or last image	Первое или последнее изображение
+Zoom out or in	Уменьшить или увеличить
+Undo or redo	Отменить или повторить
+Show or hide the toolbar in full screen	Показать или скрыть панель в полноэкранном режиме

@@ -10,7 +10,7 @@ namespace SettingsItems {
 static const LPCTSTR PAGES[] = {
 	_T("General"),
 	_T("File types"),
-	_T("Shortcuts"),
+	_T("Help"),
 	_T("About"),
 };
 

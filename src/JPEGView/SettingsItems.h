@@ -4,7 +4,7 @@
 namespace SettingsItems {
 
 	enum EPage {
-		Page_General, Page_FileTypes, Page_Shortcuts, Page_About
+		Page_General, Page_FileTypes, Page_Help, Page_About
 	};
 
 	enum EType {

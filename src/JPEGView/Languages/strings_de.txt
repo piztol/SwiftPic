@@ -73,14 +73,12 @@ New height:	Neue Höhe:
 New name contains backslash character!	Der neue Name enthält einen Backslash!
 New size:	Neue Größe:
 New width:	Neue Breite:
-Next image	Nächstes Bild
 None	Keine
 Not enough memory available	Nicht genügend Speicher verfügbar
 OK	OK
 Paste from clipboard	Aus der Zwischenablage einfügen
 Pasting image from clipboard failed!	Das Bild konnte nicht aus der Zwischenablage eingefügt werden!
 Pixels	Pixel
-Previous image	Vorheriges Bild
 Random	Zufällig
 Reason:	Grund:
 Rename	Umbenennen
@@ -122,14 +120,10 @@ Open image	Bild öffnen
 Print image	Bild drucken
 Paste image	Bild einfügen
 Browse	Blättern
-First image	Erstes Bild
-Last image	Letztes Bild
 Resume slideshow	Diashow fortsetzen
 View and window	Ansicht und Fenster
 Switch between fit to window and 100%	Zwischen Fenstergröße und 100 % wechseln
-Fit to window	An Fenster anpassen
 Full screen or window	Vollbild oder Fenster
-Show or hide toolbar	Symbolleiste ein- oder ausblenden
 Open settings	Einstellungen öffnen
 Search settings	Einstellungen suchen
 Settings...	Einstellungen...
@@ -143,7 +137,6 @@ Current window size and position	Aktuelle Fenstergröße und -position
 Restore the default values of all settings in this window?	Alle Einstellungen in diesem Fenster auf die Standardwerte zurücksetzen?
 Same as Windows	Wie Windows
 General	Allgemein
-Shortcuts	Tastenkürzel
 Full screen	Vollbild
 Window	Fenster
 Two thirds of the screen	Zwei Drittel des Bildschirms
@@ -248,7 +241,6 @@ Reload the image?	Bild neu laden?
 Your unsaved changes will be lost.	Nicht gespeicherte Änderungen gehen verloren.
 Reload	Neu laden
 Delete this file?	Diese Datei löschen?
-Permanently delete this file?	Diese Datei endgültig löschen?
 Apply the crop before switching?	Zuschnitt vor dem Wechsel anwenden?
 Drag up or down on the image to correct converging lines.	Im Bild nach oben oder unten ziehen, um stürzende Linien zu korrigieren.
 Crop black edges	Schwarze Ränder abschneiden
@@ -273,9 +265,7 @@ Always on top	Immer im Vordergrund
 Sort order and slideshow	Sortierung und Diashow
 No program	Kein Programm
 See which programs open your images and change it	Anzeigen und ändern, welche Programme Ihre Bilder öffnen
-Start slideshow, seconds per image	Diashow starten, Sekunden pro Bild
 Delete file	Datei löschen
-Delete file permanently	Datei endgültig löschen
 Click	Klick
 Double-click	Doppelklick
 Wheel	Mausrad
@@ -283,7 +273,6 @@ Drag	Ziehen
 Ctrl+Drag	Strg+Ziehen
 Move the enlarged image	Vergrößertes Bild verschieben
 Program	Programm
-Show this list	Diese Liste anzeigen
 Close panel, stop slideshow or exit	Bereich schließen, Diashow oder Programm beenden
 Show each image for a shorter time	Jedes Bild kürzer anzeigen
 Show each image for a longer time	Jedes Bild länger anzeigen
@@ -309,7 +298,6 @@ Camera RAW	Kamera-RAW
 In the Windows settings, click the program below %s and choose SwiftPic.	Klicken Sie in den Windows-Einstellungen auf das Programm unter %s und wählen Sie SwiftPic.
 Pause animation	Animation anhalten
 Play animation	Animation abspielen
-Pause or play an animated image	Animiertes Bild anhalten oder abspielen
 Rename file	Datei umbenennen
 Animated images can't be edited	Animierte Bilder können nicht bearbeitet werden
 About	Über
@@ -331,7 +319,6 @@ SwiftPic and the libraries it contains	SwiftPic und die enthaltenen Bibliotheken
 Open with	Öffnen mit
 Choose another app...	Andere App auswählen...
 The app could not be started.	Die App konnte nicht gestartet werden.
-Open with the last used app	Mit der zuletzt verwendeten App öffnen
 Wheel on a slider	Mausrad auf einem Regler
 Change the value in steps of 3, with Shift in steps of 10	Wert in 3er-Schritten ändern, mit Umschalt in 10er-Schritten
 Keep settings next to the program	Einstellungen neben dem Programm speichern
@@ -376,3 +363,10 @@ Paste	Einfügen
 Set	Festlegen
 Choose in Windows...	In Windows auswählen...
 Windows asks you to confirm the common types	Bei gängigen Typen fragt Windows nach einer Bestätigung
+Help	Hilfe
+Keyboard	Tastatur
+Previous or next image	Vorheriges oder nächstes Bild
+First or last image	Erstes oder letztes Bild
+Zoom out or in	Verkleinern oder vergrößern
+Undo or redo	Rückgängig oder wiederholen
+Show or hide the toolbar in full screen	Symbolleiste im Vollbild ein- oder ausblenden

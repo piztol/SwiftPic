@@ -1467,11 +1467,6 @@ LRESULT CMainDlg::OnKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOO
 	} else if (wParam == VK_ESCAPE && !m_bMovieMode && m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
 		bHandled = true;
 		m_pModeBarCtl->SwitchToView();
-	} else if (wParam >= '1' && wParam <= '9' && !bShift && !bCtrl && !IsEditing()) {
-		// Start the slideshow
-		bHandled = true;
-		m_nSlideshowSeconds = (int)wParam - '0';
-		StartMovieMode();
 	} else if (wParam == VK_F1) {
 		bHandled = true;
 		ExecuteCommand(IDM_HELP);
@@ -1837,7 +1832,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 		bool bCanOpen = CanOpenWith();
 		if (bCanOpen) {
 			LoadOpenWith();
-			m_pOpenWith->FillMenu(hMenuOpenWith, GetLastOpenWith(), m_pKeyMap->GetKeyStringForCommand(IDM_OPEN_WITH), CNLS::GetString(_T("Choose another app...")));
+			m_pOpenWith->FillMenu(hMenuOpenWith, CNLS::GetString(_T("Choose another app...")));
 		}
 		hMenuShown = menus.CreateMainMenu(hMenuOpenWith, bCanOpen);
 	}
@@ -1908,14 +1903,14 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		m_pModeBarCtl->ShowEditingNotAllowed();
 		return;
 	}
-	if (nCommand == IDM_OPEN_WITH || nCommand == IDM_OPEN_WITH_CHOOSE || (nCommand >= IDM_OPEN_WITH_FIRST && nCommand <= IDM_OPEN_WITH_LAST)) {
+	if (nCommand == IDM_OPEN_WITH_CHOOSE || (nCommand >= IDM_OPEN_WITH_FIRST && nCommand <= IDM_OPEN_WITH_LAST)) {
 		OpenWithOtherProgram(nCommand);
 		return;
 	}
 	CSettingsProvider& sp = CSettingsProvider::This();
 	switch (nCommand) {
 		case IDM_HELP:
-			ShowSettings(SettingsItems::Page_Shortcuts);
+			ShowSettings(SettingsItems::Page_Help);
 			break;
 		case IDM_MINIMIZE:
 			this->ShowWindow(SW_MINIMIZE);
@@ -1992,18 +1987,16 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_MOVE_TO_RECYCLE_BIN:
 		case IDM_MOVE_TO_RECYCLE_BIN_CONFIRM:
 		case IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE:
-		case IDM_DELETE_PERMANENTLY:
 			MouseOn();
 			if (m_pCurrentImage != NULL && m_pFileList != NULL && !m_pCurrentImage->IsClipboardImage() && sp.AllowFileDeletion()) {
 				LPCTSTR currentFileName = CurrentFileName(false);
 				bool noConfirmation = nCommand == IDM_MOVE_TO_RECYCLE_BIN ||
 					(nCommand == IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE && CFileList::DriveHasRecycleBin(currentFileName));
-				bool bPermanently = nCommand == IDM_DELETE_PERMANENTLY;
 				if (noConfirmation ||
-					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(bPermanently ? _T("Permanently delete this file?") : _T("Delete this file?")), currentFileName, _T(JPEGVIEW_TITLE), MB_ICONWARNING,
-						{ { IDYES, CNLS::GetString(_T("Delete")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, bPermanently ? IDCANCEL : IDYES, IDCANCEL)) {
+					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Delete this file?")), currentFileName, _T(JPEGVIEW_TITLE), MB_ICONWARNING,
+						{ { IDYES, CNLS::GetString(_T("Delete")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDYES, IDCANCEL)) {
 					GotoImage(POS_AwayFromCurrent, NO_REQUEST);
-					if (m_pFileList->DeleteFile(currentFileName, bPermanently)) {
+					if (m_pFileList->DeleteFile(currentFileName)) {
 						m_pFileList->Reload();
 						Invalidate();
 						GotoImage(POS_Current);
@@ -2331,43 +2324,18 @@ void CMainDlg::LoadOpenWith() {
 	m_pOpenWith->Load(CurrentFileName(false), HelpersGUI::ScaleToScreen(CMenuPainter::ICON_SIZE));
 }
 
-int CMainDlg::GetLastOpenWith() {
-	return m_pOpenWith->Find(CSettingsProvider::This().GetOpenWithProgram());
-}
-
 void CMainDlg::OpenWithOtherProgram(int nCommand) {
 	if (!CanOpenWith()) {
 		return;
 	}
-	if (nCommand == IDM_OPEN_WITH) {
-		LoadOpenWith();
-		int nLastUsed = GetLastOpenWith();
-		if (nLastUsed >= 0) {
-			nCommand = IDM_OPEN_WITH_FIRST + nLastUsed;
-		} else {
-			// let the user select the program
-			MouseOn();
-			HMENU hMenu = ::CreatePopupMenu();
-			m_pOpenWith->FillMenu(hMenu, -1, _T(""), CNLS::GetString(_T("Choose another app...")));
-			CPoint pos(m_nMouseX, m_nMouseY);
-			if (!m_clientRect.PtInRect(pos)) {
-				pos = m_clientRect.CenterPoint();
-			}
-			this->ClientToScreen(&pos);
-			nCommand = TrackPopupMenu(pos, hMenu);
-			::DestroyMenu(hMenu);
-		}
-	}
 	// the other program only gets the file, without the changes that are not saved
-	if (nCommand == 0 || !QueryUnsavedChanges()) {
+	if (!QueryUnsavedChanges()) {
 		return;
 	}
 	CString sFileName(CurrentFileName(false));
 	if (nCommand == IDM_OPEN_WITH_CHOOSE) {
 		COpenWith::ChooseProgram(m_hWnd, sFileName);
-	} else if (m_pOpenWith->Open(nCommand - IDM_OPEN_WITH_FIRST, sFileName)) {
-		CSettingsProvider::This().SaveOpenWithProgram(m_pOpenWith->GetId(nCommand - IDM_OPEN_WITH_FIRST));
-	} else {
+	} else if (!m_pOpenWith->Open(nCommand - IDM_OPEN_WITH_FIRST, sFileName)) {
 		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The app could not be started.")), _T(JPEGVIEW_TITLE), MB_OK | MB_ICONERROR);
 	}
 }

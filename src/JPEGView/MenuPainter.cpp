@@ -39,7 +39,7 @@ static const CommandIcon COMMAND_ICONS[] = {
 	{ IDM_CROP_MODE, Icon_Crop }, { IDM_ZOOM_SEL, Icon_ZoomMode },
 	{ IDM_FIT_TO_SCREEN, Icon_Fit }, { IDM_ZOOM_100, Icon_ActualSize }, { IDM_FULL_SCREEN_MODE, Icon_FullScreen },
 	{ IDM_LANDSCAPE_MODE, Icon_Landscape },
-	{ IDM_SETTINGS, Icon_Settings }, { IDM_HELP, Icon_Keyboard }, { IDM_ABOUT, Icon_Info },
+	{ IDM_SETTINGS, Icon_Settings }, { IDM_HELP, Icon_Help }, { IDM_ABOUT, Icon_Info },
 	{ IDM_MINIMIZE, Icon_Minimize }, { IDM_EXIT, Icon_Close }
 };
 

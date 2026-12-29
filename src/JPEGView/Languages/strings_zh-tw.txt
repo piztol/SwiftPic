@@ -106,7 +106,6 @@ New height:	新的高度：
 New name contains backslash character!	新名中包含反斜線字符！
 New size:	新的大小：
 New width:	新的寬度：
-Next image	下一張圖片
 None	無
 Not enough memory available	沒有足夠的可用內存
 OK	確定
@@ -114,7 +113,6 @@ Paste from clipboard	從剪貼板粘貼
 Pasting image from clipboard failed!	從剪貼板粘貼圖片失敗！
 Pixels	像素
 Portrait	豎
-Previous image	上一張圖片
 Print	打印
 Random	隨機
 Reason:	原因：
@@ -170,14 +168,10 @@ Open image	開啟圖片
 Print image	列印圖片
 Paste image	貼上圖片
 Browse	瀏覽
-First image	第一張
-Last image	最後一張
 Resume slideshow	繼續播放投影片
 View and window	檢視和視窗
 Switch between fit to window and 100%	在符合視窗和 100% 之間切換
-Fit to window	符合視窗
 Full screen or window	全螢幕或視窗
-Show or hide toolbar	顯示或隱藏工具列
 Open settings	開啟設定
 About SwiftPic	關於 SwiftPic
 Do nothing	不執行任何動作
@@ -195,7 +189,6 @@ Current window size and position	現在的視窗大小和位置
 Restore the default values of all settings in this window?	把這個視窗裡的所有設定還原為預設值？
 Same as Windows	跟隨 Windows
 General	常規
-Shortcuts	快捷鍵
 Advanced	進階
 Full screen	全螢幕
 Window	視窗
@@ -361,7 +354,6 @@ Reload the image?	重新載入圖片？
 Your unsaved changes will be lost.	未儲存的修改會遺失。
 Reload	重新載入
 Delete this file?	刪除這個檔案？
-Permanently delete this file?	永久刪除這個檔案？
 Apply the crop before switching?	切換前要套用裁剪嗎？
 Sharpen:	銳化：
 Low	低
@@ -389,9 +381,7 @@ Always on top	視窗永遠在最上層
 Sort order and slideshow	排序和幻燈片
 No program	沒有程式
 See which programs open your images and change it	檢視並變更開啟圖片的程式
-Start slideshow, seconds per image	開始幻燈片，數字為每張秒數
 Delete file	刪除檔案
-Delete file permanently	永久刪除檔案
 Click	按一下
 Double-click	按兩下
 Wheel	滾輪
@@ -399,7 +389,6 @@ Drag	拖曳
 Ctrl+Drag	Ctrl+拖曳
 Move the enlarged image	移動放大後的圖片
 Program	程式
-Show this list	顯示此清單
 Close panel, stop slideshow or exit	關閉面板、停止幻燈片或結束
 Show each image for a shorter time	縮短每張圖片的顯示時間
 Show each image for a longer time	延長每張圖片的顯示時間
@@ -442,7 +431,6 @@ Camera RAW	相機 RAW
 In the Windows settings, click the program below %s and choose SwiftPic.	在 Windows 設定中，按 %s 下方的程式，然後選擇 SwiftPic。
 Pause animation	暫停動畫
 Play animation	播放動畫
-Pause or play an animated image	暫停或播放動畫圖片
 Rename file	重新命名檔案
 Animated images can't be edited	動畫圖片不能編輯
 About	關於
@@ -464,7 +452,6 @@ SwiftPic and the libraries it contains	SwiftPic 及其包含的程式庫
 Open with	用其他程式開啟
 Choose another app...	選擇其他應用程式...
 The app could not be started.	無法啟動該應用程式。
-Open with the last used app	用上次使用的應用程式開啟
 Wheel on a slider	在滑桿上捲動滾輪
 Change the value in steps of 3, with Shift in steps of 10	每次調整 3，按住 Shift 每次調整 10
 Keep settings next to the program	將設定保存在程式旁邊
@@ -509,3 +496,10 @@ Paste	貼上
 Set	設為預設
 Choose in Windows...	在 Windows 中選擇...
 Windows asks you to confirm the common types	常用格式需要在 Windows 中確認
+Help	說明
+Keyboard	鍵盤
+Previous or next image	上一張或下一張圖片
+First or last image	第一張或最後一張圖片
+Zoom out or in	縮小或放大
+Undo or redo	復原或重做
+Show or hide the toolbar in full screen	全螢幕時顯示或隱藏工具列

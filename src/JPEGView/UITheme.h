@@ -34,7 +34,7 @@ namespace UITheme {
 		Icon_Text, Icon_Mosaic, Icon_Undo, Icon_Redo, Icon_Dock,
 		Icon_Grid, Icon_AutoCrop, Icon_KeepAspect, Icon_Horizon,
 		Icon_ChevronDown, Icon_ChevronUp, Icon_Check, Icon_Histogram,
-		Icon_Settings, Icon_Eye, Icon_Mouse, Icon_Save, Icon_Keyboard, Icon_OpenExternal, Icon_Commands, Icon_Reset,
+		Icon_Settings, Icon_Eye, Icon_Mouse, Icon_Save, Icon_Help, Icon_OpenExternal, Icon_Commands, Icon_Reset,
 		Icon_Back, Icon_MirrorH, Icon_MirrorV, Icon_Resize, Icon_Copy,
 		Icon_Paste, Icon_Folder, Icon_Print, Icon_Play, Icon_Stop, Icon_Pause, Icon_Sort, Icon_Image,
 		Icon_Reload, Icon_Rename, Icon_Calendar, Icon_Camera, Icon_Place, Icon_Thumbnails, Icon_Number,

@@ -4,7 +4,7 @@
 
 struct CSettingsStyle;
 
-// Page of the settings window with a list of all shortcuts
+// Page of the settings window with a list of all shortcuts and the functions of the mouse
 class CShortcutsPage : public CWindowImpl<CShortcutsPage>
 {
 public:

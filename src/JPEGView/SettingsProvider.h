@@ -145,8 +145,6 @@ public:
 	void SaveSkippedVersion(int nVersion);
 
 	// Program that was used last to open a file with another program, empty if none
-	CString GetOpenWithProgram() { return GetString(_T("OpenWithProgram"), _T("")); }
-	void SaveOpenWithProgram(LPCTSTR sProgram) { ChangeSetting(_T("OpenWithProgram"), sProgram); }
 	void SaveSlideShowTransitionEffect(Helpers::ETransitionEffect eEffect);
 
 	// Gets the path where the EXE is located, including a trailing backslash

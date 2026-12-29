@@ -83,7 +83,6 @@
 #define IDM_COPY			2000		// copy image to clipboard, same as IDM_COPY_FULL
 #define IDM_COPY_FULL		2500		// copy image to clipboard in original size
 #define IDM_PASTE			2550		// paste image from clipboard
-#define IDM_OPEN_WITH		2560		// open the file with the last used other program, shows the list of programs if there is none
 #define IDM_OPEN_WITH_CHOOSE	2561		// show the window of Windows to choose any program
 #define IDM_OPEN_WITH_FIRST	2570		// open the file with one of the programs in the menu
 #define IDM_OPEN_WITH_LAST	2589
@@ -91,7 +90,6 @@
 #define IDM_MOVE_TO_RECYCLE_BIN 2620		// delete the current file on disk - no confirmation (by moving it to the recycle bin)
 #define IDM_MOVE_TO_RECYCLE_BIN_CONFIRM 2621		// delete the current file on disk - with user confirmation (by moving it to the recycle bin)
 #define IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE 2622		// delete the current file on disk - confirmation when no recycle bin for this drive
-#define IDM_DELETE_PERMANENTLY 2623		// delete the current file on disk without using the recycle bin - with user confirmation
 #define IDM_SHOW_FILEINFO   2800		// toggle show file and EXIF info box in top, left corner
 #define IDM_SHOW_FILENAME	3000		// toggle show file name on top of screen
 #define IDM_SHOW_NAVPANEL   3100		// toggle show navigation panel

@@ -285,7 +285,7 @@ bool CFileList::DriveHasRecycleBin(LPCTSTR filePath) {
 	return false; // this is not a directory!
 }
 
-bool CFileList::DeleteFile(LPCTSTR fileNameWithPath, bool permanently) const {
+bool CFileList::DeleteFile(LPCTSTR fileNameWithPath) const {
 	if (fileNameWithPath != NULL) {
 		// append a double null character, the path can be longer than MAX_PATH
 		std::vector<TCHAR> fileName(fileNameWithPath, fileNameWithPath + _tcslen(fileNameWithPath));
@@ -296,7 +296,7 @@ bool CFileList::DeleteFile(LPCTSTR fileNameWithPath, bool permanently) const {
 		fileOp.wFunc = FO_DELETE;
 		fileOp.pFrom = fileName.data();
 		fileOp.pTo = NULL;
-		fileOp.fFlags = (permanently ? 0 : FOF_ALLOWUNDO) | FOF_NOCONFIRMATION;
+		fileOp.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION;
 		fileOp.hNameMappings = NULL;
 		if (::SHFileOperation(&fileOp) == 0 && !fileOp.fAnyOperationsAborted) {
 			return true;

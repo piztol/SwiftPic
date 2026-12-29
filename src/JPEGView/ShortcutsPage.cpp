@@ -18,6 +18,7 @@ static void GetKeys(const Item& item, std::vector<CString>& keys) {
 		keys.push_back(CNLS::GetString(item.Keys));
 	} else {
 		CKeyMap().GetKeysForCommand(item.Command, keys);
+		if (item.Command2 != 0) CKeyMap().GetKeysForCommand(item.Command2, keys);
 	}
 }
 
@@ -27,7 +28,7 @@ CShortcutsPage::CShortcutsPage(CSettingsStyle* pStyle) {
 }
 
 LRESULT CShortcutsPage::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
-	m_lblTitle.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Shortcuts")), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
+	m_lblTitle.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Help")), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblTitle.SetFont(m_pStyle->TitleFont);
 	m_list.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOSEL | LBS_NOINTEGRALHEIGHT, 0, ID_LIST);
 	m_list.SetFont(m_pStyle->Font);

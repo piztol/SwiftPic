@@ -126,7 +126,7 @@ public:
 	static bool DriveHasRecycleBin(LPCTSTR filePath);
 
 	// Deletes the file (to recycle bin)
-	bool DeleteFile(LPCTSTR fileNameWithPath, bool permanently = false) const;
+	bool DeleteFile(LPCTSTR fileNameWithPath) const;
 
 	// Returns if the current file exists and can be opened for reading
 	bool CanOpenCurrentFileForReading() const;

@@ -20,7 +20,7 @@ static const int COMMIT_DELAY_MS = 700;
 // Values of list entries that are not stored
 static const LPCTSTR VALUE_CHOOSE_COLOR = _T("\x01") _T("color");
 
-static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Keyboard, UITheme::Icon_Info };
+static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Help, UITheme::Icon_Info };
 
 static const int ABOUT_ICON_SIZE = 64;
 
@@ -1111,7 +1111,7 @@ void CSettingsDlg::ExecuteCommand(int nCommand) {
 			ResetAll();
 			break;
 		case Command_ShowShortcuts:
-			GotoPage(Page_Shortcuts);
+			GotoPage(Page_Help);
 			break;
 		case Command_ShowFileTypes:
 			GotoPage(Page_FileTypes);
@@ -1193,7 +1193,7 @@ LRESULT CSettingsDlg::OnActivate(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/
 }
 
 void CSettingsDlg::ShowPage(LPCTSTR sSearchText) {
-	HWND hPage = (sSearchText[0] != 0) ? m_page.m_hWnd : (sm_nPage == Page_Shortcuts) ? m_shortcutsPage.m_hWnd :
+	HWND hPage = (sSearchText[0] != 0) ? m_page.m_hWnd : (sm_nPage == Page_Help) ? m_shortcutsPage.m_hWnd :
 		(sm_nPage == Page_FileTypes) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
 	if (hPage != m_page.m_hWnd) {
 		m_page.CommitEdit();

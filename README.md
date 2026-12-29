@@ -126,15 +126,13 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Mouse wheel on a slider | Change the value in steps of 3, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
-| A, X, Ctrl+Shift+A, I | Adjust, crop, annotate, information |
-| P | Pause or play an animated image |
 | F2 | Rename the file |
-| E | Open with the last used other app |
 | F5 | Refresh the image and the folder |
-| R, T | Rotate right, left |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+S, Ctrl+Alt+S | Save, save as |
-| F1 | All shortcuts |
+| Ctrl+O, Ctrl+C, Ctrl+V, Ctrl+P | Open, copy, paste, print |
+| Del | Delete the file |
+| F1 | Help with all shortcuts |
 
 ## Build
 
