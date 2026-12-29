@@ -6,6 +6,7 @@
 #include <shlguid.h>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include "FolderPicker.h"
 
 static bool ShowAndGetPath(IFileDialog* pDialog, HWND hWnd, TCHAR* sFileName, size_t nSize) {
@@ -121,6 +122,7 @@ private:
 	UINT m_nType;
 	int m_nQuality;
 	std::wstring m_sSize;
+	std::vector<int> m_items; // qualities in the list
 	static CSaveOptionsControls* sm_pThis;
 
 	// The size is a part of the label, it is also shown for the types without a quality.
@@ -138,13 +140,16 @@ private:
 
 	// The ID of an item is the quality
 	void FillQualities() {
-		m_pCustomize->RemoveAllControlItems(ID_Quality);
+		// RemoveAllControlItems() is not implemented for lists
+		for (int nItem : m_items) m_pCustomize->RemoveControlItem(ID_Quality, nItem);
+		m_items.clear();
 		int nDefault = m_pOptions->DefaultQuality(m_nType);
 		for (int nQuality = 100; nQuality > 0; nQuality--) {
 			if ((nQuality % 10 == 0 && nQuality >= 50) || nQuality == 95 || nQuality == nDefault || nQuality == m_nQuality) {
 				std::wstring sText = std::to_wstring(nQuality);
 				if (nQuality == nDefault) sText += L" (" + m_pOptions->DefaultText + L")";
 				m_pCustomize->AddControlItem(ID_Quality, nQuality, sText.c_str());
+				m_items.push_back(nQuality);
 			}
 		}
 		m_pCustomize->SetSelectedControlItem(ID_Quality, m_nQuality);
@@ -178,8 +183,64 @@ private:
 		}
 	}
 
+	static BOOL CALLBACK FindListProc(HWND hWnd, LPARAM lParam) {
+		wchar_t sClass[16];
+		if (::IsWindowVisible(hWnd) && ::GetClassNameW(hWnd, sClass, 16) > 0 && wcscmp(sClass, L"ComboBox") == 0) {
+			((std::vector<HWND>*)lParam)->push_back(hWnd);
+		}
+		return TRUE;
+	}
+
+	static RECT GetRect(HWND hWnd) {
+		RECT rect;
+		::GetWindowRect(hWnd, &rect);
+		return rect;
+	}
+
+	// Corrects two things in the layout of Windows: The list of the qualities is much too wide, and the dialog is not high enough
+	// for the name of the file while the folders are hidden.
+	void CorrectLayout() {
+		IOleWindow* pWindow = NULL;
+		HWND hDialog = NULL;
+		if (SUCCEEDED(m_pDialog->QueryInterface(IID_PPV_ARGS(&pWindow)))) {
+			pWindow->GetWindow(&hDialog);
+			pWindow->Release();
+		}
+		std::vector<HWND> lists; // name, type and quality from top to bottom
+		if (hDialog != NULL) ::EnumChildWindows(hDialog, &FindListProc, (LPARAM)&lists);
+		if (lists.size() < 2 || lists.size() > 3) return;
+		std::sort(lists.begin(), lists.end(), [](HWND h1, HWND h2) { return GetRect(h1).top < GetRect(h2).top; });
+
+		RECT name = GetRect(lists[0]), type = GetRect(lists[1]);
+		int nHeight = name.bottom - name.top;
+		int nMissing = nHeight + nHeight / 10 - (type.top - name.top);
+		if (nMissing > 0 && nMissing <= 2 * nHeight) {
+			RECT dialog = GetRect(hDialog);
+			::SetWindowPos(hDialog, NULL, 0, 0, dialog.right - dialog.left, dialog.bottom - dialog.top + nMissing + nHeight / 3, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+		}
+
+		if (lists.size() == 3 && ::SendMessage(lists[2], CB_GETDROPPEDSTATE, 0, 0) == 0) {
+			RECT quality = GetRect(lists[2]);
+			HDC hDC = ::GetDC(lists[2]);
+			HGDIOBJ hOldFont = ::SelectObject(hDC, (HGDIOBJ)::SendMessage(lists[2], WM_GETFONT, 0, 0));
+			std::wstring sLongest = L"100 (" + m_pOptions->DefaultText + L")";
+			SIZE size = { 0, 0 };
+			::GetTextExtentPoint32W(hDC, sLongest.c_str(), (int)sLongest.size(), &size);
+			::SelectObject(hDC, hOldFont);
+			::ReleaseDC(lists[2], hDC);
+			int nListHeight = quality.bottom - quality.top;
+			int nWidth = size.cx + nListHeight + nListHeight / 4; // with the arrow
+			if (size.cx > 0 && quality.right - quality.left > nWidth) {
+				::SetWindowPos(lists[2], NULL, 0, 0, nWidth, nListHeight, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+			}
+		}
+	}
+
 	static void CALLBACK TimerProc(HWND, UINT, UINT_PTR, DWORD) {
-		if (sm_pThis != NULL) sm_pThis->Update();
+		if (sm_pThis != NULL) {
+			sm_pThis->Update();
+			sm_pThis->CorrectLayout();
+		}
 	}
 };
 

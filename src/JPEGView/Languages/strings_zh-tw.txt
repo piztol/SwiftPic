@@ -127,7 +127,6 @@ Save	保存
 Show grid lines	顯示網格
 Show next image	顯示下一張圖片
 Show previous image	顯示上一張圖片
-Size:	大小：
 Software:	軟體:
 Source:	紙張來源：
 The directory '%s' does not contain any image files!	目錄'%s'沒有圖片文件！
@@ -488,3 +487,4 @@ First or last image	第一張或最後一張圖片
 Zoom out or in	縮小或放大
 Undo or redo	復原或重做
 Show or hide the toolbar in full screen	全螢幕時顯示或隱藏工具列
+Estimated size:	預計大小：

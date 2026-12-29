@@ -1009,7 +1009,7 @@ void CMainDlg::UpdateClientRect() {
 	m_clientRect = GetAreaWithoutDockedPanels();
 	if (m_pNavPanelCtl != NULL) {
 		m_pNavPanelCtl->SetDocked(IsBottomBarShown());
-		m_pNavPanelCtl->AdjustMaximalWidth(IsBottomBarShown() ? m_clientRect.right : m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
+		m_pNavPanelCtl->AdjustMaximalWidth(IsBottomBarShown() ? m_clientRect.Width() : m_clientRect.Width() - HelpersGUI::ScaleToScreen(16));
 	}
 }
 
@@ -1096,6 +1096,9 @@ private:
 };
 
 void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth) {
+	CButtonCtrl* pButton = m_pNavPanelCtl->GetNavPanel()->GetControl<CButtonCtrl*>(CNavigationPanel::ID_btnThumbnails);
+	CRect oldButtonRect = pButton->GetPosition();
+	ClientToScreen(&oldButtonRect);
 	m_bBufferPaint = true; // the whole window is painted in one step, without flashing
 	std::unique_ptr<CStillImage> pStillImage;
 	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && !IsAdjustWindowToImage() && (bOpen || bWasVisible)) {
@@ -1121,8 +1124,6 @@ void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWi
 			rect.right -= nAdded - nAddedLeft;
 			m_nThumbnailsAddedWidth = -1;
 		}
-		CPoint mousePos;
-		::GetCursorPos(&mousePos);
 		m_bKeepRightSide = rect.right == oldRect.right;
 		if (m_bKeepRightSide && rect.left != oldRect.left) {
 			CPoint client(0, 0);
@@ -1132,12 +1133,18 @@ void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWi
 		}
 		SetWindowPos(NULL, &rect, SWP_NOZORDER | SWP_NOACTIVATE);
 		m_bKeepRightSide = false;
-		if (rect.left != oldRect.left && oldRect.PtInRect(mousePos) && ::GetForegroundWindow() == m_hWnd) {
-			::SetCursorPos(mousePos.x + rect.left - oldRect.left, mousePos.y); // the mouse stays on the button
-		}
 	}
 	UpdateLayout();
 	UpdateWindow();
+	// The bar is only below the image. The button therefore normally keeps its place on the screen, else the mouse moves with it.
+	CRect buttonRect = pButton->GetPosition();
+	ClientToScreen(&buttonRect);
+	CPoint mousePos;
+	::GetCursorPos(&mousePos);
+	if (buttonRect.TopLeft() != oldButtonRect.TopLeft() && oldButtonRect.PtInRect(mousePos) && ::GetForegroundWindow() == m_hWnd) {
+		CPoint offset = buttonRect.TopLeft() - oldButtonRect.TopLeft();
+		::SetCursorPos(mousePos.x + offset.x, mousePos.y + offset.y);
+	}
 	m_bBufferPaint = false;
 }
 

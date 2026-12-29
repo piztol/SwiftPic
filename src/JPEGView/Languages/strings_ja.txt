@@ -268,7 +268,6 @@ Show each image for a shorter time	1 枚の表示時間を短くする
 Show each image for a longer time	1 枚の表示時間を長くする
 %d s	%d 秒
 Quality:	品質:
-Size:	サイズ:
 default	既定
 Show the images in this folder	このフォルダーの画像を表示
 SwiftPic is a small and fast image viewer and editor.	SwiftPic は小さくて高速な画像ビューアー兼エディターです。
@@ -356,3 +355,4 @@ First or last image	最初または最後の画像
 Zoom out or in	縮小または拡大
 Undo or redo	元に戻す、やり直し
 Show or hide the toolbar in full screen	全画面でツール バーを表示または非表示
+Estimated size:	予想サイズ:

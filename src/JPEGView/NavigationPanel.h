@@ -124,6 +124,7 @@ private:
 	int m_nMaxWidth;
 	int m_nCounterDigits;
 	bool m_bDocked;
+	int m_nControlsLeft; // left side of the panel when the controls were positioned
 	bool m_bHasThumbnails;
 	CString m_sUpdateText;
 	bool m_bHasAnimation; // the button to pause is only shown for animated images

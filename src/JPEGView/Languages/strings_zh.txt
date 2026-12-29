@@ -147,7 +147,6 @@ Save	保存
 Show grid lines	显示网格
 Show next image	显示下一张图片
 Show previous image	显示上一张图片
-Size:	大小：
 Software:	软件:
 Source:	纸张来源：
 The directory '%s' does not contain any image files!	目录'%s'没有图片文件！
@@ -490,3 +489,4 @@ First or last image	第一张或最后一张图片
 Zoom out or in	缩小或放大
 Undo or redo	撤销或重做
 Show or hide the toolbar in full screen	全屏时显示或隐藏工具栏
+Estimated size:	预计大小：

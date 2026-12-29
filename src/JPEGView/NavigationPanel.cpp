@@ -38,6 +38,7 @@ CNavigationPanel::CNavigationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	m_bHasAnimation = false;
 	m_bHasThumbnails = true;
 	m_bDocked = false;
+	m_nControlsLeft = 0;
 	m_pTextProvider = NULL;
 	m_pTextContext = NULL;
 
@@ -108,7 +109,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddUserPaintButton(ID_btnWindowMode, &WindowModeTooltip, &PaintWindowModeBtn, NULL, this);
 	AddUserPaintButton(ID_btnMore, GetTooltip(ID_btnMore, _T("More commands and settings"), IDM_MORE_MENU), &PaintIconBtn, NULL, &icons[2]);
 
-	AddToolbarItem(ID_btnThumbnails, 6);
+	AddToolbarItem(ID_btnThumbnails, 1);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnPrev, 0);
 	AddToolbarItem(ID_btnCounter, 5);
@@ -287,7 +288,7 @@ CRect CNavigationPanel::PanelRect() {
 
 	if (m_bDocked) {
 		CRect areaRect = HelpersGUI::GetImageAreaRect(m_hWnd);
-		m_clientRect = CRect(CPoint(0, areaRect.bottom), CSize(areaRect.right, m_nHeight));
+		m_clientRect = CRect(CPoint(areaRect.left, areaRect.bottom), CSize(areaRect.Width(), m_nHeight)) /* below the image */;
 		return m_clientRect;
 	}
 
@@ -299,7 +300,7 @@ CRect CNavigationPanel::PanelRect() {
 }
 
 bool CNavigationPanel::AdjustMaximalWidth(int nMaxWidth) {
-	if (nMaxWidth == m_nMaxWidth) {
+	if (nMaxWidth == m_nMaxWidth && (!m_bDocked || m_nControlsLeft == HelpersGUI::GetImageAreaRect(m_hWnd).left)) {
 		return false;
 	}
 	int nOldWidth = m_nWidth;
@@ -320,6 +321,7 @@ void CNavigationPanel::RequestRepositioning() {
 
 void CNavigationPanel::RepositionAll() {
 	m_clientRect = PanelRect();
+	m_nControlsLeft = m_clientRect.left;
 	for (size_t i = 0; i < m_items.size(); i++) {
 		CUICtrl* pControl = GetControl(m_items[i].ID);
 		if (pControl != NULL) {

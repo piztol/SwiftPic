@@ -16,7 +16,7 @@ static const int SLOW_FACTOR = 4; // slow formats only use this part of a large 
 CSaveOptions::CSaveOptions(CJPEGImage* pImage, const CRect& rect, const CImageProcessingParams& params, EProcessingFlags eFlags,
 	const Annotations::AnnotationList* pAnnotations, int nLastQuality, __int64 nLosslessSize) {
 	QualityLabel = CNLS::GetString(_T("Quality:"));
-	SizeLabel = CNLS::GetString(_T("Size:"));
+	SizeLabel = CNLS::GetString(_T("Estimated size:"));
 	DefaultText = CNLS::GetString(_T("default"));
 	Quality = nLastQuality;
 	m_bRequested = m_bTerminate = false;

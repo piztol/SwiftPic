@@ -268,7 +268,6 @@ Show each image for a shorter time	Показывать каждое изобр�
 Show each image for a longer time	Показывать каждое изображение дольше
 %d s	%d с
 Quality:	Качество:
-Size:	Размер:
 default	по умолчанию
 Show the images in this folder	Показать изображения в этой папке
 SwiftPic is a small and fast image viewer and editor.	SwiftPic — небольшая быстрая программа для просмотра и правки изображений.
@@ -356,3 +355,4 @@ First or last image	Первое или последнее изображени�
 Zoom out or in	Уменьшить или увеличить
 Undo or redo	Отменить или повторить
 Show or hide the toolbar in full screen	Показать или скрыть панель в полноэкранном режиме
+Estimated size:	Примерный размер:

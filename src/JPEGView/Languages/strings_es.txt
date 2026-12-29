@@ -268,7 +268,6 @@ Show each image for a shorter time	Mostrar cada imagen menos tiempo
 Show each image for a longer time	Mostrar cada imagen más tiempo
 %d s	%d s
 Quality:	Calidad:
-Size:	Tamaño:
 default	predeterminado
 Show the images in this folder	Mostrar las imágenes de esta carpeta
 SwiftPic is a small and fast image viewer and editor.	SwiftPic es un visor y editor de imágenes pequeño y rápido.
@@ -356,3 +355,4 @@ First or last image	Primera o última imagen
 Zoom out or in	Alejar o acercar
 Undo or redo	Deshacer o rehacer
 Show or hide the toolbar in full screen	Mostrar u ocultar la barra en pantalla completa
+Estimated size:	Tamaño estimado:
