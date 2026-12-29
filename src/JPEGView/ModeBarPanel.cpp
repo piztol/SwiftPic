@@ -116,6 +116,9 @@ void CModeBarPanel::RepositionAll() {
 			GetButton(nID)->SetPosition(CRect(nX, nTop, nX + nTabWidth, nTop + nTabHeight));
 			nX += nTabWidth;
 		}
+		if (!GetButton(ID_btnAdjust)->IsShown()) {
+			m_segmentRect.left = m_segmentRect.right - nTabWidth - 2 * nSegmentPadding; // only the information
+		}
 	}
 }
 

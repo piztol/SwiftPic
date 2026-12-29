@@ -82,6 +82,9 @@ static const int ZOOM_TEXT_TIMEOUT = 1000; // zoom label disappears after this m
 static const int FILE_MISSING_TIMEOUT = 700; // time to wait if a missing file appears again
 static const int LENS_TIMEOUT = 200; // the magnifier lens is shown when the mouse button is pressed for this many milliseconds
 static const WPARAM KEY_LENS = 'Z'; // shows the magnifier lens while it is pressed
+static const int LOADING_STEP_MS = 400; // the dots after "Loading" change
+static const int SLOW_MOTION_DELAY = 300; // time in milliseconds the button must be pressed
+static const int SLOW_MOTION_FRAME_TIME = 250; // in milliseconds
 static const int TOAST_TIMEOUT = 2200; // short messages disappear after this many milliseconds
 
 
@@ -208,8 +211,6 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_bKeepParams = false;
 	m_bShowOriginal = false;
 	m_bHoldOriginal = false;
-	m_eAutoZoomModeWindowed = sp.AutoZoomMode();
-	m_eAutoZoomModeFullscreen = sp.AutoZoomModeFullscreen();
 
 	m_eTransitionEffect = sp.SlideShowTransitionEffect();
 
@@ -281,6 +282,10 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_bUseLosslessWEBP = false;
 	m_dLastImageDisplayTime = 0.0;
 	m_isUserFitToScreen = false;
+	m_bFitNewImages = false;
+	m_bLoading = false;
+	m_bShownWhileLoading = false;
+	m_bSlowMotion = false;
 	m_bAlwaysOnTop = false;  // default normal window.  this will be set to true when AlwaysOnTop is toggled if set to startup in INI
 	m_bSelectZoom = false;  // this value is set when LButtonDown happens, to be read by LButtonUp
 
@@ -430,6 +435,7 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 
 	// create JPEG provider and request first image - do no processing yet if not in fullscreen mode (as we do not know the size yet)
 	m_pJPEGProvider = new CJPEGProvider(m_hWnd, NUM_THREADS, READ_AHEAD_BUFFERS);	
+	m_pJPEGProvider->SetWaitHandler(&OnWaitForImage, this);
 	CProcessParams startupParams = CreateProcessParams(!m_bFullScreenMode);
 	ShowPreviewWhileLoading(startupParams, true);
 	m_pCurrentImage = m_pJPEGProvider->RequestImage(m_pFileList, CJPEGProvider::FORWARD,
@@ -442,7 +448,11 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 
 	if (!m_bFullScreenMode) {
 		// Window mode, set correct window size
-		if (!IsWindowVisible()) SetDefaultWindowPos();
+		if (!IsWindowVisible()) {
+			SetDefaultWindowPos();
+		} else if (m_bShownWhileLoading) {
+			AdjustWindowToImage(false);
+		}
 	} else {
 		PrefetchDIB(m_monitorRect);
 		SetWindowLong(GWL_STYLE, WS_VISIBLE);
@@ -477,6 +487,79 @@ void CMainDlg::SetDefaultWindowPos() {
 	if (CSettingsProvider::This().DefaultMaximized()) {
 		this->ShowWindow(SW_MAXIMIZE);
 	}
+}
+
+// Loading takes longer than usual: shows this and keeps the window alive. No commands are executed while waiting.
+void CMainDlg::OnWaitForImage(void* pContext, HANDLE hFinished) {
+	((CMainDlg*)pContext)->WaitForImage(hFinished);
+}
+
+void CMainDlg::WaitForImage(HANDLE hFinished) {
+	bool bShowHint = !m_bIsAnimationPlaying && !m_bMovieMode && !IsIconic();
+	bool bAtStartup = !IsWindowVisible();
+	bool bOldLockPaint = m_bLockPaint;
+	m_bLoading = true;
+	if (bShowHint) {
+		if (bAtStartup) {
+			m_bShownWhileLoading = true;
+			if (m_bFullScreenMode) {
+				SetWindowLong(GWL_STYLE, WS_VISIBLE);
+				SetWindowPos(HWND_TOP, &m_monitorRect, SWP_NOZORDER | SWP_NOCOPYBITS | SWP_FRAMECHANGED);
+			} else {
+				SetDefaultWindowPos();
+			}
+			this->Invalidate(FALSE);
+		}
+		LPCTSTR sFileName = CurrentFileName(true);
+		if (sFileName != NULL) this->SetWindowText(CString(sFileName) + _T(" - ") + JPEGVIEW_TITLE);
+		m_bLockPaint = false;
+		if (bAtStartup) {
+			this->UpdateWindow(); // also paints the hint
+		} else {
+			CClientDC dc(m_hWnd);
+			PaintLoadingHint(dc, true);
+		}
+	}
+	const int WAIT_MS = 50;
+	for (int nTime = WAIT_MS; ::WaitForSingleObject(hFinished, WAIT_MS) == WAIT_TIMEOUT; nTime += WAIT_MS) {
+		// Handles the messages sent by Windows, else it shows the window as not responding. Clicks and keys remain in the queue.
+		MSG msg;
+		::PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE);
+		if (!bShowHint) continue;
+		// The previous image or the preview stays visible, only paint when nothing is left of it
+		CRect clientRect, updateRect;
+		this->GetClientRect(&clientRect);
+		if (this->GetUpdateRect(&updateRect, FALSE) && updateRect == clientRect) {
+			this->UpdateWindow();
+		} else if (nTime % (LOADING_STEP_MS / 2) == 0) {
+			CClientDC dc(m_hWnd);
+			PaintLoadingHint(dc, false);
+		}
+	}
+	m_bLoading = false;
+	m_bLockPaint = bOldLockPaint;
+	if (bShowHint) this->Invalidate(FALSE);
+}
+
+void CMainDlg::PaintLoadingHint(CDC& dc, bool bBackground) {
+	const UITheme::Palette& colors = UITheme::Colors();
+	CString sText(CNLS::GetString(_T("Loading")));
+	int nDots = (::GetTickCount() / LOADING_STEP_MS) % 4;
+	int nSavedDC = dc.SaveDC();
+	HelpersGUI::SelectDefaultGUIFont(dc);
+	CRect textRect(0, 0, 0, 0);
+	dc.DrawText(sText + _T("..."), -1, &textRect, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_CALCRECT);
+	CPoint ptCenter = m_clientRect.CenterPoint();
+	textRect.OffsetRect(ptCenter.x - textRect.Width() / 2, ptCenter.y - textRect.Height() / 2);
+	if (bBackground) {
+		CRect rect(textRect);
+		rect.InflateRect(HelpersGUI::ScaleToScreen(18), HelpersGUI::ScaleToScreen(10));
+		UITheme::FillRoundRect(dc, rect, rect.Height() * 0.5f, colors.Panel, colors.Border);
+	}
+	dc.SetTextColor(colors.Text);
+	dc.SetBkColor(colors.Panel);
+	dc.ExtTextOut(textRect.left, textRect.top, ETO_OPAQUE | ETO_CLIPPED, &textRect, sText + CString(_T('.'), nDots), sText.GetLength() + nDots, NULL);
+	dc.RestoreDC(nSavedDC);
 }
 
 void CMainDlg::ShowPreviewWhileLoading(const CProcessParams& processParams, bool bAtStartup) {
@@ -726,6 +809,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	m_pAnnotationPanelCtl->PaintCaret(dc);
 	PaintInfoLine(dc);
 	PaintToast(dc);
+	if (m_bLoading) PaintLoadingHint(dc, true);
 
 	SetCursorForMoveSection();
 
@@ -968,7 +1052,7 @@ void CMainDlg::DisplayErrors(CJPEGImage* pCurrentImage, const CRect& clientRect,
 		CRect rectText(clientRect.left + HelpersGUI::ScaleToScreen(20), clientRect.bottom - HelpersGUI::ScaleToScreen(48), clientRect.right, clientRect.bottom - HelpersGUI::ScaleToScreen(12));
 		dc.DrawText(_T("SwiftPic ") _T(SWIFTPIC_VERSION), -1, &rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 		dc.SelectFont(hOldFont);
-	} else if (pCurrentImage == NULL) {
+	} else if (pCurrentImage == NULL && !m_bLoading) {
 		HelpersGUI::DrawImageLoadErrorText(dc, clientRect,
 			(m_nLastLoadError == HelpersGUI::FileLoad_SlideShowListInvalid) ? m_sStartupFile :
 			(m_nLastLoadError == HelpersGUI::FileLoad_NoFilesInDirectory) ? m_pFileList->CurrentDirectory() : CurrentFileName(false),
@@ -1077,11 +1161,18 @@ LRESULT CMainDlg::OnDPIChanged(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL
 
 void CMainDlg::UpdateLayout() {
 	bool bKeepFitToScreen = !m_bResizeForNewImage && fabs(m_dZoom - GetZoomFactorForFitToScreen(false)) < 0.01;
+	// a small image that has been enlarged to the size of the window
+	bool bKeepEnlarged = !m_bResizeForNewImage && m_dZoom > 1.001 && (m_isUserFitToScreen || GetAutoZoomMode() == Helpers::ZM_FitToScreen) &&
+		!IsAdjustWindowToImage() && fabs(m_dZoom - GetZoomFactorForFitToScreen(true)) < 0.01;
 	UpdateClientRect();
 	this->Invalidate(FALSE);
 
 	// keep fit to screen
-	if (bKeepFitToScreen) {
+	if (bKeepEnlarged) {
+		bool bFitNewImages = m_bFitNewImages;
+		ResetZoomToFitScreen(true, false);
+		m_bFitNewImages = bFitNewImages;
+	} else if (bKeepFitToScreen) {
 		if (fabs(m_dZoom - GetZoomFactorForFitToScreen(false)) >= 0.00001) {
 			StartLowQTimer(ZOOM_TIMEOUT);
 		}
@@ -1481,9 +1572,13 @@ LRESULT CMainDlg::OnLButtonDblClk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lPara
 	if (!m_pCropCtl->IsCropping() && m_pCurrentImage != NULL) {
 		double dZoom = -1.0;
 		CSize sizeAutoZoom = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(),
-			m_clientRect.Size(), IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : GetAutoZoomMode(), dZoom);
+			m_clientRect.Size(), IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : Helpers::ZM_FitToScreen, dZoom);
 		if (sizeAutoZoom != m_virtualImageSize) {
-			ExecuteCommand(GetAutoZoomMode() * 10 + IDM_AUTO_ZOOM_FIT_NO_ZOOM);
+			if (IsAdjustWindowToImage()) {
+				ShowWithDefaultZoom();
+			} else {
+				ResetZoomToFitScreen(true, true);
+			}
 		} else {
 			ResetZoomTo100Percents(true);
 		}
@@ -1830,6 +1925,13 @@ LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL&
 		::KillTimer(this->m_hWnd, TOAST_TIMER_EVENT_ID);
 		m_sToast.Empty();
 		this->Invalidate(FALSE);
+	} else if (wParam == SLOW_MOTION_TIMER_EVENT_ID) {
+		::KillTimer(m_hWnd, SLOW_MOTION_TIMER_EVENT_ID);
+		if (CanPlayAnimation()) {
+			m_bSlowMotion = true;
+			StartAnimation(); // if paused
+			AdjustAnimationFrameTime();
+		}
 	} else if (wParam == LENS_TIMER_EVENT_ID) {
 		::KillTimer(m_hWnd, LENS_TIMER_EVENT_ID);
 		if (m_bClickOnImage) {
@@ -1942,7 +2044,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 		::EnableMenuItem(hMenuOrdering, IDM_SORT_DESCENDING, MF_BYCOMMAND | MF_GRAYED);
 	}
 	if (m_bAlwaysOnTop) ::CheckMenuItem(hMenuTrackPopup, IDM_ALWAYS_ON_TOP, MF_CHECKED);
-	::CheckMenuItem(menus.AutoZoomMode, GetAutoZoomMode() * 10 + IDM_AUTO_ZOOM_FIT_NO_ZOOM, MF_CHECKED);
+	if (CSettingsProvider::This().AutoZoomMode() == Helpers::ZM_FitToScreen) ::CheckMenuItem(hMenuTrackPopup, IDM_ENLARGE_SMALL_IMAGES, MF_CHECKED);
 
 	bool bCanPaste = ::IsClipboardFormatAvailable(CF_DIB);
 	if (!bCanPaste) ::EnableMenuItem(hMenuTrackPopup, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
@@ -2371,18 +2473,10 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_ZOOM_DEC:
 			PerformZoom((nCommand == IDM_ZOOM_INC) ? 1 : -1, true, m_bMouseOn, true);
 			break;
-		case IDM_AUTO_ZOOM_FIT_NO_ZOOM:
-		case IDM_AUTO_ZOOM_FIT:
-			{
-				Helpers::EAutoZoomMode eAutoZoomMode = (Helpers::EAutoZoomMode)((nCommand - IDM_AUTO_ZOOM_FIT_NO_ZOOM) / 10);
-				m_eAutoZoomModeFullscreen = m_eAutoZoomModeWindowed = eAutoZoomMode;
-				sp.SaveAutoZoomMode(eAutoZoomMode);
-				m_dZoom = -1.0;
-				m_offsets = CPoint(0, 0);
-				this->Invalidate(FALSE);
-				AdjustWindowToImage(false);
-				break;
-			}
+		case IDM_ENLARGE_SMALL_IMAGES:
+			sp.SaveAutoZoomMode((sp.AutoZoomMode() == Helpers::ZM_FitToScreen) ? Helpers::ZM_FitToScreenNoZoom : Helpers::ZM_FitToScreen);
+			ShowWithDefaultZoom();
+			break;
 		case IDM_ABOUT:
 			ShowSettings(SettingsItems::Page_About);
 			break;
@@ -2911,6 +3005,7 @@ bool CMainDlg::PerformZoom(double dValue, bool bExponent, bool bZoomToMouse, boo
 	double dOldZoom = m_dZoom;
 	m_bUserZoom = true;
 	m_isUserFitToScreen = false;
+	m_bFitNewImages = false;
 	if (bExponent) {
 		m_dZoom = m_dZoom * pow(m_dZoomMult, dValue);
 	} else {
@@ -3074,6 +3169,7 @@ void CMainDlg::ResetZoomToFitScreen(bool bAllowEnlarge, bool bAdjustWindowSize) 
 			m_dZoom = GetZoomFactorForFitToScreen(bAllowEnlarge);
 			if (bAllowEnlarge && !IsAdjustWindowToImage()) {
 				m_isUserFitToScreen = true;
+				if (m_dZoom > 1.001) m_bFitNewImages = true; // large images are always fitted
 				m_dZoom = -1;
 			}
 			m_bUserZoom = m_dZoom > 1.0;
@@ -3085,7 +3181,23 @@ void CMainDlg::ResetZoomToFitScreen(bool bAllowEnlarge, bool bAdjustWindowSize) 
 	}
 }
 
+Helpers::EAutoZoomMode CMainDlg::GetAutoZoomMode() {
+	return m_bFitNewImages ? Helpers::ZM_FitToScreen : CSettingsProvider::This().AutoZoomMode();
+}
+
+// The zoom that a new image has
+void CMainDlg::ShowWithDefaultZoom() {
+	m_isUserFitToScreen = false;
+	m_bFitNewImages = false;
+	m_bUserZoom = false;
+	m_dZoom = -1.0;
+	m_offsets = CPoint(0, 0);
+	this->Invalidate(FALSE);
+	AdjustWindowToImage(false);
+}
+
 void CMainDlg::ResetZoomTo100Percents(bool bZoomToMouse) {
+	m_bFitNewImages = false;
 	if (m_pCurrentImage != NULL && fabs(m_dZoom - 1) > 0.01) {
 		// the current design (unless changed) cursor always shows in windowed mode, so always zoom to cursor when not fullscreen
 		PerformZoom(1.0, false, bZoomToMouse || !m_bFullScreenMode, true);
@@ -3661,8 +3773,7 @@ void CMainDlg::ApplyChangedSettings(const std::vector<LPCTSTR>& keys) {
 		} else if (sKey == _T("FileDisplayOrder") || sKey == _T("FileSortAscending")) {
 			m_pFileList->SetSorting(sp.Sorting(), sp.IsSortedAscending());
 		} else if (sKey == _T("AutoZoomMode")) {
-			m_eAutoZoomModeWindowed = sp.AutoZoomMode();
-			m_eAutoZoomModeFullscreen = sp.AutoZoomModeFullscreen();
+			m_bFitNewImages = false;
 			bZoomModeChanged = true;
 		}
 	}
@@ -4054,7 +4165,34 @@ void CMainDlg::StartAnimation() {
 	m_nExpectedNextAnimationTickCount = ::GetTickCount() + nNewFrameTime;
 }
 
+// The button to pause is pressed or released: Holding it plays slowly and releasing it pauses at the frame shown
+void CMainDlg::HoldAnimation(bool bPressed) {
+	::KillTimer(m_hWnd, SLOW_MOTION_TIMER_EVENT_ID);
+	if (bPressed) {
+		::SetTimer(m_hWnd, SLOW_MOTION_TIMER_EVENT_ID, SLOW_MOTION_DELAY, NULL);
+	} else if (m_bSlowMotion) {
+		ShowFrameNumber();
+		StopAnimation();
+		this->Invalidate(FALSE);
+	}
+}
+
+void CMainDlg::ShowFrameNumber() {
+	if (m_pCurrentImage == NULL || m_pCurrentImage->GetImageFormat() == IF_JXL) return; // the frames are not counted by this decoder
+	CString sText;
+	sText.Format(_T("%d / %d"), m_pCurrentImage->FrameIndex() + 1, m_pCurrentImage->NumberOfFrames());
+	ShowToast(sText);
+}
+
 void CMainDlg::AdjustAnimationFrameTime() {
+	if (m_bSlowMotion) {
+		m_nLastAnimationOffset = 0;
+		int nSlowFrameTime = max(SLOW_MOTION_FRAME_TIME, m_pCurrentImage->FrameTimeMs());
+		m_nExpectedNextAnimationTickCount = ::GetTickCount() + nSlowFrameTime;
+		::SetTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID, nSlowFrameTime, NULL);
+		ShowFrameNumber();
+		return;
+	}
 	// restart timer with new frame time
 	::KillTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID);
 	m_nLastAnimationOffset += ::GetTickCount() - m_nExpectedNextAnimationTickCount;
@@ -4080,6 +4218,7 @@ void CMainDlg::StopAnimation() {
 	}
 	::KillTimer(this->m_hWnd, ANIMATION_TIMER_EVENT_ID);
 	m_bIsAnimationPlaying = false;
+	m_bSlowMotion = false;
 }
 
 bool CMainDlg::CanPlayAnimation() {
@@ -4088,7 +4227,7 @@ bool CMainDlg::CanPlayAnimation() {
 }
 
 void CMainDlg::ToggleAnimation() {
-	if (m_bMovieMode) {
+	if (m_bMovieMode || m_bSlowMotion) {
 		return;
 	}
 	if (m_bIsAnimationPlaying) {

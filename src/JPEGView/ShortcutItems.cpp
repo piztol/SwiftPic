@@ -32,6 +32,7 @@ static const Item ITEMS[] = {
 	{ NULL, 0, 0, _T("Double-click"), _T("Switch between fit to window and 100%") },
 	{ NULL, 0, 0, _T("Hold the button"), _T("Magnifier lens, while the whole image is visible") },
 	{ NULL, 0, 0, _T("Hold the button"), _T("Original image, while adjusting") },
+	{ NULL, 0, 0, _T("Hold the pause button"), _T("Slow motion, release to stop at this frame") },
 	{ NULL, 0, 0, _T("Drag"), _T("Move the enlarged image") },
 	{ NULL, 0, 0, _T("Ctrl+Drag"), _T("Select an area to copy it or to zoom into it") },
 	{ NULL, 0, 0, _T("Wheel on a slider"), _T("Change the value in steps of 3, with Shift in steps of 10") },

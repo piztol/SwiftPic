@@ -38,12 +38,10 @@ Save as...	Salvar como...
 Settings	Configurações
 Show in folder	Mostrar na pasta
 Zoom in	Ampliar
-Zoom of new images	Zoom de novas imagens
 Zoom out	Reduzir
 Annotations	Anotações
 Annotate image (lines, arrows, shapes, text, mosaic)	Anotar a imagem (linhas, setas, formas, texto, mosaico)
 Ascending	Crescente
-Auto zoom mode	Zoom automático
 Blend	Esmaecer
 Brightness	Brilho
 Can't rename file	Não é possível renomear o arquivo
@@ -65,7 +63,6 @@ File name	Nome do arquivo
 File size	Tamanho do arquivo
 Fit image to screen	Ajustar a imagem à janela
 Fit to screen	Ajustar à janela
-Fit to screen (no zoom)	Ajustar à janela (sem zoom)
 Full screen mode	Modo de tela cheia
 Images	Imagens
 Left	Esquerda
@@ -284,8 +281,6 @@ Other formats	Outros formatos
 Camera RAW	RAW de câmera
 %d of %d open with SwiftPic	%d de %d abrem com o SwiftPic
 In the Windows settings, click the program below %s and choose SwiftPic.	Nas configurações do Windows, clique no programa abaixo de %s e escolha o SwiftPic.
-Pause animation	Pausar a animação
-Play animation	Reproduzir a animação
 Rename file	Renomear arquivo
 Animated images can't be edited	Imagens animadas não podem ser editadas
 About	Sobre
@@ -359,3 +354,9 @@ Estimated size:	Tamanho estimado:
 This image is too large to edit or save	Esta imagem é grande demais para editar ou salvar
 Shown at a reduced size, for viewing only	Exibida em tamanho reduzido, somente para visualização
 Image information, in full screen as a line over the image	Informações da imagem, em tela cheia como uma linha sobre a imagem
+Enlarge small images	Ampliar imagens pequenas
+Loading	Carregando
+Pause animation, hold for slow motion	Pausar a animação, segurar para câmera lenta
+Play animation, hold for slow motion	Reproduzir a animação, segurar para câmera lenta
+Hold the pause button	Segurar o botão de pausa
+Slow motion, release to stop at this frame	Câmera lenta, soltar para parar neste quadro

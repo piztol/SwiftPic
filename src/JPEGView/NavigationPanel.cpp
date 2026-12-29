@@ -80,9 +80,11 @@ void CNavigationPanel::AddToolbarItem(int nID, int nHideOrder, LPCTSTR sLabel) {
 	m_items.push_back(item);
 }
 
-static LPCTSTR EditTooltip(void* pContext) {
-	bool bGrayed = ((CNavigationPanel*)pContext)->GetBtnEdit()->IsGrayed();
-	return CNLS::GetString(bGrayed ? _T("Animated images can't be edited") : _T("Edit: adjust, crop and annotate"));
+LPCTSTR CNavigationPanel::EditTooltip(void* pContext) {
+	static CString sTooltip;
+	sTooltip = ((CNavigationPanel*)pContext)->GetToolbarText(CNavigationPanel::Text_NotEditable);
+	if (sTooltip.IsEmpty()) sTooltip = CNLS::GetString(_T("Edit: adjust, crop and annotate"));
+	return sTooltip;
 }
 
 void CNavigationPanel::CreateModernToolbar() {
@@ -93,6 +95,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddUserPaintButton(ID_btnNext, GetTooltip(ID_btnNext, _T("Show next image"), IDM_NEXT), &PaintNextBtn);
 	AddUserPaintButton(ID_btnCounter, CNLS::GetString(_T("Sort order and slideshow")), &PaintCounterBtn, NULL, this);
 	AddUserPaintButton(ID_btnAnimation, &AnimationTooltip, &PaintAnimationBtn, NULL, this);
+	GetControl<CButtonCtrl*>(ID_btnAnimation)->SetSoft(true);
 	AddUserPaintButton(ID_btnZoomOut, GetTooltip(ID_btnZoomOut, _T("Zoom out"), IDM_ZOOM_DEC), &PaintIconBtn, NULL, &icons[0]);
 	AddUserPaintButton(ID_btnZoomValue, GetTooltip(ID_btnZoomValue, _T("Choose zoom factor"), IDM_ZOOM_MENU), &PaintZoomValueBtn, NULL, this);
 	AddUserPaintButton(ID_btnZoomIn, GetTooltip(ID_btnZoomIn, _T("Zoom in"), IDM_ZOOM_INC), &PaintIconBtn, NULL, &icons[1]);
@@ -115,8 +118,6 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddToolbarItem(ID_btnCounter, 5);
 	AddToolbarItem(ID_btnNext, 0);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
-	AddToolbarItem(ID_btnAnimation, 2);
-	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnZoomOut, 7);
 	AddToolbarItem(ID_btnZoomValue, 8);
 	AddToolbarItem(ID_btnZoomIn, 7);
@@ -124,6 +125,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddToolbarItem(ID_btnWindowMode, 6);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnEdit, 1, CNLS::GetString(_T("Edit")));
+	AddToolbarItem(ID_btnAnimation, 1);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnShowInfo, 10);
 	if (GetBtnDelete() != NULL) {
@@ -159,7 +161,7 @@ void CNavigationPanel::LayoutModernToolbar() {
 		int nLastSeparator = -1;
 		for (size_t i = 0; i < m_items.size(); i++) {
 			ToolbarItem& item = m_items[i];
-			item.Shown = item.HideOrder < nMaxHideOrder && (item.ID != ID_btnAnimation || m_bHasAnimation) &&
+			item.Shown = item.HideOrder < nMaxHideOrder && (item.ID != ID_btnAnimation || m_bHasAnimation) && (item.ID != ID_btnEdit || !m_bHasAnimation) &&
 				(item.ID != ID_btnThumbnails || m_bHasThumbnails) && (item.ID != ID_btnUpdate || !m_sUpdateText.IsEmpty());
 			if (item.ID == TOOLBAR_ITEM_SEPARATOR) {
 				item.Shown = false;
@@ -180,8 +182,9 @@ void CNavigationPanel::LayoutModernToolbar() {
 				nItemWidth = nCounterWidth;
 			} else if (item.ID == ID_btnZoomValue) {
 				nItemWidth = nZoomWidth;
-			} else if (item.ID == ID_btnEdit) {
-				nItemWidth = max(2 * nButtonSize, TextWidth(item.Label) + 2 * HelpersGUI::ScaleToScreen(22));
+			} else if (item.ID == ID_btnEdit || item.ID == ID_btnAnimation) {
+				// one replaces the other one, the bar must not change
+				nItemWidth = max(2 * nButtonSize, TextWidth(CNLS::GetString(_T("Edit"))) + 2 * HelpersGUI::ScaleToScreen(22));
 			} else if (item.ID == ID_btnUpdate) {
 				item.Label = m_sUpdateText;
 				nItemWidth = TextWidth(item.Label) + 2 * HelpersGUI::ScaleToScreen(12);
@@ -408,7 +411,7 @@ LPCTSTR CNavigationPanel::WindowModeTooltip(void* pContext) {
 LPCTSTR CNavigationPanel::AnimationTooltip(void* pContext) {
 	CNavigationPanel* pNavPanel = (CNavigationPanel*)pContext;
 	bool bPaused = pNavPanel->GetToolbarText(Text_Animation) == _T("paused");
-	staticTooltip = pNavPanel->GetTooltip(pNavPanel->m_keyMap, bPaused ? _T("Play animation") : _T("Pause animation"), IDM_TOGGLE_ANIMATION);
+	staticTooltip = pNavPanel->GetTooltip(pNavPanel->m_keyMap, bPaused ? _T("Play animation, hold for slow motion") : _T("Pause animation, hold for slow motion"), IDM_TOGGLE_ANIMATION);
 	return staticTooltip;
 }
 

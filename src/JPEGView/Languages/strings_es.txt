@@ -38,12 +38,10 @@ Save as...	Guardar como...
 Settings	Configuración
 Show in folder	Mostrar en la carpeta
 Zoom in	Acercar
-Zoom of new images	Zoom de las imágenes nuevas
 Zoom out	Alejar
 Annotations	Anotaciones
 Annotate image (lines, arrows, shapes, text, mosaic)	Anotar la imagen (líneas, flechas, formas, texto, mosaico)
 Ascending	Ascendente
-Auto zoom mode	Zoom automático
 Blend	Fundido
 Brightness	Brillo
 Can't rename file	No se puede cambiar el nombre del archivo
@@ -65,7 +63,6 @@ File name	Nombre del archivo
 File size	Tamaño del archivo
 Fit image to screen	Ajustar la imagen a la ventana
 Fit to screen	Ajustar a la ventana
-Fit to screen (no zoom)	Ajustar a la ventana (sin zoom)
 Full screen mode	Modo de pantalla completa
 Images	Imágenes
 Left	Izquierda
@@ -284,8 +281,6 @@ Other formats	Otros formatos
 Camera RAW	RAW de cámara
 %d of %d open with SwiftPic	%d de %d se abren con SwiftPic
 In the Windows settings, click the program below %s and choose SwiftPic.	En la configuración de Windows, haga clic en el programa debajo de %s y elija SwiftPic.
-Pause animation	Pausar la animación
-Play animation	Reproducir la animación
 Rename file	Cambiar el nombre del archivo
 Animated images can't be edited	Las imágenes animadas no se pueden editar
 About	Acerca de
@@ -359,3 +354,9 @@ Estimated size:	Tamaño estimado:
 This image is too large to edit or save	Esta imagen es demasiado grande para editarla o guardarla
 Shown at a reduced size, for viewing only	Se muestra a tamaño reducido, solo para ver
 Image information, in full screen as a line over the image	Información de la imagen, en pantalla completa como una línea sobre la imagen
+Enlarge small images	Ampliar imágenes pequeñas
+Loading	Cargando
+Pause animation, hold for slow motion	Pausar la animación, mantener pulsado para cámara lenta
+Play animation, hold for slow motion	Reproducir la animación, mantener pulsado para cámara lenta
+Hold the pause button	Mantener el botón de pausa
+Slow motion, release to stop at this frame	Cámara lenta, soltar para detener la imagen

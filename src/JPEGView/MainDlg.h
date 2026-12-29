@@ -260,7 +260,8 @@ public:
 	// Must be called when the keymap file has been changed
 	CPoint GetDIBOffset() { return m_DIBOffsets; }
 	double GetZoomMultiplier(CJPEGImage* pImage, const CRect& clientRect);
-	Helpers::EAutoZoomMode GetAutoZoomMode() { return m_bFullScreenMode ? m_eAutoZoomModeFullscreen : m_eAutoZoomModeWindowed; }
+	void HoldAnimation(bool bPressed);
+	Helpers::EAutoZoomMode GetAutoZoomMode();
 	CPoint GetOffsets() { return m_offsets; }
 	CImageProcessingParams* GetImageProcessingParams() { return m_pImageProcParams; }
 	EProcessingFlags CreateDefaultProcessingFlags(bool bKeepParams = false);
@@ -275,6 +276,7 @@ public:
 	void ReloadImage(bool keepParameters, bool updateWindow = true);
 	void ResetZoomTo100Percents(bool bZoomToMouse);
 	void ResetZoomToFitScreen(bool bAllowEnlarge, bool bAdjustWindowSize);
+	void ShowWithDefaultZoom();
 	bool PerformPan(int dx, int dy, bool bAbsolute);
 	void StartDragging(int nX, int nY, bool bDragWithZoomNavigator);
 	void DoDragging();
@@ -359,6 +361,9 @@ private:
 	bool m_bBufferPaint; // paint the window in one step
 	bool m_bKeepRightSide; // while the left side of the window is moved
 	// Starts to load the current file. For big images that are not yet loaded, a preview is painted until the image has been requested.
+	static void OnWaitForImage(void* pContext, HANDLE hFinished);
+	void WaitForImage(HANDLE hFinished);
+	void PaintLoadingHint(CDC& dc, bool bBackground);
 	void ShowPreviewWhileLoading(const CProcessParams& processParams, bool bAtStartup = false);
 	void SetDefaultWindowPos();
 	CMagnifierLens m_lens;
@@ -386,9 +391,11 @@ private:
 	double m_dZoomAtResizeStart; // zoom factor when user started resizing JPEGView main window
 	double m_dZoomMult;
 	bool m_bZoomMode;
-	Helpers::EAutoZoomMode m_eAutoZoomModeWindowed;
-	Helpers::EAutoZoomMode m_eAutoZoomModeFullscreen;
 	bool m_isUserFitToScreen;
+	bool m_bFitNewImages; // a small image has been fitted, the next images are also enlarged until the user zooms
+	bool m_bLoading; // the window is waiting for an image
+	bool m_bShownWhileLoading; // the window was shown before the first image was ready
+	bool m_bSlowMotion; // while the button to pause an animation is held down
 
 	CImageProcessingParams* m_pImageProcParams;
 	bool m_bHQResampling;
@@ -540,5 +547,6 @@ private:
 	void AdjustAnimationFrameTime();
 	void StopAnimation();
 	void ToggleAnimation();
+	void ShowFrameNumber();
 	void ToggleAlwaysOnTop();
 };

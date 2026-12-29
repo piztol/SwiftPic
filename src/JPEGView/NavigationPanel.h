@@ -28,8 +28,9 @@ public:
 
 	// Provides the text for the image counter and the zoom factor, and the state of an animated image: "playing", "paused" or empty if there is none.
 	// Text_Thumbnails is empty if the strip with the thumbnails cannot be shown now
+	// Text_NotEditable is the reason why the image cannot be edited, empty if it can
 	// Text_Update is the text on the button for a new version, empty if there is none
-	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation, Text_Thumbnails, Text_Update };
+	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation, Text_Thumbnails, Text_Update, Text_NotEditable };
 	typedef CString ToolbarTextProvider(void* pContext, EToolbarText eText);
 public:
 	// The panel is on the given window above the image processing panel
@@ -89,6 +90,7 @@ private:
 	static LPCTSTR WindowModeTooltip(void* pContext);
 	static LPCTSTR ZoomFitToggleTooltip(void* pContext);
 	static LPCTSTR AnimationTooltip(void* pContext);
+	static LPCTSTR EditTooltip(void* pContext);
 
 	// Tooltip of a button showing the shortcut of the command
 	struct ButtonTooltip {
@@ -127,7 +129,7 @@ private:
 	int m_nControlsLeft; // left side of the panel when the controls were positioned
 	bool m_bHasThumbnails;
 	CString m_sUpdateText;
-	bool m_bHasAnimation; // the button to pause is only shown for animated images
+	bool m_bHasAnimation; // the button to pause replaces the button to edit
 	ToolbarTextProvider* m_pTextProvider;
 	void* m_pTextContext;
 

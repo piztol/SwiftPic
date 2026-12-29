@@ -38,12 +38,10 @@ Save as...	名前を付けて保存...
 Settings	設定
 Show in folder	フォルダーで表示
 Zoom in	拡大
-Zoom of new images	新しい画像の表示倍率
 Zoom out	縮小
 Annotations	注釈
 Annotate image (lines, arrows, shapes, text, mosaic)	画像に注釈を付ける（線、矢印、図形、文字、モザイク）
 Ascending	昇順
-Auto zoom mode	自動ズーム
 Blend	フェード
 Brightness	明るさ
 Can't rename file	ファイル名を変更できません
@@ -65,7 +63,6 @@ File name	ファイル名
 File size	ファイル サイズ
 Fit image to screen	画像を画面に合わせる
 Fit to screen	画面に合わせる
-Fit to screen (no zoom)	画面に合わせる（拡大しない）
 Full screen mode	全画面モード
 Images	画像
 Left	左
@@ -284,8 +281,6 @@ Other formats	その他の形式
 Camera RAW	カメラ RAW
 %d of %d open with SwiftPic	SwiftPic で開く形式: %d / %d
 In the Windows settings, click the program below %s and choose SwiftPic.	Windows の設定で、%s の下にあるプログラムをクリックし、SwiftPic を選んでください。
-Pause animation	アニメーションを一時停止
-Play animation	アニメーションを再生
 Rename file	ファイル名の変更
 Animated images can't be edited	アニメーション画像は編集できません
 About	バージョン情報
@@ -359,3 +354,9 @@ Estimated size:	予想サイズ:
 This image is too large to edit or save	この画像は大きすぎるため編集または保存できません
 Shown at a reduced size, for viewing only	縮小表示しています（閲覧のみ）
 Image information, in full screen as a line over the image	画像情報（全画面では画像の上に1行で表示）
+Enlarge small images	小さい画像を拡大
+Loading	読み込み中
+Pause animation, hold for slow motion	アニメーションを一時停止、長押しでスロー再生
+Play animation, hold for slow motion	アニメーションを再生、長押しでスロー再生
+Hold the pause button	一時停止ボタンを長押し
+Slow motion, release to stop at this frame	スロー再生、離すとそのフレームで停止

@@ -16,7 +16,6 @@ CContextMenus::CContextMenus(HMENU hFullMenu, CKeyMap* pKeyMap) {
 	m_hNewMenu = NULL;
 	m_pKeyMap = pKeyMap;
 	DisplayOrder = FindSubMenu(hFullMenu, IDM_SORT_NAME);
-	AutoZoomMode = FindSubMenu(hFullMenu, IDM_AUTO_ZOOM_FIT);
 }
 
 HMENU CContextMenus::FindSubMenu(HMENU hMenu, UINT nCommand) {
@@ -72,7 +71,7 @@ void CContextMenus::FillZoomMenu(HMENU hMenu) {
 	CopyItem(hMenu, IDM_ZOOM_50);
 	CopyItem(hMenu, IDM_ZOOM_25);
 	AddSeparator(hMenu);
-	MoveSubMenu(hMenu, AutoZoomMode, _T("Zoom of new images"));
+	CopyItem(hMenu, IDM_ENLARGE_SMALL_IMAGES);
 }
 
 void CContextMenus::AddDeleteItem(HMENU hMenu, int nDeleteCommand) {

@@ -73,6 +73,7 @@ public:
 	// Animations cannot be edited, only a single frame could be saved
 	bool IsEditingAllowed();
 	void ShowEditingNotAllowed();
+	CString GetNotEditableText(); // the reason, empty if the image can be edited
 
 	// To be called when another image is shown: replaces the edit mode by the information while an animation is shown
 	void AfterImageChanged();

@@ -64,6 +64,7 @@ CNavigationPanelCtl::CNavigationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	SetHandler(m_pNavPanel->GetBtnZoomValue(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_MENU);
 	SetHandler(m_pNavPanel->GetBtnZoomIn(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_ZOOM_INC);
 	SetHandler(m_pNavPanel->GetBtnAnimation(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_TOGGLE_ANIMATION);
+	m_pNavPanel->GetBtnAnimation()->SetHoldHandler(&OnHoldAnimation);
 	SetHandler(m_pNavPanel->GetBtnUpdate(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_UPDATE);
 	SetHandler(m_pNavPanel->GetBtnMore(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_MORE_MENU);
 	if (m_pNavPanel->GetBtnEdit() != NULL) {
@@ -71,6 +72,10 @@ CNavigationPanelCtl::CNavigationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	}
 	SetHandler(m_pNavPanel->GetBtnCounter(), &CMainDlg::OnExecuteCommand, pMainDlg, IDM_BROWSE_MENU);
 	m_pNavPanel->SetToolbarTextProvider(&GetToolbarText, this);
+}
+
+void CNavigationPanelCtl::OnHoldAnimation(void* pContext, int nParameter, CButtonCtrl & sender) {
+	((CMainDlg*)pContext)->HoldAnimation(sender.IsPressed());
 }
 
 CString CNavigationPanelCtl::GetToolbarText(void* pContext, CNavigationPanel::EToolbarText eText) {
@@ -86,6 +91,8 @@ CString CNavigationPanelCtl::GetToolbarText(void* pContext, CNavigationPanel::ET
 		} else if (pMainDlg->CanPlayAnimation()) {
 			sText = _T("paused");
 		}
+	} else if (eText == CNavigationPanel::Text_NotEditable) {
+		sText = pMainDlg->GetModeBarCtl()->GetNotEditableText();
 	} else if (eText == CNavigationPanel::Text_Update) {
 		sText = pMainDlg->GetUpdateText();
 	} else if (eText == CNavigationPanel::Text_Thumbnails) {

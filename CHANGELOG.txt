@@ -8,6 +8,12 @@ SwiftPic Changelog
 - Information panel: shows the lens, the shooting data are on separate lines
 - Information panel: camera RAW files taken without flash are no longer shown as taken with flash
 - Opening and closing a side panel changes the size of the image at once, without an animation
+- A small image fitted to the window: the next images are also fitted, until 1:1 or zooming
+- Zoom menu: "Enlarge small images" replaces the two choices for the zoom of new images
+- Files that take longer to load: the window appears at once and shows "Loading"
+- Images that can't be edited: the information panel only shows its own tab, the hint of the button to edit tells the reason
+- Animated images: the button to pause is in the place of the button to edit, the bar keeps its size.
+  Holding it plays in slow motion, releasing it stops at the frame shown.
 
 [1.8.2] 2026-12-29
 - New look of the sliders and of the lists in the settings

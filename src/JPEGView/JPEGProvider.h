@@ -23,6 +23,10 @@ public:
 	CJPEGProvider(HWND handlerWnd, int nNumThreads, int nNumBuffers);
 	~CJPEGProvider(void);
 
+	// Called when loading the requested image takes long, must return as soon as the event is signaled
+	typedef void WaitHandler(void* pContext, HANDLE hFinished);
+	void SetWaitHandler(WaitHandler* pHandler, void* pContext) { m_pWaitHandler = pHandler; m_pWaitContext = pContext; }
+
 	// Read and process the specified image file.
 	// Parameters
 	// pFileList: List of files, required for read-ahead. If NULL, no read-ahead will be done.
@@ -129,7 +133,10 @@ private:
 	int m_nNumBuffers;
 	int m_nCurrentTimeStamp;
 	EReadAheadDirection m_eOldDirection;
+	WaitHandler* m_pWaitHandler = NULL;
+	void* m_pWaitContext = NULL;
 
+	void WaitUntilFinished(CImageRequest* pRequest);
 	bool WaitForAsyncRequest(int nHandle, int nMessage);
 	void GetLoadedImageFromWorkThread(CImageRequest* pRequest);
 	CImageLoadThread* SearchThreadForNewRequest(void);

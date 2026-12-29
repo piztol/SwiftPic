@@ -19,7 +19,6 @@ public:
 
 	// Submenus of the full menu. Set to NULL when the submenu has been removed from the full menu and destroyed.
 	HMENU DisplayOrder;
-	HMENU AutoZoomMode;
 
 	// Only one of the methods below can be called for one instance of this class. The returned menu is owned by this class.
 

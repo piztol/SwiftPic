@@ -57,7 +57,6 @@ Save as...	另存新檔...
 Settings	設定
 Show in folder	在資料夾中顯示
 Zoom in	放大
-Zoom of new images	新圖片的縮放方式
 Zoom out	縮小
 Actual size of image	圖片實際大小
 All Files	所有文件
@@ -65,7 +64,6 @@ Amount	數量
 Applications	應用程序
 Apply	套用
 Ascending	升序
-Auto zoom mode	自動縮放模式
 Blend	混合
 Bottom	下
 Brightness	亮度
@@ -92,7 +90,6 @@ File size	文件大小
 File type	文件類型
 Fit image to screen	圖片適應屏幕
 Fit to screen	適合屏幕
-Fit to screen (no zoom)	適合屏幕（無縮放）
 Full screen mode	全屏模式
 Goto next image	下一張圖片
 Images	圖片
@@ -416,8 +413,6 @@ Other formats	其他格式
 Camera RAW	相機 RAW
 %d of %d open with SwiftPic	%d / %d 種用 SwiftPic 開啟
 In the Windows settings, click the program below %s and choose SwiftPic.	在 Windows 設定中，按 %s 下方的程式，然後選擇 SwiftPic。
-Pause animation	暫停動畫
-Play animation	播放動畫
 Rename file	重新命名檔案
 Animated images can't be edited	動畫圖片不能編輯
 About	關於
@@ -491,3 +486,9 @@ Estimated size:	預計大小：
 This image is too large to edit or save	圖片太大，無法編輯或儲存
 Shown at a reduced size, for viewing only	已縮小顯示，僅供檢視
 Image information, in full screen as a line over the image	圖片資訊，全螢幕時在圖片上顯示一行
+Enlarge small images	放大小圖片
+Loading	正在載入
+Pause animation, hold for slow motion	暫停動畫，按住可慢速播放
+Play animation, hold for slow motion	播放動畫，按住可慢速播放
+Hold the pause button	按住暫停按鈕
+Slow motion, release to stop at this frame	慢速播放，放開後停在目前影格

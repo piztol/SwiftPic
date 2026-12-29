@@ -39,7 +39,6 @@ public:
 	bool IsSortedAscending() { return m_bIsSortedAscending; }
 	bool NavigateWithMouseWheel() { return m_bNavigateMouseWheel; }
 	Helpers::EAutoZoomMode AutoZoomMode() { return m_eAutoZoomMode; }
-	Helpers::EAutoZoomMode AutoZoomModeFullscreen() { return m_eAutoZoomMode; }
 
 	// ---- Constants ----
 

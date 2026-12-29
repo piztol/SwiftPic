@@ -138,8 +138,7 @@
 #define IDM_ZOOM_INC		12100		// zoom in
 #define IDM_ZOOM_DEC		12200		// zoom out
 #define IDM_ZOOM_MODE		12300
-#define IDM_AUTO_ZOOM_FIT_NO_ZOOM	12500		// set auto zoom mode fit to screen, never zoom
-#define IDM_AUTO_ZOOM_FIT	12510		// set auto zoom mode fit to screen
+#define IDM_ENLARGE_SMALL_IMAGES	12510		// small images are enlarged to the size of the window
 #define IDM_ABOUT			12900		// show about box
 #define IDM_EXIT			13000		// exit JPEGView application
 #define IDM_HELP			14000

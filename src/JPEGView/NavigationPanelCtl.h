@@ -69,6 +69,7 @@ private:
 	void SetMouseInNavPanel(bool value);
 	bool CheckMouseInNavPanel(int nX, int nY);
 	void DoNavPanelAnimation();
+	static void OnHoldAnimation(void* pContext, int nParameter, CButtonCtrl & sender);
 	static CString GetToolbarText(void* pContext, CNavigationPanel::EToolbarText eText);
 	void StartNavPanelTimer(int nMilliseconds);
 	void MoveMouseCursorToButton(CButtonCtrl & sender, const CRect & oldRect);

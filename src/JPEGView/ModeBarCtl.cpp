@@ -235,7 +235,7 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	}
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnInfo)->SetActive(eMode == Mode_Info);
 	for (int nID = CModeBarPanel::ID_btnAdjust; nID <= CModeBarPanel::ID_btnAnnotate; nID++) {
-		m_pModeBarPanel->GetButton(nID)->SetGrayed(!IsEditingAllowed());
+		m_pModeBarPanel->GetButton(nID)->SetShow(IsEditingAllowed(), false);
 	}
 	if (eMode == Mode_Info) {
 		m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAdjust)->SetActive(false);
@@ -264,9 +264,12 @@ bool CModeBarCtl::IsEditingAllowed() {
 	return CurrentImage() == NULL || !(CurrentImage()->IsAnimation() || CurrentImage()->IsReduced());
 }
 
+CString CModeBarCtl::GetNotEditableText() {
+	return IsEditingAllowed() ? CString() : CString(CNLS::GetString(CurrentImage()->IsReduced() ? _T("This image is too large to edit or save") : _T("Animated images can't be edited")));
+}
+
 void CModeBarCtl::ShowEditingNotAllowed() {
-	bool bReduced = CurrentImage() != NULL && CurrentImage()->IsReduced();
-	m_pMainDlg->ShowToast(CNLS::GetString(bReduced ? _T("This image is too large to edit or save") : _T("Animated images can't be edited")));
+	m_pMainDlg->ShowToast(GetNotEditableText());
 }
 
 void CModeBarCtl::AfterImageChanged() {
@@ -467,9 +470,6 @@ void CModeBarCtl::Save() {
 void CModeBarCtl::OnButton(void* pContext, int nParameter, CButtonCtrl & sender) {
 	CModeBarCtl* pThis = (CModeBarCtl*)pContext;
 	if (sender.IsGrayed()) {
-		if (nParameter == CModeBarPanel::ID_btnAdjust || nParameter == CModeBarPanel::ID_btnCrop || nParameter == CModeBarPanel::ID_btnAnnotate) {
-			pThis->ShowEditingNotAllowed();
-		}
 		return;
 	}
 	pThis->m_pModeBarPanel->GetTooltipMgr().RemoveActiveTooltip();

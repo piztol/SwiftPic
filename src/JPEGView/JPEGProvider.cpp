@@ -69,7 +69,7 @@ CJPEGImage* CJPEGProvider::RequestImage(CFileList* pFileList, EReadAheadDirectio
 #ifdef DEBUG
 		::OutputDebugString(_T("Waiting for request: ")); ::OutputDebugString(pRequest->FileName); ::OutputDebugString(_T("\n"));
 #endif
-		::WaitForSingleObject(pRequest->EventFinished, INFINITE);
+		WaitUntilFinished(pRequest);
 		GetLoadedImageFromWorkThread(pRequest);
 	} else {
 		CJPEGImage* pImage = pRequest->Image;
@@ -238,9 +238,17 @@ CJPEGProvider::CImageRequest* CJPEGProvider::FindRequest(LPCTSTR strFileName, in
 	return NULL;
 }
 
+void CJPEGProvider::WaitUntilFinished(CImageRequest* pRequest) {
+	const DWORD LONG_WAIT_MS = 400;
+	if (m_pWaitHandler != NULL && ::WaitForSingleObject(pRequest->EventFinished, LONG_WAIT_MS) == WAIT_TIMEOUT) {
+		m_pWaitHandler(m_pWaitContext, pRequest->EventFinished);
+	}
+	::WaitForSingleObject(pRequest->EventFinished, INFINITE);
+}
+
 CJPEGProvider::CImageRequest* CJPEGProvider::StartRequestAndWaitUntilReady(LPCTSTR sFileName, int nFrameIndex, const CProcessParams & processParams) {
 	CImageRequest* pRequest = StartNewRequest(sFileName, nFrameIndex, processParams);
-	::WaitForSingleObject(pRequest->EventFinished, INFINITE);
+	WaitUntilFinished(pRequest);
 	GetLoadedImageFromWorkThread(pRequest);
 	return pRequest;
 }

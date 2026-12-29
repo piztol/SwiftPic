@@ -38,12 +38,10 @@ Save as...	Сохранить как...
 Settings	Настройки
 Show in folder	Показать в папке
 Zoom in	Увеличить
-Zoom of new images	Масштаб новых изображений
 Zoom out	Уменьшить
 Annotations	Пометки
 Annotate image (lines, arrows, shapes, text, mosaic)	Добавить пометки (линии, стрелки, фигуры, текст, мозаика)
 Ascending	По возрастанию
-Auto zoom mode	Автомасштаб
 Blend	Растворение
 Brightness	Яркость
 Can't rename file	Невозможно переименовать файл
@@ -65,7 +63,6 @@ File name	Имя файла
 File size	Размер файла
 Fit image to screen	Вписать изображение в окно
 Fit to screen	Вписать в окно
-Fit to screen (no zoom)	Вписать в окно (без увеличения)
 Full screen mode	Полноэкранный режим
 Images	Изображения
 Left	Влево
@@ -284,8 +281,6 @@ Other formats	Другие форматы
 Camera RAW	RAW-форматы камер
 %d of %d open with SwiftPic	Открываются в SwiftPic: %d из %d
 In the Windows settings, click the program below %s and choose SwiftPic.	В параметрах Windows нажмите программу под %s и выберите SwiftPic.
-Pause animation	Приостановить анимацию
-Play animation	Воспроизвести анимацию
 Rename file	Переименовать файл
 Animated images can't be edited	Анимированные изображения нельзя редактировать
 About	О программе
@@ -359,3 +354,9 @@ Estimated size:	Примерный размер:
 This image is too large to edit or save	Это изображение слишком большое для редактирования или сохранения
 Shown at a reduced size, for viewing only	Показано в уменьшенном виде, только для просмотра
 Image information, in full screen as a line over the image	Информация об изображении, в полноэкранном режиме — строкой поверх изображения
+Enlarge small images	Увеличивать маленькие изображения
+Loading	Загрузка
+Pause animation, hold for slow motion	Приостановить анимацию, удерживать для замедления
+Play animation, hold for slow motion	Воспроизвести анимацию, удерживать для замедления
+Hold the pause button	Удерживать кнопку паузы
+Slow motion, release to stop at this frame	Замедление, отпустите для остановки
