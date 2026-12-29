@@ -3,7 +3,7 @@
 A small, fast image viewer for Windows, with the editing tools you need every day.
 One program file, with or without installation.
 
-![Browse, adjust, annotate and undo in SwiftPic](docs/demo.gif)
+![Browse, adjust and crop in the light theme, annotate and undo in the dark theme](docs/demo.gif)
 
 [**Download**](https://github.com/piztol/SwiftPic/releases/latest) · [Features](#features) · [Performance](#performance) · [Coming from JPEGView?](#coming-from-jpegview) · [Shortcuts](#shortcuts) · [Build](COMPILING.txt)
 
