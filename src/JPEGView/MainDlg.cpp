@@ -221,6 +221,7 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_pThumbnailPanelCtl = NULL;
 	m_nThumbnailsAddedWidth = -1;
 	m_nThumbnailsAddedLeft = 0;
+	m_bKeepRightSide = false;
 	m_bBufferPaint = false;
 	m_pEditHistory = NULL;
 	m_pJPEGProvider = NULL;
@@ -1043,33 +1044,45 @@ void CMainDlg::UpdateLayout() {
 	}
 }
 
+// Waits for the next frame of the screen, there is then enough time to move and paint the window without flashing
+static void WaitForNextFrame() {
+	typedef HRESULT(WINAPI* DwmFlushProc)();
+	static HMODULE hModule = ::LoadLibraryEx(_T("dwmapi.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+	static DwmFlushProc pFlush = (hModule == NULL) ? NULL : (DwmFlushProc)(void*)::GetProcAddress(hModule, "DwmFlush");
+	if (pFlush != NULL) pFlush();
+}
+
 void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth) {
 	m_bBufferPaint = true; // the whole window is painted in one step, without flashing
 	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && !IsAdjustWindowToImage() && (bOpen || bWasVisible)) {
-		// The window gets wider or narrower at its right side, the image keeps its size and the button stays below the mouse
+		// The window gets wider or narrower at its left side, the image keeps its size and its place on the screen
 		CRect rect;
 		GetWindowRect(&rect);
 		const CRect oldRect(rect);
 		if (bOpen) {
 			MONITORINFO monitorInfo{ sizeof(MONITORINFO) };
 			::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo);
-			rect.right = min(rect.right + nPanelWidth, max(rect.right, monitorInfo.rcWork.right));
-			// at the left side only if there is no space at the right side
-			int nMissing = nPanelWidth - (rect.right - oldRect.right);
-			rect.left = max(rect.left - nMissing, min(rect.left, monitorInfo.rcWork.left));
+			rect.left = max(rect.left - nPanelWidth, min(rect.left, monitorInfo.rcWork.left));
+			// at the right side only if there is no space at the left side
+			int nMissing = nPanelWidth - (oldRect.left - rect.left);
+			rect.right = min(rect.right + nMissing, max(rect.right, monitorInfo.rcWork.right));
 			m_nThumbnailsAddedWidth = rect.Width() - oldRect.Width();
 			m_nThumbnailsAddedLeft = oldRect.left - rect.left;
 		} else {
-			int nAdded = (m_nThumbnailsAddedWidth >= 0) ? m_nThumbnailsAddedWidth : nPanelWidth;
+			bool bKnown = m_nThumbnailsAddedWidth >= 0;
+			int nAdded = bKnown ? m_nThumbnailsAddedWidth : nPanelWidth;
 			nAdded = max(0, min(nAdded, rect.Width() - (int)CSettingsProvider::This().MinimalWindowSize().cx));
-			int nAddedLeft = (m_nThumbnailsAddedWidth >= 0) ? min(nAdded, m_nThumbnailsAddedLeft) : 0;
+			int nAddedLeft = bKnown ? min(nAdded, m_nThumbnailsAddedLeft) : nAdded;
 			rect.left += nAddedLeft;
 			rect.right -= nAdded - nAddedLeft;
 			m_nThumbnailsAddedWidth = -1;
 		}
 		CPoint mousePos;
 		::GetCursorPos(&mousePos);
+		WaitForNextFrame();
+		m_bKeepRightSide = rect.right == oldRect.right;
 		SetWindowPos(NULL, &rect, SWP_NOZORDER | SWP_NOACTIVATE);
+		m_bKeepRightSide = false;
 		if (rect.left != oldRect.left && oldRect.PtInRect(mousePos) && ::GetForegroundWindow() == m_hWnd) {
 			::SetCursorPos(mousePos.x + rect.left - oldRect.left, mousePos.y); // the mouse stays on the button
 		}
@@ -1077,6 +1090,24 @@ void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWi
 	UpdateLayout();
 	UpdateWindow();
 	m_bBufferPaint = false;
+}
+
+LRESULT CMainDlg::OnNCCalcSize(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) {
+	if (!m_bKeepRightSide || !wParam) {
+		bHandled = FALSE;
+		return 0;
+	}
+	// Windows keeps the pixels at the left side of a window when its size changes, here the image at the right side does not move
+	NCCALCSIZE_PARAMS* pParams = (NCCALCSIZE_PARAMS*)lParam;
+	CRect source(pParams->rgrc[2]); // old client area
+	::DefWindowProc(m_hWnd, uMsg, wParam, lParam);
+	CRect target(pParams->rgrc[0]);
+	int nWidth = min(source.Width(), target.Width());
+	source.left = source.right - nWidth;
+	target.left = target.right - nWidth;
+	pParams->rgrc[1] = target;
+	pParams->rgrc[2] = source;
+	return WVR_VALIDRECTS;
 }
 
 void CMainDlg::AfterDockedPanelToggled() {

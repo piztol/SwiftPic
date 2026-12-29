@@ -89,10 +89,9 @@ public:
 		m_pCustomize->StartVisualGroup(ID_GroupQuality, pOptions->QualityLabel.c_str());
 		m_pCustomize->AddComboBox(ID_Quality);
 		m_pCustomize->EndVisualGroup();
-		// The size is the label of a group, a text control has a gray background
-		m_pCustomize->StartVisualGroup(ID_GroupSizeLabel, pOptions->SizeLabel.c_str());
-		m_pCustomize->EndVisualGroup();
-		m_pCustomize->StartVisualGroup(ID_GroupSize, L"-");
+		m_pCustomize->MakeProminent(ID_GroupQuality); // beside the buttons, the label is there aligned with the list
+		// The size is the label of a group, a text control has a gray background. Windows breaks labels that are not short.
+		m_pCustomize->StartVisualGroup(ID_GroupSize, (pOptions->SizeLabel + L" -").c_str());
 		m_pCustomize->EndVisualGroup();
 		FillQualities();
 		sm_pThis = this;
@@ -116,7 +115,7 @@ public:
 	}
 
 private:
-	enum { ID_GroupQuality = 101, ID_Quality, ID_GroupSizeLabel, ID_GroupSize };
+	enum { ID_GroupQuality = 101, ID_Quality, ID_GroupSize };
 
 	IFileDialog* m_pDialog;
 	IFileDialogCustomize* m_pCustomize;
@@ -165,7 +164,7 @@ private:
 		std::wstring sSize = m_pOptions->GetSizeText(m_nType, m_nQuality);
 		if (sSize != m_sSize) {
 			m_sSize = sSize;
-			m_pCustomize->SetControlLabel(ID_GroupSize, sSize.c_str());
+			m_pCustomize->SetControlLabel(ID_GroupSize, (m_pOptions->SizeLabel + L" " + sSize).c_str());
 		}
 	}
 

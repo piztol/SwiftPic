@@ -384,9 +384,7 @@ Show each image for a shorter time	縮短每張圖片的顯示時間
 Show each image for a longer time	延長每張圖片的顯示時間
 %d s	%d 秒
 Quality:	品質：
-Estimated size:	預計大小：
 default	預設
-Calculating...	正在計算...
 Show the images in this folder	顯示此資料夾中的圖片
 SwiftPic is a small and fast image viewer and editor.	SwiftPic 是一款小巧快速的看圖和圖片編輯工具。
 Stop slideshow	停止幻燈片

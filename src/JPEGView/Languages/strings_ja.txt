@@ -268,9 +268,8 @@ Show each image for a shorter time	1 枚の表示時間を短くする
 Show each image for a longer time	1 枚の表示時間を長くする
 %d s	%d 秒
 Quality:	品質:
-Estimated size:	予想サイズ:
+Size:	サイズ:
 default	既定
-Calculating...	計算中...
 Show the images in this folder	このフォルダーの画像を表示
 SwiftPic is a small and fast image viewer and editor.	SwiftPic は小さくて高速な画像ビューアー兼エディターです。
 Stop slideshow	スライドショーを停止

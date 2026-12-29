@@ -268,9 +268,8 @@ Show each image for a shorter time	Jedes Bild kürzer anzeigen
 Show each image for a longer time	Jedes Bild länger anzeigen
 %d s	%d s
 Quality:	Qualität:
-Estimated size:	Geschätzte Größe:
+Size:	Größe:
 default	Standard
-Calculating...	Wird berechnet...
 Show the images in this folder	Bilder in diesem Ordner anzeigen
 SwiftPic is a small and fast image viewer and editor.	SwiftPic ist ein kleiner und schneller Bildbetrachter mit Bearbeitungsfunktionen.
 Stop slideshow	Diashow beenden
