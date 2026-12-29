@@ -220,6 +220,8 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_pFileList = NULL;
 	m_pThumbnailPanelCtl = NULL;
 	m_nThumbnailsAddedWidth = -1;
+	m_nThumbnailsAddedLeft = 0;
+	m_bBufferPaint = false;
 	m_pEditHistory = NULL;
 	m_pJPEGProvider = NULL;
 	m_pCurrentImage = NULL;
@@ -558,7 +560,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 
 	CPaintDC paintDC(m_hWnd);
 	// Tooltips and messages lie over the image, they would flash with each frame of an animation when painting directly to the screen
-	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered() || m_bInZooming || m_bShowZoomFactor);
+	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered() || m_bInZooming || m_bShowZoomFactor || m_bBufferPaint);
 	CDC& dc = backBuffer.GetDC();
 	m_dRealizedZoom = 1.0;
 
@@ -1042,28 +1044,39 @@ void CMainDlg::UpdateLayout() {
 }
 
 void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth) {
+	m_bBufferPaint = true; // the whole window is painted in one step, without flashing
 	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && !IsAdjustWindowToImage() && (bOpen || bWasVisible)) {
-		// The window gets wider or narrower at its left side, the image keeps its size and if possible its place on the screen
+		// The window gets wider or narrower at its right side, the image keeps its size and the button stays below the mouse
 		CRect rect;
 		GetWindowRect(&rect);
-		MONITORINFO monitorInfo{ sizeof(MONITORINFO) };
-		::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo);
-		CRect workArea(monitorInfo.rcWork);
-		int nOldWidth = rect.Width();
+		const CRect oldRect(rect);
 		if (bOpen) {
-			int nLeft = max(rect.left - nPanelWidth, min(rect.left, workArea.left));
-			int nMissing = nPanelWidth - (rect.left - nLeft);
-			rect.left = nLeft;
-			rect.right = min(rect.right + nMissing, max(rect.right, workArea.right));
-			m_nThumbnailsAddedWidth = rect.Width() - nOldWidth;
+			MONITORINFO monitorInfo{ sizeof(MONITORINFO) };
+			::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo);
+			rect.right = min(rect.right + nPanelWidth, max(rect.right, monitorInfo.rcWork.right));
+			// at the left side only if there is no space at the right side
+			int nMissing = nPanelWidth - (rect.right - oldRect.right);
+			rect.left = max(rect.left - nMissing, min(rect.left, monitorInfo.rcWork.left));
+			m_nThumbnailsAddedWidth = rect.Width() - oldRect.Width();
+			m_nThumbnailsAddedLeft = oldRect.left - rect.left;
 		} else {
-			int nWidth = nOldWidth - ((m_nThumbnailsAddedWidth >= 0) ? m_nThumbnailsAddedWidth : nPanelWidth);
-			rect.left = rect.right - max(nWidth, (int)CSettingsProvider::This().MinimalWindowSize().cx);
+			int nAdded = (m_nThumbnailsAddedWidth >= 0) ? m_nThumbnailsAddedWidth : nPanelWidth;
+			nAdded = max(0, min(nAdded, rect.Width() - (int)CSettingsProvider::This().MinimalWindowSize().cx));
+			int nAddedLeft = (m_nThumbnailsAddedWidth >= 0) ? min(nAdded, m_nThumbnailsAddedLeft) : 0;
+			rect.left += nAddedLeft;
+			rect.right -= nAdded - nAddedLeft;
 			m_nThumbnailsAddedWidth = -1;
 		}
-		SetWindowPos(NULL, &rect, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
+		CPoint mousePos;
+		::GetCursorPos(&mousePos);
+		SetWindowPos(NULL, &rect, SWP_NOZORDER | SWP_NOACTIVATE);
+		if (rect.left != oldRect.left && oldRect.PtInRect(mousePos) && ::GetForegroundWindow() == m_hWnd) {
+			::SetCursorPos(mousePos.x + rect.left - oldRect.left, mousePos.y); // the mouse stays on the button
+		}
 	}
 	UpdateLayout();
+	UpdateWindow();
+	m_bBufferPaint = false;
 }
 
 void CMainDlg::AfterDockedPanelToggled() {
@@ -1810,6 +1823,20 @@ void CMainDlg::ShowToolbarMenu(EMenu eMenu, int nButtonID) {
 }
 
 
+void CMainDlg::ShowTransitionMenu(const CRect& buttonRect) {
+	static const struct { int nCommand; LPCTSTR sText; } ITEMS[] = { { IDM_EFFECT_NONE, _T("None") }, { IDM_EFFECT_BLEND, _T("Blend") }, { IDM_EFFECT_SLIDE, _T("Slide") } };
+	HMENU hMenu = ::CreatePopupMenu();
+	for (const auto& item : ITEMS) {
+		::AppendMenu(hMenu, MF_STRING | ((item.nCommand == IDM_EFFECT_NONE + m_eTransitionEffect) ? MF_CHECKED : 0), item.nCommand, CNLS::GetString(item.sText));
+	}
+	CRect rect(buttonRect);
+	rect.InflateRect(0, HelpersGUI::ScaleToScreen(6));
+	this->ClientToScreen(&rect);
+	int nCommand = TrackPopupMenu(rect.TopLeft(), hMenu, &rect, TPM_LEFTALIGN, false);
+	::DestroyMenu(hMenu);
+	if (nCommand > 0) ExecuteCommand(nCommand);
+}
+
 void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 	HMENU hMenu = ::LoadMenu(_Module.m_hInst, _T("PopupMenu"));
 	if (hMenu == NULL) return;
@@ -1993,9 +2020,10 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_PRINT:
 			if (m_pCurrentImage != NULL) {
 				StopAnimation(); // stop any running animation
-				if (m_pPrintImage->Print(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, CreateDefaultProcessingFlags(), m_pFileList->Current())) {
-					this->Invalidate(FALSE);
+				if (!m_pPrintImage->PrintWithPreview(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, CreateDefaultProcessingFlags(), m_pFileList->Current())) {
+					m_pPrintImage->Print(this->m_hWnd, m_pCurrentImage, *m_pImageProcParams, CreateDefaultProcessingFlags(), m_pFileList->Current());
 				}
+				this->Invalidate(FALSE); // the pixels processed for the screen have been replaced
 			}
 			break;
 		case IDM_COPY: // in original size, not in the size on the screen
@@ -2424,6 +2452,18 @@ bool CMainDlg::SaveImage(const Annotations::AnnotationList* pAnnotations, CStrin
 	}
 
 	MouseOn();
+
+	if (m_pCropPanelCtl->IsVisible() && m_pCropPanelCtl->HasPendingChanges() && !m_pModeBarCtl->IsAskingToSave()) {
+		int nResult = CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Apply the crop before saving?")), _T(""), CNLS::GetString(_T("Crop")), MB_ICONQUESTION,
+			{ { IDYES, CNLS::GetString(_T("Apply")) }, { IDNO, CNLS::GetString(_T("Discard")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDYES, IDCANCEL);
+		if (nResult == IDYES) {
+			if (!m_pCropPanelCtl->ApplyPending()) return false;
+		} else if (nResult == IDNO) {
+			m_pCropPanelCtl->Reset(); // only the frame and the angle
+		} else {
+			return false;
+		}
+	}
 
 	CString sCurrentFile;
 	if (m_sSaveDirectory.GetLength() == 0) {
@@ -3670,7 +3710,7 @@ EProcessingFlags CMainDlg::CreateDefaultProcessingFlags(bool bKeepParams) {
 
 bool CMainDlg::UseSlideShowTransitionEffect() {
 	return !IsAdjustWindowToImage() && m_nCurrentTimeout >= 1000 && m_eTransitionEffect != Helpers::TE_None &&
-		!m_pSlideshowPanelCtl->IsVisible(); // the animation would paint over the buttons
+		m_pCurrentImage != NULL;
 }
 
 void CMainDlg::AnimateTransition() {
@@ -3686,6 +3726,14 @@ void CMainDlg::AnimateTransition() {
 	memDCBitmap.CreateCompatibleBitmap(paintDC, nW, nH);
 	memDC.SelectBitmap(memDCBitmap);
 	PaintToDC(memDC);
+	if (m_pSlideshowPanelCtl->IsVisible()) {
+		// do not paint over the bar
+		CRect barRect = m_pSlideshowPanelCtl->PanelRect();
+		int nDiameter = 2 * (int)min(HelpersGUI::ScaleToScreen(12), min(barRect.Width(), barRect.Height()) / 3);
+		CRgn barRegion;
+		barRegion.CreateRoundRectRgn(barRect.left, barRect.top, barRect.right + 1, barRect.bottom + 1, nDiameter, nDiameter);
+		::ExtSelectClipRgn(paintDC, barRegion, RGN_DIFF);
+	}
 
 	int nSteps = TRANSITION_TIME / FRAME_TIME;
 

@@ -365,6 +365,7 @@ Your unsaved changes will be lost.	未保存的修改会丢失。
 Reload	重新加载
 Delete this file?	删除这个文件？
 Apply the crop before switching?	切换前要应用裁剪吗？
+Apply the crop before saving?	保存前要应用裁剪吗？
 Sharpen:	锐化：
 Low	低
 Medium	中

@@ -67,6 +67,7 @@ public:
 	void UpdateMainWindow();
 
 	// Edits, a crop frame or annotations that are not saved
+	bool IsAskingToSave() { return m_bAskingToSave; }
 	bool HasUnsavedChanges();
 
 	// Animations cannot be edited, only a single frame could be saved

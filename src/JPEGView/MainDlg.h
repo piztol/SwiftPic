@@ -287,6 +287,8 @@ public:
 	// the image is scaled to make room for the panel.
 	// The thumbnails at the left side have been opened or closed: Changes the width of the window instead of the size of the image
 	void AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth);
+	// List of the transitions of the slideshow, above the given button (client coordinates)
+	void ShowTransitionMenu(const CRect& buttonRect);
 	void AfterDockedPanelToggled();
 	void GotoFile(LPCTSTR sFileName); // shows another image of the current folder
 	// True if one of the modes with a panel at the right side is active (adjust, crop, annotate)
@@ -352,6 +354,8 @@ private:
 	int m_nRotationLoaded;
 	CThumbnailPanelCtl* m_pThumbnailPanelCtl;
 	int m_nThumbnailsAddedWidth; // by which the window got wider when the thumbnails were opened, -1 if not known
+	int m_nThumbnailsAddedLeft; // part of this width that was added at the left side
+	bool m_bBufferPaint; // paint the window in one step
 	// Starts to load the current file. For big images that are not yet loaded, a preview is painted until the image has been requested.
 	void ShowPreviewWhileLoading(const CProcessParams& processParams, bool bAtStartup = false);
 	void SetDefaultWindowPos();

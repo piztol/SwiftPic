@@ -2,6 +2,8 @@
 #include "PrintImage.h"
 #include "JPEGImage.h"
 #include "Helpers.h"
+#include "SaveImage.h"
+#include "FolderPicker.h"
 
 static const double MARGIN_INCH = 1.0 / 2.54; // 1 cm
 
@@ -12,6 +14,62 @@ CPrintImage::CPrintImage() {
 CPrintImage::~CPrintImage() {
 	if (m_hDevMode != NULL) ::GlobalFree(m_hDevMode);
 	if (m_hDevNames != NULL) ::GlobalFree(m_hDevNames);
+	WaitForPrintWindows();
+	for (const CString& sFile : m_tempFiles) {
+		::DeleteFile(sFile);
+		::RemoveDirectory(sFile.Left(sFile.ReverseFind(_T('\\'))));
+	}
+}
+
+static BOOL CALLBACK FindPrintWindow(HWND hWnd, LPARAM lParam) {
+	DWORD nProcessId = 0;
+	::GetWindowThreadProcessId(hWnd, &nProcessId);
+	TCHAR sClass[64];
+	if (nProcessId == ::GetCurrentProcessId() && ::IsWindowVisible(hWnd) && ::GetClassName(hWnd, sClass, _countof(sClass)) > 0 &&
+		_tcscmp(sClass, _T("NativeHWNDHost")) == 0) {
+		*(bool*)lParam = true;
+		return FALSE;
+	}
+	return TRUE;
+}
+
+void CPrintImage::WaitForPrintWindows() {
+	while (true) {
+		bool bFound = false;
+		::EnumWindows(&FindPrintWindow, (LPARAM)&bFound);
+		if (!bFound) {
+			return;
+		}
+		::MsgWaitForMultipleObjects(0, NULL, FALSE, 200, QS_ALLINPUT);
+		MSG msg;
+		while (::PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
+			::TranslateMessage(&msg);
+			::DispatchMessage(&msg);
+		}
+	}
+}
+
+bool CPrintImage::PrintWithPreview(HWND hWnd, CJPEGImage* pImage, const CImageProcessingParams& procParams, EProcessingFlags eFlags, LPCTSTR sFileName) {
+	TCHAR sTemp[MAX_PATH];
+	DWORD nLen = ::GetTempPath(MAX_PATH, sTemp);
+	if (pImage == NULL || nLen == 0 || nLen >= MAX_PATH) {
+		return false;
+	}
+	CString sFolder;
+	sFolder.Format(_T("%sSwiftPicPrint%u_%u"), sTemp, ::GetCurrentProcessId(), (UINT)m_tempFiles.size());
+	CString sName(sFileName == NULL ? _T("") : sFileName); // the name is shown by Windows
+	sName = sName.Mid(sName.ReverseFind(_T('\\')) + 1);
+	if (sName.ReverseFind(_T('.')) > 0) sName = sName.Left(sName.ReverseFind(_T('.')));
+	if (sName.IsEmpty()) sName = _T("SwiftPic");
+	CString sFile = sFolder + _T("\\") + sName + _T(".jpg");
+	if (sFile.GetLength() >= MAX_PATH || (!::CreateDirectory(sFolder, NULL) && ::GetLastError() != ERROR_ALREADY_EXISTS)) {
+		return false;
+	}
+	m_tempFiles.push_back(sFile);
+	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));
+	bool bStarted = CSaveImage::SaveImage(sFile, pImage, procParams, eFlags, true, false, NULL, NULL, 97, IF_JPEG) && OpenPhotoPrintWindow(sFile);
+	::SetCursor(hOldCursor);
+	return bStarted;
 }
 
 bool CPrintImage::Print(HWND hWnd, CJPEGImage* pImage, const CImageProcessingParams& procParams, EProcessingFlags eFlags, LPCTSTR sFileName) {

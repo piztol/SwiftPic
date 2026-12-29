@@ -233,6 +233,7 @@ Your unsaved changes will be lost.	保存していない変更は失われます
 Reload	再読み込み
 Delete this file?	このファイルを削除しますか？
 Apply the crop before switching?	切り替える前に切り抜きを適用しますか？
+Apply the crop before saving?	保存する前に切り抜きを適用しますか？
 Drag up or down on the image to correct converging lines.	画像の上で上下にドラッグすると、傾いて見える線を補正できます。
 Crop black edges	黒い縁を切り取る
 Keep aspect ratio	縦横比を維持

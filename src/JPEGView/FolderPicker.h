@@ -25,3 +25,6 @@ public:
 // nFilterIndex is the selected file type, starting with one. The title and the options can be NULL.
 bool SaveFileDialog(HWND hWnd, LPCTSTR sTitle, LPCTSTR sInitialFile, LPCTSTR sDefaultExtension, LPCTSTR sFilter, UINT& nFilterIndex, TCHAR* sFileName, size_t nSize,
 	ISaveDialogOptions* pOptions = NULL);
+
+// Opens the photo printing window of Windows like the command "Print" of the explorer. The file is needed until the window is closed.
+bool OpenPhotoPrintWindow(LPCTSTR sFile);

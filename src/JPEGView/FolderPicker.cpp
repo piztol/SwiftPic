@@ -3,6 +3,7 @@
 #define _WIN32_WINNT 0x0600
 #include <windows.h>
 #include <shobjidl.h>
+#include <shlguid.h>
 #include <string>
 #include <vector>
 #include "FolderPicker.h"
@@ -88,8 +89,10 @@ public:
 		m_pCustomize->StartVisualGroup(ID_GroupQuality, pOptions->QualityLabel.c_str());
 		m_pCustomize->AddComboBox(ID_Quality);
 		m_pCustomize->EndVisualGroup();
-		m_pCustomize->StartVisualGroup(ID_GroupSize, pOptions->SizeLabel.c_str());
-		m_pCustomize->AddText(ID_Size, L"-");
+		// The size is the label of a group, a text control has a gray background
+		m_pCustomize->StartVisualGroup(ID_GroupSizeLabel, pOptions->SizeLabel.c_str());
+		m_pCustomize->EndVisualGroup();
+		m_pCustomize->StartVisualGroup(ID_GroupSize, L"-");
 		m_pCustomize->EndVisualGroup();
 		FillQualities();
 		sm_pThis = this;
@@ -113,7 +116,7 @@ public:
 	}
 
 private:
-	enum { ID_GroupQuality = 101, ID_Quality, ID_GroupSize, ID_Size };
+	enum { ID_GroupQuality = 101, ID_Quality, ID_GroupSizeLabel, ID_GroupSize };
 
 	IFileDialog* m_pDialog;
 	IFileDialogCustomize* m_pCustomize;
@@ -162,7 +165,7 @@ private:
 		std::wstring sSize = m_pOptions->GetSizeText(m_nType, m_nQuality);
 		if (sSize != m_sSize) {
 			m_sSize = sSize;
-			m_pCustomize->SetControlLabel(ID_Size, sSize.c_str());
+			m_pCustomize->SetControlLabel(ID_GroupSize, sSize.c_str());
 		}
 	}
 
@@ -198,4 +201,26 @@ bool SaveFileDialog(HWND hWnd, LPCTSTR sTitle, LPCTSTR sInitialFile, LPCTSTR sDe
 	pDialog->GetFileTypeIndex(&nFilterIndex);
 	pDialog->Release();
 	return bSelected;
+}
+
+bool OpenPhotoPrintWindow(LPCTSTR sFile) {
+	static const CLSID CLSID_PrintPhotosDropTarget = { 0x60fd46de, 0xf830, 0x4894, { 0xa6, 0x28, 0x6f, 0xa8, 0x1b, 0xc0, 0x19, 0x0d } };
+	IShellItem* pItem = NULL;
+	IDataObject* pData = NULL;
+	IDropTarget* pTarget = NULL;
+	bool bOpened = false;
+	if (SUCCEEDED(::SHCreateItemFromParsingName(sFile, NULL, IID_PPV_ARGS(&pItem))) &&
+		SUCCEEDED(pItem->BindToHandler(NULL, BHID_DataObject, IID_PPV_ARGS(&pData))) &&
+		SUCCEEDED(::CoCreateInstance(CLSID_PrintPhotosDropTarget, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&pTarget)))) {
+		POINTL pos = { 0, 0 };
+		DWORD nEffect = DROPEFFECT_COPY;
+		if (SUCCEEDED(pTarget->DragEnter(pData, MK_LBUTTON, pos, &nEffect))) {
+			nEffect = DROPEFFECT_COPY;
+			bOpened = SUCCEEDED(pTarget->Drop(pData, MK_LBUTTON, pos, &nEffect));
+		}
+	}
+	if (pTarget != NULL) pTarget->Release();
+	if (pData != NULL) pData->Release();
+	if (pItem != NULL) pItem->Release();
+	return bOpened;
 }

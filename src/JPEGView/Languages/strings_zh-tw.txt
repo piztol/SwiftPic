@@ -346,6 +346,7 @@ Your unsaved changes will be lost.	未儲存的修改會遺失。
 Reload	重新載入
 Delete this file?	刪除這個檔案？
 Apply the crop before switching?	切換前要套用裁剪嗎？
+Apply the crop before saving?	儲存前要套用裁剪嗎？
 Sharpen:	銳化：
 Low	低
 Medium	中

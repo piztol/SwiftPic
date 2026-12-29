@@ -122,7 +122,8 @@ void CCropPanel::CalculateLayout() {
 		}
 	}
 
-	int nApplyTop = size.cy - Scale(PADDING_Y) - nApplyHeight;
+	// below the other controls, not at the bottom of a high window
+	int nApplyTop = min(nY + (m_bCompact ? 0 : nGroupGap), size.cy - Scale(PADDING_Y) - nApplyHeight);
 	GetControl(ID_btnApply)->SetPosition(CRect(nLeft, nApplyTop, nRight, nApplyTop + nApplyHeight));
 
 	m_origin = CPoint(0, 0);

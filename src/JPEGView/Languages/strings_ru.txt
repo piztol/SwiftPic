@@ -233,6 +233,7 @@ Your unsaved changes will be lost.	Несохранённые изменения
 Reload	Перезагрузить
 Delete this file?	Удалить этот файл?
 Apply the crop before switching?	Применить обрезку перед переключением?
+Apply the crop before saving?	Применить обрезку перед сохранением?
 Drag up or down on the image to correct converging lines.	Перетащите мышь вверх или вниз по изображению, чтобы исправить сходящиеся линии.
 Crop black edges	Обрезать чёрные края
 Keep aspect ratio	Сохранять пропорции

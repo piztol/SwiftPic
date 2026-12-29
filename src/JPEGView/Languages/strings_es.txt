@@ -233,6 +233,7 @@ Your unsaved changes will be lost.	Se perderán los cambios no guardados.
 Reload	Volver a cargar
 Delete this file?	¿Eliminar este archivo?
 Apply the crop before switching?	¿Aplicar el recorte antes de cambiar?
+Apply the crop before saving?	¿Aplicar el recorte antes de guardar?
 Drag up or down on the image to correct converging lines.	Arrastre hacia arriba o abajo en la imagen para corregir las líneas convergentes.
 Crop black edges	Recortar los bordes negros
 Keep aspect ratio	Mantener la proporción

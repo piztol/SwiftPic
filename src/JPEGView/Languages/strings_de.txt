@@ -233,6 +233,7 @@ Your unsaved changes will be lost.	Nicht gespeicherte Änderungen gehen verloren
 Reload	Neu laden
 Delete this file?	Diese Datei löschen?
 Apply the crop before switching?	Zuschnitt vor dem Wechsel anwenden?
+Apply the crop before saving?	Zuschnitt vor dem Speichern anwenden?
 Drag up or down on the image to correct converging lines.	Im Bild nach oben oder unten ziehen, um stürzende Linien zu korrigieren.
 Crop black edges	Schwarze Ränder abschneiden
 Keep aspect ratio	Seitenverhältnis beibehalten

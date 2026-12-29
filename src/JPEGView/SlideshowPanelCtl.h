@@ -39,6 +39,7 @@ private:
 	static void PaintNextBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintShorterBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintLongerBtn(void* pContext, const CRect& rect, CDC& dc);
+	static void PaintEffectBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintStopBtn(void* pContext, const CRect& rect, CDC& dc);
 };
 
@@ -63,6 +64,7 @@ public:
 private:
 	CSlideshowPanel* m_pSlideshowPanel;
 	bool m_bShown;
+	bool m_bMenuShown; // the bar is not hidden while its menu is open
 	CPoint m_lastMousePos;
 
 	void StartHideTimer();

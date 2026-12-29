@@ -11,7 +11,8 @@ SwiftPic Changelog
 - Opening or closing the thumbnails changes the width of the window, the image keeps its size
 - The zoom factor shown while zooming has a new look and does not flash
 - Crop: after applying, the frame is the whole image with a free ratio. The mouse wheel straightens in steps of 0.5 degrees.
-- "Save as" shows the quality only for file types that have one
+- "Save as" shows the quality only for file types that have one and asks if a crop frame shall be applied
+- Printing uses the photo printing window of Windows, it has a preview and several layouts
 - Settings always open with the page "General". Clearer texts for the portable mode.
 - Improved Russian texts, thanks to Dimmitrius
 
