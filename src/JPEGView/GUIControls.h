@@ -297,6 +297,8 @@ public:
 	void SetPrimary(bool bPrimary) { m_bPrimary = bPrimary; }
 	// Modern style only: Paints the button grayed. The button handler is still called when the button is clicked.
 	void SetGrayed(bool bGrayed);
+	// For a text button that is not on a panel but directly on the background around the image
+	void SetBackground(COLORREF backColor, COLORREF textColor) { m_backColor = backColor; m_backTextColor = textColor; }
 
 	// Sets the dimming factor for the button background, 0 for no dimming 1.0 for blackness
 	void SetDimmingFactor(float factor) { m_dimmingFactor = factor; }
@@ -316,6 +318,7 @@ private:
 	CSize m_textSize;
 	CString m_sLabel;
 	bool m_bPrimary;
+	COLORREF m_backColor, m_backTextColor;
 	bool m_bGrayed;
 	bool m_bLabelBelow;
 	bool m_bSegment;

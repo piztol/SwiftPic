@@ -107,16 +107,13 @@ New name contains backslash character!	新名中包含反斜線字符！
 New size:	新的大小：
 New width:	新的寬度：
 Next image	下一張圖片
-No image loaded!	未加載圖片！
 None	無
 Not enough memory available	沒有足夠的可用內存
 OK	確定
-Open new image or slideshow file	打開新的圖片或幻燈片文件
 Paste from clipboard	從剪貼板粘貼
 Pasting image from clipboard failed!	從剪貼板粘貼圖片失敗！
 Pixels	像素
 Portrait	豎
-Press ESC to exit...	按下ESC退出...
 Previous image	上一張圖片
 Print	打印
 Random	隨機
@@ -126,11 +123,9 @@ Renaming file failed!	重命名失敗！
 Reset	重置
 Resize Image	重新調整圖片大小
 Right	右
-Right mouse button: Context menu	鼠標右鍵：上下文菜單
 Rotate image 90 deg clockwise	順時針旋轉90度
 Saturation	飽和度
 Save	保存
-Select file to display in 'File Open' dialog	選擇要在“打開文件”對話框中顯示的文件
 Show grid lines	顯示網格
 Show next image	顯示下一張圖片
 Show previous image	顯示上一張圖片
@@ -392,7 +387,6 @@ Start slideshow	開始幻燈片
 Seconds per image	每張秒數
 Always on top	視窗永遠在最上層
 Sort order and slideshow	排序和幻燈片
-Open Windows settings	開啟 Windows 設定
 No program	沒有程式
 See which programs open your images and change it	檢視並變更開啟圖片的程式
 Start slideshow, seconds per image	開始幻燈片，數字為每張秒數
@@ -446,7 +440,6 @@ Other formats	其他格式
 Camera RAW	相機 RAW
 %d of %d open with SwiftPic	%d / %d 種用 SwiftPic 開啟
 In the Windows settings, click the program below %s and choose SwiftPic.	在 Windows 設定中，按 %s 下方的程式，然後選擇 SwiftPic。
-In the Windows settings, click SwiftPic below %s and choose another program.	在 Windows 設定中，按 %s 下方的 SwiftPic，然後選擇其他程式。
 Pause animation	暫停動畫
 Play animation	播放動畫
 Pause or play an animated image	暫停或播放動畫圖片
@@ -511,3 +504,8 @@ Update...	更新...
 The update could not be installed	無法安裝更新
 You can download it from the website instead.	你可以改從網站下載。
 Close the other SwiftPic windows first.	請先關閉其他 SwiftPic 視窗。
+Drop an image here	將圖片拖曳到這裡
+Paste	貼上
+Set	設為預設
+Choose in Windows...	在 Windows 中選擇...
+Windows asks you to confirm the common types	常用格式需要在 Windows 中確認

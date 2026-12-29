@@ -186,6 +186,9 @@
     <ClCompile Include="SlideshowPanelCtl.cpp">
       <Filter>Source Files\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="StartPanelCtl.cpp">
+      <Filter>Source Files\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="PanelController.cpp">
       <Filter>Source Files\Panels</Filter>
     </ClCompile>
@@ -465,6 +468,9 @@
       <Filter>Header Files\Panels</Filter>
     </ClInclude>
     <ClInclude Include="SlideshowPanelCtl.h">
+      <Filter>Header Files\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="StartPanelCtl.h">
       <Filter>Header Files\Panels</Filter>
     </ClInclude>
     <ClInclude Include="PanelController.h">

@@ -375,6 +375,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, LPCTSTR sButtonText,
 	m_extendedArea = CRect(0, 0, 0, 0);
 	m_dimmingFactor = 0.0f;
 	m_bPrimary = false;
+	m_backColor = m_backTextColor = CLR_INVALID;
 	m_bGrayed = false;
 	m_bLabelBelow = false;
 	m_bSegment = false;
@@ -398,6 +399,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, PaintHandler* paintHandler, ButtonPress
 	m_extendedArea = CRect(0, 0, 0, 0);
 	m_dimmingFactor = 0.0f;
 	m_bPrimary = false;
+	m_backColor = m_backTextColor = CLR_INVALID;
 	m_bGrayed = false;
 	m_bLabelBelow = false;
 	m_bSegment = false;
@@ -528,7 +530,15 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 	bool bTextButton = m_sText.GetLength() > 0;
 	float fRadius = (float)min(HelpersGUI::ScaleToScreen(8), position.Height() / 3);
 	COLORREF textColor = m_bGrayed ? colors.TextDisabled : m_bActive ? colors.TextSelected : colors.Text;
-	if (m_bPrimary) {
+	if (m_backColor != CLR_INVALID) {
+		auto Mix = [&](double dText) {
+			auto Channel = [&](int nBack, int nText) { return (int)(nBack + (nText - nBack) * dText + 0.5); };
+			return RGB(Channel(GetRValue(m_backColor), GetRValue(m_backTextColor)), Channel(GetGValue(m_backColor), GetGValue(m_backTextColor)), Channel(GetBValue(m_backColor), GetBValue(m_backTextColor)));
+		};
+		bool bFill = m_bPrimary && !bPressed && !m_bGrayed;
+		UITheme::FillRoundRect(dc, position, fRadius, bFill ? colors.Accent : Mix(m_bGrayed ? 0.04 : bPressed ? 0.3 : m_bHighlight ? 0.2 : 0.1), Mix(m_bGrayed ? 0.15 : m_bHighlight ? 0.75 : 0.4));
+		textColor = m_bGrayed ? Mix(0.45) : bFill ? colors.TextOnAccent : m_backTextColor;
+	} else if (m_bPrimary) {
 		UITheme::FillRoundRect(dc, position, fRadius, colors.Accent, bPressed ? colors.Pressed : m_bHighlight ? colors.Text : colors.Accent);
 		textColor = colors.TextOnAccent;
 	} else if (m_bSoft) {

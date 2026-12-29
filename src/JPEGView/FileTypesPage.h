@@ -4,10 +4,9 @@
 #include <vector>
 
 struct CSettingsStyle;
-class CSettingsSwitch;
 
-// Page of the settings window with all supported file types, the program that opens them in Windows and a switch to use SwiftPic.
-// The switches always show what Windows really does, they do not change before Windows uses the other program.
+// Page of the settings window with all supported file types, the program that opens them in Windows and a button to use SwiftPic.
+// The page always shows what Windows really does.
 class CFileTypesPage : public CWindowImpl<CFileTypesPage>
 {
 public:
@@ -34,7 +33,7 @@ public:
 	END_MSG_MAP()
 
 private:
-	enum { ID_OPEN_SETTINGS = 2001, ID_RAW = 2002, ID_FIRST_SWITCH = 2100 };
+	enum { ID_OPEN_SETTINGS = 2001, ID_RAW = 2002, ID_FIRST_TYPE = 2100 };
 
 	struct Type {
 		CString Extension; // with point
@@ -42,7 +41,7 @@ private:
 		bool IsSwiftPic;
 		int Group;
 		CRect Rect; // relative to the start of the page, empty if hidden
-		std::unique_ptr<CSettingsSwitch> Switch;
+		std::unique_ptr<CButton> Button; // hidden if SwiftPic is already used
 	};
 
 	CSettingsStyle* m_pStyle;
@@ -52,7 +51,8 @@ private:
 	CButton m_btnSettings, m_btnRaw;
 	bool m_bRawOpen;
 	CString m_sHint; // what to do in the Windows settings, empty if they were not opened for a file type
-	CRect m_summaryRect;
+	CRect m_summaryRect, m_noteRect;
+	int m_nSetWidth; // width of the buttons of the types
 	int m_nHeight; // total height of page
 	int m_nScrollPos;
 
@@ -60,7 +60,7 @@ private:
 	void ScrollTo(int nPos);
 	void MakeVisible(const CRect& rect);
 	CString GetSummary(bool bRawOnly);
-	void SwitchType(Type& type);
+	void SetType(Type& type);
 	bool Register();
 	void OpenWindowsSettings();
 

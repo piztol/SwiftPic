@@ -37,6 +37,7 @@ CNavigationPanel::CNavigationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	m_nCounterDigits = 3;
 	m_bHasAnimation = false;
 	m_bHasThumbnails = true;
+	m_bStartPage = false;
 	m_bDocked = false;
 	m_pTextProvider = NULL;
 	m_pTextContext = NULL;
@@ -85,7 +86,7 @@ static LPCTSTR EditTooltip(void* pContext) {
 }
 
 void CNavigationPanel::CreateModernToolbar() {
-	static UITheme::EIcon icons[] = { UITheme::Icon_ZoomOut, UITheme::Icon_ZoomIn, UITheme::Icon_More, UITheme::Icon_Thumbnails };
+	static UITheme::EIcon icons[] = { UITheme::Icon_ZoomOut, UITheme::Icon_ZoomIn, UITheme::Icon_More, UITheme::Icon_Thumbnails, UITheme::Icon_Settings };
 
 	AddUserPaintButton(ID_btnThumbnails, CNLS::GetString(_T("Show the images in this folder")), &PaintIconBtn, NULL, &icons[3]);
 	AddUserPaintButton(ID_btnPrev, GetTooltip(ID_btnPrev, _T("Show previous image"), IDM_PREV), &PaintPrevBtn);
@@ -100,6 +101,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	GetControl<CButtonCtrl*>(ID_btnEdit)->SetSoft(true);
 	AddUserPaintButton(ID_btnUpdate, CNLS::GetString(_T("Update SwiftPic")), NULL, NULL, this);
 	GetControl<CButtonCtrl*>(ID_btnUpdate)->SetSoft(true);
+	AddUserPaintButton(ID_btnSettings, GetTooltip(ID_btnSettings, _T("Settings"), IDM_SETTINGS), &PaintIconBtn, NULL, &icons[4]);
 	AddUserPaintButton(ID_btnShowInfo, GetTooltip(ID_btnShowInfo, _T("Display image (EXIF) information"), IDM_SHOW_FILEINFO), &PaintInfoBtn);
 	if (CSettingsProvider::This().AllowFileDeletion()) {
 		AddUserPaintButton(ID_btnDelete, GetTooltip(ID_btnDelete, _T("Delete image file"),
@@ -130,11 +132,17 @@ void CNavigationPanel::CreateModernToolbar() {
 	}
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
 	AddToolbarItem(ID_btnUpdate, 3);
+	AddToolbarItem(ID_btnSettings, 0);
 	AddToolbarItem(ID_btnMore, 0);
 }
 
 CString CNavigationPanel::GetToolbarText(EToolbarText eText) {
 	return (m_pTextProvider == NULL) ? CString(_T("")) : m_pTextProvider(m_pTextContext, eText);
+}
+
+// Items that do not need an image
+static bool IsWindowItem(int nID) {
+	return nID == CNavigationPanel::ID_btnThumbnails || nID == CNavigationPanel::ID_btnUpdate || nID == CNavigationPanel::ID_btnSettings || nID == CNavigationPanel::ID_btnMore;
 }
 
 // Calculates the position of all items relative to the panel. If there is not enough space, the labels are removed first, then
@@ -159,7 +167,8 @@ void CNavigationPanel::LayoutModernToolbar() {
 		for (size_t i = 0; i < m_items.size(); i++) {
 			ToolbarItem& item = m_items[i];
 			item.Shown = item.HideOrder < nMaxHideOrder && (item.ID != ID_btnAnimation || m_bHasAnimation) &&
-				(item.ID != ID_btnThumbnails || m_bHasThumbnails) && (item.ID != ID_btnUpdate || !m_sUpdateText.IsEmpty());
+				(item.ID != ID_btnThumbnails || m_bHasThumbnails) && (item.ID != ID_btnUpdate || !m_sUpdateText.IsEmpty()) &&
+				(IsWindowItem(item.ID) ? (item.ID != ID_btnSettings || m_bStartPage) : !m_bStartPage);
 			if (item.ID == TOOLBAR_ITEM_SEPARATOR) {
 				item.Shown = false;
 				bPendingSeparator = !bFirst;
@@ -221,7 +230,7 @@ void CNavigationPanel::AlignToBar(int nUsedWidth) {
 	for (size_t i = 0; i < m_items.size(); i++) {
 		ToolbarItem& item = m_items[i];
 		if (!item.Shown || item.ID == ID_btnThumbnails) continue;
-		if (item.ID == ID_btnMore || item.ID == ID_btnUpdate) {
+		if (item.ID == ID_btnMore || item.ID == ID_btnUpdate || item.ID == ID_btnSettings) {
 			item.Rect.OffsetRect(m_nMaxWidth - nUsedWidth, 0);
 			continue;
 		}
@@ -230,7 +239,12 @@ void CNavigationPanel::AlignToBar(int nUsedWidth) {
 			nLast = (int)i;
 		}
 	}
-	if (nFirst < 0) return;
+	if (nFirst < 0) {
+		for (ToolbarItem& item : m_items) {
+			if (item.ID == TOOLBAR_ITEM_SEPARATOR) item.Shown = false;
+		}
+		return;
+	}
 	int nWidth = m_items[nLast].Rect.right - m_items[nFirst].Rect.left;
 	int nOffset = (m_nMaxWidth - nWidth) / 2 - m_items[nFirst].Rect.left;
 	nOffset = max(0, min(m_nMaxWidth - nUsedWidth, nOffset));
@@ -277,11 +291,13 @@ CRect CNavigationPanel::PanelRect() {
 	bool bHasAnimation = !GetToolbarText(Text_Animation).IsEmpty();
 	bool bHasThumbnails = !GetToolbarText(Text_Thumbnails).IsEmpty();
 	CString sUpdateText = GetToolbarText(Text_Update);
-	if (m_nWidth == 0 || nDigits != m_nCounterDigits || bHasAnimation != m_bHasAnimation || bHasThumbnails != m_bHasThumbnails || sUpdateText != m_sUpdateText) {
+	bool bStartPage = !GetToolbarText(Text_StartPage).IsEmpty();
+	if (m_nWidth == 0 || bStartPage != m_bStartPage || nDigits != m_nCounterDigits || bHasAnimation != m_bHasAnimation || bHasThumbnails != m_bHasThumbnails || sUpdateText != m_sUpdateText) {
 		m_sUpdateText = sUpdateText;
 		m_nCounterDigits = nDigits;
 		m_bHasAnimation = bHasAnimation;
 		m_bHasThumbnails = bHasThumbnails;
+		m_bStartPage = bStartPage;
 		LayoutModernToolbar();
 	}
 

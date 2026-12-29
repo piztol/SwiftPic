@@ -163,10 +163,12 @@ LRESULT CSettingsStyle::OnNotify(LPARAM lParam, COLORREF backColor, BOOL& bHandl
 	dc.FillSolidRect(&rect, backColor);
 	bool bEnabled = ::IsWindowEnabled(hButton) != FALSE;
 	bool bPressed = (draw.uItemState & CDIS_SELECTED) != 0, bHot = (draw.uItemState & CDIS_HOT) != 0;
-	UITheme::FillRoundRect(dc, rect, (float)Scale(7), !bEnabled ? backColor : bPressed ? colors.Pressed : bHot ? colors.Hover : colors.Field, bEnabled ? colors.Control : colors.Border);
+	bool bPrimary = hButton == PrimaryButton && bEnabled && !bPressed;
+	UITheme::FillRoundRect(dc, rect, (float)Scale(7), !bEnabled ? backColor : bPrimary ? Accent : bPressed ? colors.Pressed : bHot ? colors.Hover : colors.Field,
+		bPrimary ? (bHot ? Text : Accent) : bEnabled ? colors.Control : colors.Border);
 	HFONT hOldFont = dc.SelectFont(Font);
 	dc.SetBkMode(TRANSPARENT);
-	dc.SetTextColor(bEnabled ? Text : colors.TextDisabled);
+	dc.SetTextColor(bPrimary ? TextOnAccent : bEnabled ? Text : colors.TextDisabled);
 	dc.DrawText(GetText(hButton), -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 	if ((draw.uItemState & CDIS_FOCUS) && (::SendMessage(hButton, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS) == 0) {
 		rect.DeflateRect(Scale(3), Scale(3));
@@ -205,7 +207,7 @@ LRESULT CSettingsSwitch::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPar
 	dc.SetBkMode(TRANSPARENT);
 	dc.SetTextColor(m_pStyle->Text);
 	CRect rectText(rect.left, rect.top, rectSwitch.left - Scale(10), rect.bottom);
-	if (!m_bCompact) dc.DrawText(CNLS::GetString(bOn ? _T("On") : _T("Off")), -1, &rectText, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	dc.DrawText(CNLS::GetString(bOn ? _T("On") : _T("Off")), -1, &rectText, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 	if (::GetFocus() == m_hWnd && (SendMessage(WM_QUERYUISTATE) & UISF_HIDEFOCUS) == 0) {
 		dc.SetTextColor(RGB(0, 0, 0));
 		dc.SetBkColor(RGB(255, 255, 255));

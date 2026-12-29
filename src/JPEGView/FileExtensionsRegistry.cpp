@@ -165,15 +165,14 @@ CString CFileExtensionsRegistration::GetProgram(LPCTSTR extension, bool& isSwift
 // Name of the value with the previous program, also used by the uninstaller
 static const LPCTSTR PREVIOUS_PROGID = _T("SwiftPic.Previous");
 
-bool CFileExtensionsRegistration::SetProgram(LPCTSTR extension, bool swiftPic) {
+bool CFileExtensionsRegistration::SetProgram(LPCTSTR extension) {
 	CString choiceKey = CString(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\")) + extension + _T("\\UserChoice");
 	if (ExistsAndHasStringValue(HKEY_CURRENT_USER, choiceKey, _T("ProgId"), NULL)) {
 		return false;
 	}
 	CString extensionKey = CString(_T("Software\\Classes\\")) + extension;
-	bool isSet = ExistsAndHasStringValue(HKEY_CURRENT_USER, extensionKey, NULL, ProgId());
-	if (isSet == swiftPic) {
-		return isSet;
+	if (ExistsAndHasStringValue(HKEY_CURRENT_USER, extensionKey, NULL, ProgId())) {
+		return true;
 	}
 	HKEY key;
 	if (RegCreateKeyEx(HKEY_CURRENT_USER, extensionKey, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &key, NULL) != ERROR_SUCCESS) {
@@ -181,16 +180,10 @@ bool CFileExtensionsRegistration::SetProgram(LPCTSTR extension, bool swiftPic) {
 	}
 	auto_hkey closeKey(key);
 	CString previous;
-	bool success;
-	if (swiftPic) {
-		if (GetRegistryStringValue(key, NULL, previous) && !previous.IsEmpty()) {
-			SetRegistryStringValue(key, PREVIOUS_PROGID, previous);
-		}
-		success = SetRegistryStringValue(key, NULL, ProgId());
-	} else {
-		success = GetRegistryStringValue(key, PREVIOUS_PROGID, previous) ? SetRegistryStringValue(key, NULL, previous) : RegDeleteValue(key, NULL) == ERROR_SUCCESS;
-		RegDeleteValue(key, PREVIOUS_PROGID);
+	if (GetRegistryStringValue(key, NULL, previous) && !previous.IsEmpty()) {
+		SetRegistryStringValue(key, PREVIOUS_PROGID, previous);
 	}
+	bool success = SetRegistryStringValue(key, NULL, ProgId());
 	::SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
 	return success;
 }

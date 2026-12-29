@@ -25,7 +25,7 @@ public:
 
 	// Prepares the given memory DC manager for offscreen painting of all managed panels. The panel areas are added
 	// to the given list of exclusion rectangles (to exclude from clipping region)
-	void PrepareMemDCMgr(CPaintMemDCMgr& memDCMgr, std::list<CRect>& listExcludedRects);
+	void PrepareMemDCMgr(CPaintMemDCMgr& memDCMgr, std::list<CRect>& listExcludedRects, bool bBlend = true); // blending needs an image
 
 	// Called by main dialog -> routed to managed panels
 	void AfterNewImageLoaded();

@@ -18,6 +18,9 @@ struct CSettingsStyle {
 	CBrush PageBrush, CardBrush, TagBrush, NavBrush;
 	COLORREF Page, Card, CardBorder, Nav, NavSelected, Text, TextDim, Accent, TextOnAccent, Tag, TagText, Control;
 	int TextHeight;
+	HWND PrimaryButton; // drawn in the accent color, NULL if there is none
+
+	CSettingsStyle() : TextHeight(0), PrimaryButton(NULL) {}
 
 	void Create(HWND hWnd);
 	// Reads the colors of the current theme
@@ -29,9 +32,8 @@ struct CSettingsStyle {
 // Switch, a check box with a different look
 class CSettingsSwitch : public CWindowImpl<CSettingsSwitch, CButton> {
 public:
-	CSettingsSwitch() : m_pStyle(NULL), m_bCompact(false) {}
-	// Compact: without the text "On" or "Off"
-	void SetStyle(CSettingsStyle* pStyle, bool bCompact = false) { m_pStyle = pStyle; m_bCompact = bCompact; }
+	CSettingsSwitch() : m_pStyle(NULL) {}
+	void SetStyle(CSettingsStyle* pStyle) { m_pStyle = pStyle; }
 
 	BEGIN_MSG_MAP(CSettingsSwitch)
 		MESSAGE_HANDLER(WM_PAINT, OnPaint)
@@ -46,7 +48,6 @@ public:
 
 private:
 	CSettingsStyle* m_pStyle;
-	bool m_bCompact;
 
 	LRESULT OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnEraseBackground(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return 1; }

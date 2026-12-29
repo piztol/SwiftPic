@@ -74,15 +74,12 @@ New name contains backslash character!	Новое имя содержит обр
 New size:	Новый размер:
 New width:	Новая ширина:
 Next image	Следующее изображение
-No image loaded!	Изображение не загружено!
 None	Нет
 Not enough memory available	Недостаточно памяти
 OK	ОК
-Open new image or slideshow file	Открыть изображение или файл слайд-шоу
 Paste from clipboard	Вставить из буфера обмена
 Pasting image from clipboard failed!	Не удалось вставить изображение из буфера обмена!
 Pixels	Пиксели
-Press ESC to exit...	ESC — выход...
 Previous image	Предыдущее изображение
 Random	Случайно
 Reason:	Причина:
@@ -91,11 +88,9 @@ Renaming file failed!	Не удалось переименовать файл!
 Reset	Сбросить
 Resize Image	Изменить размер изображения
 Right	Вправо
-Right mouse button: Context menu	Правая кнопка мыши: контекстное меню
 Rotate image 90 deg clockwise	Повернуть изображение на 90° вправо
 Saturation	Насыщенность
 Save	Сохранить
-Select file to display in 'File Open' dialog	Выберите файл для просмотра
 Show grid lines	Показать сетку
 Show next image	Показать следующее изображение
 Show previous image	Показать предыдущее изображение
@@ -276,7 +271,6 @@ Start slideshow	Начать слайд-шоу
 Seconds per image	Секунд на изображение
 Always on top	Поверх других окон
 Sort order and slideshow	Сортировка и слайд-шоу
-Open Windows settings	Открыть параметры Windows
 No program	Нет программы
 See which programs open your images and change it	Посмотреть и изменить программы, открывающие изображения
 Start slideshow, seconds per image	Начать слайд-шоу, секунд на изображение
@@ -313,7 +307,6 @@ Other formats	Другие форматы
 Camera RAW	RAW-форматы камер
 %d of %d open with SwiftPic	Открываются в SwiftPic: %d из %d
 In the Windows settings, click the program below %s and choose SwiftPic.	В параметрах Windows нажмите программу под %s и выберите SwiftPic.
-In the Windows settings, click SwiftPic below %s and choose another program.	В параметрах Windows нажмите SwiftPic под %s и выберите другую программу.
 Pause animation	Приостановить анимацию
 Play animation	Воспроизвести анимацию
 Pause or play an animated image	Приостановить или воспроизвести анимацию
@@ -378,3 +371,8 @@ Update...	Обновить...
 The update could not be installed	Не удалось установить обновление
 You can download it from the website instead.	Вы можете загрузить его с сайта.
 Close the other SwiftPic windows first.	Сначала закройте другие окна SwiftPic.
+Drop an image here	Перетащите изображение сюда
+Paste	Вставить
+Set	Выбрать
+Choose in Windows...	Выбрать в Windows...
+Windows asks you to confirm the common types	Для распространённых типов Windows запросит подтверждение

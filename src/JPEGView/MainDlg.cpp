@@ -50,6 +50,7 @@
 #include "EXIFDisplayCtl.h"
 #include "NavigationPanelCtl.h"
 #include "SlideshowPanelCtl.h"
+#include "StartPanelCtl.h"
 #include "SideArrowCtl.h"
 #include "OpenWith.h"
 #include "ContextMenus.h"
@@ -276,7 +277,6 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_nLastAnimationOffset = 0;
 	m_nExpectedNextAnimationTickCount = 0;
 	m_bUseLosslessWEBP = false;
-	m_isBeforeFileSelected = true;
 	m_dLastImageDisplayTime = 0.0;
 	m_isUserFitToScreen = false;
 	m_bAlwaysOnTop = false;  // default normal window.  this will be set to true when AlwaysOnTop is toggled if set to startup in INI
@@ -386,6 +386,7 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	HelpersGUI::DisableInputMethod(m_hWnd); // there is no text input in this window but letters can be shortcuts
 	m_pSlideshowPanelCtl = new CSlideshowPanelCtl(this, m_pBottomAnchor);
 	m_pPanelMgr->AddPanelController(m_pSlideshowPanelCtl);
+	m_pPanelMgr->AddPanelController(new CStartPanelCtl(this));
 	m_pPreviousArrowCtl = new CSideArrowCtl(this, false);
 	m_pPanelMgr->AddPanelController(m_pPreviousArrowCtl);
 	m_pNextArrowCtl = new CSideArrowCtl(this, true);
@@ -452,7 +453,6 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	}
 
 	m_bLockPaint = false;
-	m_isBeforeFileSelected = m_sStartupFile.IsEmpty();
 
 	this->Invalidate(FALSE);
 
@@ -546,23 +546,8 @@ namespace {
 
 LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/)
 {
-	static bool s_bFirst = true;
-
 	if (m_bLockPaint) {
 		return 0;
-	}
-
-	// On first paint show 'Open File' dialog if no file passed on command line
-	if (s_bFirst) {
-		s_bFirst = false;
-		if (m_sStartupFile.IsEmpty()) {
-			if (CSettingsProvider::This().SkipFileOpenDialogOnStartup())
-				m_isBeforeFileSelected = false;
-			else {
-				OpenFileWithDialog(true, true);
-				Invalidate(TRUE);
-			}
-		}
 	}
 
 	// Docked panels are hidden and shown again with the modal panels, slideshows and images that cannot be loaded
@@ -599,7 +584,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 
 	if (m_pCurrentImage == NULL) {
 		m_pPanelMgr->OnPrePaint(dc);
-		m_pPanelMgr->PrepareMemDCMgr(memDCMgr, excludedClippingRects);
+		m_pPanelMgr->PrepareMemDCMgr(memDCMgr, excludedClippingRects, false);
 		memDCMgr.ExcludeFromClippingRegion(dc, excludedClippingRects);
 		if (!stripRect.IsRectEmpty()) UITheme::DrawPanelBackground(dc, stripRect, UITheme::Shape_DockedBottom);
 		dc.FillRect(&m_clientRect, backBrush);
@@ -907,16 +892,7 @@ void CMainDlg::BlendBlackRect(CDC & targetDC, CPanel& panel, float fBlendFactor)
 void CMainDlg::DisplayErrors(CJPEGImage* pCurrentImage, const CRect& clientRect, CDC& dc) {
 	dc.SetTextColor(GetErrorTextColor());
 	HelpersGUI::SelectDefaultGUIFont(dc);
-	if (m_sStartupFile.IsEmpty() && m_pCurrentImage == NULL) {
-		CRect rectText(clientRect.left, clientRect.CenterPoint().y - HelpersGUI::ScaleToScreen(40), clientRect.right, clientRect.bottom);
-		if (m_isBeforeFileSelected) {
-			dc.DrawText(CNLS::GetString(_T("Select file to display in 'File Open' dialog")), -1, &rectText, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
-		} else {
-			dc.DrawText(CString(CNLS::GetString(_T("No image loaded!"))) + _T("\n\n") + CNLS::GetString(_T("Right mouse button: Context menu")) + _T("\nCtrl-V: ") +
-				CNLS::GetString(_T("Paste from clipboard")) + _T("\nCtrl-O: ") + CNLS::GetString(_T("Open new image or slideshow file")) + _T("\n\n") +
-				CNLS::GetString(_T("Press ESC to exit...")), -1, &rectText, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
-	   }
-	} else if (pCurrentImage == NULL) {
+	if (pCurrentImage == NULL && !IsStartPage()) {
 		HelpersGUI::DrawImageLoadErrorText(dc, clientRect,
 			(m_nLastLoadError == HelpersGUI::FileLoad_SlideShowListInvalid) ? m_sStartupFile :
 			(m_nLastLoadError == HelpersGUI::FileLoad_NoFilesInDirectory) ? m_pFileList->CurrentDirectory() : CurrentFileName(false),
@@ -948,6 +924,10 @@ bool CMainDlg::IsEditLayout() {
 
 bool CMainDlg::IsBottomBarShown() {
 	return m_pNavPanelCtl != NULL && !m_bFullScreenMode && !m_bMovieMode;
+}
+
+bool CMainDlg::IsStartPage() {
+	return m_pCurrentImage == NULL && m_sStartupFile.IsEmpty() && (m_pFileList == NULL || m_pFileList->Current() == NULL);
 }
 
 CRect CMainDlg::GetDockedInsets() {
@@ -2332,7 +2312,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			ToggleAdjustPanel();
 			break;
 		case IDM_SETTINGS:
-			ShowSettings();
+			ShowSettings(IsStartPage() ? SettingsItems::Page_General : -1);
 			break;
 	}
 	if (m_pAdjustPanelCtl != NULL && ::IsWindow(m_hWnd) && m_pAdjustPanelCtl->IsVisible()) {
@@ -2408,11 +2388,9 @@ bool CMainDlg::OpenFileWithDialog(bool bFullScreen, bool bAfterStartup) {
 	CString sFilter = CString(CNLS::GetString(_T("Images"))) + _T("|") + CFileList::GetSupportedFileEndings() + _T("|") + CNLS::GetString(_T("All Files")) + _T("|*.*|");
 	TCHAR sFileName[MAX_PATH];
 	if (OpenFileDialog(m_hWnd, m_pFileList->Current(), sFilter, sFileName, MAX_PATH)) {
-		m_isBeforeFileSelected = false;
 		OpenFile(sFileName, bAfterStartup);
 		return true;
 	}
-	m_isBeforeFileSelected = false;
 	return false;
 }
 

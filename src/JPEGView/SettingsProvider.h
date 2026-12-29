@@ -90,7 +90,6 @@ public:
 	int DisplayMonitor() { return -1; } // the primary monitor
 	CSize MinimalWindowSize() { return CSize(320, 240); }
 	bool SingleFullScreenInstance() { return true; }
-	bool SkipFileOpenDialogOnStartup() { return false; }
 	bool WindowAlwaysOnTopOnStartup() { return false; }
 	bool ShowNavPanel() { return true; }
 	float ScaleFactorNavPanel() { return 1.0f; }

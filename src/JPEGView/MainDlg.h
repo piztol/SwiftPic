@@ -246,6 +246,10 @@ public:
 	CCropCtl* GetCropCtl() { return m_pCropCtl; }
 	// Client area of the window without docked panels, the image is shown in this area
 	const CRect& ClientRect() { return m_clientRect; }
+	// Text color that is visible on the background around the image
+	COLORREF GetErrorTextColor();
+	// No image was opened yet, the window shows buttons to do this
+	bool IsStartPage();
 	const CRect& WindowRectOnClose() { return m_windowRectOnClose; } // only valid after having closed the window
 	const CRect& MonitorRect() { return m_monitorRect; }
 	const CSize& VirtualImageSize() { return m_virtualImageSize; }
@@ -412,7 +416,6 @@ private:
 	void ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect = NULL);
 	void ShowToolbarMenu(EMenu eMenu, int nButtonID);
 	void ToggleNavPanelTemporary();
-	COLORREF GetErrorTextColor();
 	CPoint m_offsets; // Note: These offsets are center of image based
 	CPoint m_DIBOffsets;
 	int m_nCapturedX, m_nCapturedY;
@@ -468,7 +471,6 @@ private:
 	int m_nUpdateProgress; // in percent, -1 before the download, UPDATE_READY afterwards
 	int m_nSaveQuality; // last selected quality when saving with a dialog, zero for the default
 	bool IsPixelsRotated();
-	bool m_isBeforeFileSelected;
 	double m_dLastImageDisplayTime;
 	bool m_bAlwaysOnTop;
 	bool m_bSelectZoom;  // keeps track of select-to-zoom mode when CTRL+SHIFT+LMouse

@@ -26,7 +26,7 @@ static int Scale(int nPixels) {
 CFileTypesPage::CFileTypesPage(CSettingsStyle* pStyle) {
 	m_pStyle = pStyle;
 	m_bRawOpen = false;
-	m_nHeight = m_nScrollPos = 0;
+	m_nHeight = m_nScrollPos = m_nSetWidth = 0;
 }
 
 CFileTypesPage::~CFileTypesPage() {
@@ -35,8 +35,9 @@ CFileTypesPage::~CFileTypesPage() {
 LRESULT CFileTypesPage::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
 	m_lblTitle.Create(m_hWnd, rcDefault, CNLS::GetString(_T("File types")), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblTitle.SetFont(m_pStyle->TitleFont);
-	m_btnSettings.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Open Windows settings")), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, ID_OPEN_SETTINGS);
+	m_btnSettings.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Choose in Windows...")), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, 0, ID_OPEN_SETTINGS);
 	m_btnSettings.SetFont(m_pStyle->Font);
+	m_pStyle->PrimaryButton = m_btnSettings;
 
 	for (const auto& entry : TYPES) {
 		Type type;
@@ -59,9 +60,9 @@ LRESULT CFileTypesPage::OnCreate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPar
 			m_btnRaw.Create(m_hWnd, rcDefault, CNLS::GetString(GROUPS[GROUP_RAW]), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | BS_NOTIFY, 0, ID_RAW);
 		}
 		m_types[i].IsSwiftPic = false;
-		m_types[i].Switch.reset(new CSettingsSwitch());
-		m_types[i].Switch->SetStyle(m_pStyle, true);
-		m_types[i].Switch->Create(m_hWnd, rcDefault, m_types[i].Extension, WS_CHILD | WS_TABSTOP | BS_CHECKBOX | BS_NOTIFY, 0, (UINT)(ID_FIRST_SWITCH + i));
+		m_types[i].Button.reset(new CButton());
+		m_types[i].Button->Create(m_hWnd, rcDefault, CNLS::GetString(_T("Set")), WS_CHILD | WS_TABSTOP | BS_PUSHBUTTON | BS_NOTIFY, 0, (UINT)(ID_FIRST_TYPE + i));
+		m_types[i].Button->SetFont(m_pStyle->Font);
 	}
 	return 0;
 }
@@ -86,12 +87,8 @@ void CFileTypesPage::Refresh() {
 		if (type.IsSwiftPic != bIsSwiftPic) {
 			m_sHint.Empty(); // done
 			type.IsSwiftPic = bIsSwiftPic;
-			type.Switch->SetCheck(bIsSwiftPic ? BST_CHECKED : BST_UNCHECKED);
 		}
-		if (type.Program != sProgram) {
-			type.Program = sProgram;
-			type.Switch->SetWindowText(type.Extension + _T(", ") + sProgram); // for screen readers, not displayed
-		}
+		type.Program = sProgram;
 	}
 	Layout();
 	m_btnRaw.Invalidate();
@@ -118,9 +115,12 @@ void CFileTypesPage::Layout() {
 
 	CClientDC dc(m_hWnd);
 	HFONT hOldFont = dc.SelectFont(m_pStyle->Font);
-	CString sButton(CNLS::GetString(_T("Open Windows settings")));
+	CString sButton(CNLS::GetString(_T("Choose in Windows..."))), sSet(CNLS::GetString(_T("Set")));
 	CSize buttonSize;
 	dc.GetTextExtent(sButton, sButton.GetLength(), &buttonSize);
+	CSize setSize;
+	dc.GetTextExtent(sSet, sSet.GetLength(), &setSize);
+	m_nSetWidth = max(Scale(44), setSize.cx + Scale(20));
 	int nButtonWidth = buttonSize.cx + Scale(28), nButtonHeight = m_pStyle->TextHeight + Scale(12);
 
 	int nY = Scale(18), nTitleHeight = (m_pStyle->TextHeight * 8) / 5 + Scale(4);
@@ -128,15 +128,21 @@ void CFileTypesPage::Layout() {
 	nY += nTitleHeight + Scale(8);
 	m_summaryRect = CRect(nMargin, nY, max(nMargin + 1, nMargin + nWidth - nButtonWidth - Scale(16)), nY);
 	dc.DrawText(m_sHint.IsEmpty() ? GetSummary(false) : m_sHint, -1, &m_summaryRect, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
+	m_noteRect = CRect(m_summaryRect.left, m_summaryRect.bottom + Scale(2), max(nMargin + 1, nMargin + nWidth - nButtonWidth - Scale(16)), m_summaryRect.bottom + Scale(2));
+	if (m_sHint.IsEmpty()) {
+		dc.DrawText(CNLS::GetString(_T("Windows asks you to confirm the common types")), -1, &m_noteRect, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
+	}
 	dc.SelectFont(hOldFont);
-	int nHeadHeight = max(nButtonHeight, m_summaryRect.Height());
-	m_summaryRect.OffsetRect(0, (nHeadHeight - m_summaryRect.Height()) / 2);
+	int nTextHeight = m_noteRect.bottom - m_summaryRect.top;
+	int nHeadHeight = max(nButtonHeight, nTextHeight);
+	m_summaryRect.OffsetRect(0, (nHeadHeight - nTextHeight) / 2);
+	m_noteRect.OffsetRect(0, (nHeadHeight - nTextHeight) / 2);
 	m_btnSettings.MoveWindow(nMargin + nWidth - nButtonWidth, nY + (nHeadHeight - nButtonHeight) / 2 - m_nScrollPos, nButtonWidth, nButtonHeight);
 	nY += nHeadHeight + Scale(6);
 
 	// two columns in each group
 	m_cards.assign(NUM_GROUPS, CRect(0, 0, 0, 0));
-	int nPad = Scale(6), nInner = Scale(16), nGap = Scale(32), nSwitchWidth = Scale(44);
+	int nPad = Scale(6), nInner = Scale(16), nGap = Scale(32), nSetHeight = nRowHeight - Scale(6);
 	int nColumnWidth = (nWidth - 2 * nInner - nGap) / 2;
 	for (int nGroup = 0; nGroup < NUM_GROUPS; nGroup++) {
 		bool bRaw = nGroup == GROUP_RAW;
@@ -156,14 +162,14 @@ void CFileTypesPage::Layout() {
 			if (type.Group != nGroup) continue;
 			if (bRaw && !m_bRawOpen) {
 				type.Rect.SetRectEmpty();
-				type.Switch->ShowWindow(SW_HIDE);
+				type.Button->ShowWindow(SW_HIDE);
 				continue;
 			}
 			int nLeft = card.left + nInner + (nIndex % 2) * (nColumnWidth + nGap);
 			int nTop = card.bottom + (nIndex / 2) * nRowHeight;
 			type.Rect = CRect(nLeft, nTop, nLeft + nColumnWidth, nTop + nRowHeight);
-			type.Switch->SetWindowPos(NULL, type.Rect.right - nSwitchWidth, nTop + (nRowHeight - Scale(24)) / 2 - m_nScrollPos, nSwitchWidth, Scale(24), 
-				SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+			type.Button->SetWindowPos(NULL, type.Rect.right - m_nSetWidth, nTop + (nRowHeight - nSetHeight) / 2 - m_nScrollPos, m_nSetWidth, nSetHeight,
+				SWP_NOZORDER | SWP_NOACTIVATE | (type.IsSwiftPic ? SWP_HIDEWINDOW : SWP_SHOWWINDOW));
 			nIndex++;
 		}
 		card.bottom += ((nIndex + 1) / 2) * nRowHeight + (bRaw && !m_bRawOpen ? 0 : nPad);
@@ -226,8 +232,14 @@ LRESULT CFileTypesPage::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 
 	CRect rect(m_summaryRect);
 	rect.OffsetRect(offset);
-	dc.SetTextColor(m_sHint.IsEmpty() ? m_pStyle->TextDim : m_pStyle->Accent);
+	dc.SetTextColor(m_sHint.IsEmpty() ? m_pStyle->Text : m_pStyle->Accent);
 	dc.DrawText(m_sHint.IsEmpty() ? GetSummary(false) : m_sHint, -1, &rect, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+	if (m_sHint.IsEmpty()) {
+		rect = m_noteRect;
+		rect.OffsetRect(offset);
+		dc.SetTextColor(m_pStyle->TextDim);
+		dc.DrawText(CNLS::GetString(_T("Windows asks you to confirm the common types")), -1, &rect, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+	}
 
 	for (int nGroup = 0; nGroup < (int)m_cards.size(); nGroup++) {
 		CRect card(m_cards[nGroup]);
@@ -250,7 +262,13 @@ LRESULT CFileTypesPage::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 		dc.SetTextColor(m_pStyle->Text);
 		dc.DrawText(type.Extension, -1, &rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 		rectText.left += nNameWidth;
-		rectText.right -= Scale(52);
+		int nIcon = Scale(18);
+		CRect rectIcon(CPoint(rectText.right - Scale(4) - nIcon, (rectText.top + rectText.bottom - nIcon) / 2), CSize(nIcon, nIcon));
+		rectText.right -= type.IsSwiftPic ? nIcon + Scale(8) : m_nSetWidth + Scale(8);
+		if (type.IsSwiftPic) {
+			UITheme::DrawIconInSquare(dc, UITheme::Icon_Check, rectIcon, m_pStyle->Accent);
+			dc.SetBkMode(TRANSPARENT);
+		}
 		dc.SelectFont(m_pStyle->Font);
 		dc.SetTextColor(type.IsSwiftPic ? m_pStyle->Accent : m_pStyle->TextDim);
 		dc.DrawText(type.Program, -1, &rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
@@ -293,7 +311,7 @@ LRESULT CFileTypesPage::OnCtlColorStatic(UINT /*uMsg*/, WPARAM wParam, LPARAM /*
 }
 
 LRESULT CFileTypesPage::OnNotify(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
-	return m_pStyle->OnNotify(lParam, m_pStyle->Page, bHandled);
+	return m_pStyle->OnNotify(lParam, ((NMHDR*)lParam)->hwndFrom == m_btnSettings ? m_pStyle->Page : m_pStyle->Card, bHandled);
 }
 
 // Line of the RAW formats, shows or hides them
@@ -328,17 +346,17 @@ LRESULT CFileTypesPage::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lPar
 
 LRESULT CFileTypesPage::OnCommand(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
 	int nId = LOWORD(wParam), nCode = HIWORD(wParam);
-	int nIndex = nId - ID_FIRST_SWITCH;
-	bool bSwitch = nIndex >= 0 && nIndex < (int)m_types.size();
+	int nIndex = nId - ID_FIRST_TYPE;
+	bool bType = nIndex >= 0 && nIndex < (int)m_types.size();
 	if (nCode == BN_SETFOCUS) {
-		if (bSwitch) {
+		if (bType) {
 			MakeVisible(m_types[nIndex].Rect);
 		} else if (nId == ID_RAW) {
 			MakeVisible(m_cards[GROUP_RAW]);
 		}
 	} else if (nCode == BN_CLICKED || nCode == BN_DOUBLECLICKED) {
-		if (bSwitch) {
-			SwitchType(m_types[nIndex]);
+		if (bType) {
+			SetType(m_types[nIndex]);
 		} else if (nId == ID_RAW) {
 			m_bRawOpen = !m_bRawOpen;
 			Layout();
@@ -369,20 +387,18 @@ void CFileTypesPage::OpenWindowsSettings() {
 	Layout();
 }
 
-void CFileTypesPage::SwitchType(Type& type) {
-	bool bSwiftPic = !type.IsSwiftPic;
-	CString sExtension(type.Extension);
-	if (bSwiftPic && !Register()) {
+void CFileTypesPage::SetType(Type& type) {
+	if (!Register()) {
 		return;
 	}
-	if (CFileExtensionsRegistration::SetProgram(sExtension, bSwiftPic)) {
+	if (CFileExtensionsRegistration::SetProgram(type.Extension)) {
 		Refresh();
-		if (type.IsSwiftPic == bSwiftPic) {
+		if (type.IsSwiftPic) {
+			m_btnSettings.SetFocus(); // the button is hidden now
 			return;
 		}
 	}
 	// The user has already chosen a program for this type, Windows only lets the user change it in its own settings
-	m_sHint.Format(CNLS::GetString(bSwiftPic ? _T("In the Windows settings, click the program below %s and choose SwiftPic.") :
-		_T("In the Windows settings, click SwiftPic below %s and choose another program.")), (LPCTSTR)sExtension);
+	m_sHint.Format(CNLS::GetString(_T("In the Windows settings, click the program below %s and choose SwiftPic.")), (LPCTSTR)type.Extension);
 	OpenWindowsSettings();
 }

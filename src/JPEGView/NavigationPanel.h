@@ -23,13 +23,14 @@ public:
 		ID_btnCounter,
 		ID_btnThumbnails,
 		ID_btnAnimation,
-		ID_btnUpdate
+		ID_btnUpdate,
+		ID_btnSettings
 	};
 
 	// Provides the text for the image counter and the zoom factor, and the state of an animated image: "playing", "paused" or empty if there is none.
 	// Text_Thumbnails is empty if the strip with the thumbnails cannot be shown now
 	// Text_Update is the text on the button for a new version, empty if there is none
-	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation, Text_Thumbnails, Text_Update };
+	enum EToolbarText { Text_Counter, Text_Zoom, Text_Animation, Text_Thumbnails, Text_Update, Text_StartPage };
 	typedef CString ToolbarTextProvider(void* pContext, EToolbarText eText);
 public:
 	// The panel is on the given window above the image processing panel
@@ -53,6 +54,7 @@ public:
 	CButtonCtrl* GetBtnEdit() { return GetControl<CButtonCtrl*>(ID_btnEdit); }
 	CButtonCtrl* GetBtnCounter() { return GetControl<CButtonCtrl*>(ID_btnCounter); }
 	CButtonCtrl* GetBtnAnimation() { return GetControl<CButtonCtrl*>(ID_btnAnimation); }
+	CButtonCtrl* GetBtnSettings() { return GetControl<CButtonCtrl*>(ID_btnSettings); }
 	CButtonCtrl* GetBtnUpdate() { return GetControl<CButtonCtrl*>(ID_btnUpdate); }
 	CButtonCtrl* GetBtnMore() { return GetControl<CButtonCtrl*>(ID_btnMore); }
 
@@ -125,6 +127,7 @@ private:
 	int m_nCounterDigits;
 	bool m_bDocked;
 	bool m_bHasThumbnails;
+	bool m_bStartPage; // no image, only the items for the window are shown
 	CString m_sUpdateText;
 	bool m_bHasAnimation; // the button to pause is only shown for animated images
 	ToolbarTextProvider* m_pTextProvider;

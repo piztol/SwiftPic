@@ -10,6 +10,10 @@ SwiftPic Changelog
 - The background around the image is dark gray in the light theme
 - Annotate: new shape of the arrow
 - Ctrl+S keeps lossless WebP files lossless
+- Started without an image: the window shows buttons to open or paste one, and a button for the settings, instead of the
+  dialog to open a file
+- Settings > File types: shows the program used for each type, with a button to set SwiftPic
+- A file is only passed to an open window if "Use only one window" is on
 
 [1.7.2] 2026-12-29
 - Security: a manipulated PSD file could overwrite memory or let SwiftPic hang

@@ -32,13 +32,13 @@ void CPanelMgr::CancelModalPanel() {
 	}
 }
 
-void CPanelMgr::PrepareMemDCMgr(CPaintMemDCMgr& memDCMgr, std::list<CRect>& listExcludedRects) {
+void CPanelMgr::PrepareMemDCMgr(CPaintMemDCMgr& memDCMgr, std::list<CRect>& listExcludedRects, bool bBlend) {
 	std::list<CPanelController*>::iterator iter;
 	for (iter = m_panelControllers.begin( ); iter != m_panelControllers.end( ); iter++ ) {
 		if ((*iter)->IsVisible()) {
 			CRect rectPanel = (*iter)->PanelRect();
 			if (rectPanel.IntersectRect(rectPanel, &(memDCMgr.GetPaintRect()))) {
-				listExcludedRects.push_back(memDCMgr.CreatePanelRegion((*iter)->GetPanel(), 0.0f, (*iter)->BlendPanel()));
+				listExcludedRects.push_back(memDCMgr.CreatePanelRegion((*iter)->GetPanel(), 0.0f, bBlend && (*iter)->BlendPanel()));
 			}
 		}
 	}

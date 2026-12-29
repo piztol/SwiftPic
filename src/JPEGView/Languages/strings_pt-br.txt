@@ -74,15 +74,12 @@ New name contains backslash character!	O novo nome contém uma barra invertida!
 New size:	Novo tamanho:
 New width:	Nova largura:
 Next image	Próxima imagem
-No image loaded!	Nenhuma imagem carregada!
 None	Nenhum
 Not enough memory available	Memória disponível insuficiente
 OK	OK
-Open new image or slideshow file	Abrir imagem ou arquivo de apresentação de slides
 Paste from clipboard	Colar da área de transferência
 Pasting image from clipboard failed!	Não foi possível colar a imagem da área de transferência!
 Pixels	Pixels
-Press ESC to exit...	Pressione ESC para sair...
 Previous image	Imagem anterior
 Random	Aleatório
 Reason:	Motivo:
@@ -91,11 +88,9 @@ Renaming file failed!	Não foi possível renomear o arquivo!
 Reset	Redefinir
 Resize Image	Redimensionar imagem
 Right	Direita
-Right mouse button: Context menu	Botão direito do mouse: menu de contexto
 Rotate image 90 deg clockwise	Girar a imagem 90° para a direita
 Saturation	Saturação
 Save	Salvar
-Select file to display in 'File Open' dialog	Selecione o arquivo a ser exibido
 Show grid lines	Mostrar linhas de grade
 Show next image	Mostrar a próxima imagem
 Show previous image	Mostrar a imagem anterior
@@ -276,7 +271,6 @@ Start slideshow	Iniciar apresentação
 Seconds per image	Segundos por imagem
 Always on top	Sempre visível
 Sort order and slideshow	Ordem e apresentação de slides
-Open Windows settings	Abrir as configurações do Windows
 No program	Nenhum programa
 See which programs open your images and change it	Ver e alterar os programas que abrem suas imagens
 Start slideshow, seconds per image	Iniciar apresentação, segundos por imagem
@@ -313,7 +307,6 @@ Other formats	Outros formatos
 Camera RAW	RAW de câmera
 %d of %d open with SwiftPic	%d de %d abrem com o SwiftPic
 In the Windows settings, click the program below %s and choose SwiftPic.	Nas configurações do Windows, clique no programa abaixo de %s e escolha o SwiftPic.
-In the Windows settings, click SwiftPic below %s and choose another program.	Nas configurações do Windows, clique no SwiftPic abaixo de %s e escolha outro programa.
 Pause animation	Pausar a animação
 Play animation	Reproduzir a animação
 Pause or play an animated image	Pausar ou reproduzir uma imagem animada
@@ -378,3 +371,8 @@ Update...	Atualizar...
 The update could not be installed	Não foi possível instalar a atualização
 You can download it from the website instead.	Você pode baixá-la pelo site.
 Close the other SwiftPic windows first.	Feche primeiro as outras janelas do SwiftPic.
+Drop an image here	Solte uma imagem aqui
+Paste	Colar
+Set	Definir
+Choose in Windows...	Escolher no Windows...
+Windows asks you to confirm the common types	O Windows pede confirmação para os tipos comuns

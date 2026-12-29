@@ -74,15 +74,12 @@ New name contains backslash character!	新しい名前に円記号（\）が含�
 New size:	新しいサイズ:
 New width:	新しい幅:
 Next image	次の画像
-No image loaded!	画像が読み込まれていません。
 None	なし
 Not enough memory available	メモリが不足しています
 OK	OK
-Open new image or slideshow file	画像またはスライドショー ファイルを開く
 Paste from clipboard	クリップボードから貼り付け
 Pasting image from clipboard failed!	クリップボードから画像を貼り付けられませんでした。
 Pixels	ピクセル
-Press ESC to exit...	ESC キーで終了...
 Previous image	前の画像
 Random	ランダム
 Reason:	理由:
@@ -91,11 +88,9 @@ Renaming file failed!	ファイル名を変更できませんでした。
 Reset	リセット
 Resize Image	画像サイズの変更
 Right	右
-Right mouse button: Context menu	マウスの右ボタン: コンテキスト メニュー
 Rotate image 90 deg clockwise	画像を右に 90° 回転
 Saturation	彩度
 Save	保存
-Select file to display in 'File Open' dialog	表示するファイルを選択
 Show grid lines	グリッド線を表示
 Show next image	次の画像を表示
 Show previous image	前の画像を表示
@@ -276,7 +271,6 @@ Start slideshow	スライドショーを開始
 Seconds per image	1 枚あたりの秒数
 Always on top	常に手前に表示
 Sort order and slideshow	並べ替えとスライドショー
-Open Windows settings	Windows の設定を開く
 No program	プログラムなし
 See which programs open your images and change it	画像を開くプログラムを確認、変更
 Start slideshow, seconds per image	スライドショーを開始、1 枚あたりの秒数
@@ -313,7 +307,6 @@ Other formats	その他の形式
 Camera RAW	カメラ RAW
 %d of %d open with SwiftPic	SwiftPic で開く形式: %d / %d
 In the Windows settings, click the program below %s and choose SwiftPic.	Windows の設定で、%s の下にあるプログラムをクリックし、SwiftPic を選んでください。
-In the Windows settings, click SwiftPic below %s and choose another program.	Windows の設定で、%s の下にある SwiftPic をクリックし、別のプログラムを選んでください。
 Pause animation	アニメーションを一時停止
 Play animation	アニメーションを再生
 Pause or play an animated image	アニメーション画像を一時停止、再生
@@ -378,3 +371,8 @@ Update...	更新...
 The update could not be installed	更新をインストールできませんでした
 You can download it from the website instead.	代わりに Web サイトからダウンロードできます。
 Close the other SwiftPic windows first.	先に他の SwiftPic ウィンドウを閉じてください。
+Drop an image here	ここに画像をドロップ
+Paste	貼り付け
+Set	設定
+Choose in Windows...	Windows で選択...
+Windows asks you to confirm the common types	一般的な形式は Windows での確認が必要です
