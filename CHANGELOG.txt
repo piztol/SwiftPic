@@ -1,6 +1,9 @@
 SwiftPic Changelog
 ******************
 
+[1.8.1]
+- Improved Russian texts, thanks to Dimmitrius
+
 [1.8.0] 2026-12-29
 - New versions: SwiftPic looks for one once a day and shows a small button. With a click it updates itself and opens the
   same image again. Nothing is installed without the click, and the search can be switched off in Settings > About.

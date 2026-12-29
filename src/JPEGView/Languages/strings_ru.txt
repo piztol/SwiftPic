@@ -20,13 +20,13 @@ Color	Цвет
 Undo	Отменить
 Redo	Повторить
 Delete selected annotation	Удалить выбранную пометку
-Copy	Копировать
+Copy	Скопировать
 Do you want to save the annotated image?	Сохранить изображение с пометками?
 Adjust	Коррекция
 Adjust brightness, contrast and color	Настроить яркость, контраст и цвет
 Annotate	Пометки
 Choose zoom factor	Выбрать масштаб
-Copy image	Копировать изображение
+Copy image	Скопировать изображение
 Crop	Обрезка
 Crop, rotate and mirror	Обрезать, повернуть и отразить
 File	Файл
@@ -43,17 +43,17 @@ Zoom out	Уменьшить
 Annotations	Пометки
 Annotate image (lines, arrows, shapes, text, mosaic)	Добавить пометки (линии, стрелки, фигуры, текст, мозаика)
 Ascending	По возрастанию
-Auto zoom mode	Автоматический масштаб
+Auto zoom mode	Автомасштаб
 Blend	Растворение
 Brightness	Яркость
-Can't rename file	Не удаётся переименовать файл
+Can't rename file	Невозможно переименовать файл
 Cancel	Отмена
 Clipboard Image	Изображение из буфера обмена
 Close	Закрыть
 Contrast	Контраст
 Decoding this format requires the Microsoft Visual C++ Redistributable.	Для этого формата требуется Microsoft Visual C++ Redistributable.
 Delete	Удалить
-Delete image file	Удалить файл изображения
+Delete image file	Удалить графический файл
 Descending	По убыванию
 Display image (EXIF) information	Показать сведения об изображении (EXIF)
 Edit	Правка
@@ -75,21 +75,21 @@ New size:	Новый размер:
 New width:	Новая ширина:
 None	Нет
 Not enough memory available	Недостаточно памяти
-OK	ОК
+OK	OK
 Paste from clipboard	Вставить из буфера обмена
 Pasting image from clipboard failed!	Не удалось вставить изображение из буфера обмена!
-Pixels	Пиксели
+Pixels	пкс
 Random	Случайно
 Reason:	Причина:
 Rename	Переименовать
 Renaming file failed!	Не удалось переименовать файл!
-Reset	Сбросить
+Reset	Сброс
 Resize Image	Изменить размер изображения
 Right	Вправо
 Rotate image 90 deg clockwise	Повернуть изображение на 90° вправо
 Saturation	Насыщенность
 Save	Сохранить
-Show grid lines	Показать сетку
+Show grid lines	Показывать сетку
 Show next image	Показать следующее изображение
 Show previous image	Показать предыдущее изображение
 Slideshow	Слайд-шоу
@@ -113,7 +113,7 @@ Mosaic	Мозаика
 Move	Выбор
 Pen	Перо
 Perspective	Перспектива
-Ratio	Формат
+Ratio	Пропорции
 Resize	Размер
 Straighten	Выровнять
 Open image	Открыть изображение
@@ -122,13 +122,13 @@ Paste image	Вставить изображение
 Browse	Просмотр
 Resume slideshow	Продолжить слайд-шоу
 View and window	Вид и окно
-Switch between fit to window and 100%	Переключить между «вписать в окно» и 100 %
-Full screen or window	Во весь экран или в окне
+Switch between fit to window and 100%	Переключение между вписыванием в окно и 100%
+Full screen or window	Полноэкранный/оконный режим
 Open settings	Открыть настройки
 Settings...	Настройки...
 After restart	После перезапуска
-On	Вкл.
-Off	Выкл.
+On	да
+Off	нет
 Choose color...	Выбрать цвет...
 Current window size and position	Текущие размер и положение окна
 Restore the default values of all settings in this window?	Восстановить значения по умолчанию для всех настроек в этом окне?
@@ -141,7 +141,7 @@ Fit to image	По размеру изображения
 Same as last time	Как в прошлый раз
 Light	Светлая
 Dark	Тёмная
-Fit	Вписать
+Fit	Вписывать
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -168,7 +168,7 @@ Save processed image...	Сохранить изменённое изображе
 Refresh image and folder	Обновить изображение и папку
 Open containing folder in Explorer	Открыть папку в Проводнике
 Print image...	Печать изображения...
-Copy to clipboard	Копировать в буфер обмена
+Copy to clipboard	Скопировать в буфер обмена
 Display order	Порядок показа
 Modification date	Дата изменения
 Mirror horizontally	Отразить по горизонтали
@@ -178,15 +178,15 @@ This image needs no correction	Это изображение не требует
 Zoom	Масштаб
 About SwiftPic...	О программе SwiftPic...
 Exit	Выход
-Copy Selection to Clipboard	Копировать выделенное в буфер обмена
-Free	Любой
+Copy Selection to Clipboard	Скопировать выделенное в буфер обмена
+Free	Любые
 Zoom to Selection	Увеличить выделенное
 Save and overwrite the original file	Сохранить и заменить исходный файл
 Overwrite the original file? This cannot be undone.	Заменить исходный файл? Это действие нельзя отменить.
 Info	Инфо
 Histogram	Гистограмма
 Save as	Сохранить как
-Copy the edited image to the clipboard	Копировать изменённое изображение в буфер обмена
+Copy the edited image to the clipboard	Скопировать изменённое изображение в буфер обмена
 The image was copied to the clipboard as shown	Изображение скопировано в буфер обмена в показанном виде
 The selected area was copied to the clipboard as shown	Выделенная область скопирована в буфер обмена в показанном виде
 The image could not be copied to the clipboard	Не удалось скопировать изображение в буфер обмена
@@ -214,7 +214,7 @@ Shadows	Тени
 Temperature	Температура
 Tint	Оттенок
 Sharpen	Резкость
-Zoom to 100 % to judge the sharpness	Увеличить до 100 %, чтобы оценить резкость
+Zoom to 100 % to judge the sharpness	Увеличить до 100%, чтобы оценить резкость
 Show on a map	Показать на карте
 Date modified	Изменено
 Date taken	Снято
@@ -234,7 +234,7 @@ Your unsaved changes will be lost.	Несохранённые изменения
 Reload	Перезагрузить
 Delete this file?	Удалить этот файл?
 Apply the crop before switching?	Применить обрезку перед переключением?
-Drag up or down on the image to correct converging lines.	Перетащите вверх или вниз по изображению, чтобы исправить сходящиеся линии.
+Drag up or down on the image to correct converging lines.	Перетащите мышь вверх или вниз по изображению, чтобы исправить сходящиеся линии.
 Crop black edges	Обрезать чёрные края
 Keep aspect ratio	Сохранять пропорции
 Very thin line, very fine mosaic	Очень тонкая линия, очень мелкая мозаика
@@ -273,7 +273,7 @@ Estimated size:	Размер:
 default	по умолчанию
 Calculating...	Вычисление...
 Show the images in this folder	Показать изображения в этой папке
-SwiftPic is a small and fast image viewer and editor.	SwiftPic — небольшая и быстрая программа для просмотра и правки изображений.
+SwiftPic is a small and fast image viewer and editor.	SwiftPic — небольшая быстрая программа для просмотра и правки изображений.
 Stop slideshow	Остановить слайд-шоу
 Slide	Сдвиг
 Edit: adjust, crop and annotate	Правка: коррекция, обрезка и пометки
@@ -292,15 +292,15 @@ Play animation	Воспроизвести анимацию
 Rename file	Переименовать файл
 Animated images can't be edited	Анимированные изображения нельзя редактировать
 About	О программе
-A small, fast image viewer with basic editing: crop, adjust and annotate	Быстрая программа просмотра изображений с правкой: обрезка, коррекция, пометки
+A small, fast image viewer with basic editing: crop, adjust and annotate	Быстрая программа просмотра изображений с правкой (обрезка, коррекция, пометки)
 Updates	Обновления
 Check now	Проверить
 Checking...	Проверка...
-You have the latest version	У вас последняя версия
+You have the latest version	У вас новейшая версия
 SwiftPic %s is available	Доступна версия SwiftPic %s
-The check failed. Is there an internet connection?	Не удалось проверить. Есть ли подключение к интернету?
+The check failed. Is there an internet connection?	Не удалось проверить. Есть ли подключение к Интернету?
 Download page	Страница загрузки
-Website	Веб-сайт
+Website	Сайт
 Open	Открыть
 Feedback	Обратная связь
 Report a problem or suggest something	Сообщить о проблеме или предложить идею
