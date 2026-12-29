@@ -14,6 +14,7 @@ SwiftPic Changelog
 - Images that can't be edited: the information panel only shows its own tab, the hint of the button to edit tells the reason
 - Animated images: the button to pause is in the place of the button to edit, the bar keeps its size.
   Holding it plays in slow motion, releasing it stops at the frame shown.
+- The button for the information is beside the button to edit, and its tab is the first one in the right panel
 
 [1.8.2] 2026-12-29
 - New look of the sliders and of the lists in the settings

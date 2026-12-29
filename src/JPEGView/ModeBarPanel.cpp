@@ -112,12 +112,13 @@ void CModeBarPanel::RepositionAll() {
 		m_segmentRect = CRect(nX, nTop - nSegmentPadding, nRight, nTop + nTabHeight + nSegmentPadding);
 		nX += nSegmentPadding;
 		int nTabWidth = (m_segmentRect.Width() - 2 * nSegmentPadding) / 4;
-		for (int nID = ID_btnAdjust; nID <= ID_btnInfo; nID++) {
+		const int TABS[] = { ID_btnInfo, ID_btnAdjust, ID_btnCrop, ID_btnAnnotate };
+		for (int nID : TABS) {
 			GetButton(nID)->SetPosition(CRect(nX, nTop, nX + nTabWidth, nTop + nTabHeight));
 			nX += nTabWidth;
 		}
 		if (!GetButton(ID_btnAdjust)->IsShown()) {
-			m_segmentRect.left = m_segmentRect.right - nTabWidth - 2 * nSegmentPadding; // only the information
+			m_segmentRect.right = m_segmentRect.left + nTabWidth + 2 * nSegmentPadding; // only the information
 		}
 	}
 }

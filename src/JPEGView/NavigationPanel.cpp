@@ -124,10 +124,10 @@ void CNavigationPanel::CreateModernToolbar() {
 	AddToolbarItem(ID_btnFitToScreen, 4);
 	AddToolbarItem(ID_btnWindowMode, 6);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
+	AddToolbarItem(ID_btnShowInfo, 10);
 	AddToolbarItem(ID_btnEdit, 1, CNLS::GetString(_T("Edit")));
 	AddToolbarItem(ID_btnAnimation, 1);
 	AddToolbarItem(TOOLBAR_ITEM_SEPARATOR, 0);
-	AddToolbarItem(ID_btnShowInfo, 10);
 	if (GetBtnDelete() != NULL) {
 		AddToolbarItem(ID_btnDelete, 11);
 	}
