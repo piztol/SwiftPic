@@ -31,9 +31,9 @@ public:
 	int JPEGSaveQuality() { return 92; }
 	LPCTSTR UITheme() { return m_sUITheme; }
 	// Color of the window around the image
-	COLORREF ColorBackground();
-	// Color used to fill new areas in the image itself, e.g. the corners after a rotation
-	COLORREF ColorImageBackground() { return m_colorBackground; }
+	COLORREF ColorBackground() { return m_colorBackground; }
+	// Color used to fill new areas in the image itself, e.g. the corners after a rotation. Black if the background was not changed.
+	COLORREF ColorImageBackground();
 	Helpers::ESorting Sorting() { return m_eSorting; }
 	bool IsSortedAscending() { return m_bIsSortedAscending; }
 	bool NavigateWithMouseWheel() { return m_bNavigateMouseWheel; }
@@ -170,7 +170,6 @@ private:
 	int m_nSlideshowSeconds;
 	Helpers::ETransitionEffect m_eTransitionEffect;
 	bool m_bShowThumbnails;
-	bool m_bAutoBackgroundColor;
 	COLORREF m_colorBackground;
 	Helpers::ESorting m_eSorting;
 	bool m_bIsSortedAscending;

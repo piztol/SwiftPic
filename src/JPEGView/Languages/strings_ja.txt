@@ -147,7 +147,6 @@ PNG	PNG
 WebP	WebP
 TIFF	TIFF
 BMP	BMP
-Same as theme	テーマと同じ
 Black	黒
 Dark gray	濃い灰色
 Gray	灰色

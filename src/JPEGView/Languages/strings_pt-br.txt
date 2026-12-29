@@ -147,7 +147,6 @@ PNG	PNG
 WebP	WebP
 TIFF	TIFF
 BMP	BMP
-Same as theme	Igual ao tema
 Black	Preto
 Dark gray	Cinza-escuro
 Gray	Cinza

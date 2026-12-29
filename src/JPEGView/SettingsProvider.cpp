@@ -76,8 +76,10 @@ CImageProcessingParams CSettingsProvider::LandscapeModeParams(const CImageProces
 		templParams.CyanRed, templParams.MagentaGreen, templParams.YellowBlue);
 }
 
-COLORREF CSettingsProvider::ColorBackground() {
-	return m_bAutoBackgroundColor ? UITheme::Colors().Canvas : m_colorBackground;
+static const COLORREF DEFAULT_BACKGROUND = RGB(64, 64, 64);
+
+COLORREF CSettingsProvider::ColorImageBackground() {
+	return (m_colorBackground == DEFAULT_BACKGROUND) ? 0 : m_colorBackground;
 }
 
 // The default values must be the same as in SettingsItems.cpp
@@ -95,10 +97,10 @@ void CSettingsProvider::ReadSettings() {
 	m_bIsSortedAscending = GetBool(_T("FileSortAscending"), true);
 	m_bNavigateMouseWheel = GetBool(_T("NavigateWithMouseWheel"), false);
 
-	CString sColor = GetString(_T("BackgroundColor"), _T("auto"));
+	CString sColor = GetString(_T("BackgroundColor"), _T("64 64 64"));
 	int nRed, nGreen, nBlue;
-	m_bAutoBackgroundColor = _stscanf(sColor, _T(" %d %d %d"), &nRed, &nGreen, &nBlue) != 3;
-	m_colorBackground = m_bAutoBackgroundColor ? 0 : RGB(nRed, nGreen, nBlue);
+	bool bValidColor = _stscanf(sColor, _T(" %d %d %d"), &nRed, &nGreen, &nBlue) == 3;
+	m_colorBackground = bValidColor ? RGB(nRed, nGreen, nBlue) : DEFAULT_BACKGROUND;
 
 	CString sSorting = GetString(_T("FileDisplayOrder"), _T(""));
 	m_eSorting = (sSorting.CompareNoCase(_T("LastModDate")) == 0) ? Helpers::FS_LastModTime :

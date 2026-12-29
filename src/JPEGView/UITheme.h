@@ -19,7 +19,6 @@ namespace UITheme {
 		COLORREF TextSelected; // text and icons of selected buttons
 		COLORREF Accent;       // accent color
 		COLORREF TextOnAccent; // text on a background in the accent color
-		COLORREF Canvas;       // window background around the image if the INI setting BackgroundColor is 'auto'
 	};
 
 	enum EIcon {

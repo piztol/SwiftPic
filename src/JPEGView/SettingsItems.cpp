@@ -31,7 +31,6 @@ static const Option OPT_THEME[] = {
 };
 
 static const Option OPT_BACKGROUND[] = {
-	{ _T("auto"), _T("Same as theme") },
 	{ _T("0 0 0"), _T("Black") },
 	{ _T("64 64 64"), _T("Dark gray") },
 	{ _T("128 128 128"), _T("Gray") },
@@ -48,7 +47,7 @@ static const Item ITEMS[] = {
 		_T("Color theme"),
 		NULL,
 		OPT_THEME, 0, 0, false, 0, NULL },
-	{ 0, Type_Color, _T("BackgroundColor"), _T("auto"),
+	{ 0, Type_Color, _T("BackgroundColor"), _T("64 64 64"),
 		_T("Background around the image"),
 		NULL,
 		OPT_BACKGROUND, 0, 0, false, 0, NULL },

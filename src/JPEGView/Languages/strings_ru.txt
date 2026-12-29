@@ -147,7 +147,6 @@ PNG	PNG
 WebP	WebP
 TIFF	TIFF
 BMP	BMP
-Same as theme	Как в теме
 Black	Чёрный
 Dark gray	Тёмно-серый
 Gray	Серый

@@ -7,7 +7,7 @@ SwiftPic Changelog
 - Settings: one page "General" with 7 settings instead of three pages. The order of the images and the zoom of new
   images are now remembered when they are changed in the menus. JPEG files are always overwritten with quality 92,
   "Save as" still has the slider.
-- The background around the image is dark gray in the light theme
+- The background around the image is dark gray in both themes. The choice "Same as theme" was removed.
 - Annotate: new shape of the arrow
 - Ctrl+S keeps lossless WebP files lossless
 - Started without an image: the window shows buttons to open or paste one, and a button for the settings, instead of the

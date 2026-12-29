@@ -227,7 +227,6 @@ PNG	PNG
 WebP	WebP
 TIFF	TIFF
 BMP	BMP
-Same as theme	跟随主题
 Black	黑色
 Dark gray	深灰
 Gray	灰色
