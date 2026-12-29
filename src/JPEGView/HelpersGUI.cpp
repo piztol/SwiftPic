@@ -283,27 +283,6 @@ CRect GetImageAreaRect(HWND hMainWnd) {
 		}
 	}
 
-	void DrawTextBordered(CDC& dc, LPCTSTR sText, const CRect& rect, UINT nFormat) {
-		// Text on a small panel
-		int nPadX = ScaleToScreen(8), nPadY = ScaleToScreen(4);
-		CRect rectText(0, 0, max(1, rect.Width() - 3 * nPadX), rect.Height());
-		dc.DrawText(sText, -1, &rectText, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
-		CSize size(min(rectText.Width(), rect.Width() - 3 * nPadX), rectText.Height());
-		if (size.cx <= 0) return;
-		CRect rectBox(CPoint(rect.left + nPadX / 2, rect.top + nPadX / 2), CSize(size.cx + 2 * nPadX, size.cy + 2 * nPadY));
-		if (nFormat & DT_RIGHT) {
-			rectBox.OffsetRect(rect.right - nPadX / 2 - rectBox.right, 0);
-		}
-		UITheme::FillRoundRect(dc, rectBox, (float)ScaleToScreen(6), UITheme::Colors().Panel, UITheme::Colors().Border);
-		rectBox.DeflateRect(nPadX, 0);
-		COLORREF oldTextColor = dc.SetTextColor(UITheme::Colors().Text);
-		int nOldMode = dc.SetBkMode(TRANSPARENT);
-		dc.DrawText(sText, -1, &rectBox, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
-		dc.SetBkMode(nOldMode);
-		dc.SetTextColor(oldTextColor);
-		return;
-	}
-
 	void DrawRectangle(CDC & dc, const CRect& rect) {
 		dc.Rectangle(rect);
 		if (HelpersGUI::ScreenScaling >= 2) {

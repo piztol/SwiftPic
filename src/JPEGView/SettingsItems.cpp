@@ -64,8 +64,8 @@ static const Item ITEMS[] = {
 		_T("Zoom with Ctrl and the mouse wheel"),
 		NULL, 0, 0, false, 0, NULL },
 	{ 0, Type_Bool, NULL, _T("false"),
-		_T("Keep settings next to the program"),
-		_T("Stored in Windows for the current user"), // replaced if the switch is on
+		_T("Portable mode"),
+		_T("Settings are stored in Windows"), // replaced if the switch is on
 		NULL, 0, 0, false, Command_Portable, NULL },
 	{ 3, Type_Command, NULL, NULL,
 		_T("Updates"),

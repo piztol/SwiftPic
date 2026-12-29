@@ -67,7 +67,7 @@ Other PCs and pictures give other numbers.
 From the [latest release](https://github.com/piztol/SwiftPic/releases/latest), take one of these:
 
 - **Installer** (`-setup.exe`): adds SwiftPic to the Start menu. Started normally, it installs for the current user and needs no administrator rights. Started with "Run as administrator", it installs for all users.
-- **Portable** (`.zip`): contains only `SwiftPic.exe`; unzip it anywhere and run it. To take your settings with you, for example on a USB stick, turn on Settings > General > "Keep settings next to the program".
+- **Portable** (`.zip`): contains only `SwiftPic.exe`; unzip it anywhere and run it. To take your settings with you, for example on a USB stick, turn on Settings > General > "Portable mode".
 - **[Scoop](https://scoop.sh)**: `scoop bucket add swiftpic https://github.com/piztol/SwiftPic`, then `scoop install swiftpic/swiftpic`
 
 To open images with SwiftPic by default: Settings > File types.

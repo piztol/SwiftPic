@@ -16,7 +16,6 @@ CContextMenus::CContextMenus(HMENU hFullMenu, CKeyMap* pKeyMap) {
 	m_hNewMenu = NULL;
 	m_pKeyMap = pKeyMap;
 	DisplayOrder = FindSubMenu(hFullMenu, IDM_SORT_NAME);
-	TransitionEffect = FindSubMenu(hFullMenu, IDM_EFFECT_NONE);
 	AutoZoomMode = FindSubMenu(hFullMenu, IDM_AUTO_ZOOM_FIT);
 }
 
@@ -54,11 +53,10 @@ HMENU CContextMenus::CreateZoomMenu() {
 	return m_hNewMenu;
 }
 
-HMENU CContextMenus::CreateBrowseMenu(bool bShowEffects) {
+HMENU CContextMenus::CreateBrowseMenu() {
 	m_hNewMenu = ::CreatePopupMenu();
 	MoveSubMenu(m_hNewMenu, DisplayOrder);
-	if (bShowEffects) MoveSubMenu(m_hNewMenu, TransitionEffect);
-	CopyItem(m_hNewMenu, IDM_SLIDESHOW_START); // the seconds per image are set while it is running
+	CopyItem(m_hNewMenu, IDM_SLIDESHOW_START); // the seconds per image and the transition are set while it is running
 	return m_hNewMenu;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////

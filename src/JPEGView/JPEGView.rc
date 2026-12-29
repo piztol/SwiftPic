@@ -211,12 +211,6 @@ BEGIN
             MENUITEM "Descending",                  IDM_SORT_DESCENDING
         END
         MENUITEM "Start slideshow",             IDM_SLIDESHOW_START
-        POPUP "Transition Effect"
-        BEGIN
-            MENUITEM "None",                        IDM_EFFECT_NONE
-            MENUITEM "Blend",                       IDM_EFFECT_BLEND
-            MENUITEM "Slide",                       IDM_EFFECT_SLIDE
-        END
         POPUP "Zoom"
         BEGIN
             MENUITEM "Fit to screen",               IDM_FIT_TO_SCREEN

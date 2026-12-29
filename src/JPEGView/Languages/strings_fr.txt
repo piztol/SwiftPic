@@ -310,9 +310,9 @@ Choose another app...	Choisir une autre application...
 The app could not be started.	L'application n'a pas pu être démarrée.
 Wheel on a slider	Molette sur un curseur
 Change the value in steps of 3, with Shift in steps of 10	Modifier la valeur par pas de 3, avec Maj par pas de 10
-Keep settings next to the program	Conserver les paramètres à côté du programme
-Stored in Windows for the current user	Enregistrés dans Windows pour l'utilisateur actuel
-Saved in SwiftPic.ini in the program folder	Enregistrés dans SwiftPic.ini dans le dossier du programme
+Portable mode	Mode portable
+Settings are stored in Windows	Paramètres enregistrés dans Windows
+Settings are stored in SwiftPic.ini next to the program	Paramètres dans SwiftPic.ini, à côté du programme
 The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	Le dossier du programme est protégé en écriture. Déplacez SwiftPic dans un autre dossier, par exemple sur une clé USB.
 This is a %s file named .%s	Ceci est un fichier %s nommé .%s
 Rename to .%s	Renommer en .%s

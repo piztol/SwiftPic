@@ -86,9 +86,8 @@ static const WPARAM KEY_LENS = 'Z'; // shows the magnifier lens while it is pres
 static const int TOAST_TIMEOUT = 2200; // short messages disappear after this many milliseconds
 
 
-static const int ZOOM_TEXT_RECT_WIDTH = 70; // zoom label width
-static const int ZOOM_TEXT_RECT_HEIGHT = 25; // zoom label height
-static const int ZOOM_TEXT_RECT_OFFSET = 35; // zoom label offset from right border
+static const int ZOOM_TEXT_RECT_WIDTH = 76; // zoom label width
+static const int ZOOM_TEXT_RECT_HEIGHT = 34; // zoom label height
 
 static const bool SHOW_TIMING_INFO = false; // Set to true for debugging
 
@@ -220,6 +219,7 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 
 	m_pFileList = NULL;
 	m_pThumbnailPanelCtl = NULL;
+	m_nThumbnailsAddedWidth = -1;
 	m_pEditHistory = NULL;
 	m_pJPEGProvider = NULL;
 	m_pCurrentImage = NULL;
@@ -558,7 +558,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 
 	CPaintDC paintDC(m_hWnd);
 	// Tooltips and messages lie over the image, they would flash with each frame of an animation when painting directly to the screen
-	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered());
+	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered() || m_bInZooming || m_bShowZoomFactor);
 	CDC& dc = backBuffer.GetDC();
 	m_dRealizedZoom = 1.0;
 
@@ -696,9 +696,22 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	if (m_bInZooming || m_bShowZoomFactor) {
 		TCHAR buff[32];
 		_stprintf_s(buff, 32, _T("%d %%"), int(m_dZoom*100 + 0.5));
-		dc.SetTextColor(CSettingsProvider::This().ColorGUI());
-		HelpersGUI::SelectDefaultFileNameFont(dc);
-		HelpersGUI::DrawTextBordered(dc, buff, GetZoomTextRect(imageProcessingArea), DT_RIGHT);
+		// a label with round ends in the colors of the bar, its size and place are always the same
+		const UITheme::Palette& colors = UITheme::Colors();
+		CRect zoomRect = GetZoomTextRect();
+		UITheme::FillRoundRect(dc, zoomRect, zoomRect.Height() * 0.5f, colors.Panel, colors.Border);
+		int nSavedZoomDC = dc.SaveDC();
+		HelpersGUI::SelectDefaultGUIFont(dc);
+		LOGFONT logFont;
+		CFontHandle(dc.GetCurrentFont()).GetLogFont(&logFont);
+		logFont.lfWeight = FW_SEMIBOLD;
+		CFont zoomFont;
+		zoomFont.CreateFontIndirect(&logFont);
+		dc.SelectFont(zoomFont);
+		dc.SetBkMode(TRANSPARENT);
+		dc.SetTextColor(colors.Text);
+		dc.DrawText(buff, -1, &zoomRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		dc.RestoreDC(nSavedZoomDC);
 	}
 
 	// let crop controller and panels paint its stuff, the selection can be larger than the area showing the image
@@ -1026,6 +1039,31 @@ void CMainDlg::UpdateLayout() {
 		}
 		ResetZoomToFitScreen(false, false);
 	}
+}
+
+void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth) {
+	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && !IsAdjustWindowToImage() && (bOpen || bWasVisible)) {
+		// The window gets wider or narrower at its left side, the image keeps its size and if possible its place on the screen
+		CRect rect;
+		GetWindowRect(&rect);
+		MONITORINFO monitorInfo{ sizeof(MONITORINFO) };
+		::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo);
+		CRect workArea(monitorInfo.rcWork);
+		int nOldWidth = rect.Width();
+		if (bOpen) {
+			int nLeft = max(rect.left - nPanelWidth, min(rect.left, workArea.left));
+			int nMissing = nPanelWidth - (rect.left - nLeft);
+			rect.left = nLeft;
+			rect.right = min(rect.right + nMissing, max(rect.right, workArea.right));
+			m_nThumbnailsAddedWidth = rect.Width() - nOldWidth;
+		} else {
+			int nWidth = nOldWidth - ((m_nThumbnailsAddedWidth >= 0) ? m_nThumbnailsAddedWidth : nPanelWidth);
+			rect.left = rect.right - max(nWidth, (int)CSettingsProvider::This().MinimalWindowSize().cx);
+			m_nThumbnailsAddedWidth = -1;
+		}
+		SetWindowPos(NULL, &rect, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
+	}
+	UpdateLayout();
 }
 
 void CMainDlg::AfterDockedPanelToggled() {
@@ -1710,8 +1748,7 @@ LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL&
 		m_bShowZoomFactor = false;
 		::KillTimer(this->m_hWnd, ZOOM_TEXT_TIMER_EVENT_ID);
 		m_pZoomNavigatorCtl->InvalidateZoomNavigatorRect();
-		CRect imageProcArea = m_pBottomAnchor->PanelRect();
-		this->InvalidateRect(GetZoomTextRect(imageProcArea), FALSE);
+		this->InvalidateRect(GetZoomTextRect(), FALSE);
 	} else {
 		if (!m_pCropCtl->OnTimer((int)wParam)) {
 			m_pPanelMgr->OnTimer((int)wParam);
@@ -1795,8 +1832,6 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 	if (m_bAlwaysOnTop) ::CheckMenuItem(hMenuTrackPopup, IDM_ALWAYS_ON_TOP, MF_CHECKED);
 	::CheckMenuItem(menus.AutoZoomMode, GetAutoZoomMode() * 10 + IDM_AUTO_ZOOM_FIT_NO_ZOOM, MF_CHECKED);
 
-	::CheckMenuItem(menus.TransitionEffect, m_eTransitionEffect + IDM_EFFECT_NONE, MF_CHECKED);
-
 	bool bCanPaste = ::IsClipboardFormatAvailable(CF_DIB);
 	if (!bCanPaste) ::EnableMenuItem(hMenuTrackPopup, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
 
@@ -1826,7 +1861,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 	if (eMenu == Menu_Zoom) {
 		hMenuShown = menus.CreateZoomMenu();
 	} else if (eMenu == Menu_Browse) {
-		hMenuShown = menus.CreateBrowseMenu(m_bFullScreenMode); // the transition effect is only used in full screen mode
+		hMenuShown = menus.CreateBrowseMenu();
 	} else {
 		HMENU hMenuOpenWith = ::CreatePopupMenu();
 		bool bCanOpen = CanOpenWith();
@@ -2293,7 +2328,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			ToggleAdjustPanel();
 			break;
 		case IDM_SETTINGS:
-			ShowSettings(IsStartPage() ? SettingsItems::Page_General : -1);
+			ShowSettings(SettingsItems::Page_General);
 			break;
 	}
 	if (m_pAdjustPanelCtl != NULL && ::IsWindow(m_hWnd) && m_pAdjustPanelCtl->IsVisible()) {
@@ -3449,21 +3484,10 @@ void CMainDlg::SetCursorForMoveSection() {
 	}
 }
 
-CRect CMainDlg::GetZoomTextRect(CRect imageProcessingArea) {
-	int nZoomTextRectBottomOffset = (m_clientRect.Width() < HelpersGUI::ScaleToScreen(800)) ? 25 : ZOOM_TEXT_RECT_OFFSET;
-	// The modern style paints a box around the text that must be part of the rectangle
-	int nTextWidth = ZOOM_TEXT_RECT_WIDTH + 25;
-	int nTextHeight = ZOOM_TEXT_RECT_HEIGHT + 15;
-	if (m_pZoomNavigatorCtl->IsVisible()) {
-		CRect thumbRect = m_pZoomNavigatorCtl->PanelRect(); // place the text above the thumbnail
-		int nBottom = thumbRect.top - HelpersGUI::ScaleToScreen(8);
-		return CRect(thumbRect.right - HelpersGUI::ScaleToScreen(nTextWidth), nBottom - HelpersGUI::ScaleToScreen(nTextHeight), thumbRect.right, nBottom);
-	}
-	int nStartX = imageProcessingArea.right - HelpersGUI::ScaleToScreen(nTextWidth + ZOOM_TEXT_RECT_OFFSET);
-	int nEndX = nStartX + HelpersGUI::ScaleToScreen(nTextWidth);
-	return CRect(nStartX, 
-		imageProcessingArea.bottom - HelpersGUI::ScaleToScreen(nTextHeight + nZoomTextRectBottomOffset), 
-		nEndX, imageProcessingArea.bottom - HelpersGUI::ScaleToScreen(nZoomTextRectBottomOffset));
+CRect CMainDlg::GetZoomTextRect() {
+	CSize size(HelpersGUI::ScaleToScreen(ZOOM_TEXT_RECT_WIDTH), HelpersGUI::ScaleToScreen(ZOOM_TEXT_RECT_HEIGHT));
+	int nBottom = m_clientRect.bottom - HelpersGUI::ScaleToScreen(IsBottomBarShown() ? 20 : 84); // above the place of the tool bar
+	return CRect(CPoint((m_clientRect.left + m_clientRect.right - size.cx) / 2, nBottom - size.cy), size);
 }
 
 void CMainDlg::ShowSettings(int nPage) {
@@ -3645,7 +3669,7 @@ EProcessingFlags CMainDlg::CreateDefaultProcessingFlags(bool bKeepParams) {
 }
 
 bool CMainDlg::UseSlideShowTransitionEffect() {
-	return m_bFullScreenMode && m_nCurrentTimeout >= 1000 && m_eTransitionEffect != Helpers::TE_None &&
+	return !IsAdjustWindowToImage() && m_nCurrentTimeout >= 1000 && m_eTransitionEffect != Helpers::TE_None &&
 		!m_pSlideshowPanelCtl->IsVisible(); // the animation would paint over the buttons
 }
 

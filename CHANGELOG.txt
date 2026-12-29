@@ -6,7 +6,13 @@ SwiftPic Changelog
 - Started without an image: a double click on the empty area opens an image, the version is shown in the lower left corner
 - Settings: a click on the color square chooses the background color, the version is shown below the list of the pages
 - The button to close the right panel is now a gray circle
-- "Start slideshow" is directly in the menu of the image counter. The seconds per image are set in the bar of the slideshow.
+- "Start slideshow" is directly in the menu of the image counter. The seconds per image and the
+  transition are set in the bar of the slideshow. Transitions also work in a window.
+- Opening or closing the thumbnails changes the width of the window, the image keeps its size
+- The zoom factor shown while zooming has a new look and does not flash
+- Crop: after applying, the frame is the whole image with a free ratio. The mouse wheel straightens in steps of 0.5 degrees.
+- "Save as" shows the quality only for file types that have one
+- Settings always open with the page "General". Clearer texts for the portable mode.
 - Improved Russian texts, thanks to Dimmitrius
 
 [1.8.0] 2026-12-29

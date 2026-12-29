@@ -136,7 +136,9 @@ private:
 			}
 		}
 		m_pCustomize->SetSelectedControlItem(ID_Quality, m_nQuality);
-		m_pCustomize->SetControlState(ID_Quality, m_pOptions->HasQuality(m_nType) ? CDCS_ENABLEDVISIBLE : CDCS_VISIBLE);
+		CDCONTROLSTATEF nState = m_pOptions->HasQuality(m_nType) ? CDCS_ENABLEDVISIBLE : CDCS_INACTIVE; // hidden for lossless types
+		m_pCustomize->SetControlState(ID_Quality, nState);
+		m_pCustomize->SetControlState(ID_GroupQuality, nState);
 	}
 
 	void ReadQuality() {

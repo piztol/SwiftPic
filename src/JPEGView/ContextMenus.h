@@ -19,7 +19,6 @@ public:
 
 	// Submenus of the full menu. Set to NULL when the submenu has been removed from the full menu and destroyed.
 	HMENU DisplayOrder;
-	HMENU TransitionEffect;
 	HMENU AutoZoomMode;
 
 	// Only one of the methods below can be called for one instance of this class. The returned menu is owned by this class.
@@ -29,7 +28,7 @@ public:
 	HMENU CreateMainMenu(HMENU hOpenWith, bool bOpenWithEnabled);
 	HMENU CreateZoomMenu();
 	// Sort order and start of the slideshow, shown at the image counter of the toolbar
-	HMENU CreateBrowseMenu(bool bShowEffects);
+	HMENU CreateBrowseMenu();
 
 private:
 	HMENU m_hFullMenu;

@@ -445,9 +445,9 @@ Choose another app...	选择其他应用...
 The app could not be started.	无法启动该应用。
 Wheel on a slider	在滑块上滚动滚轮
 Change the value in steps of 3, with Shift in steps of 10	每次调整 3，按住 Shift 每次调整 10
-Keep settings next to the program	将设置保存在程序旁边
-Stored in Windows for the current user	保存在 Windows 中，仅供当前用户使用
-Saved in SwiftPic.ini in the program folder	保存在程序文件夹的 SwiftPic.ini 中
+Portable mode	便携模式
+Settings are stored in Windows	设置保存在 Windows 中
+Settings are stored in SwiftPic.ini next to the program	设置保存在程序旁边的 SwiftPic.ini 中
 The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	程序文件夹无法写入。请将 SwiftPic 移到其他文件夹，例如 U 盘。
 This is a %s file named .%s	这是一个 %s 文件，扩展名却是 .%s
 Rename to .%s	重命名为 .%s

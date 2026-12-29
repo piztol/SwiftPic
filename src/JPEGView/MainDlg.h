@@ -285,6 +285,8 @@ public:
 	void ResetAdjustments();
 	// Must be called when a docked panel has been opened or closed. The size of the window is never changed,
 	// the image is scaled to make room for the panel.
+	// The thumbnails at the left side have been opened or closed: Changes the width of the window instead of the size of the image
+	void AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth);
 	void AfterDockedPanelToggled();
 	void GotoFile(LPCTSTR sFileName); // shows another image of the current folder
 	// True if one of the modes with a panel at the right side is active (adjust, crop, annotate)
@@ -349,6 +351,7 @@ private:
 	EProcessingFlags m_eProcessingFlagsLoaded;
 	int m_nRotationLoaded;
 	CThumbnailPanelCtl* m_pThumbnailPanelCtl;
+	int m_nThumbnailsAddedWidth; // by which the window got wider when the thumbnails were opened, -1 if not known
 	// Starts to load the current file. For big images that are not yet loaded, a preview is painted until the image has been requested.
 	void ShowPreviewWhileLoading(const CProcessParams& processParams, bool bAtStartup = false);
 	void SetDefaultWindowPos();
@@ -508,9 +511,9 @@ private:
 	void InitParametersForNewImage();
 	void AfterNewImageLoaded(bool bSynchronize, bool bAfterStartup, bool noAdjustWindow);
 	CRect ScreenToDIB(const CSize& sizeDIB, const CRect& rect);
-	CRect GetZoomTextRect(CRect imageProcessingArea);
+	CRect GetZoomTextRect();
 	void PaintToast(CDC& dc);
-	void ShowSettings(int nPage = -1); // SettingsItems::EPage, -1 for the last used page
+	void ShowSettings(int nPage); // SettingsItems::EPage
 	int GetLoadErrorAfterOpenFile();
 	void PrefetchDIB(const CRect& clientRect);
 	bool UseSlideShowTransitionEffect();

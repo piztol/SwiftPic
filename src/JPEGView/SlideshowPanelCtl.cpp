@@ -26,8 +26,15 @@ CSlideshowPanel::CSlideshowPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCa
 	AddUserPaintButton(ID_btnNext, CNLS::GetString(_T("Show next image")), &PaintNextBtn);
 	AddUserPaintButton(ID_btnShorter, CNLS::GetString(_T("Show each image for a shorter time")), &PaintShorterBtn);
 	AddUserPaintButton(ID_btnLonger, CNLS::GetString(_T("Show each image for a longer time")), &PaintLongerBtn);
+	AddButton(ID_btnEffect, EffectText(m_pMainDlg->GetTransitionEffect()));
+	GetControl<CButtonCtrl*>(ID_btnEffect)->SetTooltip(CNLS::GetString(_T("Transition Effect")));
 	AddUserPaintButton(ID_btnStop, (LPCTSTR)(CString(CNLS::GetString(_T("Stop slideshow"))) + _T(" (Esc)")), &PaintStopBtn);
 	GetControl<CButtonCtrl*>(ID_btnStop)->SetLabel(CNLS::GetString(_T("Stop")));
+}
+
+LPCTSTR CSlideshowPanel::EffectText(int nEffect) {
+	static const LPCTSTR TEXTS[] = { _T("None"), _T("Blend"), _T("Slide") };
+	return CNLS::GetString(TEXTS[max(0, min(2, nEffect))]);
 }
 
 bool CSlideshowPanel::Layout(std::map<int, CRect>* pPositions, CSize& size) {
@@ -43,6 +50,9 @@ bool CSlideshowPanel::Layout(std::map<int, CRect>* pPositions, CSize& size) {
 			int nSecondsWidth = (int)(SECONDS_WIDTH * m_fDPIScale);
 			if (pPositions != NULL) m_secondsRect = CRect(CPoint(nX - nGap, nBorder), CSize(nSecondsWidth, nButtonSize));
 			nX += nSecondsWidth - nGap;
+		} else if (nID == ID_btnEffect) {
+			nX += 2 * nGap;
+			for (int i = 0; i < 3; i++) nWidth = max(nWidth, TextWidth(EffectText(i)) + 4 * nBorder); // the bar keeps its size
 		} else if (nID == ID_btnStop) {
 			nX += 2 * nGap;
 			nWidth += TextWidth(CNLS::GetString(_T("Stop"))) + 2 * nBorder;
@@ -74,6 +84,7 @@ void CSlideshowPanel::RepositionAll() {
 }
 
 void CSlideshowPanel::OnPaint(CDC & dc, const CPoint& offset) {
+	GetControl<CButtonCtrl*>(ID_btnEffect)->SetText(EffectText(m_pMainDlg->GetTransitionEffect()));
 	CPanel::OnPaint(dc, offset);
 	CString sSeconds;
 	sSeconds.Format(CNLS::GetString(_T("%d s")), m_pMainDlg->GetSecondsPerImage());
@@ -213,6 +224,10 @@ void CSlideshowPanelCtl::OnButton(void* pContext, int nParameter, CButtonCtrl& s
 		::InvalidateRect(pThis->m_pMainDlg->GetHWND(), &(pThis->PanelRect()), FALSE);
 		break;
 	}
+	case CSlideshowPanel::ID_btnEffect:
+		pThis->m_pMainDlg->ExecuteCommand(IDM_EFFECT_NONE + (pThis->m_pMainDlg->GetTransitionEffect() + 1) % 3);
+		::InvalidateRect(pThis->m_pMainDlg->GetHWND(), &(pThis->PanelRect()), FALSE);
+		break;
 	case CSlideshowPanel::ID_btnStop:
 		pThis->SetVisible(false);
 		pThis->m_pMainDlg->ExecuteCommand(IDM_STOP_MOVIE);

@@ -37,10 +37,11 @@ bool CThumbnailPanelCtl::IsVisible() {
 
 void CThumbnailPanelCtl::SetOpen(bool bOpen) {
 	if (bOpen != m_bOpen) {
+		bool bWasVisible = IsVisible();
 		m_bOpen = bOpen;
 		CSettingsProvider::This().SaveShowThumbnails(bOpen);
 		m_pMainDlg->GetNavPanelCtl()->SetButtonActive(CNavigationPanel::ID_btnThumbnails, bOpen);
-		m_pMainDlg->UpdateLayout();
+		m_pMainDlg->AfterThumbnailsToggled(bOpen, bWasVisible, Width());
 	}
 }
 

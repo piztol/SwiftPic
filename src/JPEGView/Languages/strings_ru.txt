@@ -310,9 +310,9 @@ Choose another app...	Выбрать другое приложение...
 The app could not be started.	Не удалось запустить приложение.
 Wheel on a slider	Колесо на ползунке
 Change the value in steps of 3, with Shift in steps of 10	Изменить значение шагами по 3, с Shift шагами по 10
-Keep settings next to the program	Хранить настройки рядом с программой
-Stored in Windows for the current user	Хранятся в Windows для текущего пользователя
-Saved in SwiftPic.ini in the program folder	Хранятся в файле SwiftPic.ini в папке программы
+Portable mode	Портативный режим
+Settings are stored in Windows	Настройки хранятся в Windows
+Settings are stored in SwiftPic.ini next to the program	Настройки в SwiftPic.ini рядом с программой
 The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	Папка программы защищена от записи. Переместите SwiftPic в другую папку, например на USB-накопитель.
 This is a %s file named .%s	Это файл %s с расширением .%s
 Rename to .%s	Переименовать в .%s

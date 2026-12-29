@@ -310,9 +310,9 @@ Choose another app...	別のアプリを選択...
 The app could not be started.	アプリを起動できませんでした。
 Wheel on a slider	スライダー上でホイール
 Change the value in steps of 3, with Shift in steps of 10	値を 3 ずつ変更、Shift を押すと 10 ずつ
-Keep settings next to the program	設定をプログラムと同じ場所に保存
-Stored in Windows for the current user	現在のユーザーの設定として Windows に保存されます
-Saved in SwiftPic.ini in the program folder	プログラムのフォルダーの SwiftPic.ini に保存されます
+Portable mode	ポータブルモード
+Settings are stored in Windows	設定は Windows に保存されます
+Settings are stored in SwiftPic.ini next to the program	設定はプログラムと同じ場所の SwiftPic.ini に保存されます
 The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	プログラムのフォルダーは書き込み禁止です。SwiftPic を別のフォルダー (USB メモリなど) に移動してください。
 This is a %s file named .%s	これは %s ファイルですが、拡張子は .%s です
 Rename to .%s	.%s に変更

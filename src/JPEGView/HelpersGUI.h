@@ -74,8 +74,6 @@ namespace HelpersGUI {
 	// Translates all menu strings of the given menu, including the sub-menus
 	void TranslateMenuStrings(HMENU hMenu, CKeyMap* pKeyMap = NULL);
 
-	// Draws a text with a black outline to improve readability. nFormat is according to format in GDI DrawText method.
-	void DrawTextBordered(CDC& dc, LPCTSTR sText, const CRect& rect, UINT nFormat);
 
 	// Draws a rectangle with line width 1 pixel, respectively 2 pixels for high resolution DPI (> 196 dpi)
 	void DrawRectangle(CDC & dc, const CRect& rect);

@@ -227,9 +227,8 @@ private:
 	bool m_bInWheelMessage;
 	EUpdateState m_eUpdateState;
 	int m_nLatestVersion; // see UpdateCheck
-	int m_nStartPage, m_nLastPage;
+	int m_nPage; // shown page
 
-	static int sm_nPage; // remembers the last used page
 
 	void Layout();
 	// Gets the window of the page that is currently shown

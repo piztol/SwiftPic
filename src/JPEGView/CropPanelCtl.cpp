@@ -27,7 +27,7 @@ static const int BRACKET_WIDTH = 4;
 static const int MIN_DRAG_DISTANCE = 4;
 static const double MIN_FRAME_SIZE = 4; // in image pixels
 static const double MIN_ANGLE = 0.05; // smaller angles are treated as no angle
-static const double WHEEL_ANGLE = 0.1;
+static const double WHEEL_ANGLE = 0.5;
 static const double EPSILON = 1e-6;
 static const int SWAP_DURATION = 280; // time to swap the numbers of the ratio, in ms
 
@@ -305,8 +305,10 @@ bool CCropPanelCtl::ApplyPending() {
 		bOk = pImage->Crop(cropRect);
 	}
 	m_pMainDlg->EndPixelEdit(bOk);
+	StopSwapAnimation();
+	m_bRatioReversed = false;
+	m_pMainDlg->GetCropCtl()->SetCropMode(CCropCtl::CM_Free); // start again with the whole image
 	ResetFrame();
-	if (GetRatio() > 0) ApplyRatio();
 	m_pMainDlg->ExecuteCommand(IDM_FIT_TO_SCREEN_NO_ENLARGE);
 	::SetCursor(hOldCursor);
 	InvalidateMainDlg();

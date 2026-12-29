@@ -12,6 +12,7 @@ public:
 		ID_btnNext,
 		ID_btnShorter,
 		ID_btnLonger,
+		ID_btnEffect,
 		ID_btnStop
 	};
 
@@ -28,6 +29,7 @@ private:
 	CPanel* m_pBottomAnchor;
 	CMainDlg* m_pMainDlg;
 	CRect m_secondsRect; // position of the time per image
+	static LPCTSTR EffectText(int nEffect); // translated, Helpers::ETransitionEffect
 
 	bool Layout(std::map<int, CRect>* pPositions, CSize& size); // positions are relative to the panel
 

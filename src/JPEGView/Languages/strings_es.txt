@@ -310,9 +310,9 @@ Choose another app...	Elegir otra aplicación...
 The app could not be started.	No se pudo iniciar la aplicación.
 Wheel on a slider	Rueda sobre un control deslizante
 Change the value in steps of 3, with Shift in steps of 10	Cambiar el valor en pasos de 3, con Mayús en pasos de 10
-Keep settings next to the program	Guardar la configuración junto al programa
-Stored in Windows for the current user	Guardada en Windows para el usuario actual
-Saved in SwiftPic.ini in the program folder	Guardada en SwiftPic.ini en la carpeta del programa
+Portable mode	Modo portátil
+Settings are stored in Windows	Configuración guardada en Windows
+Settings are stored in SwiftPic.ini next to the program	Configuración en SwiftPic.ini, junto al programa
 The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	La carpeta del programa está protegida contra escritura. Mueva SwiftPic a otra carpeta, por ejemplo a una memoria USB.
 This is a %s file named .%s	Este es un archivo %s con la extensión .%s
 Rename to .%s	Cambiar a .%s

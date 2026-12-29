@@ -460,7 +460,7 @@ void CSettingsPage::UpdateRow(Row* pRow) {
 	if (item.Command == Command_Portable) {
 		bool bPortable = CSettingsProvider::This().IsPortable();
 		pRow->btnSwitch.SetCheck(bPortable ? BST_CHECKED : BST_UNCHECKED);
-		CString sHelp = CNLS::GetString(bPortable ? _T("Saved in SwiftPic.ini in the program folder") : item.Help);
+		CString sHelp = CNLS::GetString(bPortable ? _T("Settings are stored in SwiftPic.ini next to the program") : item.Help);
 		if (sHelp != pRow->sHelp) {
 			pRow->sHelp = sHelp;
 			pRow->lblHelp.SetWindowText(sHelp);
@@ -954,8 +954,6 @@ LRESULT CSettingsPage::OnChooseColor(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lPar
 // CSettingsDlg
 ///////////////////////////////////////////////////////////////////////////////////
 
-int CSettingsDlg::sm_nPage = 0;
-
 static const int NAV_WIDTH = 176; // list of the pages
 
 CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, int nPage) : m_page(this, &m_style), m_shortcutsPage(&m_style), m_fileTypesPage(&m_style) {
@@ -964,13 +962,10 @@ CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, int nPage) : m_page(this, &m_styl
 	m_bInWheelMessage = false;
 	m_nLatestVersion = CSettingsProvider::This().GetLatestVersion();
 	m_eUpdateState = (m_nLatestVersion > UpdateCheck::CurrentVersion()) ? Update_Checked : Update_NotChecked;
-	m_nStartPage = nPage;
-	m_nLastPage = sm_nPage;
-	if (nPage >= 0) sm_nPage = nPage;
+	m_nPage = nPage;
 }
 
 CSettingsDlg::~CSettingsDlg() {
-	if (sm_nPage == m_nStartPage) sm_nPage = m_nLastPage; // a page opened with its own command is not the last used one
 }
 
 CString CSettingsDlg::GetValue(const Item& item) {
@@ -1166,12 +1161,12 @@ LRESULT CSettingsDlg::OnActivate(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/
 }
 
 void CSettingsDlg::ShowPage() {
-	HWND hPage = (sm_nPage == Page_Help) ? m_shortcutsPage.m_hWnd :
-		(sm_nPage == Page_FileTypes) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
+	HWND hPage = (m_nPage == Page_Help) ? m_shortcutsPage.m_hWnd :
+		(m_nPage == Page_FileTypes) ? m_fileTypesPage.m_hWnd : m_page.m_hWnd;
 	if (hPage != m_page.m_hWnd) {
 		m_page.CommitEdit();
 	} else {
-		m_page.ShowItems(sm_nPage);
+		m_page.ShowItems(m_nPage);
 	}
 	HWND hOldPage = VisiblePage();
 	if (hPage != hOldPage) {
@@ -1225,7 +1220,7 @@ LRESULT CSettingsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lP
 		m_lbPages.AddString(CNLS::GetString(GetPageName(i)));
 	}
 	m_lbPages.SetItemHeight(0, m_style.TextHeight + Scale(20));
-	m_lbPages.SetCurSel(sm_nPage);
+	m_lbPages.SetCurSel(m_nPage);
 	m_page.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
 	m_shortcutsPage.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
 	m_fileTypesPage.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_VSCROLL | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
@@ -1359,7 +1354,7 @@ LRESULT CSettingsDlg::OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL
 LRESULT CSettingsDlg::OnPageChanged(WORD /*wNotifyCode*/, WORD /*wID*/, HWND /*hWndCtl*/, BOOL& /*bHandled*/) {
 	int nPage = m_lbPages.GetCurSel();
 	if (nPage >= 0) {
-		sm_nPage = nPage;
+		m_nPage = nPage;
 		ShowPage();
 	}
 	return 0;
