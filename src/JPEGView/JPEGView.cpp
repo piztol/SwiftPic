@@ -5,6 +5,7 @@
 #include <gdiplus.h>
 #include "resource.h"
 #include "MainDlg.h"
+#include "UpdateCheck.h"
 #include "SettingsProvider.h"
 #include "FileExtensionsRegistry.h"
 #include "NLS.h"
@@ -20,11 +21,8 @@ CAppModule _Module;
 static HWND _HWNDOtherInstance = NULL;
 
 static BOOL CALLBACK EnumWindowsProc(HWND hwnd, LPARAM lParam) {
-	const int BUF_LEN = 255;
-	TCHAR buff[BUF_LEN + 1];
-	buff[BUF_LEN] = 0;
-	::GetWindowText(hwnd, (LPTSTR)&buff, BUF_LEN);
-	if (_tcsstr(buff, _T(" - SwiftPic")) != NULL) {
+	// Set by CMainDlg, the title could also belong to another program or to a window with other settings
+	if (::GetProp(hwnd, CString(Helpers::SettingsName()) + _T("Instance")) != NULL) {
 		_HWNDOtherInstance = hwnd;
 		return FALSE;
 	}
@@ -163,7 +161,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 
 	// Searches for other instances and terminates them
 	bool bFileLoadedByExistingInstance = false;
-	HANDLE hMutex = ::CreateMutex(NULL, FALSE, _T("SwiftPicInstance"));
+	// The installer waits for this mutex. Another profile does not use the windows of this one.
+	HANDLE hMutex = ::CreateMutex(NULL, FALSE, CString(Helpers::SettingsName()) + _T("Instance"));
 	if (::GetLastError() == ERROR_ALREADY_EXISTS) {
 		::EnumWindows((WNDENUMPROC)EnumWindowsProc, 0);
 		if (_HWNDOtherInstance != NULL) {
@@ -209,6 +208,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 	}
 
 	::CloseHandle(hMutex);
+	UpdateCheck::StartNewVersion(); // only if the user has clicked to update
 
 	_Module.Term();
 	::CoUninitialize();

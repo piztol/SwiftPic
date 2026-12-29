@@ -10,6 +10,7 @@ static LPCTSTR PORTABLE_SECTION = _T("Settings");
 static LPCTSTR KEY_PORTABLE = _T("Portable");
 
 static LPCTSTR KEY_STICKY_WINDOW_RECT = _T("StickyWindowRect");
+static LPCTSTR KEY_FULL_SCREEN = _T("ShowFullScreen");
 
 CSettingsProvider* CSettingsProvider::sm_instance;
 
@@ -84,9 +85,7 @@ void CSettingsProvider::ReadSettings() {
 	m_bPortable = HasPortableFile();
 	m_sLanguage = GetString(_T("Language"), _T("auto"));
 	m_sUITheme = GetString(_T("UITheme"), _T("auto"));
-	m_bShowFullScreen = GetBool(_T("ShowFullScreen"), false);
 	m_bSingleInstance = GetBool(_T("SingleInstance"), false);
-	m_nJPEGSaveQuality = min(100, max(0, _ttoi(GetString(_T("JPEGSaveQuality"), _T("92")))));
 	// Value of the last use, offered in the menu
 	m_nSlideshowSeconds = min(60, max(1, _ttoi(GetString(_T("SlideshowSeconds"), _T("3")))));
 	CString sEffect = GetString(_T("SlideshowTransition"), _T("Blend"));
@@ -110,11 +109,17 @@ void CSettingsProvider::ReadSettings() {
 	m_eAutoZoomMode = (sZoom.CompareNoCase(_T("Fit")) == 0) ? Helpers::ZM_FitToScreen :
 		Helpers::ZM_FitToScreenNoZoom;
 
+	if (!GetString(KEY_FULL_SCREEN, _T("")).IsEmpty()) {
+		// up to version 1.7 a setting of its own
+		if (GetBool(KEY_FULL_SCREEN, false)) ChangeSetting(_T("DefaultWindowRect"), _T("full"));
+		ChangeSetting(KEY_FULL_SCREEN, NULL);
+	}
 	CString sWindow = GetString(_T("DefaultWindowRect"), _T("image"));
+	m_bShowFullScreen = sWindow.CompareNoCase(_T("full")) == 0;
 	m_defaultWindowRect = GetRect(_T("DefaultWindowRect"));
 	m_stickyWindowRect = GetRect(KEY_STICKY_WINDOW_RECT);
 	m_bDefaultMaximized = sWindow.CompareNoCase(_T("max")) == 0;
-	m_bDefaultWndToImage = sWindow.CompareNoCase(_T("image")) == 0;
+	m_bDefaultWndToImage = m_bShowFullScreen || sWindow.CompareNoCase(_T("image")) == 0;
 	m_bStickyWindowSize = sWindow.CompareNoCase(_T("sticky")) == 0;
 	m_bExplicitWindowRect = m_bStickyWindowSize ? !m_stickyWindowRect.IsRectEmpty() : !m_defaultWindowRect.IsRectEmpty();
 }
@@ -148,8 +153,13 @@ void CSettingsProvider::ImportOldSettings() {
 	if (::GetFileAttributes(sOldFile) == INVALID_FILE_ATTRIBUTES) {
 		return;
 	}
-	for (int i = 0; i <= SettingsItems::NUM_ITEMS; i++) {
-		LPCTSTR sKey = (i < SettingsItems::NUM_ITEMS) ? SettingsItems::GetItem(i).Key : KEY_STICKY_WINDOW_RECT;
+	std::vector<LPCTSTR> keys(SettingsItems::MENU_KEYS, SettingsItems::MENU_KEYS + SettingsItems::NUM_MENU_KEYS);
+	keys.push_back(KEY_STICKY_WINDOW_RECT);
+	keys.push_back(KEY_FULL_SCREEN);
+	for (int i = 0; i < SettingsItems::NUM_ITEMS; i++) {
+		keys.push_back(SettingsItems::GetItem(i).Key);
+	}
+	for (LPCTSTR sKey : keys) {
 		TCHAR sValue[256];
 		if (sKey != NULL && ::GetPrivateProfileString(sSection, sKey, _T(""), sValue, _countof(sValue), sOldFile) > 0) {
 			key.SetStringValue(sKey, sValue);
@@ -267,6 +277,33 @@ void CSettingsProvider::SaveSlideshowSeconds(int nSeconds) {
 void CSettingsProvider::SaveShowThumbnails(bool bShow) {
 	m_bShowThumbnails = bShow;
 	ChangeSetting(_T("ShowThumbnails"), bShow ? _T("true") : _T("false"));
+}
+
+void CSettingsProvider::SaveSorting(Helpers::ESorting eSorting, bool bAscending) {
+	if (eSorting != Helpers::FS_Random) {
+		m_eSorting = eSorting;
+		m_bIsSortedAscending = bAscending;
+		ChangeSetting(_T("FileDisplayOrder"), (eSorting == Helpers::FS_LastModTime) ? _T("LastModDate") : (eSorting == Helpers::FS_FileSize) ? _T("FileSize") : _T("FileName"));
+		ChangeSetting(_T("FileSortAscending"), bAscending ? _T("true") : _T("false"));
+	}
+}
+
+void CSettingsProvider::SaveAutoZoomMode(Helpers::EAutoZoomMode eMode) {
+	m_eAutoZoomMode = eMode;
+	ChangeSetting(_T("AutoZoomMode"), (eMode == Helpers::ZM_FitToScreen) ? _T("Fit") : _T("FitNoZoom"));
+}
+
+void CSettingsProvider::SaveUpdateCheck(LPCTSTR sDate, int nLatestVersion) {
+	CString sVersion;
+	sVersion.Format(_T("%d"), nLatestVersion);
+	ChangeSetting(_T("LastUpdateCheck"), sDate);
+	ChangeSetting(_T("LatestVersion"), sVersion);
+}
+
+void CSettingsProvider::SaveSkippedVersion(int nVersion) {
+	CString sVersion;
+	sVersion.Format(_T("%d"), nVersion);
+	ChangeSetting(_T("SkippedVersion"), sVersion);
 }
 
 void CSettingsProvider::SaveSlideShowTransitionEffect(Helpers::ETransitionEffect eEffect) {

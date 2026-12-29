@@ -220,8 +220,6 @@ Current window size and position	现在的窗口大小和位置
 Restore the default values of all settings in this window?	把这个窗口里的所有设置恢复为默认值？
 Same as Windows	跟随 Windows
 General	常规
-Appearance	外观
-Browsing and mouse	浏览与鼠标
 Shortcuts	快捷键
 Advanced	高级
 Full screen	全屏
@@ -238,7 +236,6 @@ Short	精简
 80%	80%
 100%	100%
 Path	完整路径
-Fit, never enlarge	适应窗口，不放大
 Fit	适应窗口
 Fill	填满窗口
 JPEG	JPEG
@@ -251,33 +248,23 @@ Black	黑色
 Dark gray	深灰
 Gray	灰色
 White	白色
-Startup	启动
 Language	界面语言
-Start in	启动时用
-Window size at startup	窗口启动大小
 Windows	窗口数量
 Use only one window	只开一个窗口
 Other images are opened in the window that is already open	再打开图片时，在已有的窗口里显示
 Default image viewer	默认看图程序
 Restore all defaults	全部恢复默认
 Restore...	恢复...
-Style	样式
 Color theme	颜色主题
 Context menu	右键菜单
 Information	信息
 Colors	颜色
 Background around the image	图片四周的背景色
-Order in the folder	浏览顺序
-Sort images by	图片排序方式
-Sort in ascending order	从小到大、从旧到新排列
 Mouse	鼠标
 Change the image with the mouse wheel	用滚轮切换图片
 Zoom with Ctrl and the mouse wheel	缩放改用 Ctrl 加滚轮
 Transition effect	过场效果
 Quality	画质
-Saving	保存
-JPEG quality	JPEG 质量
-0 to 100, higher values give larger files	0 到 100，越高文件越大
 Restore	恢复
 Keyboard and mouse	键盘和鼠标
 All shortcuts	全部快捷键
@@ -470,7 +457,6 @@ Animated images can't be edited	动画图片不能编辑
 About	关于
 A small, fast image viewer with basic editing: crop, adjust and annotate	小巧快速的看图工具，带基本编辑：裁剪、调整和标注
 Updates	更新
-Only checks when you click	仅在您点击时检查
 Check now	立即检查
 Checking...	正在检查...
 You have the latest version	已是最新版本
@@ -505,3 +491,25 @@ Number	数字
 Arrow keys	方向键
 Move the selected annotation, with Shift in larger steps	移动选中的标注，按住 Shift 移动更远
 Do you want to save the pasted image?	是否保存粘贴的图片？
+Look	外观
+Viewing	浏览
+Storage	存储
+Window at startup	启动时的窗口
+Check automatically	自动检查
+Once a day. Nothing is installed without your click.	每天一次，不经你点击不会安装任何内容。
+Checks GitHub for a new version	在 GitHub 上查看有没有新版本
+New version %s	新版本 %s
+Downloading %d %%	正在下载 %d %%
+Restart to update	重启以更新
+Update SwiftPic	更新 SwiftPic
+You have version %s. Your settings are kept.	你现在用的是 %s，设置会保留。
+Update it with this command:	请用这条命令更新：
+Windows will ask for administrator rights.	Windows 会询问管理员权限。
+Update now	立即更新
+What's new	更新内容
+Skip this version	跳过这个版本
+Later	以后再说
+Update...	更新...
+The update could not be installed	无法安装更新
+You can download it from the website instead.	你可以改为从网站下载。
+Close the other SwiftPic windows first.	请先关闭其他 SwiftPic 窗口。

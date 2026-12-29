@@ -4,7 +4,7 @@
 namespace SettingsItems {
 
 	enum EPage {
-		Page_General, Page_FileTypes, Page_Appearance, Page_Browsing, Page_Shortcuts, Page_About
+		Page_General, Page_FileTypes, Page_Shortcuts, Page_About
 	};
 
 	enum EType {
@@ -52,4 +52,8 @@ namespace SettingsItems {
 
 	LPCTSTR GetPageName(int nPage);
 	const Item& GetItem(int nIndex);
+
+	// Settings that are only changed in the menus
+	const int NUM_MENU_KEYS = 3;
+	extern const LPCTSTR MENU_KEYS[NUM_MENU_KEYS];
 }

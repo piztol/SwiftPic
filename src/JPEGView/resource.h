@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,7,2,0
-#define SWIFTPIC_VERSION "1.7.2"
+#define SWIFTPIC_VERSION_NUMBER 1,8,0,0
+#define SWIFTPIC_VERSION "1.8.0"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -187,6 +187,7 @@
 #define IDM_CROP_MODE	16016		// open or close the mode to crop, straighten and rotate the image
 #define IDM_COPY_SEL		20100
 #define IDM_BROWSE_MENU		16021		// menu of the image counter in the toolbar
+#define IDM_UPDATE			16040		// button for a new version in the toolbar
 #define IDM_ZOOM_SEL		20200
 
 // all crop menu IDs must be between IDM_CROPMODE_FREE and IDM_CROPMODE_IMAGE,

@@ -20,4 +20,13 @@
 // Posted to main dialog for asynchronously loading the image with file name CMainDlg::m_sStartupFile
 #define WM_LOAD_FILE_ASYNCH (WM_APP + 24)
 
+// The newest version has been read. LPARAM: see UpdateCheck::Start()
+#define WM_UPDATE_CHECKED (WM_APP + 25)
+
+// Progress and result of downloading a new version, see UpdateCheck::Download()
+#define WM_UPDATE_DOWNLOAD (WM_APP + 26)
+
+// Shows the question about the new version. LPARAM: version
+#define WM_SHOW_UPDATE (WM_APP + 27)
+
 #define KEY_MAGIC 2978465

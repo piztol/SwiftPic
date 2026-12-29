@@ -77,12 +77,8 @@ namespace Annotations {
 	// Restricts the end point: 45 degree steps for lines and arrows, equal width and height for all other shapes
 	Point ConstrainPoint(EType type, const Point& start, const Point& end);
 
-	// Geometry of an arrow: The shaft is a line from start to shaftEnd, the head is a filled triangle
-	struct ArrowGeometry {
-		Point shaftEnd;
-		Point head[3];
-	};
-	ArrowGeometry GetArrowGeometry(const Point& start, const Point& end, double dLineWidth);
+	// Outline of an arrow: The shaft has a flat start, the sides of the head are swept back. Short arrows are drawn smaller.
+	std::vector<Point> GetArrowOutline(const Point& start, const Point& end, double dLineWidth);
 
 	// List of annotations with undo and redo. The annotations are immutable and shared between the undo steps.
 	class Model {

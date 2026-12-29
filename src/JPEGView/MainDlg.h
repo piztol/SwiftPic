@@ -112,6 +112,9 @@ public:
 		MESSAGE_HANDLER(WM_THUMBNAIL_LOADED, OnThumbnailLoaded)
 		MESSAGE_HANDLER(WM_FILE_LIST_LOADED, OnFileListLoaded)
 		MESSAGE_HANDLER(WM_LOAD_FILE_ASYNCH, OnLoadFileAsynch)
+		MESSAGE_HANDLER(WM_UPDATE_CHECKED, OnUpdateChecked)
+		MESSAGE_HANDLER(WM_UPDATE_DOWNLOAD, OnUpdateDownload)
+		MESSAGE_HANDLER(WM_SHOW_UPDATE, OnShowUpdate)
 		MESSAGE_HANDLER(WM_COPYDATA, OnAnotherInstanceStarted) 
 		COMMAND_ID_HANDLER(IDOK, OnOK)
 		COMMAND_ID_HANDLER(IDCANCEL, OnCancel)
@@ -161,6 +164,9 @@ public:
 	LRESULT OnDisplayedFileChangedOnDisk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnActiveDirectoryFilelistChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnDropFiles(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
+	LRESULT OnUpdateChecked(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
+	LRESULT OnUpdateDownload(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/);
+	LRESULT OnShowUpdate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnAnotherInstanceStarted(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnLoadFileAsynch(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
 	LRESULT OnClose(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/);
@@ -222,6 +228,8 @@ public:
 	bool HasUnsavedEdits();
 	// Asks to save the changes if the image has unsaved changes. Returns false if the user wants to stay at the image.
 	bool QueryUnsavedChanges();
+	// Text on the button for a new version, empty if it is not shown
+	CString GetUpdateText();
 	CPanelMgr* GetPanelMgr() { return m_pPanelMgr; }
 	LPCTSTR CurrentFileName(bool bFileTitle);
 	CFileList* GetFileList() { return m_pFileList; }
@@ -455,6 +463,9 @@ private:
 	Helpers::ETransitionEffect m_eTransitionEffect;
 	DWORD m_nLastSlideShowImageTickCount;
 	bool m_bUseLosslessWEBP;
+	int m_nNewVersion; // see UpdateCheck, 0 if there is none
+	static const int UPDATE_READY = 100;
+	int m_nUpdateProgress; // in percent, -1 before the download, UPDATE_READY afterwards
 	int m_nSaveQuality; // last selected quality when saving with a dialog, zero for the default
 	bool IsPixelsRotated();
 	bool m_isBeforeFileSelected;
@@ -504,7 +515,14 @@ private:
 	bool UseSlideShowTransitionEffect();
 	void PaintToDC(CDC& dc);
 	void AnimateTransition();
-	void CleanupAndTerminate();
+	bool CleanupAndTerminate(); // false if the user has cancelled
+	// New versions, see UpdateCheck
+	void LookForNewVersion();
+	void ShowNewVersion(int nVersion);
+	void RepaintToolbar();
+	void AskToUpdate(int nVersion);
+	void InstallUpdate();
+	void ShowUpdateError();
 	// this is for animated GIFs
 	void StartAnimation();
 	void AdjustAnimationFrameTime();

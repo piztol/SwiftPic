@@ -148,8 +148,6 @@ Current window size and position	現在のウィンドウのサイズと位置
 Restore the default values of all settings in this window?	このウィンドウのすべての設定を既定値に戻しますか？
 Same as Windows	Windows と同じ
 General	全般
-Appearance	外観
-Browsing and mouse	画像の切り替えとマウス
 Shortcuts	ショートカット
 Full screen	全画面
 Window	ウィンドウ
@@ -159,7 +157,6 @@ Fit to image	画像に合わせる
 Same as last time	前回と同じ
 Light	ライト
 Dark	ダーク
-Fit, never enlarge	合わせる（拡大しない）
 Fit	合わせる
 JPEG	JPEG
 PNG	PNG
@@ -171,27 +168,17 @@ Black	黒
 Dark gray	濃い灰色
 Gray	灰色
 White	白
-Startup	起動
 Language	言語
-Start in	起動時の表示
-Window size at startup	起動時のウィンドウ サイズ
 Use only one window	ウィンドウを 1 つだけ使用
 Other images are opened in the window that is already open	他の画像は、すでに開いているウィンドウで開きます
 Default image viewer	既定の画像ビューアー
 Restore all defaults	すべて既定値に戻す
 Restore...	既定値に戻す...
-Style	スタイル
 Color theme	配色テーマ
 Background around the image	画像の周りの背景色
-Order in the folder	フォルダー内の順序
-Sort images by	画像の並べ替え
-Sort in ascending order	昇順で並べ替え
 Mouse	マウス
 Change the image with the mouse wheel	マウス ホイールで画像を切り替え
 Zoom with Ctrl and the mouse wheel	Ctrl + マウス ホイールで拡大と縮小
-Saving	保存
-JPEG quality	JPEG の品質
-0 to 100, higher values give larger files	0～100、値が大きいほどファイルも大きくなります
 Keyboard and mouse	キーボードとマウス
 All shortcuts	すべてのショートカット
 Show	表示
@@ -335,7 +322,6 @@ Animated images can't be edited	アニメーション画像は編集できませ
 About	バージョン情報
 A small, fast image viewer with basic editing: crop, adjust and annotate	小さくて速い画像ビューアー。基本的な編集（切り抜き、調整、注釈）もできます
 Updates	更新
-Only checks when you click	クリックしたときだけ確認します
 Check now	今すぐ確認
 Checking...	確認中...
 You have the latest version	最新バージョンです
@@ -370,3 +356,25 @@ Number	番号
 Arrow keys	矢印キー
 Move the selected annotation, with Shift in larger steps	選択した注釈を移動（Shift で大きく移動）
 Do you want to save the pasted image?	貼り付けた画像を保存しますか？
+Look	外観
+Viewing	表示
+Storage	保存場所
+Window at startup	起動時のウィンドウ
+Check automatically	自動的に確認
+Once a day. Nothing is installed without your click.	1 日 1 回。クリックするまで何もインストールしません。
+Checks GitHub for a new version	GitHub で新しいバージョンを確認します
+New version %s	新バージョン %s
+Downloading %d %%	ダウンロード中 %d %%
+Restart to update	再起動して更新
+Update SwiftPic	SwiftPic を更新
+You have version %s. Your settings are kept.	現在のバージョンは %s です。設定は保持されます。
+Update it with this command:	次のコマンドで更新してください:
+Windows will ask for administrator rights.	管理者権限の確認が表示されます。
+Update now	今すぐ更新
+What's new	更新内容
+Skip this version	このバージョンをスキップ
+Later	後で
+Update...	更新...
+The update could not be installed	更新をインストールできませんでした
+You can download it from the website instead.	代わりに Web サイトからダウンロードできます。
+Close the other SwiftPic windows first.	先に他の SwiftPic ウィンドウを閉じてください。

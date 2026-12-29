@@ -8,11 +8,11 @@
 
 namespace {
 
-	// A quiet gray-green. The canvas around the image is neutral, it must not influence how the colors of the image look.
+	// A quiet gray-green. The canvas around the image is dark and neutral, it must not influence how the colors of the image look.
 	const UITheme::Palette LIGHT = {
 		RGB(0xfa, 0xfb, 0xfa), RGB(0xda, 0xde, 0xdc), RGB(0xc9, 0xcf, 0xcc), RGB(0xff, 0xff, 0xff), RGB(0xee, 0xf1, 0xef),
 		RGB(0xdf, 0xe4, 0xe2), RGB(0xe3, 0xe8, 0xe6), RGB(0xc9, 0xcf, 0xcc), RGB(0x26, 0x30, 0x2e), RGB(0x6b, 0x77, 0x73),
-		RGB(0xae, 0xb6, 0xb3), RGB(0x1b, 0x25, 0x23), RGB(0x2f, 0x45, 0x42), RGB(0xfa, 0xfb, 0xfa), RGB(0xf0, 0xf0, 0xef)
+		RGB(0xae, 0xb6, 0xb3), RGB(0x1b, 0x25, 0x23), RGB(0x2f, 0x45, 0x42), RGB(0xfa, 0xfb, 0xfa), RGB(0x40, 0x40, 0x40)
 	};
 
 	const UITheme::Palette DARK = {
@@ -51,7 +51,7 @@ namespace {
 		"M5.5 17h13", // Minimize
 		"M6 4l13 7.2-5.8 1.600-2.7 5.7z", // Select
 		"M5 19L19 5", // Line
-		"M5.5 18.5L18 6M9.5 6H18v8.5", // Arrow
+		"M4.5 19.5L14 10M19.500 4.500L7.5 8.800L14 10L15.200 16.500z", // Arrow
 		"M5.5 5.5H18.5a2 2 0 0 1 2 2V16.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z", // Rectangle
 		"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", // Ellipse
 		"M3 15c2-6 6-9 7.5-7.5c1.7 1.7-3.5 8-1 9c2.6 1 4.5-6.5 6.5-5.8c1.8 0.6-1 4.8 0.8 5.3c1.4 0.4 2.7-0.6 4.2-2", // Pen

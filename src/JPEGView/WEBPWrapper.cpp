@@ -19,6 +19,24 @@ struct WebpReaderWriter::webp_cache {
 
 WebpReaderWriter::webp_cache WebpReaderWriter::cache = { 0 };
 
+bool WebpReaderWriter::IsLosslessFile(LPCTSTR sFileName) {
+	HANDLE hFile = ::CreateFile(sFileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (hFile == INVALID_HANDLE_VALUE) {
+		return false;
+	}
+	const DWORD MAX_HEADER = 4 * 1024 * 1024; // a color profile can be located before the image
+	bool bLossless = false;
+	DWORD nSize = min(MAX_HEADER, ::GetFileSize(hFile, NULL)), nRead = 0;
+	uint8* pBuffer = new(std::nothrow) uint8[max((DWORD)1, nSize)];
+	if (pBuffer != NULL && ::ReadFile(hFile, pBuffer, nSize, &nRead, NULL)) {
+		WebPBitstreamFeatures features;
+		bLossless = WebPGetFeatures(pBuffer, nRead, &features) == VP8_STATUS_OK && features.format == 2;
+	}
+	delete[] pBuffer;
+	::CloseHandle(hFile);
+	return bLossless;
+}
+
 void* WebpReaderWriter::ReadImage(int& width,
 	int& height,
 	int& nchannels,

@@ -148,8 +148,6 @@ Current window size and position	Текущие размер и положени
 Restore the default values of all settings in this window?	Восстановить значения по умолчанию для всех настроек в этом окне?
 Same as Windows	Как в Windows
 General	Общие
-Appearance	Оформление
-Browsing and mouse	Просмотр и мышь
 Shortcuts	Клавиши
 Full screen	Во весь экран
 Window	Окно
@@ -159,7 +157,6 @@ Fit to image	По размеру изображения
 Same as last time	Как в прошлый раз
 Light	Светлая
 Dark	Тёмная
-Fit, never enlarge	Вписать без увеличения
 Fit	Вписать
 JPEG	JPEG
 PNG	PNG
@@ -171,27 +168,17 @@ Black	Чёрный
 Dark gray	Тёмно-серый
 Gray	Серый
 White	Белый
-Startup	Запуск
 Language	Язык
-Start in	Режим при запуске
-Window size at startup	Размер окна при запуске
 Use only one window	Использовать только одно окно
 Other images are opened in the window that is already open	Другие изображения открываются в уже открытом окне
 Default image viewer	Просмотр изображений по умолчанию
 Restore all defaults	Восстановить все значения
 Restore...	Восстановить...
-Style	Стиль
 Color theme	Цветовая тема
 Background around the image	Фон вокруг изображения
-Order in the folder	Порядок в папке
-Sort images by	Сортировать изображения по
-Sort in ascending order	Сортировать по возрастанию
 Mouse	Мышь
 Change the image with the mouse wheel	Листать изображения колесом мыши
 Zoom with Ctrl and the mouse wheel	Масштаб с помощью Ctrl и колеса мыши
-Saving	Сохранение
-JPEG quality	Качество JPEG
-0 to 100, higher values give larger files	От 0 до 100; чем больше, тем крупнее файлы
 Keyboard and mouse	Клавиатура и мышь
 All shortcuts	Все сочетания клавиш
 Show	Показать
@@ -335,7 +322,6 @@ Animated images can't be edited	Анимированные изображени�
 About	О программе
 A small, fast image viewer with basic editing: crop, adjust and annotate	Быстрая программа просмотра изображений с правкой: обрезка, коррекция, пометки
 Updates	Обновления
-Only checks when you click	Проверяет только по нажатию
 Check now	Проверить
 Checking...	Проверка...
 You have the latest version	У вас последняя версия
@@ -370,3 +356,25 @@ Number	Номер
 Arrow keys	Клавиши со стрелками
 Move the selected annotation, with Shift in larger steps	Переместить выбранную пометку, с Shift — большими шагами
 Do you want to save the pasted image?	Сохранить вставленное изображение?
+Look	Внешний вид
+Viewing	Просмотр
+Storage	Хранение
+Window at startup	Окно при запуске
+Check automatically	Проверять автоматически
+Once a day. Nothing is installed without your click.	Раз в день. Без вашего щелчка ничего не устанавливается.
+Checks GitHub for a new version	Проверяет наличие новой версии на GitHub
+New version %s	Новая версия %s
+Downloading %d %%	Загрузка %d %%
+Restart to update	Перезапустить и обновить
+Update SwiftPic	Обновить SwiftPic
+You have version %s. Your settings are kept.	У вас версия %s. Ваши настройки сохранятся.
+Update it with this command:	Обновите этой командой:
+Windows will ask for administrator rights.	Windows запросит права администратора.
+Update now	Обновить
+What's new	Что нового
+Skip this version	Пропустить версию
+Later	Позже
+Update...	Обновить...
+The update could not be installed	Не удалось установить обновление
+You can download it from the website instead.	Вы можете загрузить его с сайта.
+Close the other SwiftPic windows first.	Сначала закройте другие окна SwiftPic.

@@ -148,8 +148,6 @@ Current window size and position	Tamanho e posição atuais da janela
 Restore the default values of all settings in this window?	Restaurar os valores padrão de todas as configurações desta janela?
 Same as Windows	Igual ao Windows
 General	Geral
-Appearance	Aparência
-Browsing and mouse	Navegação e mouse
 Shortcuts	Atalhos
 Full screen	Tela cheia
 Window	Janela
@@ -159,7 +157,6 @@ Fit to image	Ajustada à imagem
 Same as last time	Igual à última vez
 Light	Claro
 Dark	Escuro
-Fit, never enlarge	Ajustar, sem ampliar
 Fit	Ajustar
 JPEG	JPEG
 PNG	PNG
@@ -171,27 +168,17 @@ Black	Preto
 Dark gray	Cinza-escuro
 Gray	Cinza
 White	Branco
-Startup	Inicialização
 Language	Idioma
-Start in	Iniciar em
-Window size at startup	Tamanho da janela ao iniciar
 Use only one window	Usar apenas uma janela
 Other images are opened in the window that is already open	Outras imagens são abertas na janela que já está aberta
 Default image viewer	Visualizador de imagens padrão
 Restore all defaults	Restaurar todos os padrões
 Restore...	Restaurar...
-Style	Estilo
 Color theme	Tema de cores
 Background around the image	Fundo ao redor da imagem
-Order in the folder	Ordem na pasta
-Sort images by	Classificar imagens por
-Sort in ascending order	Classificar em ordem crescente
 Mouse	Mouse
 Change the image with the mouse wheel	Trocar de imagem com a roda do mouse
 Zoom with Ctrl and the mouse wheel	Zoom com Ctrl e a roda do mouse
-Saving	Salvamento
-JPEG quality	Qualidade JPEG
-0 to 100, higher values give larger files	De 0 a 100, valores maiores geram arquivos maiores
 Keyboard and mouse	Teclado e mouse
 All shortcuts	Todos os atalhos
 Show	Mostrar
@@ -335,7 +322,6 @@ Animated images can't be edited	Imagens animadas não podem ser editadas
 About	Sobre
 A small, fast image viewer with basic editing: crop, adjust and annotate	Um visualizador de imagens pequeno e rápido com edição básica: cortar, ajustar e anotar
 Updates	Atualizações
-Only checks when you click	Só verifica quando você clica
 Check now	Verificar agora
 Checking...	Verificando...
 You have the latest version	Você tem a versão mais recente
@@ -370,3 +356,25 @@ Number	Número
 Arrow keys	Teclas de seta
 Move the selected annotation, with Shift in larger steps	Mover a anotação selecionada, com Shift em passos maiores
 Do you want to save the pasted image?	Deseja salvar a imagem colada?
+Look	Aparência
+Viewing	Visualização
+Storage	Armazenamento
+Window at startup	Janela ao iniciar
+Check automatically	Verificar automaticamente
+Once a day. Nothing is installed without your click.	Uma vez por dia. Nada é instalado sem o seu clique.
+Checks GitHub for a new version	Procura uma nova versão no GitHub
+New version %s	Nova versão %s
+Downloading %d %%	Baixando %d %%
+Restart to update	Reiniciar para atualizar
+Update SwiftPic	Atualizar o SwiftPic
+You have version %s. Your settings are kept.	Você tem a versão %s. Suas configurações são mantidas.
+Update it with this command:	Atualize com este comando:
+Windows will ask for administrator rights.	O Windows pedirá permissão de administrador.
+Update now	Atualizar agora
+What's new	Novidades
+Skip this version	Ignorar esta versão
+Later	Mais tarde
+Update...	Atualizar...
+The update could not be installed	Não foi possível instalar a atualização
+You can download it from the website instead.	Você pode baixá-la pelo site.
+Close the other SwiftPic windows first.	Feche primeiro as outras janelas do SwiftPic.

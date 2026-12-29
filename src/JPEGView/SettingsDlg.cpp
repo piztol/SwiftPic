@@ -20,7 +20,7 @@ static const int COMMIT_DELAY_MS = 700;
 // Values of list entries that are not stored
 static const LPCTSTR VALUE_CHOOSE_COLOR = _T("\x01") _T("color");
 
-static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Dock, UITheme::Icon_Mouse, UITheme::Icon_Keyboard, UITheme::Icon_Info };
+static const UITheme::EIcon PAGE_ICONS[] = { UITheme::Icon_Settings, UITheme::Icon_Image, UITheme::Icon_Keyboard, UITheme::Icon_Info };
 
 static const int ABOUT_ICON_SIZE = 64;
 
@@ -973,8 +973,8 @@ CSettingsDlg::CSettingsDlg(CMainDlg* pMainDlg, int nPage) : m_page(this, &m_styl
 	m_pMainDlg = pMainDlg;
 	m_bInitialized = false;
 	m_bInWheelMessage = false;
-	m_eUpdateState = Update_NotChecked;
-	m_nLatestVersion = 0;
+	m_nLatestVersion = CSettingsProvider::This().GetLatestVersion();
+	m_eUpdateState = (m_nLatestVersion > UpdateCheck::CurrentVersion()) ? Update_Checked : Update_NotChecked;
 	m_nStartPage = nPage;
 	m_nLastPage = sm_nPage;
 	if (nPage >= 0) sm_nPage = nPage;
@@ -1091,7 +1091,12 @@ void CSettingsDlg::ResetAll() {
 			bSuccess = CSettingsProvider::This().ChangeSetting(GetItem(i).Key, NULL);
 		}
 	}
+	std::vector<LPCTSTR> menuKeys(MENU_KEYS, MENU_KEYS + NUM_MENU_KEYS);
+	for (size_t i = 0; i < menuKeys.size() && bSuccess; i++) {
+		bSuccess = CSettingsProvider::This().ChangeSetting(menuKeys[i], NULL);
+	}
 	ApplyChanges();
+	m_pMainDlg->ApplyChangedSettings(menuKeys);
 	m_page.UpdateValues();
 	if (!bSuccess) {
 		ShowSaveError();
@@ -1111,7 +1116,8 @@ void CSettingsDlg::ExecuteCommand(int nCommand) {
 			break;
 		case Command_CheckUpdates:
 			if (m_eUpdateState == Update_Checked && m_nLatestVersion > UpdateCheck::CurrentVersion()) {
-				OpenUrl(m_hWnd, UpdateCheck::DOWNLOAD_URL);
+				::PostMessage(m_pMainDlg->m_hWnd, WM_SHOW_UPDATE, 0, m_nLatestVersion);
+				EndDialog(IDCANCEL);
 			} else if (m_eUpdateState != Update_Checking) {
 				m_eUpdateState = Update_Checking;
 				m_page.UpdateCheckState();
@@ -1141,7 +1147,7 @@ void CSettingsDlg::GetUpdateTexts(CString& sHelp, CString& sButton) {
 	sButton = CNLS::GetString(_T("Check now"));
 	switch (m_eUpdateState) {
 		case Update_NotChecked:
-			sHelp = CNLS::GetString(_T("Only checks when you click"));
+			sHelp = CNLS::GetString(_T("Checks GitHub for a new version"));
 			break;
 		case Update_Checking:
 			sHelp = CNLS::GetString(_T("Checking..."));
@@ -1152,7 +1158,7 @@ void CSettingsDlg::GetUpdateTexts(CString& sHelp, CString& sButton) {
 		case Update_Checked:
 			if (m_nLatestVersion > UpdateCheck::CurrentVersion()) {
 				sHelp.Format(CNLS::GetString(_T("SwiftPic %s is available")), (LPCTSTR)UpdateCheck::VersionText(m_nLatestVersion));
-				sButton = CNLS::GetString(_T("Download page"));
+				sButton = CNLS::GetString(_T("Update..."));
 			} else {
 				sHelp = CNLS::GetString(_T("You have the latest version"));
 			}

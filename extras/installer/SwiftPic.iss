@@ -42,7 +42,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 ; Asks to close SwiftPic, so that unsaved changes are not lost
-AppMutex=SwiftPicInstance
+AppMutex={#AppName}Instance
 CloseApplications=no
 WizardStyle=modern dynamic
 WizardImageFile=side.png
@@ -158,6 +158,8 @@ Filename: "{app}\SwiftPic.exe"; Parameters: "/registerall"; Check: IsAdminInstal
 Filename: "ms-settings:defaultapps?registeredAppUser={#AppName}"; Description: "{cm:SetDefault}"; Flags: shellexec postinstall skipifsilent unchecked; Check: not IsAdminInstallMode and MayRegister
 Filename: "ms-settings:defaultapps?registeredAppMachine={#AppName}"; Description: "{cm:SetDefault}"; Flags: shellexec postinstall skipifsilent unchecked; Check: IsAdminInstallMode and MayRegister
 Filename: "{app}\SwiftPic.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Check: not IsAdminInstallMode
+; Update started by the program itself: opens the image again, without the administrator rights of Setup
+Filename: "{app}\SwiftPic.exe"; Parameters: "{code:ImageFileParam}"; Flags: nowait runasoriginaluser; Check: HasParam('/RESTARTAPP')
 ; The Explorer starts it without the administrator rights of Setup
 Filename: "{win}\explorer.exe"; Parameters: """{app}\SwiftPic.exe"""; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Check: IsAdminInstallMode
 
@@ -181,6 +183,13 @@ begin
   for I := 1 to ParamCount do
     if CompareText(ParamStr(I), Name) = 0 then
       Result := True;
+end;
+
+function ImageFileParam(Param: String): String;
+begin
+  Result := ExpandConstant('{param:OPENFILE}');
+  if Result <> '' then
+    Result := '"' + Result + '"';
 end;
 
 // Started as administrator, but not yet for all users: starts Setup again in this mode

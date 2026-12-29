@@ -1,6 +1,16 @@
 SwiftPic Changelog
 ******************
 
+[1.8.0] 2026-12-29
+- New versions: SwiftPic looks for one once a day and shows a small button. With a click it updates itself and opens the
+  same image again. Nothing is installed without the click, and the search can be switched off in Settings > About.
+- Settings: one page "General" with 7 settings instead of three pages. The order of the images and the zoom of new
+  images are now remembered when they are changed in the menus. JPEG files are always overwritten with quality 92,
+  "Save as" still has the slider.
+- The background around the image is dark gray in the light theme
+- Annotate: new shape of the arrow
+- Ctrl+S keeps lossless WebP files lossless
+
 [1.7.2] 2026-12-29
 - Security: a manipulated PSD file could overwrite memory or let SwiftPic hang
 - Security: additional protection by Windows (Control Flow Guard, hardware stack protection), size check for AVIF

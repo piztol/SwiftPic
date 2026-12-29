@@ -32,6 +32,8 @@
 #include "ResizeDlg.h"
 #include "ResizeFilter.h"
 #include "EXIFReader.h"
+#include "WEBPWrapper.h"
+#include "UpdateCheck.h"
 #include "RawMetadata.h"
 #include "ProcessingThreadPool.h"
 #include "PaintMemDCMgr.h"
@@ -226,6 +228,8 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 
 	m_nSlideshowSeconds = sp.SlideshowSeconds();
 	m_nSaveQuality = 0;
+	m_nNewVersion = 0;
+	m_nUpdateProgress = -1;
 
 	m_eProcFlagsBeforeAnimation = PFLAG_None;
 	m_nRotation = 0;
@@ -322,7 +326,8 @@ CMainDlg::~CMainDlg() {
 	delete m_pPrintImage;
 }
 
-LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {	
+LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	::SetProp(m_hWnd, CString(Helpers::SettingsName()) + _T("Instance"), (HANDLE)1); // found by the next start, see EnumWindowsProc	
 	UITheme::ApplyToTitleBar(m_hWnd);
 	UpdateWindowTitle();
 
@@ -452,6 +457,8 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	this->Invalidate(FALSE);
 
 	this->DragAcceptFiles();
+
+	::SetTimer(m_hWnd, UPDATE_TIMER_EVENT_ID, 3000, NULL); // does not delay the first image
 
 	return TRUE;
 }
@@ -1704,6 +1711,9 @@ LRESULT CMainDlg::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL&
 		}
 	} else if (wParam == WHEEL_ADJUST_TIMER_EVENT_ID) {
 		EndAdjustingByWheel();
+	} else if (wParam == UPDATE_TIMER_EVENT_ID) {
+		::KillTimer(m_hWnd, UPDATE_TIMER_EVENT_ID);
+		LookForNewVersion();
 	} else if (wParam == FILE_MISSING_TIMER_EVENT_ID) {
 		OnDisplayedFileMissing();
 	} else if (wParam == ZOOM_TEXT_TIMER_EVENT_ID) {
@@ -2053,6 +2063,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				(nCommand == IDM_SORT_MOD_DATE) ? Helpers::FS_LastModTime : 
 				(nCommand == IDM_SORT_RANDOM) ? Helpers::FS_Random : 
 				(nCommand == IDM_SORT_SIZE) ? Helpers::FS_FileSize : Helpers::FS_FileName, m_pFileList->IsSortedAscending());
+			sp.SaveSorting(m_pFileList->GetSorting(), m_pFileList->IsSortedAscending());
 			if (m_pEXIFDisplayCtl->IsActive()) {
 				this->Invalidate(FALSE);
 			}
@@ -2060,6 +2071,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_SORT_ASCENDING:
 		case IDM_SORT_DESCENDING:
 			m_pFileList->SetSorting(m_pFileList->GetSorting(), nCommand == IDM_SORT_ASCENDING);
+			sp.SaveSorting(m_pFileList->GetSorting(), m_pFileList->IsSortedAscending());
 			if (m_pEXIFDisplayCtl->IsActive()) {
 				this->Invalidate(FALSE);
 			}
@@ -2236,12 +2248,8 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_AUTO_ZOOM_FIT:
 			{
 				Helpers::EAutoZoomMode eAutoZoomMode = (Helpers::EAutoZoomMode)((nCommand - IDM_AUTO_ZOOM_FIT_NO_ZOOM) / 10);
-				if (m_eAutoZoomModeFullscreen == m_eAutoZoomModeWindowed)
-					m_eAutoZoomModeFullscreen = m_eAutoZoomModeWindowed = eAutoZoomMode;
-				else if (m_bFullScreenMode)
-					m_eAutoZoomModeFullscreen = eAutoZoomMode;
-				else
-					m_eAutoZoomModeWindowed = eAutoZoomMode;
+				m_eAutoZoomModeFullscreen = m_eAutoZoomModeWindowed = eAutoZoomMode;
+				sp.SaveAutoZoomMode(eAutoZoomMode);
 				m_dZoom = -1.0;
 				m_offsets = CPoint(0, 0);
 				this->Invalidate(FALSE);
@@ -2309,6 +2317,13 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			break;
 		case IDM_ZOOM_MENU:
 			ShowToolbarMenu(Menu_Zoom, CNavigationPanel::ID_btnZoomValue);
+			break;
+		case IDM_UPDATE:
+			if (m_nUpdateProgress == UPDATE_READY) {
+				InstallUpdate();
+			} else if (m_nUpdateProgress < 0) {
+				AskToUpdate(m_nNewVersion);
+			}
 			break;
 		case IDM_BROWSE_MENU:
 			ShowToolbarMenu(Menu_Browse, CNavigationPanel::ID_btnCounter);
@@ -2521,8 +2536,10 @@ bool CMainDlg::SaveImageNoPrompt(LPCTSTR sFileName, const Annotations::Annotatio
 
 	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));	
 
+	// a file that is overwritten keeps its kind of compression
+	bool bLosslessWEBP = (eFormat == IF_WEBP) ? WebpReaderWriter::IsLosslessFile(sFileName) : m_bUseLosslessWEBP;
 	if (CSaveImage::SaveImage(sFileName, m_pCurrentImage, *m_pImageProcParams, 
-		CreateDefaultProcessingFlags(), true, m_bUseLosslessWEBP, pAnnotations, IsPixelsRotated() ? m_pFileList->Current() : NULL, nQuality, eFormat)) {
+		CreateDefaultProcessingFlags(), true, bLosslessWEBP, pAnnotations, IsPixelsRotated() ? m_pFileList->Current() : NULL, nQuality, eFormat)) {
 		m_sSavedEdits = GetEditSignature();
 		m_pFileList->Reload(); // maybe image is stored to current directory - needs reload
 		::SetCursor(hOldCursor);
@@ -3744,9 +3761,159 @@ void CMainDlg::AnimateTransition() {
 	}
 }
 
-void CMainDlg::CleanupAndTerminate() {
+CString CMainDlg::GetUpdateText() {
+	CString sText;
+	if (m_bFullScreenMode || m_bMovieMode) {
+		return sText;
+	}
+	if (m_nUpdateProgress == UPDATE_READY) {
+		sText = CNLS::GetString(_T("Restart to update"));
+	} else if (m_nUpdateProgress >= 0) {
+		sText.Format(CNLS::GetString(_T("Downloading %d %%")), m_nUpdateProgress);
+	} else if (m_nNewVersion > 0) {
+		sText.Format(CNLS::GetString(_T("New version %s")), (LPCTSTR)UpdateCheck::VersionText(m_nNewVersion));
+	}
+	return sText;
+}
+
+static CString Today() {
+	SYSTEMTIME time;
+	::GetLocalTime(&time);
+	CString sDate;
+	sDate.Format(_T("%04d-%02d-%02d"), time.wYear, time.wMonth, time.wDay);
+	return sDate;
+}
+
+void CMainDlg::LookForNewVersion() {
+	UpdateCheck::RemoveOldFiles();
+	CSettingsProvider& sp = CSettingsProvider::This();
+	if (sp.CheckUpdates()) {
+		ShowNewVersion(sp.GetLatestVersion());
+		if (sp.GetLastUpdateCheck() != Today()) {
+			UpdateCheck::Start(m_hWnd, WM_UPDATE_CHECKED);
+		}
+	}
+}
+
+void CMainDlg::ShowNewVersion(int nVersion) {
+	if (nVersion > UpdateCheck::CurrentVersion() && nVersion != CSettingsProvider::This().GetSkippedVersion() && m_nUpdateProgress < 0) {
+		m_nNewVersion = nVersion;
+	}
+	RepaintToolbar();
+}
+
+void CMainDlg::RepaintToolbar() {
+	m_pNavPanelCtl->GetPanel()->RequestRepositioning();
+	CRect rect = m_pNavPanelCtl->PanelRect();
+	this->InvalidateRect(&rect, FALSE);
+}
+
+LRESULT CMainDlg::OnUpdateChecked(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (lParam > 0) { // else tried again with the next start
+		CSettingsProvider::This().SaveUpdateCheck(Today(), (int)lParam);
+		ShowNewVersion((int)lParam);
+	}
+	return 0;
+}
+
+LRESULT CMainDlg::OnShowUpdate(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (m_nUpdateProgress == UPDATE_READY) {
+		InstallUpdate();
+	} else if (m_nUpdateProgress < 0) {
+		AskToUpdate((int)lParam);
+	}
+	return 0;
+}
+
+void CMainDlg::AskToUpdate(int nVersion) {
+	const int ID_UPDATE = 100, ID_NOTES = 101, ID_SKIP = 102;
+	MouseOn();
+	UpdateCheck::EKind eKind = UpdateCheck::GetKind();
+	CString sHeading, sText;
+	sHeading.Format(CNLS::GetString(_T("SwiftPic %s is available")), (LPCTSTR)UpdateCheck::VersionText(nVersion));
+	sText.Format(CNLS::GetString(_T("You have version %s. Your settings are kept.")), _T(SWIFTPIC_VERSION));
+	if (eKind == UpdateCheck::Kind_Scoop) {
+		sText += CString(_T("\n")) + CNLS::GetString(_T("Update it with this command:")) + _T(" scoop update swiftpic");
+	} else if (eKind == UpdateCheck::Kind_AllUsers) {
+		sText += CString(_T("\n")) + CNLS::GetString(_T("Windows will ask for administrator rights."));
+	}
+	std::vector<CMessageDlg::Button> buttons;
+	if (eKind == UpdateCheck::Kind_Unknown) {
+		buttons.push_back({ ID_UPDATE, CNLS::GetString(_T("Download page")) });
+	} else if (eKind != UpdateCheck::Kind_Scoop) {
+		buttons.push_back({ ID_UPDATE, CNLS::GetString(_T("Update now")) });
+	}
+	buttons.push_back({ ID_NOTES, CNLS::GetString(_T("What's new")) });
+	buttons.push_back({ ID_SKIP, CNLS::GetString(_T("Skip this version")) });
+	buttons.push_back({ IDCANCEL, CNLS::GetString(_T("Later")) });
+	switch (CMessageDlg::ShowButtons(m_hWnd, sHeading, sText, _T(JPEGVIEW_TITLE), 0, buttons, buttons[0].nID, IDCANCEL)) {
+	case ID_UPDATE:
+		if (eKind == UpdateCheck::Kind_Unknown) {
+			::ShellExecute(m_hWnd, _T("open"), UpdateCheck::DOWNLOAD_URL, NULL, NULL, SW_SHOWNORMAL);
+		} else {
+			m_nNewVersion = nVersion;
+			m_nUpdateProgress = 0;
+			UpdateCheck::Download(m_hWnd, WM_UPDATE_DOWNLOAD, nVersion);
+		}
+		break;
+	case ID_NOTES:
+		::ShellExecute(m_hWnd, _T("open"), UpdateCheck::ReleaseUrl(nVersion), NULL, NULL, SW_SHOWNORMAL);
+		break;
+	case ID_SKIP:
+		CSettingsProvider::This().SaveSkippedVersion(nVersion);
+		m_nNewVersion = 0;
+		break;
+	}
+	RepaintToolbar();
+}
+
+LRESULT CMainDlg::OnUpdateDownload(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/) {
+	if (wParam != UpdateCheck::DOWNLOAD_END) {
+		m_nUpdateProgress = min(99, (int)wParam);
+	} else if (lParam == 0) {
+		m_nUpdateProgress = -1;
+		RepaintToolbar();
+		ShowUpdateError();
+	} else {
+		m_nUpdateProgress = UPDATE_READY;
+		// Do not disturb while editing or while a dialog is shown, the button in the toolbar continues
+		if (::IsWindowEnabled(m_hWnd) && !m_bInTrackPopupMenu && !IsEditLayout() && !m_bFullScreenMode && !m_bMovieMode && !m_pModeBarCtl->HasUnsavedChanges()) {
+			InstallUpdate();
+		}
+	}
+	RepaintToolbar();
+	return 0;
+}
+
+void CMainDlg::ShowUpdateError() {
+	MouseOn();
+	if (IDOK == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("The update could not be installed")), CNLS::GetString(_T("You can download it from the website instead.")),
+		_T(JPEGVIEW_TITLE), MB_ICONWARNING, { { IDOK, CNLS::GetString(_T("Download page")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDOK, IDCANCEL)) {
+		::ShellExecute(m_hWnd, _T("open"), UpdateCheck::DOWNLOAD_URL, NULL, NULL, SW_SHOWNORMAL);
+	}
+}
+
+void CMainDlg::InstallUpdate() {
+	if (UpdateCheck::AreOtherWindowsOpen()) {
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("Close the other SwiftPic windows first.")), _T(JPEGVIEW_TITLE), MB_OK | MB_ICONINFORMATION);
+		return;
+	}
+	if (!UpdateCheck::Prepare()) {
+		m_nUpdateProgress = -1;
+		RepaintToolbar();
+		ShowUpdateError();
+		return;
+	}
+	bool bHasFile = m_pCurrentImage != NULL && !m_pCurrentImage->IsClipboardImage() && CurrentFileName(false) != NULL;
+	CString sFile = bHasFile ? CurrentFileName(false) : _T("");
+	if (CleanupAndTerminate()) {
+		UpdateCheck::SetRestart(sFile);
+	}
+}
+
+bool CMainDlg::CleanupAndTerminate() {
 	if (!QueryUnsavedChanges()) {
-		return; // user has cancelled
+		return false; // user has cancelled
 	}
 	StopMovieMode();
 	StopAnimation();
@@ -3754,6 +3921,7 @@ void CMainDlg::CleanupAndTerminate() {
 	m_pJPEGProvider = NULL;
 	GetWindowRect(m_windowRectOnClose); // also when closed with a key
 	EndDialog(0);
+	return true;
 }
 	
 void CMainDlg::StartAnimation() {

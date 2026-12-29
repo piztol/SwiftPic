@@ -16,4 +16,5 @@
 #define NEXT_ARROW_TIMER_EVENT_ID 15 // hides the arrow at the right side of the image
 #define WHEEL_ADJUST_TIMER_EVENT_ID 16 // the mouse wheel does not change a slider anymore
 #define LENS_TIMER_EVENT_ID 17 // the mouse button is pressed long enough to show the magnifier lens
+#define UPDATE_TIMER_EVENT_ID 18 // looks for a new version some time after the start
 #define CROP_RATIO_TIMER_EVENT_ID 12 // swaps the numbers on the button for the crop ratio

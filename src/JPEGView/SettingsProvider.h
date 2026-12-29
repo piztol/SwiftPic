@@ -28,7 +28,7 @@ public:
 	bool SingleInstance() { return m_bSingleInstance; }
 	int SlideshowSeconds() { return m_nSlideshowSeconds; }
 	bool ShowThumbnails() { return m_bShowThumbnails; }
-	int JPEGSaveQuality() { return m_nJPEGSaveQuality; }
+	int JPEGSaveQuality() { return 92; }
 	LPCTSTR UITheme() { return m_sUITheme; }
 	// Color of the window around the image
 	COLORREF ColorBackground();
@@ -133,6 +133,17 @@ public:
 	void SaveStickyWindowRect(CRect rect);
 	void SaveSlideshowSeconds(int nSeconds);
 	void SaveShowThumbnails(bool bShow);
+	// The random order is only used until the program is closed
+	void SaveSorting(Helpers::ESorting eSorting, bool bAscending);
+	void SaveAutoZoomMode(Helpers::EAutoZoomMode eMode);
+
+	// Search for new versions
+	bool CheckUpdates() { return GetBool(_T("CheckUpdates"), true); }
+	CString GetLastUpdateCheck() { return GetString(_T("LastUpdateCheck"), _T("")); }
+	int GetLatestVersion() { return _ttoi(GetString(_T("LatestVersion"), _T("0"))); }
+	int GetSkippedVersion() { return _ttoi(GetString(_T("SkippedVersion"), _T("0"))); }
+	void SaveUpdateCheck(LPCTSTR sDate, int nLatestVersion);
+	void SaveSkippedVersion(int nVersion);
 
 	// Program that was used last to open a file with another program, empty if none
 	CString GetOpenWithProgram() { return GetString(_T("OpenWithProgram"), _T("")); }
@@ -159,7 +170,6 @@ private:
 	bool m_bStickyWindowSize;
 	bool m_bExplicitWindowRect;
 	bool m_bSingleInstance;
-	int m_nJPEGSaveQuality;
 	int m_nSlideshowSeconds;
 	Helpers::ETransitionEffect m_eTransitionEffect;
 	bool m_bShowThumbnails;

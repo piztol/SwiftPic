@@ -57,7 +57,7 @@ foreach ($folder in 'include', 'lib', 'licenses') {
     New-Item -ItemType Directory -Force "$target\$folder" | Out-Null
 }
 # only the headers the program includes
-foreach ($header in 'avif', 'jxl', 'libheif', 'libraw', 'webp', 'lcms2*.h', 'png*.h', 'turbojpeg.h') {
+foreach ($header in 'avif', 'jxl', 'libheif', 'libraw', 'webp', 'lcms2*.h', 'png*.h', 'turbojpeg.h', 'zlib.h', 'zconf.h') {
     Copy-Item "$installed\include\$header" "$target\include" -Recurse -Force
 }
 Copy-Item "$installed\lib\*.lib" "$target\lib" -Force

@@ -97,9 +97,9 @@ Rect Annotation::GetBounds() const {
 		break;
 	case TYPE_Arrow:
 		if (points.size() == 2) {
-			ArrowGeometry arrow = GetArrowGeometry(points[0], points[1], width);
-			for (int i = 0; i < 3; i++) {
-				rect.Union(arrow.head[i]);
+			std::vector<Point> outline = GetArrowOutline(points[0], points[1], width);
+			for (size_t i = 0; i < outline.size(); i++) {
+				rect.Union(outline[i]);
 			}
 		}
 		rect.Inflate(width / 2);
@@ -139,10 +139,21 @@ bool Annotation::HitTest(const Point& p, double dTolerance) const {
 		return DistanceToSegment(p, points[0], points[1]) <= dMaxDistance;
 	}
 	if (type == TYPE_Arrow) {
-		ArrowGeometry arrow = GetArrowGeometry(points[0], points[1], width);
-		double dHeadLength = Distance(points[1], arrow.shaftEnd);
-		return DistanceToSegment(p, points[0], points[1]) <= dMaxDistance ||
-			DistanceToSegment(p, points[1], arrow.shaftEnd) <= dHeadLength / 3 + dTolerance;
+		if (DistanceToSegment(p, points[0], points[1]) <= dMaxDistance) {
+			return true;
+		}
+		std::vector<Point> outline = GetArrowOutline(points[0], points[1], width);
+		bool bInside = false;
+		for (size_t i = 0, j = outline.size() - 1; i < outline.size(); j = i++) {
+			if (DistanceToSegment(p, outline[j], outline[i]) <= dTolerance) {
+				return true;
+			}
+			if ((outline[i].y > p.y) != (outline[j].y > p.y) &&
+				p.x < (outline[j].x - outline[i].x) * (p.y - outline[i].y) / (outline[j].y - outline[i].y) + outline[i].x) {
+				bInside = !bInside;
+			}
+		}
+		return bInside;
 	}
 
 	Rect rect = Rect::FromPoints(points[0], points[1]);
@@ -234,23 +245,38 @@ Point ConstrainPoint(EType type, const Point& start, const Point& end) {
 	return Point(start.x + (dX < 0 ? -dSize : dSize), start.y + (dY < 0 ? -dSize : dSize));
 }
 
-ArrowGeometry GetArrowGeometry(const Point& start, const Point& end, double dLineWidth) {
-	ArrowGeometry arrow;
+std::vector<Point> GetArrowOutline(const Point& start, const Point& end, double dLineWidth) {
+	std::vector<Point> outline;
 	double dLength = Distance(start, end);
 	if (dLength <= 0) {
-		arrow.shaftEnd = arrow.head[0] = arrow.head[1] = arrow.head[2] = end;
-		return arrow;
+		outline.push_back(end);
+		return outline;
 	}
+	// All lengths in multiples of the line width: distance from the tip and distance from the center line
+	const double TIP[2] = { 0, 0 }, SIDE[2] = { 3.8, 1.6 }, BARB[2] = { 6.55, 2.32 }, NOTCH[2] = { 5.2, 1.9 }, SHAFT[2] = { 4.65, 0.5 };
+	const int STEPS = 8;
+	double dUnit = (std::min)(dLineWidth, dLength / 9);
 	double dUnitX = (end.x - start.x) / dLength, dUnitY = (end.y - start.y) / dLength;
-	double dHeadLength = (std::min)(dLineWidth * 7, dLength); // short arrows only have a head
-	double dHalfWidth = dHeadLength * 0.45;
-	Point base(end.x - dUnitX * dHeadLength, end.y - dUnitY * dHeadLength);
-	// the shaft ends within the head to avoid a gap between shaft and head
-	arrow.shaftEnd = Point(end.x - dUnitX * dHeadLength * 0.8, end.y - dUnitY * dHeadLength * 0.8);
-	arrow.head[0] = end;
-	arrow.head[1] = Point(base.x - dUnitY * dHalfWidth, base.y + dUnitX * dHalfWidth);
-	arrow.head[2] = Point(base.x + dUnitY * dHalfWidth, base.y - dUnitX * dHalfWidth);
-	return arrow;
+	std::vector<Point> half; // x: distance from the tip, y: distance from the center line
+	for (int nCurve = 0; nCurve < 2; nCurve++) {
+		const double* pFrom = (nCurve == 0) ? TIP : BARB;
+		const double* pControl = (nCurve == 0) ? SIDE : NOTCH;
+		const double* pTo = (nCurve == 0) ? BARB : SHAFT;
+		for (int i = 0; i < STEPS; i++) {
+			double t = (double)i / STEPS, s = 1 - t;
+			half.push_back(Point((s * s * pFrom[0] + 2 * s * t * pControl[0] + t * t * pTo[0]) * dUnit,
+				(s * s * pFrom[1] + 2 * s * t * pControl[1] + t * t * pTo[1]) * dUnit));
+		}
+	}
+	half.push_back(Point(SHAFT[0] * dUnit, SHAFT[1] * dUnit));
+	half.push_back(Point(dLength, SHAFT[1] * dUnit));
+	for (size_t i = 0; i < half.size(); i++) {
+		outline.push_back(Point(end.x - dUnitX * half[i].x - dUnitY * half[i].y, end.y - dUnitY * half[i].x + dUnitX * half[i].y));
+	}
+	for (size_t i = half.size() - 1; i > 0; i--) { // the other side, the tip exists only once
+		outline.push_back(Point(end.x - dUnitX * half[i].x + dUnitY * half[i].y, end.y - dUnitY * half[i].x - dUnitX * half[i].y));
+	}
+	return outline;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////

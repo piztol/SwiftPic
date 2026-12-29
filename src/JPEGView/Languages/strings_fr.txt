@@ -148,8 +148,6 @@ Current window size and position	Taille et position actuelles de la fenêtre
 Restore the default values of all settings in this window?	Rétablir les valeurs par défaut de tous les paramètres de cette fenêtre ?
 Same as Windows	Comme Windows
 General	Général
-Appearance	Apparence
-Browsing and mouse	Navigation et souris
 Shortcuts	Raccourcis
 Full screen	Plein écran
 Window	Fenêtre
@@ -159,7 +157,6 @@ Fit to image	Ajustée à l'image
 Same as last time	Comme la dernière fois
 Light	Clair
 Dark	Sombre
-Fit, never enlarge	Ajuster, sans agrandir
 Fit	Ajuster
 JPEG	JPEG
 PNG	PNG
@@ -171,27 +168,17 @@ Black	Noir
 Dark gray	Gris foncé
 Gray	Gris
 White	Blanc
-Startup	Démarrage
 Language	Langue
-Start in	Démarrer en
-Window size at startup	Taille de la fenêtre au démarrage
 Use only one window	Utiliser une seule fenêtre
 Other images are opened in the window that is already open	Les autres images s'ouvrent dans la fenêtre déjà ouverte
 Default image viewer	Visionneuse d'images par défaut
 Restore all defaults	Rétablir toutes les valeurs par défaut
 Restore...	Rétablir...
-Style	Style
 Color theme	Thème de couleurs
 Background around the image	Arrière-plan autour de l'image
-Order in the folder	Ordre dans le dossier
-Sort images by	Trier les images par
-Sort in ascending order	Trier par ordre croissant
 Mouse	Souris
 Change the image with the mouse wheel	Changer d'image avec la molette
 Zoom with Ctrl and the mouse wheel	Zoomer avec Ctrl et la molette
-Saving	Enregistrement
-JPEG quality	Qualité JPEG
-0 to 100, higher values give larger files	De 0 à 100, une valeur élevée donne un fichier plus gros
 Keyboard and mouse	Clavier et souris
 All shortcuts	Tous les raccourcis
 Show	Afficher
@@ -335,7 +322,6 @@ Animated images can't be edited	Les images animées ne peuvent pas être modifi�
 About	À propos
 A small, fast image viewer with basic editing: crop, adjust and annotate	Une visionneuse d'images petite et rapide avec des retouches simples : recadrer, ajuster et annoter
 Updates	Mises à jour
-Only checks when you click	Vérifie seulement quand vous cliquez
 Check now	Vérifier
 Checking...	Vérification...
 You have the latest version	Vous avez la dernière version
@@ -370,3 +356,25 @@ Number	Numéro
 Arrow keys	Touches fléchées
 Move the selected annotation, with Shift in larger steps	Déplacer l’annotation sélectionnée, avec Maj par pas plus grands
 Do you want to save the pasted image?	Voulez-vous enregistrer l’image collée ?
+Look	Apparence
+Viewing	Affichage
+Storage	Stockage
+Window at startup	Fenêtre au démarrage
+Check automatically	Vérifier automatiquement
+Once a day. Nothing is installed without your click.	Une fois par jour. Rien n'est installé sans votre clic.
+Checks GitHub for a new version	Recherche une nouvelle version sur GitHub
+New version %s	Nouvelle version %s
+Downloading %d %%	Téléchargement %d %%
+Restart to update	Redémarrer pour mettre à jour
+Update SwiftPic	Mettre à jour SwiftPic
+You have version %s. Your settings are kept.	Vous avez la version %s. Vos paramètres sont conservés.
+Update it with this command:	Mettez-le à jour avec cette commande :
+Windows will ask for administrator rights.	Windows demandera les droits d'administrateur.
+Update now	Mettre à jour
+What's new	Nouveautés
+Skip this version	Ignorer cette version
+Later	Plus tard
+Update...	Mettre à jour...
+The update could not be installed	La mise à jour n'a pas pu être installée
+You can download it from the website instead.	Vous pouvez la télécharger depuis le site web.
+Close the other SwiftPic windows first.	Fermez d'abord les autres fenêtres de SwiftPic.

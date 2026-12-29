@@ -73,6 +73,8 @@ From the [latest release](https://github.com/piztol/SwiftPic/releases/latest), t
 To open images with SwiftPic by default: Settings > File types.
 
 Needs 64-bit Windows 10 or 11. The program is not code signed, so Windows may show a SmartScreen warning at the first start.
+New versions: once a day, SwiftPic asks GitHub for the number of the newest version and shows a small button if there is one. It only downloads and installs it when you click, and checks the file first. GitHub sees your IP address, as with any website; SwiftPic sends nothing about you or your pictures. You can turn this off in Settings > About > "Check automatically".
+
 Settings are stored in the registry, in `HKEY_CURRENT_USER\Software\SwiftPic`, or in `SwiftPic.ini` in the program folder if you choose this for the portable version.
 
 ## Coming from JPEGView?

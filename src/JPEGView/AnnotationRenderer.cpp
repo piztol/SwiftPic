@@ -134,11 +134,12 @@ static void DrawTwoPointShape(Gdiplus::Graphics& graphics, const Annotation& ann
 		break;
 	case TYPE_Arrow:
 		{
-			ArrowGeometry arrow = GetArrowGeometry(annotation.points[0], annotation.points[1], annotation.width);
-			pen.SetStartCap(Gdiplus::LineCapRound);
-			graphics.DrawLine(&pen, ToGdiplusPoint(annotation.points[0]), ToGdiplusPoint(arrow.shaftEnd));
-			Gdiplus::PointF head[3] = { ToGdiplusPoint(arrow.head[0]), ToGdiplusPoint(arrow.head[1]), ToGdiplusPoint(arrow.head[2]) };
-			graphics.FillPolygon(&brush, head, 3);
+			std::vector<Point> outline = GetArrowOutline(annotation.points[0], annotation.points[1], annotation.width);
+			std::vector<Gdiplus::PointF> points;
+			for (size_t i = 0; i < outline.size(); i++) {
+				points.push_back(ToGdiplusPoint(outline[i]));
+			}
+			graphics.FillPolygon(&brush, points.data(), (INT)points.size());
 		}
 		break;
 	case TYPE_Rectangle:
