@@ -2,6 +2,10 @@ SwiftPic Changelog
 ******************
 
 [1.8.1]
+- The arrow keys Up and Down also show the previous or next image
+- Started without an image: a double click on the empty area opens an image, the version is shown in the lower left corner
+- Settings: a click on the color square chooses the background color, the version is shown below the list of the pages
+- The button to close the right panel is now a gray circle
 - Improved Russian texts, thanks to Dimmitrius
 
 [1.8.0] 2026-12-29

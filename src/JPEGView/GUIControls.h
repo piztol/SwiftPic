@@ -287,6 +287,8 @@ public:
 	void SetFlat(bool bFlat) { m_bFlat = bFlat; }
 	// Fills the button with a soft color, to make it more visible than its neighbors
 	void SetSoft(bool bSoft) { m_bSoft = bSoft; }
+	// Icon on a gray circle
+	void SetRound(bool bRound) { m_bRound = bRound; }
 	// Shows a border also for a button with an icon
 	void SetOutlined(bool bOutlined) { m_bOutlined = bOutlined; }
 	// The handler is called when the mouse button is pressed on this button and when it is released, IsPressed() is then the new state
@@ -324,6 +326,7 @@ private:
 	bool m_bSegment;
 	bool m_bFlat;
 	bool m_bSoft;
+	bool m_bRound;
 	bool m_bOutlined;
 	ButtonPressedHandler* m_holdHandler;
 	float m_dimmingFactor;

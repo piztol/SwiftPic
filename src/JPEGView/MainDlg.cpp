@@ -386,8 +386,8 @@ LRESULT CMainDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
 	HelpersGUI::DisableInputMethod(m_hWnd); // there is no text input in this window but letters can be shortcuts
 	m_pSlideshowPanelCtl = new CSlideshowPanelCtl(this, m_pBottomAnchor);
 	m_pPanelMgr->AddPanelController(m_pSlideshowPanelCtl);
+	m_pPanelMgr->AddPanelController(new CStartSettingsPanelCtl(this)); // before the start panel, which uses all double clicks
 	m_pPanelMgr->AddPanelController(new CStartPanelCtl(this));
-	m_pPanelMgr->AddPanelController(new CStartSettingsPanelCtl(this));
 	m_pPreviousArrowCtl = new CSideArrowCtl(this, false);
 	m_pPanelMgr->AddPanelController(m_pPreviousArrowCtl);
 	m_pNextArrowCtl = new CSideArrowCtl(this, true);
@@ -893,7 +893,21 @@ void CMainDlg::BlendBlackRect(CDC & targetDC, CPanel& panel, float fBlendFactor)
 void CMainDlg::DisplayErrors(CJPEGImage* pCurrentImage, const CRect& clientRect, CDC& dc) {
 	dc.SetTextColor(GetErrorTextColor());
 	HelpersGUI::SelectDefaultGUIFont(dc);
-	if (pCurrentImage == NULL && !IsStartPage()) {
+	if (IsStartPage()) {
+		// at the height of the button for the settings
+		LOGFONT logFont;
+		CFontHandle(dc.GetCurrentFont()).GetLogFont(&logFont);
+		logFont.lfHeight = logFont.lfHeight * 5 / 6;
+		CFont font;
+		font.CreateFontIndirect(&logFont);
+		HFONT hOldFont = dc.SelectFont(font);
+		COLORREF backColor = CSettingsProvider::This().ColorBackground(), textColor = GetErrorTextColor();
+		dc.SetTextColor(RGB((GetRValue(backColor) + 2 * GetRValue(textColor)) / 3, (GetGValue(backColor) + 2 * GetGValue(textColor)) / 3, (GetBValue(backColor) + 2 * GetBValue(textColor)) / 3));
+		dc.SetBkMode(TRANSPARENT);
+		CRect rectText(clientRect.left + HelpersGUI::ScaleToScreen(20), clientRect.bottom - HelpersGUI::ScaleToScreen(48), clientRect.right, clientRect.bottom - HelpersGUI::ScaleToScreen(12));
+		dc.DrawText(_T("SwiftPic ") _T(SWIFTPIC_VERSION), -1, &rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		dc.SelectFont(hOldFont);
+	} else if (pCurrentImage == NULL) {
 		HelpersGUI::DrawImageLoadErrorText(dc, clientRect,
 			(m_nLastLoadError == HelpersGUI::FileLoad_SlideShowListInvalid) ? m_sStartupFile :
 			(m_nLastLoadError == HelpersGUI::FileLoad_NoFilesInDirectory) ? m_pFileList->CurrentDirectory() : CurrentFileName(false),

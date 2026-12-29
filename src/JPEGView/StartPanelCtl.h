@@ -78,6 +78,8 @@ public:
 	virtual void SetActive(bool bActive) {}
 
 	virtual bool OnMouseMove(int nX, int nY);
+	// A double click opens an image
+	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
 	virtual void OnPrePaintMainDlg(HDC hPaintDC);
 
 private:

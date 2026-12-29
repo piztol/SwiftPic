@@ -18,8 +18,10 @@ struct Shortcut {
 // Only common commands have a key. Commands that change the image are in the edit panel, without a key.
 const Shortcut SHORTCUTS[] = {
 	{ VK_RIGHT, Mod_None, IDM_NEXT, _T("Right") },
+	{ VK_DOWN, Mod_None, IDM_NEXT, _T("Down") },
 	{ VK_PAGE_DOWN, Mod_None, IDM_NEXT, NULL },
 	{ VK_LEFT, Mod_None, IDM_PREV, _T("Left") },
+	{ VK_UP, Mod_None, IDM_PREV, _T("Up") },
 	{ VK_PAGE_UP, Mod_None, IDM_PREV, NULL },
 	{ VK_HOME, Mod_None, IDM_FIRST, _T("Home") },
 	{ VK_END, Mod_None, IDM_LAST, _T("End") },

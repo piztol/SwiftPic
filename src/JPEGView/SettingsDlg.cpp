@@ -105,6 +105,9 @@ void CSettingsStyle::Create(HWND hWnd) {
 	LOGFONT groupFont = logFont;
 	groupFont.lfWeight = FW_SEMIBOLD;
 	GroupFont.CreateFontIndirect(&groupFont);
+	LOGFONT smallFont = logFont;
+	smallFont.lfHeight = (logFont.lfHeight * 5) / 6;
+	SmallFont.CreateFontIndirect(&smallFont);
 
 	UpdateColors();
 
@@ -752,9 +755,34 @@ LRESULT CSettingsPage::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lPara
 	return 0;
 }
 
-LRESULT CSettingsPage::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+LRESULT CSettingsPage::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& /*bHandled*/) {
 	CommitEdit();
+	Row* pRow = FindColorSquare(CPoint(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)));
+	if (pRow != NULL) {
+		pRow->cbValues.SetFocus();
+		PostMessage(WM_CHOOSE_COLOR, pRow->nIndex);
+	}
 	return 0;
+}
+
+CSettingsPage::Row* CSettingsPage::FindColorSquare(CPoint pt) {
+	pt.y += m_nScrollPos;
+	for (Row* pRow : m_rows) {
+		if (pRow->pItem->Type == Type_Color && pRow->rectColor.PtInRect(pt)) return pRow;
+	}
+	return NULL;
+}
+
+LRESULT CSettingsPage::OnSetCursor(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& bHandled) {
+	CPoint pt;
+	::GetCursorPos(&pt);
+	ScreenToClient(&pt);
+	if ((HWND)wParam == m_hWnd && FindColorSquare(pt) != NULL) {
+		::SetCursor(::LoadCursor(NULL, IDC_HAND));
+		return TRUE;
+	}
+	bHandled = FALSE;
+	return FALSE;
 }
 
 LRESULT CSettingsPage::OnTimer(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
@@ -1160,7 +1188,8 @@ void CSettingsDlg::Layout() {
 	int nButtonHeight = m_style.TextHeight + Scale(12);
 	int nFooterHeight = nButtonHeight + 2 * nPad;
 	int nListTop = Scale(14);
-	m_lbPages.MoveWindow(Scale(8), nListTop, nNavWidth - Scale(16), max(0, rect.bottom - nListTop - nPad));
+	m_lbPages.MoveWindow(Scale(8), nListTop, nNavWidth - Scale(16), max(0, rect.bottom - nListTop - nFooterHeight));
+	m_lblVersion.MoveWindow(Scale(21), rect.bottom - (nFooterHeight + m_style.TextHeight) / 2, max(0, nNavWidth - Scale(29)), m_style.TextHeight);
 	m_page.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
 	m_shortcutsPage.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
 	m_fileTypesPage.MoveWindow(nNavWidth, 0, max(0, rect.right - nNavWidth), max(0, rect.bottom - nFooterHeight));
@@ -1202,6 +1231,8 @@ LRESULT CSettingsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lP
 	m_fileTypesPage.Create(m_hWnd, rcDefault, NULL, WS_CHILD | WS_VSCROLL | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT);
 	m_lblInfo.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Changes are saved immediately.")), WS_CHILD | WS_VISIBLE | SS_NOPREFIX);
 	m_lblInfo.SetFont(m_style.Font);
+	m_lblVersion.Create(m_hWnd, rcDefault, _T("SwiftPic ") _T(SWIFTPIC_VERSION), WS_CHILD | WS_VISIBLE | SS_NOPREFIX | SS_CENTERIMAGE);
+	m_lblVersion.SetFont(m_style.SmallFont);
 	m_btnClose.Create(m_hWnd, rcDefault, CNLS::GetString(_T("Close")), nStyle | BS_PUSHBUTTON, 0, IDCANCEL);
 	m_btnClose.SetFont(m_style.Font);
 
@@ -1254,8 +1285,12 @@ LRESULT CSettingsDlg::OnEraseBackground(UINT /*uMsg*/, WPARAM wParam, LPARAM /*l
 	return 1;
 }
 
-LRESULT CSettingsDlg::OnCtlColorStatic(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+LRESULT CSettingsDlg::OnCtlColorStatic(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/) {
 	::SetTextColor((HDC)wParam, m_style.TextDim);
+	if ((HWND)lParam == m_lblVersion.m_hWnd) {
+		::SetBkColor((HDC)wParam, m_style.Nav);
+		return (LRESULT)(HBRUSH)m_style.NavBrush;
+	}
 	::SetBkColor((HDC)wParam, m_style.Page);
 	return (LRESULT)(HBRUSH)m_style.PageBrush;
 }

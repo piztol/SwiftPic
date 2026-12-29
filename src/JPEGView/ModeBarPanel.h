@@ -46,5 +46,6 @@ private:
 
 	void AddIconButton(int nID, UITheme::EIcon eIcon, LPCTSTR sLabel, LPCTSTR sTooltip);
 	int Scale(int nValue) const { return (int)(nValue * m_fDPIScale + 0.5f); }
+	static void PaintCloseBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintIconBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the icon
 };

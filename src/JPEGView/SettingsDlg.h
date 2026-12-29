@@ -14,7 +14,7 @@ class CSettingsDlg;
 
 // Fonts, brushes and sizes shared by the settings window and its page
 struct CSettingsStyle {
-	CFont Font, TitleFont, GroupFont;
+	CFont Font, TitleFont, GroupFont, SmallFont;
 	CBrush PageBrush, CardBrush, TagBrush, NavBrush;
 	COLORREF Page, Card, CardBorder, Nav, NavSelected, Text, TextDim, Accent, TextOnAccent, Tag, TagText, Control;
 	int TextHeight;
@@ -89,6 +89,7 @@ public:
 		MESSAGE_HANDLER(WM_VSCROLL, OnVScroll)
 		MESSAGE_HANDLER(WM_MOUSEWHEEL, OnMouseWheel)
 		MESSAGE_HANDLER(WM_LBUTTONDOWN, OnLButtonDown)
+		MESSAGE_HANDLER(WM_SETCURSOR, OnSetCursor)
 		MESSAGE_HANDLER(WM_TIMER, OnTimer)
 		MESSAGE_HANDLER(WM_CTLCOLORSTATIC, OnCtlColorStatic)
 		MESSAGE_HANDLER(WM_CTLCOLORBTN, OnCtlColorButton)
@@ -140,6 +141,8 @@ private:
 	void FillValues(Row* pRow);
 	void UpdateRow(Row* pRow);
 	void UpdateResetButton(Row* pRow);
+	// Gets the row whose color square is at the given position, NULL if there is none
+	Row* FindColorSquare(CPoint pt);
 	void Layout();
 	void ScrollTo(int nPos);
 	void MakeVisible(Row* pRow);
@@ -151,6 +154,7 @@ private:
 	LRESULT OnVScroll(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnSetCursor(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnTimer(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCtlColorStatic(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnCtlColorButton(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
@@ -216,6 +220,7 @@ private:
 	CFileTypesPage m_fileTypesPage; // shown instead of m_page
 	CListBox m_lbPages;
 	CStatic m_lblInfo;
+	CStatic m_lblVersion; // below the list of the pages
 	CButton m_btnClose;
 	std::vector<CString> m_values; // values of all settings, used to find the changed ones
 	bool m_bInitialized;

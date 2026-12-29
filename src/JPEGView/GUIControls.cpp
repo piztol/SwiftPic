@@ -379,6 +379,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, LPCTSTR sButtonText,
 	m_bGrayed = false;
 	m_bLabelBelow = false;
 	m_bSegment = false;
+	m_bRound = false;
 	m_bFlat = false;
 	m_bSoft = false;
 	m_bOutlined = false;
@@ -403,6 +404,7 @@ CButtonCtrl::CButtonCtrl(CPanel* pPanel, PaintHandler* paintHandler, ButtonPress
 	m_bGrayed = false;
 	m_bLabelBelow = false;
 	m_bSegment = false;
+	m_bRound = false;
 	m_bFlat = false;
 	m_bSoft = false;
 	m_bOutlined = false;
@@ -545,6 +547,10 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 		COLORREF fillColor = m_bGrayed ? colors.Hover : (bPressed || m_bHighlight) ? colors.Pressed : colors.Selected;
 		UITheme::FillRoundRect(dc, position, fRadius, fillColor, fillColor);
 		textColor = m_bGrayed ? colors.TextDisabled : colors.TextSelected;
+	} else if (m_bRound) {
+		COLORREF fillColor = (bPressed || m_bHighlight) ? colors.Pressed : UITheme::IsDark() ? colors.Field : colors.Hover;
+		UITheme::FillRoundRect(dc, position, position.Height() * 0.5f, fillColor, fillColor);
+		textColor = m_bHighlight ? colors.Text : colors.TextDim;
 	} else if (m_bSegment) {
 		textColor = m_bGrayed ? colors.TextDisabled : (m_bActive || m_bHighlight) ? colors.Text : colors.TextDim;
 		if (m_bActive) {

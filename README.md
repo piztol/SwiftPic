@@ -116,7 +116,8 @@ Most translations were made with AI and not checked by native speakers. If somet
 
 | Key | |
 |---|---|
-| Left, Right, Home, End | Previous, next, first, last image |
+| Left or Up, Right or Down | Previous, next image |
+| Home, End | First, last image |
 | Mouse wheel, + and - | Zoom |
 | Hold the left mouse button | Magnifier lens, while the whole image is visible |
 | Hold Z | Magnifier lens, also when zoomed in |

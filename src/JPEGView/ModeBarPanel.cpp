@@ -7,6 +7,8 @@
 // All sizes are for a screen scaling of 100 %
 static const int BUTTON_HEIGHT = 32;
 static const int TAB_HEIGHT = 44;
+static const int CLOSE_SIZE = 28;
+static const int CLOSE_ICON_SIZE = 16;
 static const int BAR_PADDING = 8;
 static const int SEGMENT_PADDING = 3;
 
@@ -31,7 +33,8 @@ CModeBarPanel::CModeBarPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCaptur
 		AddButton(ID_btnSave, CNLS::GetString(_T("Save as")));
 		GetButton(ID_btnSave)->SetPrimary(true);
 	} else {
-		AddIconButton(ID_btnBack, UITheme::Icon_Close, NULL, _T("Back to viewing"));
+		AddUserPaintButton(ID_btnBack, CNLS::GetString(_T("Back to viewing")), &PaintCloseBtn);
+		GetButton(ID_btnBack)->SetRound(true);
 		AddIconButton(ID_btnAdjust, UITheme::Icon_Adjust, _T("Adjust"), _T("Adjust brightness, contrast and color"));
 		AddIconButton(ID_btnCrop, UITheme::Icon_Crop, _T("Crop"), _T("Crop, rotate and mirror"));
 		AddIconButton(ID_btnAnnotate, UITheme::Icon_Annotate, _T("Annotate"), _T("Annotate image (lines, arrows, shapes, text, mosaic)"));
@@ -102,9 +105,9 @@ void CModeBarPanel::RepositionAll() {
 		int nTabHeight = Scale(TAB_HEIGHT), nSegmentPadding = Scale(SEGMENT_PADDING);
 		int nTop = panelRect.top + (panelRect.Height() - nTabHeight) / 2;
 		int nRight = panelRect.right - nPadding;
-		int nCloseTop = panelRect.top + (panelRect.Height() - nButtonHeight) / 2;
-		GetButton(ID_btnBack)->SetPosition(CRect(nRight - nButtonHeight, nCloseTop, nRight, nCloseTop + nButtonHeight));
-		nRight -= nButtonHeight + nGap;
+		int nCloseSize = Scale(CLOSE_SIZE), nCloseTop = panelRect.top + (panelRect.Height() - nCloseSize) / 2;
+		GetButton(ID_btnBack)->SetPosition(CRect(nRight - nCloseSize, nCloseTop, nRight, nCloseTop + nCloseSize));
+		nRight -= nCloseSize + nPadding;
 		int nX = panelRect.left + nPadding;
 		m_segmentRect = CRect(nX, nTop - nSegmentPadding, nRight, nTop + nTabHeight + nSegmentPadding);
 		nX += nSegmentPadding;
@@ -137,6 +140,12 @@ void CModeBarPanel::OnPaint(CDC & dc, const CPoint& offset) {
 
 void CModeBarPanel::PaintIconBtn(void* pContext, const CRect& rect, CDC& dc) {
 	UITheme::DrawIcon(dc, *(UITheme::EIcon*)pContext, rect, dc.GetTextColor());
+}
+
+void CModeBarPanel::PaintCloseBtn(void* /*pContext*/, const CRect& rect, CDC& dc) {
+	int nSize = HelpersGUI::ScaleToScreen(CLOSE_ICON_SIZE);
+	CPoint topLeft((rect.left + rect.right - nSize) / 2, (rect.top + rect.bottom - nSize) / 2);
+	UITheme::DrawIconInSquare(dc, UITheme::Icon_Close, CRect(topLeft, CSize(nSize, nSize)), dc.GetTextColor());
 }
 
 void CModeBarPanel::OnDPIScaleChanged() {

@@ -124,6 +124,17 @@ bool CStartPanelCtl::OnMouseMove(int nX, int nY) {
 	return CPanelController::OnMouseMove(nX, nY);
 }
 
+bool CStartPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY) {
+	CPoint pt(nX, nY);
+	if (eMouseEvent == MouseEvent_BtnDblClk && m_pMainDlg->ClientRect().PtInRect(pt)) {
+		if (!m_pStartPanel->GetBtnOpen()->GetPosition().PtInRect(pt) && !m_pStartPanel->GetBtnPaste()->GetPosition().PtInRect(pt)) {
+			m_pMainDlg->ExecuteCommand(IDM_OPEN);
+		}
+		return true;
+	}
+	return CPanelController::OnMouseLButton(eMouseEvent, nX, nY);
+}
+
 void CStartPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	m_pStartPanel->GetBtnPaste()->SetGrayed(!::IsClipboardFormatAvailable(CF_DIB));
 }
