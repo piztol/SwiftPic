@@ -57,11 +57,48 @@ private:
 // List of values. Does not change the value with the mouse wheel but scrolls the page.
 class CSettingsCombo : public CWindowImpl<CSettingsCombo, CComboBox> {
 public:
+	CSettingsCombo() : m_pStyle(NULL), m_bHot(false) {}
+	void SetStyle(CSettingsStyle* pStyle) { m_pStyle = pStyle; }
+	// Heights and rounded corners of the list, to be called after creating the window
+	void InitLook();
+	// Paints an entry of the opened list
+	void DrawItem(const DRAWITEMSTRUCT& draw);
+
 	BEGIN_MSG_MAP(CSettingsCombo)
 		MESSAGE_HANDLER(WM_MOUSEWHEEL, OnMouseWheel)
+		MESSAGE_HANDLER(WM_PAINT, OnPaint)
+		MESSAGE_HANDLER(WM_PRINTCLIENT, OnPrintClient)
+		MESSAGE_HANDLER(WM_ERASEBKGND, OnEraseBackground)
+		MESSAGE_HANDLER(WM_LBUTTONDOWN, OnLButtonDown)
+		MESSAGE_HANDLER(WM_LBUTTONDBLCLK, OnLButtonDown)
+		MESSAGE_HANDLER(WM_MOUSEMOVE, OnMouseMove)
+		MESSAGE_HANDLER(WM_MOUSELEAVE, OnMouseLeave)
+		MESSAGE_HANDLER(WM_SETFOCUS, OnStateChanged)
+		MESSAGE_HANDLER(WM_KILLFOCUS, OnStateChanged)
+		MESSAGE_HANDLER(WM_ENABLE, OnStateChanged)
+		MESSAGE_HANDLER(WM_KEYDOWN, OnStateChanged)
+		MESSAGE_HANDLER(WM_SYSKEYDOWN, OnStateChanged)
+		MESSAGE_HANDLER(WM_CHAR, OnStateChanged)
+		MESSAGE_HANDLER(WM_COMMAND, OnStateChanged)
+		MESSAGE_HANDLER(WM_LBUTTONUP, OnStateChanged)
+		MESSAGE_HANDLER(WM_CAPTURECHANGED, OnStateChanged)
+		MESSAGE_HANDLER(WM_UPDATEUISTATE, OnStateChanged)
+		MESSAGE_HANDLER(CB_SETCURSEL, OnStateChanged)
+		MESSAGE_HANDLER(CB_SHOWDROPDOWN, OnStateChanged)
 	END_MSG_MAP()
 
 private:
+	CSettingsStyle* m_pStyle;
+	bool m_bHot;
+
+	void Paint(HDC hDC);
+	LRESULT OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnPrintClient(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnEraseBackground(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return 1; }
+	LRESULT OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnMouseLeave(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
+	LRESULT OnStateChanged(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 };
 

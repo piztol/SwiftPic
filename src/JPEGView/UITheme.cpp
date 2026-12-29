@@ -442,18 +442,24 @@ bool Refresh() {
 	return memcmp(&oldPalette, &s_palette, sizeof(Palette)) != 0;
 }
 
-void ApplyToTitleBar(HWND hWnd) {
-	if (s_bHighContrast) return;
+static HRESULT SetDwmAttribute(HWND hWnd, DWORD nAttribute, DWORD nValue) {
 	typedef HRESULT(WINAPI* DwmSetWindowAttributeProc)(HWND, DWORD, LPCVOID, DWORD);
 	static HMODULE hModule = ::LoadLibraryEx(_T("dwmapi.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
-	if (hModule == NULL) return;
-	static DwmSetWindowAttributeProc pSetAttribute = (DwmSetWindowAttributeProc)(void*)::GetProcAddress(hModule, "DwmSetWindowAttribute");
-	if (pSetAttribute == NULL) return;
+	static DwmSetWindowAttributeProc pSetAttribute = (hModule == NULL) ? NULL : (DwmSetWindowAttributeProc)(void*)::GetProcAddress(hModule, "DwmSetWindowAttribute");
+	return (pSetAttribute == NULL) ? E_NOTIMPL : pSetAttribute(hWnd, nAttribute, &nValue, sizeof(nValue));
+}
+
+void ApplyToTitleBar(HWND hWnd) {
+	if (s_bHighContrast) return;
 	const DWORD USE_IMMERSIVE_DARK_MODE = 20, USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
-	BOOL bDark = IsDark();
-	if (FAILED(pSetAttribute(hWnd, USE_IMMERSIVE_DARK_MODE, &bDark, sizeof(bDark)))) {
-		pSetAttribute(hWnd, USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, &bDark, sizeof(bDark));
+	if (FAILED(SetDwmAttribute(hWnd, USE_IMMERSIVE_DARK_MODE, IsDark()))) {
+		SetDwmAttribute(hWnd, USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, IsDark());
 	}
+}
+
+void RoundCorners(HWND hWnd) {
+	const DWORD WINDOW_CORNER_PREFERENCE = 33, ROUND_SMALL = 3;
+	SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND_SMALL);
 }
 
 static BOOL CALLBACK ApplyToControl(HWND hWnd, LPARAM /*lParam*/) {
@@ -541,6 +547,40 @@ void FillCircle(HDC hDC, float fCenterX, float fCenterY, float fRadius, COLORREF
 		}
 	}
 	bitmap.Draw(hDC, nLeft, nTop);
+}
+
+COLORREF MixColors(COLORREF first, COLORREF second, double dSecond) {
+	auto Mix = [&](int nFirst, int nSecond) { return (int)(nFirst + (nSecond - nFirst) * dSecond + 0.5); };
+	return RGB(Mix(GetRValue(first), GetRValue(second)), Mix(GetGValue(first), GetGValue(second)), Mix(GetBValue(first), GetBValue(second)));
+}
+
+void DrawSlider(HDC hDC, float fLeft, float fRight, float fCenterY, float fPos, float fOrigin, bool bEnabled, bool bHighlight) {
+	const Palette& colors = Colors();
+	double dScale = HelpersGUI::ScreenScaling;
+	double dThumb = 8.5 * dScale, dHalfTrack = 4 * dScale, dGap = dThumb + 3.5 * dScale;
+	int nX = (int)floor(fLeft - dGap) - 1, nY = (int)floor(fCenterY - dGap) - 1;
+	int nWidth = (int)ceil(fRight + dGap) + 1 - nX, nHeight = (int)ceil(fCenterY + dGap) + 1 - nY;
+	CAlphaBitmap bitmap(nWidth, nHeight);
+	if (!bitmap.IsValid()) return;
+	if (bHighlight) dThumb += dScale;
+	double dStart = fLeft - dThumb, dEnd = fRight + dThumb; // ends of the track
+	double dFrom = min(fPos, fOrigin), dTo = max(fPos, fOrigin);
+	if (dFrom <= fLeft) dFrom = dStart; // no gray rest at the end of the track
+	if (dTo >= fRight) dTo = dEnd;
+	COLORREF trackColor = MixColors(colors.Panel, colors.Track, 0.6);
+	for (int y = 0; y < nHeight; y++) {
+		for (int x = 0; x < nWidth; x++) {
+			double dX = nX + x + 0.5, dY = nY + y + 0.5 - fCenterY;
+			double dNearest = max(dStart + dHalfTrack, min(dEnd - dHalfTrack, dX));
+			double dTrack = Clamp01(dHalfTrack - sqrt((dX - dNearest) * (dX - dNearest) + dY * dY) + 0.5);
+			double dDistance = sqrt((dX - fPos) * (dX - fPos) + dY * dY);
+			if (bEnabled) dTrack *= 1 - Clamp01(dGap - dDistance + 0.5);
+			bool bAccent = bEnabled && fPos != fOrigin && dX >= dFrom && dX <= dTo;
+			bitmap.Blend(x, y, bAccent ? colors.Accent : trackColor, dTrack);
+			if (bEnabled) bitmap.Blend(x, y, colors.Accent, Clamp01(dThumb - dDistance + 0.5));
+		}
+	}
+	bitmap.Draw(hDC, nX, nY);
 }
 
 void FillFramedCircle(HDC hDC, const CRect& rect, COLORREF fillColor, COLORREF borderColor, double dOpacity) {

@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.8.2] 2026-12-29
+- New look of the sliders and of the lists in the settings
+- Selected buttons have a thin outline
+- Settings: closing a list with Escape shows the used value again
+
 [1.8.1] 2026-12-29
 - The arrow keys Up and Down also show the previous or next image
 - Started without an image: a double click on the empty area opens an image, the version is shown in the lower left corner

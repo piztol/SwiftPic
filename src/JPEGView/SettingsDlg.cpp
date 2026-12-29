@@ -245,6 +245,111 @@ LRESULT CSettingsCombo::OnMouseWheel(UINT uMsg, WPARAM wParam, LPARAM lParam, BO
 	return ::SendMessage(GetParent(), uMsg, wParam, lParam);
 }
 
+void CSettingsCombo::InitLook() {
+	SetItemHeight(0, m_pStyle->TextHeight + Scale(12));
+	// Windows adds its own border to the height of the closed list
+	CRect rect;
+	GetWindowRect(&rect);
+	SetItemHeight(-1, GetItemHeight(-1) + m_pStyle->TextHeight + Scale(14) - rect.Height());
+	COMBOBOXINFO info{ 0 };
+	info.cbSize = sizeof(info);
+	if (GetComboBoxInfo(&info)) UITheme::RoundCorners(info.hwndList);
+}
+
+void CSettingsCombo::Paint(HDC hDC) {
+	const UITheme::Palette& colors = UITheme::Colors();
+	CRect rect;
+	GetClientRect(&rect);
+	CDC dc;
+	dc.CreateCompatibleDC(hDC);
+	CBitmap bitmap;
+	bitmap.CreateCompatibleBitmap(hDC, rect.Width(), rect.Height());
+	HBITMAP hOldBitmap = dc.SelectBitmap(bitmap);
+	dc.FillRect(&rect, m_pStyle->CardBrush);
+	bool bEnabled = IsWindowEnabled() != FALSE;
+	bool bFocus = ::GetFocus() == m_hWnd && (SendMessage(WM_QUERYUISTATE) & UISF_HIDEFOCUS) == 0;
+	UITheme::FillRoundRect(dc, rect, (float)Scale(7), (m_bHot && bEnabled) ? colors.Hover : colors.Field, (bFocus || GetDroppedState()) ? m_pStyle->Accent : colors.Control);
+
+	CRect iconRect(rect.right - Scale(28), (rect.Height() - Scale(22)) / 2, rect.right - Scale(6), (rect.Height() - Scale(22)) / 2 + Scale(22));
+	UITheme::DrawIcon(dc, UITheme::Icon_ChevronDown, iconRect, bEnabled ? m_pStyle->TextDim : colors.TextDisabled);
+	int nSelected = GetCurSel();
+	if (nSelected >= 0) {
+		CString sText;
+		GetLBText(nSelected, sText.GetBuffer(GetLBTextLen(nSelected) + 1));
+		sText.ReleaseBuffer();
+		CRect textRect(rect.left + Scale(11), rect.top, iconRect.left, rect.bottom);
+		HFONT hOldFont = dc.SelectFont(m_pStyle->Font);
+		dc.SetBkMode(TRANSPARENT);
+		dc.SetTextColor(bEnabled ? m_pStyle->Text : colors.TextDisabled);
+		dc.DrawText(sText, -1, &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+		dc.SelectFont(hOldFont);
+	}
+	::BitBlt(hDC, 0, 0, rect.Width(), rect.Height(), dc, 0, 0, SRCCOPY);
+	dc.SelectBitmap(hOldBitmap);
+}
+
+void CSettingsCombo::DrawItem(const DRAWITEMSTRUCT& draw) {
+	if (draw.itemState & ODS_COMBOBOXEDIT) {
+		// Windows wants to paint the text of the closed list
+		Paint(draw.hDC);
+		return;
+	}
+	const UITheme::Palette& colors = UITheme::Colors();
+	CRect rect(draw.rcItem);
+	CDCHandle dc(draw.hDC);
+	bool bSelected = (draw.itemState & ODS_SELECTED) != 0;
+	dc.FillSolidRect(&rect, bSelected ? colors.Selected : colors.Field);
+	if ((int)draw.itemID < 0) return;
+	CString sText;
+	GetLBText(draw.itemID, sText.GetBuffer(GetLBTextLen(draw.itemID) + 1));
+	sText.ReleaseBuffer();
+	rect.left += Scale(10);
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(bSelected ? colors.TextSelected : m_pStyle->Text);
+	dc.DrawText(sText, -1, &rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+}
+
+LRESULT CSettingsCombo::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	CPaintDC dc(m_hWnd);
+	Paint(dc);
+	return 0;
+}
+
+LRESULT CSettingsCombo::OnPrintClient(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	Paint((HDC)wParam);
+	return 0;
+}
+
+// Windows would paint its own button while the mouse is used
+LRESULT CSettingsCombo::OnLButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	if (::GetFocus() != m_hWnd) SetFocus();
+	ShowDropDown(!GetDroppedState());
+	return 0;
+}
+
+LRESULT CSettingsCombo::OnMouseMove(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
+	if (!m_bHot) {
+		m_bHot = true;
+		TRACKMOUSEEVENT trackEvent = { sizeof(trackEvent), TME_LEAVE, m_hWnd, 0 };
+		::TrackMouseEvent(&trackEvent);
+		Invalidate(FALSE);
+	}
+	bHandled = !GetDroppedState();
+	return 0;
+}
+
+LRESULT CSettingsCombo::OnMouseLeave(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	m_bHot = false;
+	Invalidate(FALSE);
+	return 0;
+}
+
+LRESULT CSettingsCombo::OnStateChanged(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& /*bHandled*/) {
+	LRESULT nResult = DefWindowProc(uMsg, wParam, lParam);
+	if (IsWindow()) RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
+	return nResult;
+}
+
 ///////////////////////////////////////////////////////////////////////////////////
 // CSettingsPage
 ///////////////////////////////////////////////////////////////////////////////////
@@ -360,11 +465,12 @@ void CSettingsPage::CreateRow(int nIndex) {
 		case Type_Choice:
 		case Type_Color:
 		{
-			HWND hCombo = ::CreateWindow(_T("COMBOBOX"), NULL, nControlStyle | CBS_DROPDOWNLIST | WS_VSCROLL, 0, 0, Scale(230), Scale(300),
+			HWND hCombo = ::CreateWindow(_T("COMBOBOX"), NULL, nControlStyle | CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS | WS_VSCROLL, 0, 0, Scale(230), Scale(300),
 				m_hWnd, (HMENU)(INT_PTR)nControlId, _Module.GetModuleInstance(), NULL);
+			pRow->cbValues.SetStyle(m_pStyle);
 			pRow->cbValues.SubclassWindow(hCombo);
 			pRow->cbValues.SetFont(m_pStyle->Font);
-			pRow->cbValues.SetItemHeight(-1, m_pStyle->TextHeight + Scale(4));
+			pRow->cbValues.InitLook();
 			break;
 		}
 		case Type_Int:
@@ -834,6 +940,12 @@ LRESULT CSettingsPage::OnCtlColorButton(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM
 
 LRESULT CSettingsPage::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BOOL& bHandled) {
 	DRAWITEMSTRUCT* pDraw = (DRAWITEMSTRUCT*)lParam;
+	if (pDraw->CtlType == ODT_COMBOBOX) {
+		for (Row* pRow : m_rows) {
+			if (pRow->cbValues.m_hWnd == pDraw->hwndItem) pRow->cbValues.DrawItem(*pDraw);
+		}
+		return TRUE;
+	}
 	if (pDraw->CtlType != ODT_BUTTON) {
 		bHandled = FALSE;
 		return FALSE;
@@ -892,6 +1004,8 @@ LRESULT CSettingsPage::OnCommand(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BO
 				MakeVisible(pRow);
 			} else if (nCode == CBN_SELCHANGE && pRow->cbValues.GetDroppedState()) {
 				break; // wait until the list is closed
+			} else if (nCode == CBN_SELENDCANCEL) {
+				PostMessage(WM_UPDATE_VALUES); // show the used value again
 			} else if (nCode == CBN_SELENDOK || nCode == CBN_SELCHANGE) {
 				int nSelected = pRow->cbValues.GetCurSel();
 				if (nSelected < 0 || nSelected >= (int)pRow->values.size()) break;

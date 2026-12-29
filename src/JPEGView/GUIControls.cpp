@@ -565,7 +565,8 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 	} else {
 		bool bHover = m_bHighlight && !m_bGrayed;
 		COLORREF fillColor = (bPressed && !m_bGrayed) ? colors.Pressed : m_bActive ? colors.Selected : bHover ? colors.Hover : bTextButton ? colors.Field : colors.Panel;
-		COLORREF borderColor = (bTextButton || m_bOutlined) ? (m_bActive ? colors.Selected : colors.Control) : fillColor;
+		COLORREF borderColor = (m_bActive && (bTextButton || m_bOutlined || m_bLabelBelow)) ? UITheme::MixColors(colors.Selected, colors.Accent, 0.5) :
+			(bTextButton || m_bOutlined) ? colors.Control : fillColor;
 		if (fillColor != colors.Panel || borderColor != fillColor) {
 			UITheme::FillRoundRect(dc, position, fRadius, fillColor, borderColor);
 		}
@@ -859,8 +860,8 @@ void CSliderDouble::DrawModern(CDC & dc, CRect position) {
 		line.right -= m_nNumberWidth;
 		dc.SetTextColor(bEnabled ? colors.Text : colors.TextDisabled);
 		dc.DrawText(m_sName, m_sName.GetLength(), &line, DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
-		m_nSliderStart = position.left;
-		m_nSliderLen = position.Width();
+		m_nSliderStart = position.left + HelpersGUI::ScaleToScreen(8);
+		m_nSliderLen = position.Width() - 2 * HelpersGUI::ScaleToScreen(8);
 		DrawModernTrack(dc, position.bottom - HelpersGUI::ScaleToScreen(15), bEnabled);
 		return;
 	}
@@ -893,25 +894,11 @@ void CSliderDouble::DrawModern(CDC & dc, CRect position) {
 }
 
 void CSliderDouble::DrawModernTrack(CDC & dc, int nYMid, bool bEnabled) {
-	const UITheme::Palette& colors = UITheme::Colors();
 	int nXPos = m_nSliderStart + m_nSliderLen;
 	int nRadius = HelpersGUI::ScaleToScreen(8);
-	int nThickness = max(2, HelpersGUI::ScaleToScreen(3));
-	CRect track(m_nSliderStart, nYMid - nThickness / 2, nXPos, nYMid - nThickness / 2 + nThickness);
-	UITheme::FillRoundRect(dc, track, nThickness * 0.5f, colors.Track, colors.Track);
-	if (bEnabled) {
-		int nSliderPos = min(nXPos, max(m_nSliderStart, ValueToSliderPos(Value(), m_nSliderStart, nXPos)));
-		int nDefaultPos = min(nXPos, max(m_nSliderStart, ValueToSliderPos(m_dDefaultValue, m_nSliderStart, nXPos)));
-		// the part between the default value and the current value is in the accent color
-		CRect changed(min(nSliderPos, nDefaultPos), track.top, max(nSliderPos, nDefaultPos), track.bottom);
-		if (changed.Width() > 1) {
-			UITheme::FillRoundRect(dc, changed, 0, colors.Accent, colors.Accent);
-		}
-		float fRadius = nRadius + ((m_bHighlight || m_bDragging) ? 1.5f * HelpersGUI::ScreenScaling : 0.0f);
-		float fCenterY = (track.top + track.bottom) * 0.5f;
-		UITheme::FillCircle(dc, (float)nSliderPos, fCenterY, fRadius, colors.Accent);
-		UITheme::FillCircle(dc, (float)nSliderPos, fCenterY, fRadius - 2.5f * HelpersGUI::ScreenScaling, colors.Panel);
-	}
+	int nSliderPos = min(nXPos, max(m_nSliderStart, ValueToSliderPos(Value(), m_nSliderStart, nXPos)));
+	int nDefaultPos = min(nXPos, max(m_nSliderStart, ValueToSliderPos(m_dDefaultValue, m_nSliderStart, nXPos)));
+	UITheme::DrawSlider(dc, (float)m_nSliderStart, (float)nXPos, (float)nYMid, (float)nSliderPos, (float)nDefaultPos, bEnabled, m_bHighlight || m_bDragging);
 	m_sliderRect = CRect(m_nSliderStart - nRadius - HelpersGUI::ScaleToScreen(5), nYMid - HelpersGUI::ScaleToScreen(15), nXPos + nRadius + HelpersGUI::ScaleToScreen(5), nYMid + HelpersGUI::ScaleToScreen(15));
 	m_sliderRect.OffsetRect(m_pos2Screen.x, m_pos2Screen.y);
 }

@@ -164,7 +164,6 @@ int CResizeDlg::SliderPosition(double dPercent) {
 }
 
 void CResizeDlg::PaintSlider(HDC hPaintDC) {
-	const UITheme::Palette& colors = UITheme::Colors();
 	CDC dc;
 	dc.CreateCompatibleDC(hPaintDC);
 	CBitmap bitmap;
@@ -172,18 +171,9 @@ void CResizeDlg::PaintSlider(HDC hPaintDC) {
 	HBITMAP hOldBitmap = dc.SelectBitmap(bitmap);
 	CRect rect(0, 0, m_sliderRect.Width(), m_sliderRect.Height());
 	dc.FillRect(&rect, m_backBrush);
-	int nThickness = max(2, HelpersGUI::ScaleToScreen(3)), nMid = rect.Height() / 2;
 	int nStart = SliderPosition(1) - m_sliderRect.left, nEnd = SliderPosition(MAX_SLIDER_PERCENT) - m_sliderRect.left;
 	int nPos = SliderPosition(m_dLastPercent) - m_sliderRect.left, nOriginal = SliderPosition(100) - m_sliderRect.left;
-	CRect track(nStart, nMid - nThickness / 2, nEnd, nMid - nThickness / 2 + nThickness);
-	UITheme::FillRoundRect(dc, track, nThickness * 0.5f, colors.Track, colors.Track);
-	CRect mark(nOriginal, nMid - HelpersGUI::ScaleToScreen(6), nOriginal + max(1, HelpersGUI::ScaleToScreen(1)), nMid + HelpersGUI::ScaleToScreen(6));
-	dc.FillSolidRect(&mark, colors.Track);
-	CRect changed(min(nPos, nOriginal), track.top, max(nPos, nOriginal), track.bottom);
-	if (changed.Width() > 1) UITheme::FillRoundRect(dc, changed, 0, colors.Accent, colors.Accent);
-	float fRadius = (float)HelpersGUI::ScaleToScreen(m_bDraggingSlider ? 9 : 8), fCenterY = (track.top + track.bottom) * 0.5f;
-	UITheme::FillCircle(dc, (float)nPos, fCenterY, fRadius, colors.Accent);
-	UITheme::FillCircle(dc, (float)nPos, fCenterY, fRadius - 2.5f * HelpersGUI::ScreenScaling, colors.Panel);
+	UITheme::DrawSlider(dc, (float)nStart, (float)nEnd, rect.Height() * 0.5f, (float)nPos, (float)nOriginal, true, m_bDraggingSlider);
 	::BitBlt(hPaintDC, m_sliderRect.left, m_sliderRect.top, rect.Width(), rect.Height(), dc, 0, 0, SRCCOPY);
 	dc.SelectBitmap(hOldBitmap);
 }

@@ -59,6 +59,8 @@ namespace UITheme {
 	bool Refresh();
 	// Uses a dark or light title bar for the given window, depending on the theme. Needs Windows 10, does nothing on older versions.
 	void ApplyToTitleBar(HWND hWnd);
+	// Rounds the corners of a popup window. Needs Windows 11, does nothing on older versions.
+	void RoundCorners(HWND hWnd);
 	// Uses dark or light colors for the standard controls and scroll bars in the given window. The text colors must be set by the window.
 	void ApplyToControls(HWND hWnd);
 
@@ -67,6 +69,11 @@ namespace UITheme {
 	// Draws the border of a rectangle with rounded corners
 	void FrameRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF borderColor, float fWidth);
 	void FillCircle(HDC hDC, float fCenterX, float fCenterY, float fRadius, COLORREF color);
+	// Slider with a thick track and a gap around the round thumb. The positions are those of the center of the thumb,
+	// the track between fOrigin and fPos is in the accent color. Only the track is drawn if the slider is disabled.
+	void DrawSlider(HDC hDC, float fLeft, float fRight, float fCenterY, float fPos, float fOrigin, bool bEnabled, bool bHighlight);
+	// Mixes two colors, dSecond in [0, 1] is the part of the second color
+	COLORREF MixColors(COLORREF first, COLORREF second, double dSecond);
 	// Circle with a thin border, dOpacity is in [0, 1]
 	void FillFramedCircle(HDC hDC, const CRect& rect, COLORREF fillColor, COLORREF borderColor, double dOpacity);
 	// Ring with all colors of the rainbow
