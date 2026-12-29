@@ -98,35 +98,61 @@ void * TurboJpeg::ReadImage(int &width,
 	return pPixelData;
 }
 
-void * TurboJpeg::ReadReducedImage(int &width, int &height, int &fullWidth, int &fullHeight,
-								  int minWidth, int minHeight, const void *buffer, int sizebytes) {
-	const double MIN_PIXELS = 16e6; // for smaller images, painting twice takes longer than what is gained
-	unsigned char* pPixelData = NULL;
+// Progressive images need memory for all coefficients and are not read faster with reduced size
+static bool CanReadReduced(tjhandle hDecoder) {
+	int nColorSpace = tj3Get(hDecoder, TJPARAM_COLORSPACE);
+	return tj3Get(hDecoder, TJPARAM_PROGRESSIVE) == 0 && tj3Get(hDecoder, TJPARAM_PRECISION) == 8 && tj3Get(hDecoder, TJPARAM_LOSSLESS) == 0 &&
+		nColorSpace != TJCS_CMYK && nColorSpace != TJCS_YCCK && tj3Get(hDecoder, TJPARAM_SUBSAMP) != TJSAMP_UNKNOWN;
+}
+
+// Reads the image with 1/2, 1/4 or 1/8 of its width and height
+static unsigned char* DecodeReduced(tjhandle hDecoder, const void* pBuffer, int nSize, int nDenominator, int& width, int& height) {
+	tjscalingfactor factor = { 1, nDenominator };
+	if (tj3SetScalingFactor(hDecoder, factor) != 0) return NULL;
+	width = TJSCALED(tj3Get(hDecoder, TJPARAM_JPEGWIDTH), factor);
+	height = TJSCALED(tj3Get(hDecoder, TJPARAM_JPEGHEIGHT), factor);
+	unsigned char* pPixelData = new(std::nothrow) unsigned char[(size_t)TJPAD(width * 3) * height];
+	if (pPixelData != NULL && tj3Decompress8(hDecoder, (const unsigned char*)pBuffer, nSize, pPixelData, TJPAD(width * 3), TJPF_BGR) != 0) {
+		delete[] pPixelData;
+		pPixelData = NULL;
+	}
+	if (pPixelData != NULL) ConvertToSRGB(hDecoder, pPixelData, width, height);
+	return pPixelData;
+}
+
+void * TurboJpeg::ReadTooLargeImage(int &width, int &height, int &fullWidth, int &fullHeight, const void *buffer, int sizebytes) {
+	const double MAX_REDUCED_PIXELS = 150e6;
+	void* pPixelData = NULL;
 	tjhandle hDecoder = tj3Init(TJINIT_DECOMPRESS);
 	if (hDecoder != NULL && tj3DecompressHeader(hDecoder, (const unsigned char*)buffer, sizebytes) == 0) {
 		fullWidth = tj3Get(hDecoder, TJPARAM_JPEGWIDTH);
 		fullHeight = tj3Get(hDecoder, TJPARAM_JPEGHEIGHT);
-		int nColorSpace = tj3Get(hDecoder, TJPARAM_COLORSPACE);
-		// Reading a progressive image takes nearly the same time with reduced size
+		double dPixels = (double)fullWidth * fullHeight;
+		if (dPixels > MAX_IMAGE_PIXELS && CanReadReduced(hDecoder)) {
+			int nDenominator = 2;
+			while (nDenominator < 8 && dPixels / (nDenominator * nDenominator) > MAX_REDUCED_PIXELS) nDenominator *= 2;
+			pPixelData = DecodeReduced(hDecoder, buffer, sizebytes, nDenominator, width, height);
+		}
+	}
+	if (hDecoder != NULL) tj3Destroy(hDecoder);
+	return pPixelData;
+}
+
+void * TurboJpeg::ReadReducedImage(int &width, int &height, int &fullWidth, int &fullHeight,
+								  int minWidth, int minHeight, const void *buffer, int sizebytes) {
+	const double MIN_PIXELS = 16e6; // for smaller images, painting twice takes longer than what is gained
+	void* pPixelData = NULL;
+	tjhandle hDecoder = tj3Init(TJINIT_DECOMPRESS);
+	if (hDecoder != NULL && tj3DecompressHeader(hDecoder, (const unsigned char*)buffer, sizebytes) == 0) {
+		fullWidth = tj3Get(hDecoder, TJPARAM_JPEGWIDTH);
+		fullHeight = tj3Get(hDecoder, TJPARAM_JPEGHEIGHT);
 		if ((double)fullWidth * fullHeight >= MIN_PIXELS && (double)fullWidth * fullHeight <= MAX_IMAGE_PIXELS &&
-			fullWidth <= MAX_IMAGE_DIMENSION && fullHeight <= MAX_IMAGE_DIMENSION && tj3Get(hDecoder, TJPARAM_PROGRESSIVE) == 0 &&
-			tj3Get(hDecoder, TJPARAM_PRECISION) == 8 && tj3Get(hDecoder, TJPARAM_LOSSLESS) == 0 &&
-			nColorSpace != TJCS_CMYK && nColorSpace != TJCS_YCCK && tj3Get(hDecoder, TJPARAM_SUBSAMP) != TJSAMP_UNKNOWN) {
+			fullWidth <= MAX_IMAGE_DIMENSION && fullHeight <= MAX_IMAGE_DIMENSION && CanReadReduced(hDecoder)) {
 			// The image can be rotated by 90 degrees, use a size that is sufficient for both orientations
 			double dFit = max(min((double)minWidth / fullWidth, (double)minHeight / fullHeight), min((double)minWidth / fullHeight, (double)minHeight / fullWidth));
 			int nDenominator = 8;
 			while (nDenominator > 1 && 1.0 / nDenominator < dFit) nDenominator /= 2;
-			tjscalingfactor factor = { 1, nDenominator };
-			if (nDenominator > 1 && tj3SetScalingFactor(hDecoder, factor) == 0) {
-				width = TJSCALED(fullWidth, factor);
-				height = TJSCALED(fullHeight, factor);
-				pPixelData = new(std::nothrow) unsigned char[(size_t)TJPAD(width * 3) * height];
-				if (pPixelData != NULL && tj3Decompress8(hDecoder, (const unsigned char*)buffer, sizebytes, pPixelData, TJPAD(width * 3), TJPF_BGR) != 0) {
-					delete[] pPixelData;
-					pPixelData = NULL;
-				}
-				if (pPixelData != NULL) ConvertToSRGB(hDecoder, pPixelData, width, height);
-			}
+			if (nDenominator > 1) pPixelData = DecodeReduced(hDecoder, buffer, sizebytes, nDenominator, width, height);
 		}
 	}
 	if (hDecoder != NULL) tj3Destroy(hDecoder);

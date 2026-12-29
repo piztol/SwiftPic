@@ -8,6 +8,8 @@ class CRawMetadata
 public:
 	LPCTSTR GetManufacturer() { return m_manufacturer; }
 	LPCTSTR GetModel() { return m_model; }
+	LPCTSTR GetLens() { return m_lens; } // empty if unknown
+	void SetLens(const char* lens) { m_lens = CString(lens); }
 	const SYSTEMTIME& GetAcquisitionTime() { return m_acquisitionTime; }
 	bool IsFlashFired() { return m_flashFired; }
 	double GetIsoSpeed() { return m_isoSpeed; }
@@ -68,6 +70,7 @@ public:
 private:
 	CString m_manufacturer;
 	CString m_model;
+	CString m_lens;
 	bool m_flashFired;
 	double m_isoSpeed;
 	double m_exposureTime;

@@ -348,7 +348,6 @@ private:
 	// Gets the rectangle of the image on screen if the whole image is visible, else an empty rectangle
 	CRect GetWholeImageRect();
 	// Scales the image from one rectangle to the other in some steps
-	void AnimateImage(const CRect& fromRect, const CRect& toRect);
 	
 	// State after loading the image, used to detect changes
 	CImageProcessingParams* m_pImageProcParamsLoaded;
@@ -520,6 +519,8 @@ private:
 	CRect ScreenToDIB(const CSize& sizeDIB, const CRect& rect);
 	CRect GetZoomTextRect();
 	void PaintToast(CDC& dc);
+	bool IsInfoLineShown();
+	void PaintInfoLine(CDC& dc);
 	void ShowSettings(int nPage); // SettingsItems::EPage
 	int GetLoadErrorAfterOpenFile();
 	void PrefetchDIB(const CRect& clientRect);

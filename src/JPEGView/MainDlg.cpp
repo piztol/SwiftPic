@@ -72,8 +72,6 @@ static const int MIN_WND_WIDTH = 320;
 static const int MIN_WND_HEIGHT = 240;
 // The window is enlarged when opening the adjust panel if less width remains for the image, for a screen scaling of 100 %
 static const int MIN_IMAGE_WIDTH_WITH_PANEL = 120; // else the side panel is shown over the image
-static const int LAYOUT_ANIMATION_STEPS = 8;
-static const int LAYOUT_ANIMATION_STEP_TIME = 14; // in ms
 static const int MIN_IMAGE_HEIGHT_WITH_PANEL = 80;
 
 static const int NUM_THREADS = 1; // number of readahead threads to use
@@ -562,7 +560,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 
 	CPaintDC paintDC(m_hWnd);
 	// Tooltips and messages lie over the image, they would flash with each frame of an animation when painting directly to the screen
-	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered() || m_bInZooming || m_bShowZoomFactor || m_bBufferPaint);
+	CBackBuffer backBuffer(paintDC, m_hWnd, m_bIsAnimationPlaying || m_lens.IsTriggered() || m_bInZooming || m_bShowZoomFactor || m_bBufferPaint || IsInfoLineShown());
 	CDC& dc = backBuffer.GetDC();
 	m_dRealizedZoom = 1.0;
 
@@ -726,6 +724,7 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 	m_pPanelMgr->OnPostPaint(dc);
 	PaintLens(dc);
 	m_pAnnotationPanelCtl->PaintCaret(dc);
+	PaintInfoLine(dc);
 	PaintToast(dc);
 
 	SetCursorForMoveSection();
@@ -843,6 +842,51 @@ void CMainDlg::PaintToast(CDC& dc) {
 	dc.SetBkMode(TRANSPARENT);
 	dc.SetTextColor(colors.Panel);
 	dc.DrawText(m_sToast, -1, &rect, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
+	dc.RestoreDC(nSavedDC);
+}
+
+bool CMainDlg::IsInfoLineShown() {
+	return m_bFullScreenMode && m_pCurrentImage != NULL && CSettingsProvider::This().ShowInfoLine() && !IsEditLayout();
+}
+
+// Position in the folder, file name and shooting data in the upper left corner. Only the name is shortened if there is not enough space.
+void CMainDlg::PaintInfoLine(CDC& dc) {
+	LPCTSTR sFileName = CurrentFileName(true);
+	if (!IsInfoLineShown() || sFileName == NULL) {
+		return;
+	}
+	CString sPosition, sName(sFileName), sFigures;
+	if (!m_pCurrentImage->IsClipboardImage()) {
+		sPosition.Format(_T("%d / %d  \x00B7  "), m_pFileList->CurrentIndex() + 1, m_pFileList->Size());
+		sName += Helpers::GetMultiframeIndex(m_pCurrentImage);
+		CString sISO(CNLS::GetString(_T("ISO")));
+		for (const auto& figure : CEXIFDisplayCtl::GetFigures(m_pCurrentImage)) {
+			sFigures += _T("  \x00B7  ") + ((figure.second == sISO) ? _T("ISO ") + figure.first : figure.first);
+		}
+	}
+	int nPadding = HelpersGUI::ScaleToScreen(11), nMargin = HelpersGUI::ScaleToScreen(14);
+	int nSavedDC = dc.SaveDC();
+	HelpersGUI::SelectDefaultGUIFont(dc);
+	CSize position(0, 0), name(0, 0), figures(0, 0);
+	dc.GetTextExtent(sPosition, sPosition.GetLength(), &position);
+	dc.GetTextExtent(sName, sName.GetLength(), &name);
+	dc.GetTextExtent(sFigures, sFigures.GetLength(), &figures);
+	int nNameWidth = max(0, min((int)name.cx, m_clientRect.Width() - 2 * (nMargin + nPadding) - (int)(position.cx + figures.cx)));
+	CRect rect(CPoint(m_clientRect.left + nMargin, m_clientRect.top + nMargin), CSize(position.cx + nNameWidth + figures.cx + 2 * nPadding, name.cy + HelpersGUI::ScaleToScreen(12)));
+	// the same colors in both themes, readable over all images
+	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(7), RGB(31, 36, 34), RGB(31, 36, 34), 0.75);
+	const UINT FLAGS = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX;
+	dc.SetBkMode(TRANSPARENT);
+	rect.left += nPadding;
+	dc.SetTextColor(RGB(200, 208, 204));
+	dc.DrawText(sPosition, -1, &rect, FLAGS | DT_NOCLIP);
+	rect.left += position.cx;
+	CRect nameRect(rect.left, rect.top, rect.left + nNameWidth, rect.bottom);
+	dc.SetTextColor(RGB(238, 242, 240));
+	dc.DrawText(sName, -1, &nameRect, FLAGS | DT_END_ELLIPSIS);
+	rect.left += nNameWidth;
+	dc.SetTextColor(RGB(200, 208, 204));
+	dc.DrawText(sFigures, -1, &rect, FLAGS | DT_NOCLIP);
 	dc.RestoreDC(nSavedDC);
 }
 
@@ -1213,7 +1257,6 @@ void CMainDlg::AfterDockedPanelToggled() {
 		m_dZoom = m_dEditZoom = dZoom;
 	}
 
-	AnimateImage(fromRect, GetWholeImageRect());
 	this->Invalidate(FALSE);
 }
 
@@ -1225,51 +1268,6 @@ CRect CMainDlg::GetWholeImageRect() {
 	return CRect(CPoint(m_clientRect.left + (m_clientRect.Width() - size.cx) / 2, m_clientRect.top + (m_clientRect.Height() - size.cy) / 2), size);
 }
 
-void CMainDlg::AnimateImage(const CRect& fromRect, const CRect& toRect) {
-	BOOL bAnimate = TRUE;
-	::SystemParametersInfo(0x1042 /* SPI_GETCLIENTAREAANIMATION */, 0, &bAnimate, 0);
-	if (!bAnimate || m_bLockPaint || !IsWindowVisible() || fromRect.IsRectEmpty() || toRect.IsRectEmpty() || fromRect == toRect) {
-		return;
-	}
-	CSize dibSize = toRect.Size();
-	void* pDIBData = m_pCurrentImage->GetDIB(dibSize, dibSize, m_pCurrentImage->ConvertOffset(dibSize, dibSize, CPoint(0, 0)), *m_pImageProcParams,
-		CreateProcessingFlags(m_bHQResampling, m_bAutoContrast, m_bAutoContrastSection, m_bLDC, false, m_bLandscapeMode));
-	if (pDIBData == NULL) {
-		return;
-	}
-	BITMAPINFO bmInfo{ 0 };
-	bmInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-	bmInfo.bmiHeader.biWidth = dibSize.cx;
-	bmInfo.bmiHeader.biHeight = -dibSize.cy;
-	bmInfo.bmiHeader.biPlanes = 1;
-	bmInfo.bmiHeader.biBitCount = 32;
-	bmInfo.bmiHeader.biCompression = BI_RGB;
-
-	CRect clientRect;
-	this->GetClientRect(&clientRect);
-	CClientDC dc(m_hWnd);
-	CDC memDC;
-	memDC.CreateCompatibleDC(dc);
-	CBitmap bitmap;
-	bitmap.CreateCompatibleBitmap(dc, clientRect.Width(), clientRect.Height());
-	HBITMAP hOldBitmap = memDC.SelectBitmap(bitmap);
-	CBrush backBrush;
-	backBrush.CreateSolidBrush(CSettingsProvider::This().ColorBackground());
-	memDC.SetStretchBltMode(HALFTONE);
-	memDC.SetBrushOrg(0, 0);
-	for (int i = 1; i < LAYOUT_ANIMATION_STEPS; i++) {
-		double t = (double)i / LAYOUT_ANIMATION_STEPS;
-		t = t * (2 - t); // decelerate
-		CRect rect(Helpers::RoundToInt(fromRect.left + t * (toRect.left - fromRect.left)), Helpers::RoundToInt(fromRect.top + t * (toRect.top - fromRect.top)),
-			Helpers::RoundToInt(fromRect.right + t * (toRect.right - fromRect.right)), Helpers::RoundToInt(fromRect.bottom + t * (toRect.bottom - fromRect.bottom)));
-		memDC.FillRect(&clientRect, backBrush);
-		::StretchDIBits(memDC, rect.left, rect.top, rect.Width(), rect.Height(), 0, 0, dibSize.cx, dibSize.cy, pDIBData, &bmInfo, DIB_RGB_COLORS, SRCCOPY);
-		dc.BitBlt(0, 0, clientRect.Width(), clientRect.Height(), memDC, 0, 0, SRCCOPY);
-		::GdiFlush();
-		::Sleep(LAYOUT_ANIMATION_STEP_TIME);
-	}
-	memDC.SelectBitmap(hOldBitmap);
-}
 bool CMainDlg::IsEditing() {
 	return !m_bMovieMode && (IsAdjustPanelOpen() || m_pPanelMgr->IsModalPanelShown());
 }
@@ -1963,6 +1961,9 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 			::EnableMenuItem(hMenuTrackPopup, IDM_EXPLORE, MF_BYCOMMAND | MF_GRAYED);  // cannot explore clipboard image
 		}
 	}
+	if (m_pCurrentImage != NULL && m_pCurrentImage->IsReduced()) {
+		::EnableMenuItem(hMenuTrackPopup, IDM_SAVE, MF_BYCOMMAND | MF_GRAYED);
+	}
 	if (m_bMovieMode) {
 		::EnableMenuItem(hMenuTrackPopup, IDM_SAVE, MF_BYCOMMAND | MF_GRAYED);
 		::EnableMenuItem(hMenuTrackPopup, IDM_RELOAD, MF_BYCOMMAND | MF_GRAYED);
@@ -2047,8 +2048,10 @@ bool CMainDlg::IsCurrentImageFitToScreen(void* pContext) {
 ///////////////////////////////////////////////////////////////////////////////////
 
 void CMainDlg::ExecuteCommand(int nCommand) {
-	if ((nCommand == IDM_CHANGESIZE || nCommand == IDM_MIRROR_H || nCommand == IDM_MIRROR_V || nCommand == IDM_PERSPECTIVE) &&
-		!m_pModeBarCtl->IsEditingAllowed()) {
+	bool bReduced = m_pCurrentImage != NULL && m_pCurrentImage->IsReduced(); // saving would replace the image by a smaller one
+	if (((nCommand == IDM_CHANGESIZE || nCommand == IDM_MIRROR_H || nCommand == IDM_MIRROR_V || nCommand == IDM_PERSPECTIVE) &&
+		!m_pModeBarCtl->IsEditingAllowed()) ||
+		(bReduced && (nCommand == IDM_SAVE || nCommand == IDM_SAVE_ALLOW_NO_PROMPT || nCommand == IDM_OVERWRITE || nCommand == IDM_ROTATE_90 || nCommand == IDM_ROTATE_270))) {
 		m_pModeBarCtl->ShowEditingNotAllowed();
 		return;
 	}
@@ -2158,6 +2161,19 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				}
 			}
 			break;
+		case IDM_TOGGLE_INFO:
+			if (m_pCurrentImage == NULL) {
+				break;
+			}
+			if (m_bFullScreenMode && !IsEditLayout()) {
+				CSettingsProvider::This().SaveShowInfoLine(!sp.ShowInfoLine());
+				this->Invalidate(FALSE);
+				break;
+			}
+			if (m_bMovieMode) {
+				break;
+			}
+			// in a window: the same as the button in the toolbar
 		case IDM_SHOW_FILEINFO:
 			// a tab of the side panel
 			if (m_pModeBarCtl->GetMode() == CModeBarCtl::Mode_Info) {
@@ -3670,7 +3686,7 @@ void CMainDlg::UpdateWindowTitle() {
 		// the real format, the size of the image as shown and the size of the file on the disk
 		m_titleImageSize = m_pCurrentImage->FullSize();
 		CString sSize;
-		sSize.Format(_T("%d \x00D7 %d"), m_titleImageSize.cx, m_titleImageSize.cy);
+		sSize.Format(_T("%d \x00D7 %d"), m_pCurrentImage->FileImageSize().cx, m_pCurrentImage->FileImageSize().cy);
 		if (m_pCurrentImage->IsClipboardImage()) {
 			sWindowText += _T("  ") + sSize;
 		} else {

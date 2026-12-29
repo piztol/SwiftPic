@@ -107,7 +107,7 @@ New name contains backslash character!	新名中包含反斜線字符！
 New size:	新的大小：
 New width:	新的寬度：
 None	無
-Not enough memory available	沒有足夠的可用內存
+The image is too large	圖片太大
 OK	確定
 Paste from clipboard	從剪貼板粘貼
 Pasting image from clipboard failed!	從剪貼板粘貼圖片失敗！
@@ -488,3 +488,6 @@ Zoom out or in	縮小或放大
 Undo or redo	復原或重做
 Show or hide the toolbar in full screen	全螢幕時顯示或隱藏工具列
 Estimated size:	預計大小：
+This image is too large to edit or save	圖片太大，無法編輯或儲存
+Shown at a reduced size, for viewing only	已縮小顯示，僅供檢視
+Image information, in full screen as a line over the image	圖片資訊，全螢幕時在圖片上顯示一行

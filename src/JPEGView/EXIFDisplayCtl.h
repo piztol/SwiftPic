@@ -24,6 +24,9 @@ public:
 
 	virtual void OnPrePaintMainDlg(HDC hPaintDC);
 
+	// shutter, aperture, ISO and focal length, as far as known
+	static std::vector<std::pair<CString, CString> > GetFigures(CJPEGImage* pImage);
+
 private:
 	bool m_bVisible;
 	CEXIFDisplay* m_pEXIFDisplay;

@@ -14,7 +14,8 @@ One program file, with or without installation.
 - Plays and pauses animated GIF, PNG, WebP, AVIF and JPEG XL
 - Magnifier lens: hold the mouse button or `Z` to see one spot in original size
 - Uses embedded color profiles, for example Display P3 from phones and CMYK from print files
-- Thumbnail strip, slideshow, full screen
+- Thumbnail strip, slideshow, full screen with the file name and the shooting data on request (`I`)
+- Opens JPEG files with more than 537 megapixels at a reduced size, for viewing only
 - Shows the real format of a file, also if a PNG is named `.jpg`, and corrects the name with one click
 - Opens the file with another app from the context menu
 - Shows transparent images on a checkerboard
@@ -127,6 +128,7 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Mouse wheel on a slider | Change the value in steps of 3, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
+| I | Image information, in full screen as a line over the image |
 | F2 | Rename the file |
 | F5 | Refresh the image and the folder |
 | Ctrl+Z, Ctrl+Y | Undo, redo |

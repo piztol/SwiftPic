@@ -94,7 +94,7 @@ bool CModeBarCtl::IsVisible() {
 bool CModeBarCtl::CanOverwrite() {
 	CJPEGImage* pImage = CurrentImage();
 	// saving would lose the other frames of animations and multi page images
-	if (pImage == NULL || pImage->IsClipboardImage() || pImage->IsAnimation() || pImage->NumberOfFrames() > 1) {
+	if (pImage == NULL || pImage->IsClipboardImage() || pImage->IsAnimation() || pImage->IsReduced() || pImage->NumberOfFrames() > 1) {
 		return false;
 	}
 	// The format of the file is kept, also if the file has a wrong ending
@@ -261,11 +261,12 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 }
 
 bool CModeBarCtl::IsEditingAllowed() {
-	return CurrentImage() == NULL || !CurrentImage()->IsAnimation();
+	return CurrentImage() == NULL || !(CurrentImage()->IsAnimation() || CurrentImage()->IsReduced());
 }
 
 void CModeBarCtl::ShowEditingNotAllowed() {
-	m_pMainDlg->ShowToast(CNLS::GetString(_T("Animated images can't be edited")));
+	bool bReduced = CurrentImage() != NULL && CurrentImage()->IsReduced();
+	m_pMainDlg->ShowToast(CNLS::GetString(bReduced ? _T("This image is too large to edit or save") : _T("Animated images can't be edited")));
 }
 
 void CModeBarCtl::AfterImageChanged() {

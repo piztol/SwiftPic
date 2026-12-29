@@ -59,6 +59,7 @@ public:
 	LPCTSTR GetImageDescription() { return m_sImageDescription; }
 	LPCTSTR GetSoftware() { return m_sSoftware; }
 	bool GetCameraModelPresent() { return !m_sModel.IsEmpty(); }
+	LPCTSTR GetLens() { return m_sLens; } // empty if unknown
 	bool GetSoftwarePresent() { return !m_sSoftware.IsEmpty(); }
 	// Date-time the picture was taken
 	const SYSTEMTIME& GetAcquisitionTime() { return m_acqDate; }
@@ -125,6 +126,7 @@ private:
 	CString m_sUserComment;
 	CString m_sImageDescription;
 	CString m_sSoftware;
+	CString m_sLens;
 	SYSTEMTIME m_acqDate;
 	SYSTEMTIME m_dateTime;
 	Rational m_exposureTime;

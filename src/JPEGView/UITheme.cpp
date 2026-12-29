@@ -481,7 +481,7 @@ void ApplyToControls(HWND hWnd) {
 	::EnumChildWindows(hWnd, ApplyToControl, 0);
 }
 
-void FillRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF fillColor, COLORREF borderColor) {
+void FillRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF fillColor, COLORREF borderColor, double dOpacity) {
 	int nWidth = rect.Width(), nHeight = rect.Height();
 	if (nWidth < 2 || nHeight < 2) return;
 	CAlphaBitmap bitmap(nWidth, nHeight);
@@ -491,8 +491,8 @@ void FillRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF fillColor
 		for (int x = 0; x < nWidth; x++) {
 			double dOuter = RoundRectCoverage(x, y, nWidth, nHeight, fRadius, 0);
 			double dInner = (dBorder == 0) ? dOuter : RoundRectCoverage(x, y, nWidth, nHeight, fRadius, dBorder);
-			if (dInner < 1) bitmap.Blend(x, y, borderColor, dOuter);
-			bitmap.Blend(x, y, fillColor, dInner);
+			if (dInner < 1 && dBorder > 0) bitmap.Blend(x, y, borderColor, dOuter * dOpacity);
+			bitmap.Blend(x, y, fillColor, dInner * dOpacity);
 		}
 	}
 	bitmap.Draw(hDC, rect.left, rect.top);

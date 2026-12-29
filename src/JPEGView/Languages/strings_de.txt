@@ -74,7 +74,7 @@ New name contains backslash character!	Der neue Name enthält einen Backslash!
 New size:	Neue Größe:
 New width:	Neue Breite:
 None	Keine
-Not enough memory available	Nicht genügend Speicher verfügbar
+The image is too large	Das Bild ist zu groß
 OK	OK
 Paste from clipboard	Aus der Zwischenablage einfügen
 Pasting image from clipboard failed!	Das Bild konnte nicht aus der Zwischenablage eingefügt werden!
@@ -356,3 +356,6 @@ Zoom out or in	Verkleinern oder vergrößern
 Undo or redo	Rückgängig oder wiederholen
 Show or hide the toolbar in full screen	Symbolleiste im Vollbild ein- oder ausblenden
 Estimated size:	Geschätzte Größe:
+This image is too large to edit or save	Dieses Bild ist zu groß zum Bearbeiten oder Speichern
+Shown at a reduced size, for viewing only	Verkleinert dargestellt, nur zum Ansehen
+Image information, in full screen as a line over the image	Bildinformationen, im Vollbild als Zeile über dem Bild

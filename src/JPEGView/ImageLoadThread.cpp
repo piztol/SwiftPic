@@ -536,7 +536,15 @@ void CImageLoadThread::ProcessReadJPEGRequest(CRequest * request) {
 				request->Image->SetJPEGComment(Helpers::GetJPEGComment(pBuffer, nFileSize));
 				request->Image->SetJPEGChromoSampling(eChromoSubSampling);
 			} else if (bOutOfMemory) {
-				request->OutOfMemory = true;
+				int nFullWidth, nFullHeight;
+				pPixelData = TurboJpeg::ReadTooLargeImage(nWidth, nHeight, nFullWidth, nFullHeight, pBuffer, (int)nFileSize);
+				if (pPixelData != NULL) {
+					request->Image = new CJPEGImage(nWidth, nHeight, pPixelData, Helpers::FindEXIFBlock(pBuffer, nFileSize), 3,
+						Helpers::CalculateJPEGFileHash(pBuffer, nFileSize), IF_JPEG, false, 0, 1, 0);
+					request->Image->SetReducedFrom(CSize(nFullWidth, nFullHeight));
+				} else {
+					request->OutOfMemory = true;
+				}
 			} else {
 				// failed, try GDI+
 				delete[] pPixelData;

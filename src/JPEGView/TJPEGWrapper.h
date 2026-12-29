@@ -15,6 +15,9 @@ public:
 						 const void *buffer, // memory address containing jpeg compressed data.
 						 int sizebytes); // size of jpeg compressed data.
 
+	// Reads a JPEG with more than MAX_IMAGE_PIXELS at a reduced size, 3 channels. NULL if the image is not too large or cannot be reduced while reading.
+	static void * ReadTooLargeImage(int &width, int &height, int &fullWidth, int &fullHeight, const void *buffer, int sizebytes);
+
 	// Reads the image with reduced size, which is much faster. The size is a fraction of the size of the image but at least
 	// the size at which the image, rotated or not, fits into the given minimal size. Returns NULL if this is not faster or not possible.
 	static void * ReadReducedImage(int &width, int &height, // size of the returned image, 3 channels

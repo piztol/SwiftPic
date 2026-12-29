@@ -1,6 +1,14 @@
 SwiftPic Changelog
 ******************
 
+[1.9.0] 2026-12-29
+- Very large JPEG files (more than 537 megapixels) open at a reduced size, for viewing only
+- Full screen: the key I shows or hides a line with the position in the folder, the file name and the shooting data
+- The key I opens the information panel in a window
+- Information panel: shows the lens, the shooting data are on separate lines
+- Information panel: camera RAW files taken without flash are no longer shown as taken with flash
+- Opening and closing a side panel changes the size of the image at once, without an animation
+
 [1.8.2] 2026-12-29
 - New look of the sliders and of the lists in the settings
 - Selected buttons have a thin outline

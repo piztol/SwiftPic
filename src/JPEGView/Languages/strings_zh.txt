@@ -127,7 +127,7 @@ New name contains backslash character!	新名中包含反斜线字符！
 New size:	新的大小：
 New width:	新的宽度：
 None	无
-Not enough memory available	没有足够的可用内存
+The image is too large	图片太大
 OK	确定
 Paste from clipboard	从剪贴板粘贴
 Pasting image from clipboard failed!	从剪贴板粘贴图片失败！
@@ -490,3 +490,6 @@ Zoom out or in	缩小或放大
 Undo or redo	撤销或重做
 Show or hide the toolbar in full screen	全屏时显示或隐藏工具栏
 Estimated size:	预计大小：
+This image is too large to edit or save	图片太大，无法编辑或保存
+Shown at a reduced size, for viewing only	已缩小显示，仅供查看
+Image information, in full screen as a line over the image	图片信息，全屏时在图片上显示一行

@@ -74,7 +74,7 @@ New name contains backslash character!	新しい名前に円記号（\）が含�
 New size:	新しいサイズ:
 New width:	新しい幅:
 None	なし
-Not enough memory available	メモリが不足しています
+The image is too large	画像が大きすぎます
 OK	OK
 Paste from clipboard	クリップボードから貼り付け
 Pasting image from clipboard failed!	クリップボードから画像を貼り付けられませんでした。
@@ -356,3 +356,6 @@ Zoom out or in	縮小または拡大
 Undo or redo	元に戻す、やり直し
 Show or hide the toolbar in full screen	全画面でツール バーを表示または非表示
 Estimated size:	予想サイズ:
+This image is too large to edit or save	この画像は大きすぎるため編集または保存できません
+Shown at a reduced size, for viewing only	縮小表示しています（閲覧のみ）
+Image information, in full screen as a line over the image	画像情報（全画面では画像の上に1行で表示）

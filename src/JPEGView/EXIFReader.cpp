@@ -387,6 +387,9 @@ CEXIFReader::CEXIFReader(void* pApp1Block, EImageFormat eImageFormat)
 	m_nISOSpeed = (pTagISOSpeed != NULL) ? ReadShortTag(pTagISOSpeed, bLittleEndian) :
 		ReadLongTag(pTagISOSpeed2, bLittleEndian);
 
+	uint8* pTagLens = FindTag(pEXIFIFD, pLastEXIF, 0xA434);
+	ReadStringTag(m_sLens, pTagLens, pTIFFHeader, bLittleEndian, true, 256);
+
 	uint8* pTagUserComment = FindTag(pEXIFIFD, pLastEXIF, 0x9286);
 	ReadUserCommentTag(m_sUserComment, pTagUserComment, pTIFFHeader, bLittleEndian);
 	// Samsung Galaxy puts this useless comment into each JPEG, just ignore

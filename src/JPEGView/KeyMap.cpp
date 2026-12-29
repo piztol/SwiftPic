@@ -31,6 +31,7 @@ const Shortcut SHORTCUTS[] = {
 	{ VK_MINUS, Mod_None, IDM_ZOOM_DEC, _T("-") }, // numeric keypad
 	{ VK_OEM_MINUS, Mod_None, IDM_ZOOM_DEC, NULL },
 	{ VK_SPACE, Mod_None, IDM_TOGGLE_FIT_TO_SCREEN_100_PERCENTS, _T("Space") },
+	{ 'I', Mod_None, IDM_TOGGLE_INFO, _T("I") },
 	{ VK_F11, Mod_None, IDM_FULL_SCREEN_MODE, _T("F11") },
 	{ 'O', Mod_Ctrl, IDM_OPEN, _T("O") },
 	{ 'S', Mod_Ctrl, IDM_OVERWRITE, _T("S") },

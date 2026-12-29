@@ -74,7 +74,7 @@ New name contains backslash character!	O novo nome contém uma barra invertida!
 New size:	Novo tamanho:
 New width:	Nova largura:
 None	Nenhum
-Not enough memory available	Memória disponível insuficiente
+The image is too large	A imagem é grande demais
 OK	OK
 Paste from clipboard	Colar da área de transferência
 Pasting image from clipboard failed!	Não foi possível colar a imagem da área de transferência!
@@ -356,3 +356,6 @@ Zoom out or in	Reduzir ou ampliar
 Undo or redo	Desfazer ou refazer
 Show or hide the toolbar in full screen	Mostrar ou ocultar a barra em tela cheia
 Estimated size:	Tamanho estimado:
+This image is too large to edit or save	Esta imagem é grande demais para editar ou salvar
+Shown at a reduced size, for viewing only	Exibida em tamanho reduzido, somente para visualização
+Image information, in full screen as a line over the image	Informações da imagem, em tela cheia como uma linha sobre a imagem

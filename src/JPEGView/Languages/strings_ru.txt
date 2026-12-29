@@ -74,7 +74,7 @@ New name contains backslash character!	Новое имя содержит обр
 New size:	Новый размер:
 New width:	Новая ширина:
 None	Нет
-Not enough memory available	Недостаточно памяти
+The image is too large	Изображение слишком большое
 OK	OK
 Paste from clipboard	Вставить из буфера обмена
 Pasting image from clipboard failed!	Не удалось вставить изображение из буфера обмена!
@@ -356,3 +356,6 @@ Zoom out or in	Уменьшить или увеличить
 Undo or redo	Отменить или повторить
 Show or hide the toolbar in full screen	Показать или скрыть панель в полноэкранном режиме
 Estimated size:	Примерный размер:
+This image is too large to edit or save	Это изображение слишком большое для редактирования или сохранения
+Shown at a reduced size, for viewing only	Показано в уменьшенном виде, только для просмотра
+Image information, in full screen as a line over the image	Информация об изображении, в полноэкранном режиме — строкой поверх изображения

@@ -175,6 +175,15 @@ public:
 	// A preview has less pixels than the image it stands for, this is the size of the image. Equal to OrigSize() for all other images.
 	CSize FullSize() const { return (m_previewOfSize.cx > 0) ? m_previewOfSize : CSize(m_nOrigWidth, m_nOrigHeight); }
 	void SetPreviewOfSize(CSize size) { m_previewOfSize = size; }
+	// JPEGs with too many pixels are read at a reduced size, for viewing only. OrigSize() is the reduced size then.
+	bool IsReduced() const { return m_fileImageSize.cx > 0; }
+	void SetReducedFrom(CSize size) { m_fileImageSize = size; }
+	// Size of the image in the file, rotated like the shown image
+	CSize FileImageSize() const {
+		if (!IsReduced()) return FullSize();
+		bool bSwapped = (m_fileImageSize.cx > m_fileImageSize.cy) != (m_nOrigWidth > m_nOrigHeight);
+		return bSwapped ? CSize(m_fileImageSize.cy, m_fileImageSize.cx) : m_fileImageSize;
+	}
 	CSize OrigSize() const { return CSize(m_nOrigWidth, m_nOrigHeight); }
 
 	// Original image size at the time the CJPEGImage was constructed.
@@ -384,6 +393,7 @@ private:
 	// Original pixel data - only rotations and crop are done directly on this data because this is non-destructive
 	// The data is not modified in all other cases
 	CSize m_previewOfSize{ 0, 0 }; // see FullSize()
+	CSize m_fileImageSize{ 0, 0 }; // see IsReduced()
 	void* m_pOrigPixels;
 	void* m_pEXIFData;
 	CRawMetadata* m_pRawMetadata;

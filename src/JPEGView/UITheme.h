@@ -65,7 +65,7 @@ namespace UITheme {
 	void ApplyToControls(HWND hWnd);
 
 	// Fills a rectangle with rounded corners. The border is only drawn if it has a different color.
-	void FillRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF fillColor, COLORREF borderColor);
+	void FillRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF fillColor, COLORREF borderColor, double dOpacity = 1);
 	// Draws the border of a rectangle with rounded corners
 	void FrameRoundRect(HDC hDC, const CRect& rect, float fRadius, COLORREF borderColor, float fWidth);
 	void FillCircle(HDC hDC, float fCenterX, float fCenterY, float fRadius, COLORREF color);

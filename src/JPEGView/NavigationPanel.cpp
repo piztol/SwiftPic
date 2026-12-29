@@ -101,7 +101,7 @@ void CNavigationPanel::CreateModernToolbar() {
 	GetControl<CButtonCtrl*>(ID_btnEdit)->SetSoft(true);
 	AddUserPaintButton(ID_btnUpdate, CNLS::GetString(_T("Update SwiftPic")), NULL, NULL, this);
 	GetControl<CButtonCtrl*>(ID_btnUpdate)->SetSoft(true);
-	AddUserPaintButton(ID_btnShowInfo, GetTooltip(ID_btnShowInfo, _T("Display image (EXIF) information"), IDM_SHOW_FILEINFO), &PaintInfoBtn);
+	AddUserPaintButton(ID_btnShowInfo, GetTooltip(ID_btnShowInfo, _T("Display image (EXIF) information"), IDM_TOGGLE_INFO), &PaintInfoBtn);
 	if (CSettingsProvider::This().AllowFileDeletion()) {
 		AddUserPaintButton(ID_btnDelete, GetTooltip(ID_btnDelete, _T("Delete image file"),
 			GetDeleteCommand()), &PaintDeleteBtn);

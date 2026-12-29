@@ -28,6 +28,7 @@ public:
 	bool SingleInstance() { return m_bSingleInstance; }
 	int SlideshowSeconds() { return m_nSlideshowSeconds; }
 	bool ShowThumbnails() { return m_bShowThumbnails; }
+	bool ShowInfoLine() { return m_bShowInfoLine; } // over the image in full screen
 	int JPEGSaveQuality() { return 92; }
 	LPCTSTR UITheme() { return m_sUITheme; }
 	// Color of the window around the image
@@ -132,6 +133,7 @@ public:
 	void SaveStickyWindowRect(CRect rect);
 	void SaveSlideshowSeconds(int nSeconds);
 	void SaveShowThumbnails(bool bShow);
+	void SaveShowInfoLine(bool bShow);
 	// The random order is only used until the program is closed
 	void SaveSorting(Helpers::ESorting eSorting, bool bAscending);
 	void SaveAutoZoomMode(Helpers::EAutoZoomMode eMode);
@@ -170,6 +172,7 @@ private:
 	int m_nSlideshowSeconds;
 	Helpers::ETransitionEffect m_eTransitionEffect;
 	bool m_bShowThumbnails;
+	bool m_bShowInfoLine;
 	COLORREF m_colorBackground;
 	Helpers::ESorting m_eSorting;
 	bool m_bIsSortedAscending;

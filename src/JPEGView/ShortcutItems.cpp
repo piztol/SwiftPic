@@ -12,6 +12,7 @@ static const Item ITEMS[] = {
 	{ NULL, IDM_ZOOM_DEC, IDM_ZOOM_INC, NULL, _T("Zoom out or in") },
 	{ NULL, IDM_TOGGLE_FIT_TO_SCREEN_100_PERCENTS, 0, NULL, _T("Switch between fit to window and 100%") },
 	{ NULL, IDM_FULL_SCREEN_MODE, 0, NULL, _T("Full screen or window") },
+	{ NULL, IDM_TOGGLE_INFO, 0, NULL, _T("Image information, in full screen as a line over the image") },
 	{ NULL, 0, 0, _T("Z"), _T("Magnifier lens, while the key is pressed") },
 	{ NULL, IDM_OPEN, 0, NULL, _T("Open image") },
 	{ NULL, IDM_OVERWRITE, 0, NULL, _T("Save") },

@@ -125,21 +125,63 @@ static CString ExposureTimeToString(const Rational& number) {
 	if (number.Numerator == 0) {
 		return sText;
 	} else if (dSeconds < 0.4) {
-		sText.Format(_T("1/%d"), Helpers::RoundToInt(1.0 / dSeconds));
+		sText.Format(_T("1/%d s"), Helpers::RoundToInt(1.0 / dSeconds));
 	} else {
 		sText.Format((fabs(dSeconds - Helpers::RoundToInt(dSeconds)) < 0.05) ? _T("%.0f s") : _T("%.1f s"), dSeconds);
 	}
 	return sText;
 }
 
-static void AddFigure(CImageInfo& info, LPCTSTR sFormat, double dValue, LPCTSTR sName) {
+static void AddFigure(std::vector<std::pair<CString, CString> >& figures, LPCTSTR sFormat, double dValue, LPCTSTR sName) {
 	CString sValue;
 	sValue.Format(sFormat, dValue);
-	info.Figures.push_back(std::make_pair(sValue, CString(CNLS::GetString(sName))));
+	figures.push_back(std::make_pair(sValue, CString(CNLS::GetString(sName))));
 }
 
 static bool IsBlank(LPCTSTR sText) {
 	return sText == NULL || CString(sText).Trim().IsEmpty();
+}
+
+// Some cameras write a placeholder if the lens is unknown
+static CString GetLensName(LPCTSTR sText) {
+	CString sLens(sText);
+	sLens.Trim();
+	bool bHasLetter = false;
+	for (int i = 0; i < sLens.GetLength(); i++) bHasLetter = bHasLetter || _istalpha(sLens[i]);
+	return (bHasLetter && sLens.CompareNoCase(_T("unknown")) != 0 && sLens.CompareNoCase(_T("n/a")) != 0) ? sLens : CString();
+}
+
+static void SetCameraDetails(CImageInfo& info, LPCTSTR sLens, LPCTSTR sFlash) {
+	info.CameraDetails = GetLensName(sLens);
+	if (sFlash != NULL) {
+		if (!info.CameraDetails.IsEmpty()) info.CameraDetails += _T(" \x00B7 ");
+		info.CameraDetails += CNLS::GetString(sFlash);
+	}
+}
+
+std::vector<std::pair<CString, CString> > CEXIFDisplayCtl::GetFigures(CJPEGImage* pImage) {
+	std::vector<std::pair<CString, CString> > figures;
+	CEXIFReader* pEXIF = pImage->GetEXIFReader();
+	CRawMetadata* pRaw = pImage->GetRawMetadata();
+	CString sTime;
+	double dAperture = 0, dISO = 0, dFocalLength = 0;
+	if (pEXIF != NULL) {
+		if (pEXIF->GetExposureTimePresent()) sTime = ExposureTimeToString(pEXIF->GetExposureTime());
+		if (pEXIF->GetFNumberPresent()) dAperture = pEXIF->GetFNumber();
+		if (pEXIF->GetISOSpeedPresent()) dISO = pEXIF->GetISOSpeed();
+		if (pEXIF->GetFocalLengthPresent()) dFocalLength = pEXIF->GetFocalLength();
+	} else if (pRaw != NULL) {
+		double dTime = pRaw->GetExposureTime();
+		if (dTime > 0.0) sTime = ExposureTimeToString((dTime < 1.0) ? Rational(1, Helpers::RoundToInt(1.0 / dTime)) : Rational(Helpers::RoundToInt(dTime * 10), 10));
+		dAperture = pRaw->GetAperture();
+		dISO = pRaw->GetIsoSpeed();
+		dFocalLength = pRaw->GetFocalLength();
+	}
+	if (!sTime.IsEmpty()) figures.push_back(std::make_pair(sTime, CString(CNLS::GetString(_T("Shutter")))));
+	if (dAperture > 0.0) AddFigure(figures, _T("f/%.1f"), dAperture, _T("Aperture"));
+	if (dISO > 0.0) AddFigure(figures, _T("%.0f"), dISO, _T("ISO"));
+	if (dFocalLength > 0.0) AddFigure(figures, (dFocalLength < 10) ? _T("%.1f mm") : _T("%.0f mm"), dFocalLength, _T("Focal length"));
+	return figures;
 }
 
 CImageInfo CEXIFDisplayCtl::GetInfo() {
@@ -158,11 +200,11 @@ CImageInfo CEXIFDisplayCtl::GetInfo() {
 		if (nEnd > 0) info.Folder = sPath.Left((nEnd == 2) ? 3 : nEnd); // keep the backslash of "C:\"
 	}
 
-	info.Size.Format(_T("%d \x00D7 %d"), pImage->OrigWidth(), pImage->OrigHeight());
+	info.Size.Format(_T("%d \x00D7 %d"), pImage->FileImageSize().cx, pImage->FileImageSize().cy);
 	// Chinese does not count in millions but in units of ten thousand
 	CString sFormat(CNLS::GetString(_T("%.1f megapixels")));
 	bool bTenThousands = sFormat.Find(_T('\x4E07')) >= 0 || sFormat.Find(_T('\x842C')) >= 0;
-	info.SizeDetails.Format(sFormat, (double)pImage->OrigWidth() * pImage->OrigHeight() / (bTenThousands ? 1e4 : 1e6));
+	info.SizeDetails.Format(sFormat, (double)pImage->FileImageSize().cx * pImage->FileImageSize().cy / (bTenThousands ? 1e4 : 1e6));
 	if (!bIsFile) {
 		return info;
 	}
@@ -178,6 +220,11 @@ CImageInfo CEXIFDisplayCtl::GetInfo() {
 	if (!info.CorrectEnding.IsEmpty()) {
 		info.WrongEnding.Format(CNLS::GetString(_T("This is a %s file named .%s")), (LPCTSTR)sFormatName, _tcsrchr(pFileList->Current(), _T('.')) + 1);
 	}
+
+	if (pImage->IsReduced()) {
+		info.Remarks.push_back(CNLS::GetString(_T("Shown at a reduced size, for viewing only")));
+	}
+	info.Figures = GetFigures(pImage);
 
 	LPCTSTR sComment = NULL;
 	CEXIFReader* pEXIF = pImage->GetEXIFReader();
@@ -200,16 +247,7 @@ CImageInfo CEXIFDisplayCtl::GetInfo() {
 		if (pEXIF->GetCameraModelPresent()) {
 			info.Camera = pEXIF->GetCameraModel();
 		}
-		if (pEXIF->GetFlashFiredPresent()) {
-			info.CameraDetails = CNLS::GetString(pEXIF->GetFlashFired() ? _T("With flash") : _T("Without flash"));
-		}
-		if (pEXIF->GetExposureTimePresent()) {
-			sText = ExposureTimeToString(pEXIF->GetExposureTime());
-			if (!sText.IsEmpty()) info.Figures.push_back(std::make_pair(sText, CString(CNLS::GetString(_T("Shutter")))));
-		}
-		if (pEXIF->GetFNumberPresent()) AddFigure(info, _T("f/%.1f"), pEXIF->GetFNumber(), _T("Aperture"));
-		if (pEXIF->GetISOSpeedPresent()) AddFigure(info, _T("%.0f"), pEXIF->GetISOSpeed(), _T("ISO"));
-		if (pEXIF->GetFocalLengthPresent()) AddFigure(info, (pEXIF->GetFocalLength() < 10) ? _T("%.1f mm") : _T("%.0f mm"), pEXIF->GetFocalLength(), _T("Focal length"));
+		SetCameraDetails(info, pEXIF->GetLens(), !pEXIF->GetFlashFiredPresent() ? NULL : pEXIF->GetFlashFired() ? _T("With flash") : _T("Without flash"));
 		if (pEXIF->GetExposureBiasPresent() && fabs(pEXIF->GetExposureBias()) > 0.005) {
 			sText.Format(CNLS::GetString(_T("Exposure bias %+.2f EV")), pEXIF->GetExposureBias());
 			info.Remarks.push_back(sText);
@@ -231,17 +269,7 @@ CImageInfo CEXIFDisplayCtl::GetInfo() {
 		if (pRaw->GetManufacturer()[0] != 0) {
 			info.Camera = CString(pRaw->GetManufacturer()) + _T(" ") + pRaw->GetModel();
 		}
-		if (pRaw->IsFlashFired()) {
-			info.CameraDetails = CNLS::GetString(_T("With flash"));
-		}
-		if (pRaw->GetExposureTime() > 0.0) {
-			double dTime = pRaw->GetExposureTime();
-			sText = ExposureTimeToString((dTime < 1.0) ? Rational(1, Helpers::RoundToInt(1.0 / dTime)) : Rational(Helpers::RoundToInt(dTime * 10), 10));
-			info.Figures.push_back(std::make_pair(sText, CString(CNLS::GetString(_T("Shutter")))));
-		}
-		if (pRaw->GetAperture() > 0.0) AddFigure(info, _T("f/%.1f"), pRaw->GetAperture(), _T("Aperture"));
-		if (pRaw->GetIsoSpeed() > 0.0) AddFigure(info, _T("%.0f"), pRaw->GetIsoSpeed(), _T("ISO"));
-		if (pRaw->GetFocalLength() > 0.0) AddFigure(info, (pRaw->GetFocalLength() < 10) ? _T("%.1f mm") : _T("%.0f mm"), pRaw->GetFocalLength(), _T("Focal length"));
+		SetCameraDetails(info, pRaw->GetLens(), pRaw->IsFlashFired() ? _T("With flash") : NULL);
 	}
 	if (info.Date.IsEmpty()) {
 		SetFileDate(info, pFileList->CurrentModificationTime());

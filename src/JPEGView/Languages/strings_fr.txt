@@ -74,7 +74,7 @@ New name contains backslash character!	Le nouveau nom contient une barre oblique
 New size:	Nouvelle taille :
 New width:	Nouvelle largeur :
 None	Aucune
-Not enough memory available	Mémoire disponible insuffisante
+The image is too large	L'image est trop grande
 OK	OK
 Paste from clipboard	Coller depuis le presse-papiers
 Pasting image from clipboard failed!	Impossible de coller l'image du presse-papiers !
@@ -356,3 +356,6 @@ Zoom out or in	Zoom arrière ou avant
 Undo or redo	Annuler ou rétablir
 Show or hide the toolbar in full screen	Afficher ou masquer la barre d'outils en plein écran
 Estimated size:	Taille estimée :
+This image is too large to edit or save	Cette image est trop grande pour être modifiée ou enregistrée
+Shown at a reduced size, for viewing only	Affichée en taille réduite, pour consultation uniquement
+Image information, in full screen as a line over the image	Informations sur l'image, en plein écran sur une ligne au-dessus de l'image

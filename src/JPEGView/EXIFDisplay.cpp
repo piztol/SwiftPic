@@ -215,28 +215,26 @@ void CEXIFDisplay::OnPaint(CDC & dc, const CPoint& offset) {
 	DrawBlock(UITheme::Icon_Calendar, m_info.Date, m_info.DateDetails, Action_Copy, false);
 	DrawBlock(UITheme::Icon_Camera, m_info.Camera, m_info.CameraDetails, Action_Copy, false);
 
+	// names and values on separate lines, in two columns
 	if (!m_info.Figures.empty()) {
-		nY += Scale(BLOCK_GAP);
-		::SelectObject(dc, m_hSmallFont);
-		CSize smallSize(0, 0), size(0, 0);
-		dc.GetTextExtent(_T("Mg"), 2, &smallSize);
+		nY += Scale(8);
 		::SelectObject(dc, hFont);
-		dc.GetTextExtent(_T("Mg"), 2, &size);
-		CRect box(nLeft, nY, nRight, nY + size.cy + smallSize.cy + Scale(18));
-		UITheme::FillRoundRect(dc, box, 10 * HelpersGUI::ScreenScaling, colors.Field, colors.Field);
-		int nWidth = box.Width() / (int)m_info.Figures.size();
-		for (size_t i = 0; i < m_info.Figures.size(); i++) {
-			const UINT FLAGS = DT_CENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS;
-			CRect rect(box.left + (int)i * nWidth, box.top + Scale(8), box.left + ((int)i + 1) * nWidth, box.top + Scale(8) + size.cy);
-			::SelectObject(dc, hFont);
-			dc.SetTextColor(colors.Text);
-			dc.DrawText(m_info.Figures[i].first, -1, &rect, FLAGS);
-			rect = CRect(rect.left, rect.bottom + Scale(1), rect.right, rect.bottom + Scale(1) + smallSize.cy);
-			::SelectObject(dc, m_hSmallFont);
-			dc.SetTextColor(colors.TextDim);
-			dc.DrawText(m_info.Figures[i].second, -1, &rect, FLAGS);
+		int nNameWidth = 0, nLineHeight = 0;
+		for (const auto& figure : m_info.Figures) {
+			CSize size(0, 0);
+			dc.GetTextExtent(figure.second, figure.second.GetLength(), &size);
+			nNameWidth = max(nNameWidth, (int)size.cx);
+			nLineHeight = max(nLineHeight, (int)size.cy + Scale(5));
 		}
-		nY = box.bottom + Scale(2);
+		for (const auto& figure : m_info.Figures) {
+			CRect rect(nLeft + Scale(TEXT_INDENT), nY, nRight, nY + nLineHeight);
+			dc.SetTextColor(colors.TextDim);
+			dc.DrawText(figure.second, -1, &rect, DT_SINGLELINE | DT_NOPREFIX);
+			rect.left += nNameWidth + Scale(18);
+			dc.SetTextColor(colors.Text);
+			dc.DrawText(figure.first, -1, &rect, DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+			nY += nLineHeight;
+		}
 	}
 
 	bool bMap = !m_info.MapURL.IsEmpty();

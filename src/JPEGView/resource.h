@@ -4,8 +4,8 @@
 //
 
 // The version of the program, only set here
-#define SWIFTPIC_VERSION_NUMBER 1,8,2,0
-#define SWIFTPIC_VERSION "1.8.2"
+#define SWIFTPIC_VERSION_NUMBER 1,9,0,0
+#define SWIFTPIC_VERSION "1.9.0"
 // title for main window and msgbox so it can be change via actions
 #define JPEGVIEW_TITLE "SwiftPic"
 
@@ -89,6 +89,7 @@
 #define IDM_MOVE_TO_RECYCLE_BIN 2620		// delete the current file on disk - no confirmation (by moving it to the recycle bin)
 #define IDM_MOVE_TO_RECYCLE_BIN_CONFIRM 2621		// delete the current file on disk - with user confirmation (by moving it to the recycle bin)
 #define IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE 2622		// delete the current file on disk - confirmation when no recycle bin for this drive
+#define IDM_TOGGLE_INFO     2801		// information panel in a window, line over the image in full screen
 #define IDM_SHOW_FILEINFO   2800		// toggle show file and EXIF info box in top, left corner
 #define IDM_SHOW_FILENAME	3000		// toggle show file name on top of screen
 #define IDM_SHOW_NAVPANEL   3100		// toggle show navigation panel
