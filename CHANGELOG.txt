@@ -4,6 +4,7 @@ SwiftPic Changelog
 [1.9.2] 2026-12-30
 - The language "Same as Windows" follows the display language of Windows, no longer its regional format
 - Improved Russian texts by Dimmitrius
+- The bird in the program icon has an eye
 
 [1.9.1] 2026-12-30
 - More keys, the same as in FastStone Image Viewer: E opens the file with the last used app, X crops, D annotates, Ctrl+R resizes
