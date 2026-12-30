@@ -24,7 +24,7 @@ static Gdiplus::PointF ToGdiplusPoint(const Point& p) {
 
 // The font size of text annotations is in pixels of the original image
 static Gdiplus::Font* CreateTextFont(const Annotation& annotation) {
-	Gdiplus::REAL fSize = (Gdiplus::REAL)max(1.0, annotation.width);
+	Gdiplus::REAL fSize = (Gdiplus::REAL)max(1.0, annotation.FontSize());
 	Gdiplus::Font* pFont = new Gdiplus::Font(annotation.fontName.empty() ? TEXT_FONT : annotation.fontName.c_str(), fSize, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
 	if (!pFont->IsAvailable()) {
 		delete pFont;
@@ -73,6 +73,15 @@ private:
 	Gdiplus::Graphics m_graphics;
 };
 
+static void SetLineStyle(Gdiplus::Pen& pen, ELineStyle eStyle) {
+	// lengths are multiples of the line width
+	static const Gdiplus::REAL DASHED[] = { 3.2f, 2.2f }, DOTTED[] = { 1.0f, 1.2f };
+	if (eStyle != LINE_Solid) {
+		pen.SetDashCap((eStyle == LINE_Dotted) ? Gdiplus::DashCapRound : Gdiplus::DashCapFlat);
+		pen.SetDashPattern((eStyle == LINE_Dotted) ? DOTTED : DASHED, 2);
+	}
+}
+
 static void DrawFreehand(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::Color& color, bool bFlatEnds) {
 	// Two identical points are not drawn by GDI+
 	std::vector<Gdiplus::PointF> points;
@@ -102,6 +111,7 @@ static void DrawFreehand(Gdiplus::Graphics& graphics, const Annotation& annotati
 		pen.SetStartCap(bFlatEnds ? Gdiplus::LineCapFlat : Gdiplus::LineCapRound);
 		pen.SetEndCap(bFlatEnds ? Gdiplus::LineCapFlat : Gdiplus::LineCapRound);
 		pen.SetLineJoin(Gdiplus::LineJoinRound);
+		if (annotation.HasLineStyle()) SetLineStyle(pen, annotation.lineStyle);
 		graphics.DrawLines(&pen, &(points[0]), (INT)points.size());
 	}
 }
@@ -116,6 +126,91 @@ static void AddRoundRect(Gdiplus::GraphicsPath& path, const Rect& rect, double d
 	path.CloseFigure();
 }
 
+static void FillOutline(Gdiplus::Graphics& graphics, const Gdiplus::Brush& brush, const std::vector<Point>& outline) {
+	std::vector<Gdiplus::PointF> points;
+	for (size_t i = 0; i < outline.size(); i++) {
+		points.push_back(ToGdiplusPoint(outline[i]));
+	}
+	graphics.FillPolygon(&brush, points.data(), (INT)points.size());
+}
+
+// Straight line with whole dashes or dots at both ends
+static void DrawStyledLine(Gdiplus::Graphics& graphics, const Gdiplus::Color& color, const Point& start, const Point& end, double dWidth, ELineStyle eStyle) {
+	double dX = end.x - start.x, dY = end.y - start.y, dLength = sqrt(dX * dX + dY * dY);
+	if (dLength <= 0) {
+		return;
+	}
+	// lengths of a mark and of the gap behind it, adapted to the length of the line
+	double dMark = ((eStyle == LINE_Dotted) ? 1.0 : 3.2) * dWidth, dGap = ((eStyle == LINE_Dotted) ? 1.2 : 2.2) * dWidth;
+	int nCount = (eStyle == LINE_Solid) ? 1 : max(1, (int)((dLength + dGap) / (dMark + dGap) + 0.5));
+	if (eStyle == LINE_Solid || (nCount == 1 && eStyle == LINE_Dashed)) {
+		Gdiplus::Pen pen(color, (Gdiplus::REAL)dWidth);
+		graphics.DrawLine(&pen, ToGdiplusPoint(start), ToGdiplusPoint(end));
+		return;
+	}
+	double dStep = (nCount == 1) ? 0 : (dLength - dMark) / (nCount - 1);
+	dX /= dLength;
+	dY /= dLength;
+	Gdiplus::Pen pen(color, (Gdiplus::REAL)dWidth);
+	Gdiplus::SolidBrush brush(color);
+	for (int i = 0; i < nCount; i++) {
+		double dPos = i * dStep;
+		if (eStyle == LINE_Dotted) {
+			dPos += dWidth / 2;
+			graphics.FillEllipse(&brush, (Gdiplus::REAL)(start.x + dPos * dX - dWidth / 2), (Gdiplus::REAL)(start.y + dPos * dY - dWidth / 2), (Gdiplus::REAL)dWidth, (Gdiplus::REAL)dWidth);
+		} else {
+			graphics.DrawLine(&pen, ToGdiplusPoint(Point(start.x + dPos * dX, start.y + dPos * dY)), ToGdiplusPoint(Point(start.x + (dPos + dMark) * dX, start.y + (dPos + dMark) * dY)));
+		}
+	}
+}
+
+static void DrawArrow(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::Color& color) {
+	Gdiplus::SolidBrush brush(color);
+	if (annotation.arrowKind == ARROW_OneHead && annotation.lineStyle == LINE_Solid) {
+		FillOutline(graphics, brush, GetArrowOutline(annotation.points[0], annotation.points[1], annotation.width));
+		return;
+	}
+	ArrowLayout layout(annotation);
+	if (layout.length <= 0) {
+		return;
+	}
+	// the shaft ends within the heads, dots end before them
+	const double HEAD_LENGTH = (annotation.lineStyle == LINE_Dotted) ? 5.6 : 4.5;
+	bool bTwoHeads = annotation.arrowKind != ARROW_OneHead;
+	double dStart = bTwoHeads ? layout.tipDistance + HEAD_LENGTH * layout.unit : 0, dEnd = layout.length - layout.tipDistance - HEAD_LENGTH * layout.unit;
+	auto DrawPart = [&](double dFrom, double dTo) {
+		if (dTo > dFrom) DrawStyledLine(graphics, color, layout.At(annotation, dFrom, 0), layout.At(annotation, dTo, 0), layout.unit, annotation.lineStyle);
+	};
+	if (layout.labelInGap) {
+		DrawPart(dStart, layout.gapStart);
+		DrawPart(layout.gapEnd, dEnd);
+	} else {
+		DrawPart(dStart, dEnd);
+	}
+	FillOutline(graphics, brush, GetArrowHead(layout.At(annotation, layout.length - layout.tipDistance, 0), layout.directionX, layout.directionY, layout.unit));
+	if (bTwoHeads) {
+		FillOutline(graphics, brush, GetArrowHead(layout.At(annotation, layout.tipDistance, 0), -layout.directionX, -layout.directionY, layout.unit));
+	}
+	if (annotation.arrowKind == ARROW_Dimension) {
+		Gdiplus::Pen barPen(color, (Gdiplus::REAL)(1.2 * layout.unit));
+		double dHalf = layout.BarHeight() / 2;
+		for (double dPos : { 0.0, layout.length }) {
+			graphics.DrawLine(&barPen, ToGdiplusPoint(layout.At(annotation, dPos, -dHalf)), ToGdiplusPoint(layout.At(annotation, dPos, dHalf)));
+		}
+		if (!annotation.text.empty()) {
+			std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
+			Gdiplus::StringFormat format(Gdiplus::StringFormat::GenericTypographic());
+			format.SetAlignment(Gdiplus::StringAlignmentCenter);
+			format.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+			Gdiplus::GraphicsState state = graphics.Save();
+			graphics.TranslateTransform((Gdiplus::REAL)layout.labelCenter.x, (Gdiplus::REAL)layout.labelCenter.y);
+			graphics.RotateTransform((Gdiplus::REAL)layout.labelAngle);
+			graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), Gdiplus::PointF(0, 0), &format, &brush);
+			graphics.Restore(state);
+		}
+	}
+}
+
 static void DrawTwoPointShape(Gdiplus::Graphics& graphics, const Annotation& annotation) {
 	if (annotation.points.size() != 2) {
 		return;
@@ -123,24 +218,22 @@ static void DrawTwoPointShape(Gdiplus::Graphics& graphics, const Annotation& ann
 	Gdiplus::Color color = ToGdiplusColor(annotation.color, 255);
 	Gdiplus::SolidBrush brush(color);
 	Gdiplus::Pen pen(color, (Gdiplus::REAL)annotation.width);
+	SetLineStyle(pen, annotation.lineStyle);
 	Rect rect = Rect::FromPoints(annotation.points[0], annotation.points[1]);
 	Gdiplus::RectF rectF((Gdiplus::REAL)rect.left, (Gdiplus::REAL)rect.top, (Gdiplus::REAL)rect.Width(), (Gdiplus::REAL)rect.Height());
 
 	switch (annotation.type) {
 	case TYPE_Line:
+		if (annotation.lineStyle != LINE_Solid) {
+			DrawStyledLine(graphics, color, annotation.points[0], annotation.points[1], annotation.width, annotation.lineStyle);
+			break;
+		}
 		pen.SetStartCap(Gdiplus::LineCapRound);
 		pen.SetEndCap(Gdiplus::LineCapRound);
 		graphics.DrawLine(&pen, ToGdiplusPoint(annotation.points[0]), ToGdiplusPoint(annotation.points[1]));
 		break;
 	case TYPE_Arrow:
-		{
-			std::vector<Point> outline = GetArrowOutline(annotation.points[0], annotation.points[1], annotation.width);
-			std::vector<Gdiplus::PointF> points;
-			for (size_t i = 0; i < outline.size(); i++) {
-				points.push_back(ToGdiplusPoint(outline[i]));
-			}
-			graphics.FillPolygon(&brush, points.data(), (INT)points.size());
-		}
+		DrawArrow(graphics, annotation, color);
 		break;
 	case TYPE_Rectangle:
 		{
@@ -274,12 +367,31 @@ void CAnnotationRenderer::RenderSelection(const CTarget& target, const Annotatio
 
 	Gdiplus::SolidBrush whiteBrush(Gdiplus::Color(255, 255, 255, 255));
 	std::vector<Point> handles = annotation.GetHandles();
-	for (size_t i = 0; i < handles.size(); i++) {
+	for (size_t i = 0; i < handles.size() && nHandleSize > 0; i++) {
 		Gdiplus::REAL fX = (Gdiplus::REAL)(target.OriginX + handles[i].x * target.ScaleX - rect.left - nHandleSize / 2);
 		Gdiplus::REAL fY = (Gdiplus::REAL)(target.OriginY + handles[i].y * target.ScaleY - rect.top - nHandleSize / 2);
 		graphics.FillRectangle(&whiteBrush, fX, fY, (Gdiplus::REAL)nHandleSize, (Gdiplus::REAL)nHandleSize);
 		graphics.DrawRectangle(&blackPen, fX, fY, (Gdiplus::REAL)nHandleSize, (Gdiplus::REAL)nHandleSize);
 	}
+}
+
+void CAnnotationRenderer::RenderDeleteButton(const CTarget& target, CPoint center, int nRadius, bool bHighlight) {
+	CRect rect(center.x - nRadius - 2, center.y - nRadius - 2, center.x + nRadius + 2, center.y + nRadius + 2);
+	if (!rect.IntersectRect(rect, CRect(CPoint(0, 0), target.Size))) {
+		return;
+	}
+	CSectionGraphics section(target, rect);
+	Gdiplus::Graphics& graphics = section.Graphics();
+	Gdiplus::REAL fX = (Gdiplus::REAL)(center.x - rect.left), fY = (Gdiplus::REAL)(center.y - rect.top), fRadius = (Gdiplus::REAL)nRadius;
+	Gdiplus::SolidBrush brush(bHighlight ? Gdiplus::Color(255, 0xC4, 0x2B, 0x1C) : Gdiplus::Color(255, 0x31, 0x38, 0x36));
+	Gdiplus::Pen pen(Gdiplus::Color(255, 255, 255, 255), fRadius * 0.17f);
+	graphics.FillEllipse(&brush, fX - fRadius, fY - fRadius, 2 * fRadius, 2 * fRadius);
+	graphics.DrawEllipse(&pen, fX - fRadius, fY - fRadius, 2 * fRadius, 2 * fRadius);
+	Gdiplus::REAL fCross = fRadius * 0.38f;
+	pen.SetStartCap(Gdiplus::LineCapRound);
+	pen.SetEndCap(Gdiplus::LineCapRound);
+	graphics.DrawLine(&pen, fX - fCross, fY - fCross, fX + fCross, fY + fCross);
+	graphics.DrawLine(&pen, fX - fCross, fY + fCross, fX + fCross, fY - fCross);
 }
 
 void CAnnotationRenderer::MeasureText(Annotation& annotation) {
@@ -292,7 +404,7 @@ void CAnnotationRenderer::MeasureText(Annotation& annotation) {
 	Gdiplus::RectF rect;
 	graphics.MeasureString(annotation.text.c_str(), -1, pFont.get(), Gdiplus::PointF(0, 0), &format, &rect);
 	// Some additional space - with fractional scaling factors, the text may be slightly larger
-	annotation.textWidth = rect.Width + annotation.width * 0.1;
+	annotation.textWidth = rect.Width + ((annotation.type == TYPE_Text) ? annotation.width * 0.1 : 0);
 	annotation.textHeight = rect.Height;
 }
 

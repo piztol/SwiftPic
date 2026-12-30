@@ -6,7 +6,7 @@
 class CFileDesc;
 class CFileList;
 
-// Column at the left side of the window with small pictures of all images in the folder
+// One or more columns at the left side of the window with small pictures of all images in the folder
 class CThumbnailPanel : public CPanel
 {
 public:
@@ -16,7 +16,20 @@ public:
 	CThumbnailPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, FileSelectedHandler* pHandler, void* pContext);
 	virtual ~CThumbnailPanel();
 
-	int Width() { return Scale(WIDTH); }
+	int Width() { return Width(Columns()); }
+	int Width(int nColumns);
+
+	// Number of columns wanted by the user. Less are shown if the window is too narrow for them and the image.
+	int GetWantedColumns() { return m_nWantedColumns; }
+	void SetWantedColumns(int nColumns);
+	int Columns();
+	// Number of columns of a panel with about the given width, not more than possible in the window
+	int ColumnsForWidth(int nWidth);
+
+	static const int MAX_COLUMNS = 8;
+	// Space for the image beside the panel, for a screen scaling of 100 %. More columns are only shown if the tool bar has enough space.
+	static const int MIN_IMAGE_WIDTH = 240;
+	static const int MIN_IMAGE_WIDTH_COLUMNS = 440;
 
 	// Call before painting. The list can be NULL and is only used until the next message is processed.
 	void SetFileList(CFileList* pFileList);
@@ -40,6 +53,8 @@ private:
 	FileSelectedHandler* m_pHandler;
 	void* m_pContext;
 	CFileList* m_pFileList;
+	int m_nWantedColumns;
+	int m_nPlacedColumns; // number of columns the scroll position belongs to
 	CString m_sCurrent; // file that was visible for sure the last time
 	int m_nCount;
 	int m_nScrollPos;
@@ -49,11 +64,14 @@ private:
 
 	int Scale(int nSize);
 	int RowHeight();
+	int MaxColumns();
+	int NumRows() { return (m_nCount + Columns() - 1) / Columns(); }
+	CRect CellRect(int nIndex); // in client coordinates
 	int MaxScrollPos();
 	void SetScrollPos(int nPos);
 	int HitTest(int nX, int nY);
 	CRect ScrollThumbRect(); // empty if all files are visible
 	void RequestThumbnails();
-	void PaintFile(CDC& dc, const CRect& rowRect, const CFileDesc& file, bool bCurrent, bool bHover);
+	void PaintFile(CDC& dc, const CRect& cellRect, const CFileDesc& file, bool bCurrent, bool bHover);
 	static CThumbnailLoader::File GetKey(const CFileDesc& file);
 };

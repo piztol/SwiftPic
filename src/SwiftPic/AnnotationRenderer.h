@@ -31,7 +31,10 @@ public:
 	// Draws a selection frame around the annotation, including the handles. The handle size is in target pixels.
 	static void RenderSelection(const CTarget& target, const Annotations::Annotation& annotation, int nHandleSize);
 
-	// Calculates the size of the text of a text annotation
+	// Draws the small round button to delete an annotation, position and radius in target pixels
+	static void RenderDeleteButton(const CTarget& target, CPoint center, int nRadius, bool bHighlight);
+
+	// Calculates the size of the text of a text annotation or of the label of a dimension arrow
 	static void MeasureText(Annotations::Annotation& annotation);
 
 	// For editing a text: gets the line before the character with the given index, in coordinates of the image

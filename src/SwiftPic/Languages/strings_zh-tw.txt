@@ -354,3 +354,17 @@ Hold the pause button	按住暫停按鈕
 Slow motion, release to stop at this frame	慢速播放，放開後停在目前影格
 Open with the last used app	用上次使用的應用程式開啟
 The file will be deleted permanently, not moved to the Recycle Bin.	檔案將永久刪除，不會移到資源回收筒。
+Solid line	實線
+Dashed line	虛線
+Dotted line	點線
+Arrow with one head	單向箭頭
+Arrow with two heads	雙向箭頭
+Dimension arrow with a label, e.g. 10 cm	帶標籤的尺寸箭頭，例如 10 cm
+Text on the arrow	箭頭上的文字
+Label	標籤
+Wheel on the line width	在線寬上捲動滾輪
+Thicker or thinner lines, while annotating	標註時加粗或變細線條
+Ctrl+Draw	Ctrl+繪製
+Draw on top of an annotation instead of moving it	在標註上方繪製，而不是移動它
+Drag the edge of the thumbnails	拖曳縮圖欄的邊緣
+More columns, double-click for one column	顯示更多欄，按兩下恢復一欄

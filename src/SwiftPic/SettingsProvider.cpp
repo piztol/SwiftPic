@@ -94,6 +94,7 @@ void CSettingsProvider::ReadSettings() {
 	m_eTransitionEffect = (sEffect.CompareNoCase(_T("None")) == 0) ? Helpers::TE_None :
 		(sEffect.CompareNoCase(_T("Slide")) == 0) ? Helpers::TE_Slide : Helpers::TE_Blend;
 	m_bShowThumbnails = GetBool(_T("ShowThumbnails"), false);
+	m_nThumbnailColumns = min(8, max(1, _ttoi(GetString(_T("ThumbnailColumns"), _T("1")))));
 	m_bShowInfoLine = GetBool(_T("ShowInfoLine"), false);
 	m_bIsSortedAscending = GetBool(_T("FileSortAscending"), true);
 	m_bNavigateMouseWheel = GetBool(_T("NavigateWithMouseWheel"), false);
@@ -280,6 +281,13 @@ void CSettingsProvider::SaveSlideshowSeconds(int nSeconds) {
 void CSettingsProvider::SaveShowThumbnails(bool bShow) {
 	m_bShowThumbnails = bShow;
 	ChangeSetting(_T("ShowThumbnails"), bShow ? _T("true") : _T("false"));
+}
+
+void CSettingsProvider::SaveThumbnailColumns(int nColumns) {
+	m_nThumbnailColumns = nColumns;
+	CString sValue;
+	sValue.Format(_T("%d"), nColumns);
+	ChangeSetting(_T("ThumbnailColumns"), sValue);
 }
 
 void CSettingsProvider::SaveShowInfoLine(bool bShow) {

@@ -101,6 +101,20 @@ Rect Annotation::GetBounds() const {
 			for (size_t i = 0; i < outline.size(); i++) {
 				rect.Union(outline[i]);
 			}
+			if (arrowKind != ARROW_OneHead) {
+				ArrowLayout layout(*this);
+				double dHalf = (arrowKind == ARROW_Dimension) ? layout.BarHeight() / 2 : 2.4 * layout.unit;
+				for (int i = 0; i < 4; i++) {
+					rect.Union(layout.At(*this, (i & 1) ? layout.length : 0, (i & 2) ? dHalf : -dHalf));
+				}
+				if (arrowKind == ARROW_Dimension && !text.empty()) {
+					for (int i = 0; i < 4; i++) {
+						double dAlong = (i & 1) ? textWidth / 2 : -textWidth / 2, dAcross = (i & 2) ? textHeight / 2 : -textHeight / 2;
+						rect.Union(Point(layout.labelCenter.x + dAlong * layout.directionX - dAcross * layout.directionY,
+							layout.labelCenter.y + dAlong * layout.directionY + dAcross * layout.directionX));
+					}
+				}
+			}
 		}
 		rect.Inflate(width / 2);
 		break;
@@ -141,6 +155,25 @@ bool Annotation::HitTest(const Point& p, double dTolerance) const {
 	if (type == TYPE_Arrow) {
 		if (DistanceToSegment(p, points[0], points[1]) <= dMaxDistance) {
 			return true;
+		}
+		if (arrowKind != ARROW_OneHead) {
+			ArrowLayout layout(*this);
+			double dX = p.x - points[0].x, dY = p.y - points[0].y;
+			double dAlong = dX * layout.directionX + dY * layout.directionY, dAcross = std::fabs(dY * layout.directionX - dX * layout.directionY);
+			double dFromEnd = (std::min)(dAlong, layout.length - dAlong); // of the nearer end, negative beside the arrow
+			if (dFromEnd >= -dTolerance && dFromEnd <= 6.55 * layout.unit + dTolerance && dAcross <= 2.32 * layout.unit + dTolerance) {
+				return true;
+			}
+			if (arrowKind == ARROW_Dimension) {
+				if (std::fabs(dFromEnd) <= layout.unit + dTolerance && dAcross <= layout.BarHeight() / 2 + dTolerance) {
+					return true;
+				}
+				dX = p.x - layout.labelCenter.x;
+				dY = p.y - layout.labelCenter.y;
+				return !text.empty() && std::fabs(dX * layout.directionX + dY * layout.directionY) <= textWidth / 2 + dTolerance &&
+					std::fabs(dY * layout.directionX - dX * layout.directionY) <= textHeight / 2 + dTolerance;
+			}
+			return false;
 		}
 		std::vector<Point> outline = GetArrowOutline(points[0], points[1], width);
 		bool bInside = false;
@@ -189,6 +222,15 @@ void Annotation::Move(double dX, double dY) {
 
 std::vector<Point> Annotation::GetHandles() const {
 	std::vector<Point> handles;
+	if ((type == TYPE_Text || type == TYPE_Number) && !points.empty()) {
+		// the corners, opposite ones have a distance of two
+		Rect rect = GetBounds();
+		handles.push_back(Point(rect.left, rect.top));
+		handles.push_back(Point(rect.right, rect.top));
+		handles.push_back(Point(rect.right, rect.bottom));
+		handles.push_back(Point(rect.left, rect.bottom));
+		return handles;
+	}
 	if (!IsTwoPointShape() || points.size() != 2) {
 		return handles;
 	}
@@ -212,7 +254,47 @@ int Annotation::HitTestHandle(const Point& p, double dTolerance) const {
 	return -1;
 }
 
+// Changes the font size or the diameter, the opposite corner is fixed
+void Annotation::Scale(int nCorner, const Point& p) {
+	std::vector<Point> corners = GetHandles();
+	const Point fixed = corners[(nCorner + 2) % 4], corner = corners[nCorner];
+	double dX = corner.x - fixed.x, dY = corner.y - fixed.y;
+	double dSquare = dX * dX + dY * dY;
+	if (dSquare <= 0) {
+		return;
+	}
+	// position on the diagonal
+	double dFactor = ((p.x - fixed.x) * dX + (p.y - fixed.y) * dY) / dSquare;
+	const double MIN_SIZE = (type == TYPE_Text) ? 6 : 10, MAX_SIZE = 5000;
+	double dNewWidth = (std::max)(MIN_SIZE, (std::min)(MAX_SIZE, std::floor(width * dFactor + 0.5)));
+	dFactor = dNewWidth / width;
+	width = dNewWidth;
+	textWidth *= dFactor;
+	textHeight *= dFactor;
+	points[0] = Point(fixed.x + (points[0].x - fixed.x) * dFactor, fixed.y + (points[0].y - fixed.y) * dFactor);
+}
+
+Point Annotation::GetTopRightPoint() const {
+	if (type == TYPE_Line || type == TYPE_Arrow || IsFreehand()) {
+		Point best;
+		for (size_t i = 0; i < points.size(); i++) {
+			if (i == 0 || points[i].x - points[i].y > best.x - best.y) best = points[i];
+		}
+		return best;
+	}
+	Rect rect = GetBounds();
+	if (type == TYPE_Ellipse) {
+		const double PART = 0.5 - 0.5 / std::sqrt(2.0);
+		return Point(rect.right - rect.Width() * PART, rect.top + rect.Height() * PART);
+	}
+	return Point(rect.right, rect.top);
+}
+
 void Annotation::MoveHandle(int nHandle, const Point& p, bool bConstrain) {
+	if ((type == TYPE_Text || type == TYPE_Number) && !points.empty() && nHandle >= 0 && nHandle < 4) {
+		Scale(nHandle, p);
+		return;
+	}
 	if (!IsTwoPointShape() || points.size() != 2 || nHandle < 0 || nHandle > 3) {
 		return;
 	}
@@ -245,19 +327,12 @@ Point ConstrainPoint(EType type, const Point& start, const Point& end) {
 	return Point(start.x + (dX < 0 ? -dSize : dSize), start.y + (dY < 0 ? -dSize : dSize));
 }
 
-std::vector<Point> GetArrowOutline(const Point& start, const Point& end, double dLineWidth) {
-	std::vector<Point> outline;
-	double dLength = Distance(start, end);
-	if (dLength <= 0) {
-		outline.push_back(end);
-		return outline;
-	}
-	// All lengths in multiples of the line width: distance from the tip and distance from the center line
+// One side of the head, from the tip to the shaft. x: distance from the tip, y: distance from the center line
+static std::vector<Point> GetHalfArrowHead(double dUnit) {
+	// All lengths in multiples of the line width
 	const double TIP[2] = { 0, 0 }, SIDE[2] = { 3.8, 1.6 }, BARB[2] = { 6.55, 2.32 }, NOTCH[2] = { 5.2, 1.9 }, SHAFT[2] = { 4.65, 0.5 };
 	const int STEPS = 8;
-	double dUnit = (std::min)(dLineWidth, dLength / 9);
-	double dUnitX = (end.x - start.x) / dLength, dUnitY = (end.y - start.y) / dLength;
-	std::vector<Point> half; // x: distance from the tip, y: distance from the center line
+	std::vector<Point> half;
 	for (int nCurve = 0; nCurve < 2; nCurve++) {
 		const double* pFrom = (nCurve == 0) ? TIP : BARB;
 		const double* pControl = (nCurve == 0) ? SIDE : NOTCH;
@@ -269,14 +344,61 @@ std::vector<Point> GetArrowOutline(const Point& start, const Point& end, double 
 		}
 	}
 	half.push_back(Point(SHAFT[0] * dUnit, SHAFT[1] * dUnit));
-	half.push_back(Point(dLength, SHAFT[1] * dUnit));
+	return half;
+}
+
+static std::vector<Point> MirrorOutline(const std::vector<Point>& half, const Point& tip, double dUnitX, double dUnitY) {
+	std::vector<Point> outline;
 	for (size_t i = 0; i < half.size(); i++) {
-		outline.push_back(Point(end.x - dUnitX * half[i].x - dUnitY * half[i].y, end.y - dUnitY * half[i].x + dUnitX * half[i].y));
+		outline.push_back(Point(tip.x - dUnitX * half[i].x - dUnitY * half[i].y, tip.y - dUnitY * half[i].x + dUnitX * half[i].y));
 	}
 	for (size_t i = half.size() - 1; i > 0; i--) { // the other side, the tip exists only once
-		outline.push_back(Point(end.x - dUnitX * half[i].x + dUnitY * half[i].y, end.y - dUnitY * half[i].x - dUnitX * half[i].y));
+		outline.push_back(Point(tip.x - dUnitX * half[i].x + dUnitY * half[i].y, tip.y - dUnitY * half[i].x - dUnitX * half[i].y));
 	}
 	return outline;
+}
+
+std::vector<Point> GetArrowOutline(const Point& start, const Point& end, double dLineWidth) {
+	double dLength = Distance(start, end);
+	if (dLength <= 0) {
+		return std::vector<Point>(1, end);
+	}
+	double dUnit = (std::min)(dLineWidth, dLength / 9);
+	std::vector<Point> half = GetHalfArrowHead(dUnit);
+	half.push_back(Point(dLength, half.back().y));
+	return MirrorOutline(half, end, (end.x - start.x) / dLength, (end.y - start.y) / dLength);
+}
+
+std::vector<Point> GetArrowHead(const Point& tip, double dDirectionX, double dDirectionY, double dUnit) {
+	return MirrorOutline(GetHalfArrowHead(dUnit), tip, dDirectionX, dDirectionY);
+}
+
+ArrowLayout::ArrowLayout(const Annotation& annotation) {
+	const Point& start = annotation.points[0], & end = annotation.points[1];
+	length = Distance(start, end);
+	directionX = (length > 0) ? (end.x - start.x) / length : 1;
+	directionY = (length > 0) ? (end.y - start.y) / length : 0;
+	unit = (std::min)(annotation.width, length / ((annotation.arrowKind == ARROW_OneHead) ? 9 : 16));
+	tipDistance = (annotation.arrowKind == ARROW_Dimension) ? 0.6 * unit : 0; // the bars are at the end points
+	labelInGap = false;
+	gapStart = gapEnd = 0;
+	labelAngle = std::atan2(directionY, directionX) * 180 / PI;
+	bool bTurned = labelAngle > 89.9 || labelAngle < -90.1;
+	if (bTurned) labelAngle += 180;
+	double dAcross = 0;
+	if (annotation.arrowKind == ARROW_Dimension && !annotation.text.empty()) {
+		double dGap = annotation.textWidth + 0.7 * annotation.labelSize;
+		labelInGap = dGap <= length - 2 * (tipDistance + 6.55 * unit) - 0.7 * annotation.labelSize;
+		if (labelInGap) {
+			gapStart = (length - dGap) / 2;
+			gapEnd = (length + dGap) / 2;
+		} else {
+			// above the line
+			dAcross = -(BarHeight() / 2 + annotation.textHeight * 0.55);
+			if (bTurned) dAcross = -dAcross;
+		}
+	}
+	labelCenter = At(annotation, length / 2, dAcross);
 }
 
 ///////////////////////////////////////////////////////////////////////////////////
@@ -339,9 +461,9 @@ int Model::GetNextNumber() const {
 	return nHighest + 1;
 }
 
-int Model::HitTest(const Point& p, double dTolerance) const {
+int Model::HitTest(const Point& p, double dTolerance, bool bSkipFreehand) const {
 	for (int i = Count() - 1; i >= 0; i--) {
-		if (m_current.list[i]->HitTest(p, dTolerance)) {
+		if (!(bSkipFreehand && m_current.list[i]->IsFreehand()) && m_current.list[i]->HitTest(p, dTolerance)) {
 			return i;
 		}
 	}

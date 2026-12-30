@@ -3,6 +3,7 @@
 #include "Helpers.h"
 #include "HelpersGUI.h"
 #include "NLS.h"
+#include <gdiplus.h>
 
 #define ANNOTATION_PANEL_BORDER 8
 #define ANNOTATION_PANEL_BUTTON_SIZE_MODERN 32
@@ -88,6 +89,19 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 		AddUserPaintButton(ID_btnWidth + i, CNLS::GetString(WIDTHS[i].Tooltip), &PaintWidthBtn, NULL, (void*)&(WIDTHS[i].DotRadius));
 		GetBtnWidth(i)->SetOutlined(true);
 	}
+	static const struct { LPCTSTR Tooltip; int Style; } STYLES[NUM_STYLES] = { { _T("Solid line"), 0 }, { _T("Dashed line"), 1 }, { _T("Dotted line"), 2 } };
+	for (int i = 0; i < NUM_STYLES; i++) {
+		AddUserPaintButton(ID_btnStyle + i, CNLS::GetString(STYLES[i].Tooltip), &PaintStyleBtn, NULL, (void*)&(STYLES[i].Style));
+		GetBtnStyle(i)->SetOutlined(true);
+	}
+	static const struct { LPCTSTR Tooltip; int Kind; } KINDS[NUM_KINDS] = {
+		{ _T("Arrow with one head"), 0 }, { _T("Arrow with two heads"), 1 }, { _T("Dimension arrow with a label, e.g. 10 cm"), 2 }
+	};
+	for (int i = 0; i < NUM_KINDS; i++) {
+		AddUserPaintButton(ID_btnKind + i, CNLS::GetString(KINDS[i].Tooltip), &PaintKindBtn, NULL, (void*)&(KINDS[i].Kind));
+		GetBtnKind(i)->SetOutlined(true);
+	}
+	AddUserPaintButton(ID_btnLabel, CNLS::GetString(_T("Text on the arrow")), &PaintLabelBtn, NULL, this);
 	AddUserPaintButton(ID_btnOutline, CNLS::GetString(_T("Without background")), &PaintOutlineBtn, NULL, this);
 	GetBtnOutline()->SetLabel(CNLS::GetString(_T("Outline")));
 	AddUserPaintButton(ID_btnFill, CNLS::GetString(_T("With background in the selected color")), &PaintFillBtn, NULL, this);
@@ -97,6 +111,8 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	AddUserPaintButton(ID_btnFont, CNLS::GetString(_T("Font")), &PaintFontBtn, NULL, this);
 	AddUserPaintButton(ID_btnTextSize, CNLS::GetString(_T("Text size in pixels of the image")), &PaintTextSizeBtn, NULL, this);
 	ShowTextOptions(false, _T(""), _T(""));
+	ShowLineOptions(-1, -1);
+	ShowLabel(false, _T(""));
 	ShowFillChoice(Fill_None, false);
 	AddGap(ID_gap3, ANNOTATION_PANEL_GAPGROUPS);
 	AddUserPaintButton(ID_btnDelete, (LPCTSTR)(CString(CNLS::GetString(_T("Delete selected annotation"))) + _T(" (Del)")), &PaintDeleteBtn, NULL, this);
@@ -116,12 +132,18 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 
 	// Tools: with labels if the window is high enough
 	int nRowsWithLabels = (NUM_TOOLS + TOOL_COLUMNS - 1) / TOOL_COLUMNS;
-	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 3 * nHeight + 2 * nGap + Scale(GROUP_GAP) + Scale(DELETE_HEIGHT) + Scale(PADDING_TOP);
+	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 5 * nHeight + 4 * nGap + Scale(GROUP_GAP) + Scale(DELETE_HEIGHT) + Scale(PADDING_TOP);
 	bool bLabels = nNeeded <= size.cy;
 	if (!bLabels) {
 		// the rows are closer together in low windows
 		nGap /= 2;
 		nGroupGap /= 2;
+	}
+	int nOptionHeight = nHeight;
+	if (nNeeded - nRowsWithLabels * (Scale(TOOL_HEIGHT) - Scale(TOOL_SIZE_NO_LABEL)) - Scale(TOOL_SIZE_NO_LABEL) - Scale(GROUP_GAP) - 4 * nGap > size.cy) {
+		// very low window
+		nGap /= 2;
+		nOptionHeight = Scale(OPTION_HEIGHT - 4);
 	}
 	int nColumns = bLabels ? TOOL_COLUMNS : TOOL_COLUMNS_COMPACT;
 	int nToolWidth = nInnerWidth / nColumns;
@@ -135,26 +157,32 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 	}
 	int nY = Scale(PADDING_TOP) + ((NUM_TOOLS + nColumns - 1) / nColumns) * nToolHeight + nGroupGap;
 
-	// Options: colors, line width, outline or filled. Below them the button to delete the selected annotation.
+	// Options: colors, line width, line style, outline or filled. Rows that are not needed take no space, the common ones are at the top.
+	// Below them the button to delete the selected annotation.
 	int nColorWidth = nInnerWidth / NUM_COLORS;
 	for (int i = 0; i < NUM_COLORS; i++) {
-		positions[ID_btnColor + i] = CRect(CPoint(nLeft + i * nColorWidth, nY), CSize(nColorWidth, nHeight));
+		positions[ID_btnColor + i] = CRect(CPoint(nLeft + i * nColorWidth, nY), CSize(nColorWidth, nOptionHeight));
 	}
-	nY += nHeight + nGap;
+	nY += nOptionHeight + nGap;
 	const int nButtonGap = Scale(BUTTON_GAP);
-	for (int i = 0; i < NUM_WIDTHS; i++) {
-		// equal gaps, the last button ends at the right border
-		int nStart = i * (nInnerWidth + nButtonGap) / NUM_WIDTHS, nEnd = (i + 1) * (nInnerWidth + nButtonGap) / NUM_WIDTHS - nButtonGap;
-		positions[ID_btnWidth + i] = CRect(nLeft + nStart, nY, nLeft + nEnd, nY + nHeight);
-	}
+	auto PlaceRow = [&](int nFirstID, int nCount) {
+		for (int i = 0; i < nCount; i++) {
+			// equal gaps, the last button ends at the right border
+			int nStart = i * (nInnerWidth + nButtonGap) / nCount, nEnd = (i + 1) * (nInnerWidth + nButtonGap) / nCount - nButtonGap;
+			positions[nFirstID + i] = CRect(nLeft + nStart, nY, nLeft + nEnd, nY + nOptionHeight);
+		}
+	};
+	PlaceRow(ID_btnWidth, NUM_WIDTHS);
 	int nSizeWidth = Scale(84);
-	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nButtonGap, nHeight));
-	positions[ID_btnTextSize] = CRect(CPoint(nLeft + nInnerWidth - nSizeWidth, nY), CSize(nSizeWidth, nHeight));
-	nY += nHeight + nGap;
-	int nHalfWidth = (nInnerWidth - nButtonGap) / 2;
-	positions[ID_btnOutline] = CRect(CPoint(nLeft, nY), CSize(nHalfWidth, nHeight));
-	positions[ID_btnFill] = CRect(CPoint(nLeft + nInnerWidth - nHalfWidth, nY), CSize(nHalfWidth, nHeight));
-	nY += nHeight + nGroupGap;
+	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nButtonGap, nOptionHeight));
+	positions[ID_btnTextSize] = CRect(CPoint(nLeft + nInnerWidth - nSizeWidth, nY), CSize(nSizeWidth, nOptionHeight));
+	nY += nOptionHeight + nGap;
+	static const struct { int ID; int Count; } ROWS[] = { { ID_btnStyle, NUM_STYLES }, { ID_btnKind, NUM_KINDS }, { ID_btnLabel, 1 }, { ID_btnOutline, 2 } };
+	for (int i = 0; i < _countof(ROWS); i++) {
+		PlaceRow(ROWS[i].ID, ROWS[i].Count);
+		if (GetControl(ROWS[i].ID)->IsShown()) nY += nOptionHeight + nGap;
+	}
+	nY += nGroupGap - nGap;
 	positions[ID_btnDelete] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth, Scale(DELETE_HEIGHT)));
 	return size;
 }
@@ -178,6 +206,38 @@ void CAnnotationPanel::ShowTextOptions(bool bShow, LPCTSTR sFont, LPCTSTR sSize)
 	for (int i = 0; i < NUM_WIDTHS; i++) {
 		GetBtnWidth(i)->SetShow(!bShow);
 	}
+}
+
+void CAnnotationPanel::ShowLineOptions(int nStyle, int nArrowKind) {
+	for (int i = 0; i < NUM_STYLES; i++) {
+		GetBtnStyle(i)->SetShow(nStyle >= 0);
+		GetBtnStyle(i)->SetActive(i == nStyle);
+	}
+	for (int i = 0; i < NUM_KINDS; i++) {
+		GetBtnKind(i)->SetShow(nArrowKind >= 0);
+		GetBtnKind(i)->SetActive(i == nArrowKind);
+	}
+}
+
+void CAnnotationPanel::ShowLabel(bool bShow, LPCTSTR sLabel) {
+	m_sLabel = sLabel;
+	GetControl(ID_btnLabel)->SetShow(bShow);
+}
+
+CRect CAnnotationPanel::GetLabelTextRect() {
+	CRect rect = GetControl(ID_btnLabel)->GetPosition();
+	rect.DeflateRect(HelpersGUI::ScaleToScreen(10), HelpersGUI::ScaleToScreen(5));
+	return rect;
+}
+
+CRect CAnnotationPanel::GetSizeRect() {
+	CRect rect(0, 0, 0, 0);
+	if (GetBtnWidth(0)->IsShown()) {
+		rect.UnionRect(GetBtnWidth(0)->GetPosition(), GetBtnWidth(NUM_WIDTHS - 1)->GetPosition());
+	} else if (GetControl(ID_btnTextSize)->IsShown()) {
+		rect = GetControl(ID_btnTextSize)->GetPosition();
+	}
+	return rect;
 }
 
 void CAnnotationPanel::OnDPIScaleChanged() {
@@ -348,6 +408,71 @@ void CAnnotationPanel::PaintTextSizeBtn(void* pContext, const CRect& rect, CDC& 
 void CAnnotationPanel::PaintWidthBtn(void* pContext, const CRect& rect, CDC& dc) {
 	// a dot is easier to distinguish from the line tool than a line
 	UITheme::FillCircle(dc, (rect.left + rect.right) * 0.5f, (rect.top + rect.bottom) * 0.5f, rect.Height() * *(const float*)pContext, dc.GetTextColor());
+}
+
+static Gdiplus::Color ToGdiplusColor(COLORREF color) {
+	return Gdiplus::Color(255, GetRValue(color), GetGValue(color), GetBValue(color));
+}
+
+void CAnnotationPanel::PaintStyleBtn(void* pContext, const CRect& rect, CDC& dc) {
+	int nStyle = *(const int*)pContext;
+	float fScale = HelpersGUI::ScreenScaling, fHalf = min(rect.Width() * 0.32f, 24 * fScale), fX = (rect.left + rect.right) * 0.5f, fY = (rect.top + rect.bottom) * 0.5f;
+	COLORREF color = dc.GetTextColor();
+	if (nStyle == 2) {
+		for (int i = -3; i <= 3; i++) {
+			UITheme::FillCircle(dc, fX + i * fHalf / 3.2f, fY, 1.4f * fScale, color);
+		}
+		return;
+	}
+	Gdiplus::Graphics graphics(dc);
+	graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+	Gdiplus::Pen pen(ToGdiplusColor(color), 2 * fScale);
+	if (nStyle == 0) {
+		graphics.DrawLine(&pen, fX - fHalf, fY, fX + fHalf, fY);
+	} else {
+		float fPart = 2 * fHalf / 11; // four dashes and three gaps
+		for (int i = 0; i < 4; i++) {
+			graphics.DrawLine(&pen, fX - fHalf + 3 * i * fPart, fY, fX - fHalf + (3 * i + 2) * fPart, fY);
+		}
+	}
+}
+
+void CAnnotationPanel::PaintKindBtn(void* pContext, const CRect& rect, CDC& dc) {
+	int nKind = *(const int*)pContext;
+	float fScale = HelpersGUI::ScreenScaling, fHalf = 20 * fScale, fX = (rect.left + rect.right) * 0.5f, fY = (rect.top + rect.bottom) * 0.5f, fHead = 5 * fScale;
+	Gdiplus::Graphics graphics(dc);
+	graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+	Gdiplus::Pen pen(ToGdiplusColor(dc.GetTextColor()), 1.5f * fScale);
+	pen.SetStartCap(Gdiplus::LineCapRound);
+	pen.SetEndCap(Gdiplus::LineCapRound);
+	pen.SetLineJoin(Gdiplus::LineJoinRound);
+	float fTip = fHalf;
+	if (nKind == 2) {
+		graphics.DrawLine(&pen, fX - fHalf, fY - 1.3f * fHead, fX - fHalf, fY + 1.3f * fHead);
+		graphics.DrawLine(&pen, fX + fHalf, fY - 1.3f * fHead, fX + fHalf, fY + 1.3f * fHead);
+		fTip -= 2.5f * fScale;
+	}
+	graphics.DrawLine(&pen, fX - ((nKind == 0) ? fHalf : fTip), fY, fX + fTip, fY);
+	Gdiplus::PointF right[] = { Gdiplus::PointF(fX + fTip - fHead, fY - fHead), Gdiplus::PointF(fX + fTip, fY), Gdiplus::PointF(fX + fTip - fHead, fY + fHead) };
+	graphics.DrawLines(&pen, right, 3);
+	if (nKind != 0) {
+		Gdiplus::PointF left[] = { Gdiplus::PointF(fX - fTip + fHead, fY - fHead), Gdiplus::PointF(fX - fTip, fY), Gdiplus::PointF(fX - fTip + fHead, fY + fHead) };
+		graphics.DrawLines(&pen, left, 3);
+	}
+}
+
+void CAnnotationPanel::PaintLabelBtn(void* pContext, const CRect& rect, CDC& dc) {
+	// looks like an edit field, the edit control is placed on it when it is clicked
+	CAnnotationPanel* pThis = (CAnnotationPanel*)pContext;
+	const UITheme::Palette& colors = UITheme::Colors();
+	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(6), colors.Field, pThis->GetControl(ID_btnLabel)->IsHighlighted() ? colors.TextDim : colors.Control);
+	CRect textRect(rect);
+	textRect.DeflateRect(HelpersGUI::ScaleToScreen(10), 0);
+	bool bEmpty = pThis->m_sLabel.IsEmpty();
+	CString sText = bEmpty ? CString(CNLS::GetString(_T("Label"))) : pThis->m_sLabel;
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(bEmpty ? colors.TextDim : colors.Text);
+	dc.DrawText(sText, sText.GetLength(), &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 }
 
 void CAnnotationPanel::PaintOutlineBtn(void* pContext, const CRect& rect, CDC& dc) {

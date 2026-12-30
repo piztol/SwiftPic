@@ -32,6 +32,7 @@ public:
 	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
 	virtual bool OnMouseMove(int nX, int nY);
 	virtual bool MouseCursorCaptured();
+	void OnMouseWheel(int nDelta, CPoint mousePos); // over the panel
 	virtual bool OnKeyDown(unsigned int nVirtualKey, bool bShift, bool bAlt, bool bCtrl);
 
 	// If there are unsaved annotations, asks the user to save them.
@@ -59,6 +60,9 @@ public:
 	const Annotations::AnnotationList* PrepareOverwrite() { EndTextEdit(true); return &(m_model.GetAnnotations()); }
 	void SetSaved() { m_model.SetSaved(); }
 	void Apply();
+
+	// Colors of the field for the label, NULL if it is another control
+	HBRUSH OnCtlColorEdit(HDC hDC, HWND hWnd);
 
 	// The text cursor, painted last
 	void PaintCaret(HDC hDC);
@@ -96,6 +100,9 @@ private:
 	bool m_bFill;
 	bool m_bFillText;
 	int m_nTextSizeIndex;
+	Annotations::ELineStyle m_eLineStyle;
+	Annotations::EArrowKind m_eArrowKind;
+	std::wstring m_sLabel; // of the next dimension arrow
 	CString m_sFontName;
 
 	// Drawing or changing an annotation with the mouse. The annotation is added to the model at the end of the operation.
@@ -106,8 +113,22 @@ private:
 	CPoint m_dragStartScreen;
 	bool m_bDragMoved;
 	int m_nDraggedHandle;
-	int m_nKeyMoveState; // state of the model after moving with the arrow keys, -1 if none
-	DWORD m_nKeyMoveTime;
+	bool m_bClickThrough; // clicking without moving draws on top of the annotation instead of selecting it
+	int m_nHover; // annotation below the mouse that can be moved, -1 if none
+	bool m_bHoverDelete; // the mouse is on the delete button
+	CRect m_imageRect; // visible part of the image, in client coordinates
+
+	// Similar changes one after the other are one step to undo
+	enum EMergeKind {
+		MERGE_None,
+		MERGE_Keys,
+		MERGE_Wheel,
+		MERGE_Label
+	};
+	EMergeKind m_eMergeKind; // of the last change
+	int m_nMergeState; // state of the model after this change
+	DWORD m_nMergeTime;
+	int m_nWheelDelta; // not yet used
 
 	// Transformation from image to screen as of last painting
 	double m_dOriginX, m_dOriginY;
@@ -131,10 +152,20 @@ private:
 	CRect m_caretRect;
 	bool m_bEditedChanged; // color, font, size or background
 
+	// Field for the label of a dimension arrow
+	CEdit m_labelEdit;
+	WNDPROC m_origLabelProc;
+	std::wstring m_sLabelBeforeEdit;
+	CBrush m_labelBrush;
+	CFont m_labelFont;
+	LOGFONT GetLabelFont();
+	CRect GetLabelEditRect();
+
 	Annotations::Point ScreenToImage(int nX, int nY) const;
 	double ScreenToImageDistance(double dDistance) const { return dDistance / m_dScaleX; }
 	bool IsOnImage(const Annotations::Annotation& annotation);
 	double GetBaseSize(); // basic line width, depends on the image size
+	double GetLabelSize(); // font size for dimension arrows
 	double GetSizeForType(Annotations::EType eType);
 	Annotations::Annotation CreateAnnotation(Annotations::EType eType, const Annotations::Point& p);
 
@@ -143,7 +174,17 @@ private:
 	void UpdateButtons();
 	void SetTool(CAnnotationPanel::ETool eTool);
 	void Select(int nIndex);
-	void ChangeSelected(bool bColor, bool bWidth, bool bFill, bool bFont = false);
+	enum {
+		CHANGE_Color = 1,
+		CHANGE_Width = 2,
+		CHANGE_Fill = 4,
+		CHANGE_Font = 8,
+		CHANGE_Style = 16,
+		CHANGE_Kind = 32,
+		CHANGE_Label = 64
+	};
+	void ChangeSelected(int nChanges, EMergeKind eMergeKind = MERGE_None);
+	void ReplaceSelected(const Annotations::Annotation& annotation, EMergeKind eMergeKind);
 	const Annotations::Annotation* GetCurrent(); // the selected annotation or the text that is edited, NULL if none
 	double GetTextSize(int nIndex);
 	void StartDragging(EDragMode eMode, int nX, int nY);
@@ -152,6 +193,14 @@ private:
 	void CancelDragging();
 	void MoveSelected(double dX, double dY); // with the arrow keys, in pixels of the screen
 	void SetMouseCursor(int nX, int nY);
+	bool CanMoveAnnotations(); // with the current tool
+	int HitTestMovable(int nX, int nY);
+	int GetDeleteButton(CPoint& center); // index of the annotation that has the button, -1 if none
+	bool GetDeleteButtonPos(int nIndex, CPoint& center);
+	int HitTestDeleteButton(int nX, int nY);
+	void UpdateHover(int nX, int nY);
+	void Delete(int nIndex);
+	void ClickThrough(int nX, int nY);
 	bool IsPointOnOtherPanel(int nX, int nY);
 
 	bool IsEditingText() const { return m_edit.m_hWnd != NULL; }
@@ -163,8 +212,15 @@ private:
 	void EndTextEdit(bool bAccept);
 	static LRESULT APIENTRY EditSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
+	void StartLabelEdit();
+	void EndLabelEdit(bool bAccept = true);
+	void OnLabelChanged();
+	static LRESULT APIENTRY LabelSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
 	void SelectColor(int nIndex);
-	void SelectWidth(int nIndex);
+	void SelectWidth(int nIndex, EMergeKind eMergeKind = MERGE_None);
+	void SelectStyle(int nIndex);
+	void SelectKind(int nIndex);
 	void SelectFill(bool bFill);
 	void SelectFont();
 	void SelectTextSize();
@@ -172,5 +228,7 @@ private:
 	static void OnTool(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnColor(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnWidth(void* pContext, int nParameter, CButtonCtrl & sender);
+	static void OnStyle(void* pContext, int nParameter, CButtonCtrl & sender);
+	static void OnKind(void* pContext, int nParameter, CButtonCtrl & sender);
 	static void OnCommand(void* pContext, int nParameter, CButtonCtrl & sender);
 };

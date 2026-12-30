@@ -14,7 +14,7 @@ One program file, with or without installation.
 - Plays and pauses animated GIF, PNG, WebP, AVIF and JPEG XL, with slow motion to find the right frame
 - Magnifier lens: hold the mouse button or `Z` to see one spot in original size
 - Uses embedded color profiles, for example Display P3 from phones and CMYK from print files
-- Thumbnail strip, slideshow, full screen with the file name and the shooting data on request (`I`)
+- Thumbnail strip with one or more columns, slideshow, full screen with the file name and the shooting data on request (`I`)
 - Opens JPEG files with more than 537 megapixels at a reduced size, for viewing only
 - Shows the real format of a file, also if a PNG is named `.jpg`, and corrects the name with one click
 - Opens the file with another app from the context menu
@@ -23,7 +23,7 @@ One program file, with or without installation.
 **Edit**, in one panel at the side
 - Adjust: brightness, contrast, highlights, shadows, saturation, temperature, tint, sharpness
 - Crop: fixed ratios, straighten, rotate, flip, correct perspective, resize
-- Annotate: arrows, lines, shapes, pen, highlighter, text, numbered steps, mosaic
+- Annotate: arrows, dimension arrows with a label, solid, dashed or dotted lines, shapes, pen, highlighter, text, numbered steps, mosaic
 - Undo and redo for every step
 
 **Save**

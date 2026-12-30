@@ -353,3 +353,17 @@ Hold the pause button	Pause-Taste gedrückt halten
 Slow motion, release to stop at this frame	Zeitlupe, beim Loslassen hält das Bild an
 Open with the last used app	Mit der zuletzt verwendeten App öffnen
 The file will be deleted permanently, not moved to the Recycle Bin.	Die Datei wird endgültig gelöscht und nicht in den Papierkorb verschoben.
+Solid line	Durchgezogene Linie
+Dashed line	Gestrichelte Linie
+Dotted line	Gepunktete Linie
+Arrow with one head	Pfeil mit einer Spitze
+Arrow with two heads	Pfeil mit zwei Spitzen
+Dimension arrow with a label, e.g. 10 cm	Maßpfeil mit Beschriftung, z. B. 10 cm
+Text on the arrow	Text auf dem Pfeil
+Label	Beschriftung
+Wheel on the line width	Mausrad auf der Linienstärke
+Thicker or thinner lines, while annotating	Dickere oder dünnere Linien beim Beschriften
+Ctrl+Draw	Strg+Zeichnen
+Draw on top of an annotation instead of moving it	Über eine Anmerkung zeichnen, statt sie zu verschieben
+Drag the edge of the thumbnails	Rand der Miniaturansichten ziehen
+More columns, double-click for one column	Mehr Spalten, Doppelklick für eine Spalte

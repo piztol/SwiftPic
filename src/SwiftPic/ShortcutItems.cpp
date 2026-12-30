@@ -41,6 +41,9 @@ static const Item ITEMS[] = {
 	{ NULL, 0, 0, _T("Drag"), _T("Move the enlarged image") },
 	{ NULL, 0, 0, _T("Ctrl+Drag"), _T("Select an area to copy it or to zoom into it") },
 	{ NULL, 0, 0, _T("Wheel on a slider"), _T("Change the value in steps of 3, with Shift in steps of 10") },
+	{ NULL, 0, 0, _T("Wheel on the line width"), _T("Thicker or thinner lines, while annotating") },
+	{ NULL, 0, 0, _T("Ctrl+Draw"), _T("Draw on top of an annotation instead of moving it") },
+	{ NULL, 0, 0, _T("Drag the edge of the thumbnails"), _T("More columns, double-click for one column") },
 	{ NULL, 0, 0, _T("Click"), _T("Show or hide the toolbar in full screen") },
 };
 

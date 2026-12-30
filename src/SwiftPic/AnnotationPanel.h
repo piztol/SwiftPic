@@ -22,7 +22,9 @@ public:
 
 	enum {
 		NUM_COLORS = 8, // the last one is the user defined color
-		NUM_WIDTHS = 5
+		NUM_WIDTHS = 5,
+		NUM_STYLES = 3,
+		NUM_KINDS = 3
 	};
 
 	// IDs of the controls on this panel. The controls are placed on the panel in this order.
@@ -32,7 +34,10 @@ public:
 		ID_btnColor,
 		ID_gap2 = ID_btnColor + NUM_COLORS,
 		ID_btnWidth,
-		ID_btnOutline = ID_btnWidth + NUM_WIDTHS,
+		ID_btnStyle = ID_btnWidth + NUM_WIDTHS, // same order as Annotations::ELineStyle
+		ID_btnKind = ID_btnStyle + NUM_STYLES, // same order as Annotations::EArrowKind
+		ID_btnLabel = ID_btnKind + NUM_KINDS,
+		ID_btnOutline,
 		ID_btnFill,
 		ID_btnFont,
 		ID_btnTextSize,
@@ -46,6 +51,8 @@ public:
 	CButtonCtrl* GetBtnTool(int nIndex) { return GetControl<CButtonCtrl*>(ID_btnTool + nIndex); }
 	CButtonCtrl* GetBtnColor(int nIndex) { return GetControl<CButtonCtrl*>(ID_btnColor + nIndex); }
 	CButtonCtrl* GetBtnWidth(int nIndex) { return GetControl<CButtonCtrl*>(ID_btnWidth + nIndex); }
+	CButtonCtrl* GetBtnStyle(int nIndex) { return GetControl<CButtonCtrl*>(ID_btnStyle + nIndex); }
+	CButtonCtrl* GetBtnKind(int nIndex) { return GetControl<CButtonCtrl*>(ID_btnKind + nIndex); }
 	CButtonCtrl* GetBtnOutline() { return GetControl<CButtonCtrl*>(ID_btnOutline); }
 	CButtonCtrl* GetBtnFill() { return GetControl<CButtonCtrl*>(ID_btnFill); }
 	CButtonCtrl* GetBtnDelete() { return GetControl<CButtonCtrl*>(ID_btnDelete); }
@@ -61,6 +68,15 @@ public:
 
 	// Shows the font and its size instead of the line width
 	void ShowTextOptions(bool bShow, LPCTSTR sFont, LPCTSTR sSize);
+
+	// Shows the buttons for the line style and the kind of arrow, with the selected one. -1 to hide them.
+	void ShowLineOptions(int nStyle, int nArrowKind);
+	// Shows the field for the label of a dimension arrow
+	void ShowLabel(bool bShow, LPCTSTR sLabel);
+	CRect GetLabelTextRect(); // in client coordinates
+
+	// Gets the rectangle around all line widths or the text size, empty if not visible
+	CRect GetSizeRect();
 
 	// Color format is 0x00RRGGBB
 	unsigned int GetColor(int nIndex) const { return m_colors[nIndex]; }
@@ -85,7 +101,7 @@ private:
 	CString m_toolLabels[NUM_TOOLS];
 	CString m_sDelete;
 	EFillKind m_eFillKind; // shape shown on the buttons for outline and filled
-	CString m_sFont, m_sTextSize;
+	CString m_sFont, m_sTextSize, m_sLabel;
 	bool m_bUserColorSet;
 
 
@@ -107,6 +123,9 @@ private:
 	static void PaintColorBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the color
 	static void PaintUserColorBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintWidthBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the size of the dot
+	static void PaintStyleBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the style
+	static void PaintKindBtn(void* pContext, const CRect& rect, CDC& dc); // pContext is a pointer to the kind
+	static void PaintLabelBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintOutlineBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintFillBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintFontBtn(void* pContext, const CRect& rect, CDC& dc);

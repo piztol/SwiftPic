@@ -1679,6 +1679,7 @@ LRESULT CMainDlg::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL
 	}
 	if (IsPointInDockedPanel(mousePos)) {
 		if (m_pCropPanelCtl->IsPointInPanel(mousePos)) m_pCropPanelCtl->OnMouseWheel(nDelta);
+		if (m_pAnnotationPanelCtl->IsPointInPanel(mousePos)) m_pAnnotationPanelCtl->OnMouseWheel(nDelta, mousePos);
 		return 0;
 	}
 	if (!bCtrl && CSettingsProvider::This().NavigateWithMouseWheel() && !IsEditing() && !m_pPanelMgr->IsModalPanelShown()) {
@@ -1781,6 +1782,12 @@ LRESULT CMainDlg::OnSysKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, 
 LRESULT CMainDlg::OnGetDlgCode(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
 	// need to request key messages, else the dialog proc eats them all up
 	return DLGC_WANTALLKEYS;
+}
+
+LRESULT CMainDlg::OnCtlColorEdit(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& bHandled) {
+	HBRUSH hBrush = (m_pAnnotationPanelCtl == NULL) ? NULL : m_pAnnotationPanelCtl->OnCtlColorEdit((HDC)wParam, (HWND)lParam);
+	bHandled = hBrush != NULL;
+	return (LRESULT)hBrush;
 }
 
 LRESULT CMainDlg::OnThumbnailLoaded(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {

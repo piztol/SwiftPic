@@ -28,6 +28,7 @@ public:
 	bool SingleInstance() { return m_bSingleInstance; }
 	int SlideshowSeconds() { return m_nSlideshowSeconds; }
 	bool ShowThumbnails() { return m_bShowThumbnails; }
+	int ThumbnailColumns() { return m_nThumbnailColumns; }
 	bool ShowInfoLine() { return m_bShowInfoLine; } // over the image in full screen
 	int JPEGSaveQuality() { return 92; }
 	LPCTSTR UITheme() { return m_sUITheme; }
@@ -132,6 +133,7 @@ public:
 	void SaveStickyWindowRect(CRect rect);
 	void SaveSlideshowSeconds(int nSeconds);
 	void SaveShowThumbnails(bool bShow);
+	void SaveThumbnailColumns(int nColumns);
 	void SaveShowInfoLine(bool bShow);
 	CString GetOpenWithProgram() { return GetString(_T("OpenWithProgram"), _T("")); }
 	void SaveOpenWithProgram(LPCTSTR sProgram) { ChangeSetting(_T("OpenWithProgram"), sProgram); }
@@ -173,6 +175,7 @@ private:
 	int m_nSlideshowSeconds;
 	Helpers::ETransitionEffect m_eTransitionEffect;
 	bool m_bShowThumbnails;
+	int m_nThumbnailColumns;
 	bool m_bShowInfoLine;
 	COLORREF m_colorBackground;
 	Helpers::ESorting m_eSorting;

@@ -353,3 +353,17 @@ Hold the pause button	Удерживать кнопку паузы
 Slow motion, release to stop at this frame	Замедление, отпустите для остановки на этом кадре
 Open with the last used app	Открыть в последнем использованном приложении
 The file will be deleted permanently, not moved to the Recycle Bin.	Файл будет удалён безвозвратно, минуя корзину.
+Solid line	Сплошная линия
+Dashed line	Штриховая линия
+Dotted line	Пунктирная линия
+Arrow with one head	Стрелка с одним концом
+Arrow with two heads	Стрелка с двумя концами
+Dimension arrow with a label, e.g. 10 cm	Размерная стрелка с подписью, например 10 см
+Text on the arrow	Текст на стрелке
+Label	Подпись
+Wheel on the line width	Колесо на толщине линии
+Thicker or thinner lines, while annotating	Толще или тоньше линии при рисовании пометок
+Ctrl+Draw	Ctrl+Рисование
+Draw on top of an annotation instead of moving it	Рисовать поверх пометки, а не перемещать её
+Drag the edge of the thumbnails	Тянуть край миниатюр
+More columns, double-click for one column	Больше столбцов, двойной щелчок – один

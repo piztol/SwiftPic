@@ -41,6 +41,18 @@ namespace Annotations {
 		TYPE_Number // number in a filled circle
 	};
 
+	enum ELineStyle {
+		LINE_Solid,
+		LINE_Dashed,
+		LINE_Dotted
+	};
+
+	enum EArrowKind {
+		ARROW_OneHead,
+		ARROW_TwoHeads,
+		ARROW_Dimension // two heads between two bars, with a label
+	};
+
 	struct Annotation {
 		EType type;
 		std::vector<Point> points; // Pen and highlighter: all points, text: top left corner, number: center, all others: start and end point of drag operation
@@ -48,14 +60,21 @@ namespace Annotations {
 		double width;              // line width, block size for mosaic, font size for text, diameter for number
 		double cornerRadius;       // for rectangle only, smaller for small rectangles
 		bool filled;               // for rectangle, ellipse and text (the text then has a background)
-		std::wstring text;         // for text and number only
+		ELineStyle lineStyle;      // for pen, line, arrow, rectangle and ellipse
+		EArrowKind arrowKind;      // for arrow only
+		double labelSize;          // for dimension arrows only: font size of the label
+		std::wstring text;         // for text, number and the label of a dimension arrow
 		std::wstring fontName;     // for text only
-		double textWidth;          // for text only: measured size of text
+		double textWidth;          // for text and label only: measured size of text
 		double textHeight;
 
-		Annotation() : type(TYPE_Line), color(0xFF0000), width(1), cornerRadius(0), filled(false), textWidth(0), textHeight(0) {}
+		Annotation() : type(TYPE_Line), color(0xFF0000), width(1), cornerRadius(0), filled(false), lineStyle(LINE_Solid), arrowKind(ARROW_OneHead), labelSize(0), textWidth(0), textHeight(0) {}
 
 		// Gets if start and end point define the shape
+		bool IsFreehand() const { return type == TYPE_Pen || type == TYPE_Highlighter; }
+		bool IsDimension() const { return type == TYPE_Arrow && arrowKind == ARROW_Dimension; }
+		bool HasLineStyle() const { return type == TYPE_Pen || type == TYPE_Line || type == TYPE_Arrow || type == TYPE_Rectangle || type == TYPE_Ellipse; }
+		double FontSize() const { return (type == TYPE_Arrow) ? labelSize : width; }
 		bool IsTwoPointShape() const { return type != TYPE_Pen && type != TYPE_Highlighter && type != TYPE_Text && type != TYPE_Number; }
 		// Gets if the annotation is large enough to be useful. Avoids invisible annotations created by accidental clicks.
 		bool IsValid(double dMinSize) const;
@@ -69,6 +88,11 @@ namespace Annotations {
 		// Returns -1 if no handle is hit
 		int HitTestHandle(const Point& p, double dTolerance) const;
 		void MoveHandle(int nHandle, const Point& p, bool bConstrain);
+		// Gets a point at the top right of the visible part
+		Point GetTopRightPoint() const;
+
+	private:
+		void Scale(int nCorner, const Point& p);
 	};
 
 	typedef std::shared_ptr<const Annotation> AnnotationPtr;
@@ -79,6 +103,26 @@ namespace Annotations {
 
 	// Outline of an arrow: The shaft has a flat start, the sides of the head are swept back. Short arrows are drawn smaller.
 	std::vector<Point> GetArrowOutline(const Point& start, const Point& end, double dLineWidth);
+
+	// Closed outline of the head only, the tip is at the given point. dUnit is the line width.
+	std::vector<Point> GetArrowHead(const Point& tip, double dDirectionX, double dDirectionY, double dUnit);
+
+	// Position of the parts of an arrow. Distances are measured along the arrow, from its start.
+	struct ArrowLayout {
+		double length, unit; // unit: line width, smaller for short arrows
+		double directionX, directionY;
+		double tipDistance; // of the tips from the end points
+		bool labelInGap; // else beside the line
+		double gapStart, gapEnd; // only if labelInGap
+		Point labelCenter;
+		double labelAngle; // in degrees, the text is never upside down
+
+		ArrowLayout(const Annotation& annotation);
+		double BarHeight() const { return 6.4 * unit; }
+		Point At(const Annotation& annotation, double dAlong, double dAcross) const {
+			return Point(annotation.points[0].x + dAlong * directionX - dAcross * directionY, annotation.points[0].y + dAlong * directionY + dAcross * directionX);
+		}
+	};
 
 	// List of annotations with undo and redo. The annotations are immutable and shared between the undo steps.
 	class Model {
@@ -101,7 +145,7 @@ namespace Annotations {
 		int GetNextNumber() const;
 
 		// Gets the topmost annotation at the given point, -1 if none
-		int HitTest(const Point& p, double dTolerance) const;
+		int HitTest(const Point& p, double dTolerance, bool bSkipFreehand = false) const;
 
 		// Identifies the current state, different after each change
 		int GetStateId() const { return m_current.id; }

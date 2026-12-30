@@ -27,10 +27,18 @@ public:
 	void OnThumbnailLoaded();
 
 	virtual void OnPrePaintMainDlg(HDC hPaintDC);
+	virtual bool OnMouseMove(int nX, int nY);
+	virtual bool MouseCursorCaptured() { return m_bDraggingEdge || m_bOnEdge; }
 	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
 
 private:
 	bool m_bOpen;
+	bool m_bDraggingEdge; // changes the number of columns
+	bool m_bOnEdge;
+	int m_nDragOffset;
+
+	bool IsOnEdge(int nX, int nY);
+	void SetColumns(int nColumns);
 	CThumbnailPanel* m_pThumbnailPanel;
 
 	static void OnFileSelected(void* pContext, LPCTSTR sFileName);

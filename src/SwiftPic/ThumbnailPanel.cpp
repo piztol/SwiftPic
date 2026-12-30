@@ -10,6 +10,7 @@
 static const int THUMB_WIDTH = 92;
 static const int THUMB_HEIGHT = 64;
 static const int ROW_HEIGHT = 78;
+static const int COLUMN_WIDTH = 104;
 static const int PADDING = 6; // above the first and below the last row
 static const int SCROLL_BAR_WIDTH = 4;
 static const int SCROLL_BAR_HIT_WIDTH = 12;
@@ -22,6 +23,7 @@ CThumbnailPanel::CThumbnailPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCa
 	m_pContext = pContext;
 	m_pFileList = NULL;
 	m_nCount = 0;
+	m_nWantedColumns = m_nPlacedColumns = 1;
 	m_nScrollPos = 0;
 	m_nHover = -1;
 	m_bDraggingScrollBar = false;
@@ -41,6 +43,36 @@ int CThumbnailPanel::RowHeight() {
 	return Scale(ROW_HEIGHT);
 }
 
+int CThumbnailPanel::Width(int nColumns) {
+	return Scale(WIDTH) + (nColumns - 1) * Scale(COLUMN_WIDTH);
+}
+
+int CThumbnailPanel::MaxColumns() {
+	CRect clientRect;
+	::GetClientRect(m_hWnd, &clientRect);
+	int nSpace = clientRect.Width() - Scale(MIN_IMAGE_WIDTH_COLUMNS) - Width(1);
+	return max(1, min(MAX_COLUMNS, 1 + nSpace / Scale(COLUMN_WIDTH)));
+}
+
+int CThumbnailPanel::Columns() {
+	return min(MaxColumns(), m_nWantedColumns);
+}
+
+void CThumbnailPanel::SetWantedColumns(int nColumns) {
+	m_nWantedColumns = max(1, min(MAX_COLUMNS, nColumns));
+}
+
+int CThumbnailPanel::ColumnsForWidth(int nWidth) {
+	int nColumn = Scale(COLUMN_WIDTH);
+	return max(1, min(MaxColumns(), 1 + (max(0, nWidth - Width(1)) + nColumn / 2) / nColumn));
+}
+
+CRect CThumbnailPanel::CellRect(int nIndex) {
+	int nColumns = Columns(), nColumn = Scale(COLUMN_WIDTH), nRow = RowHeight();
+	int nLeft = (Width(1) - Scale(4) - nColumn) / 2; // the scroll bar is at the right side
+	return CRect(CPoint(nLeft + (nIndex % nColumns) * nColumn, (nIndex / nColumns) * nRow + Scale(PADDING) - m_nScrollPos), CSize(nColumn, nRow));
+}
+
 CRect CThumbnailPanel::PanelRect() {
 	CRect clientRect;
 	::GetClientRect(m_hWnd, &clientRect);
@@ -48,7 +80,7 @@ CRect CThumbnailPanel::PanelRect() {
 }
 
 int CThumbnailPanel::MaxScrollPos() {
-	return max(0, m_nCount * RowHeight() + 2 * Scale(PADDING) - PanelRect().Height());
+	return max(0, NumRows() * RowHeight() + 2 * Scale(PADDING) - PanelRect().Height());
 }
 
 void CThumbnailPanel::SetScrollPos(int nPos) {
@@ -62,13 +94,26 @@ void CThumbnailPanel::SetScrollPos(int nPos) {
 void CThumbnailPanel::SetFileList(CFileList* pFileList) {
 	m_pFileList = pFileList;
 	m_nCount = (pFileList == NULL) ? 0 : pFileList->Size();
+	int nColumns = Columns();
+	if (nColumns != m_nPlacedColumns) {
+		// the current file stays where it is if it is visible, else the first visible file
+		int nIndex = (pFileList == NULL) ? -1 : pFileList->CurrentIndex(), nRow = RowHeight();
+		int nTop = nIndex / m_nPlacedColumns * nRow - m_nScrollPos;
+		if (nIndex < 0 || nTop <= -nRow || nTop >= PanelRect().Height()) {
+			nIndex = m_nScrollPos / nRow * m_nPlacedColumns;
+			nTop = 0;
+		}
+		m_nScrollPos = nIndex / nColumns * nRow - nTop;
+		m_nPlacedColumns = nColumns;
+		m_nHover = -1;
+	}
 	CString sCurrent((pFileList == NULL || pFileList->Current() == NULL) ? _T("") : pFileList->Current());
 	if (sCurrent != m_sCurrent) {
 		// scroll to the current file, also show a part of its neighbors
 		int nIndex = (pFileList == NULL) ? -1 : pFileList->CurrentIndex();
 		if (nIndex >= 0) {
 			int nHeight = PanelRect().Height(), nRow = RowHeight();
-			int nTop = nIndex * nRow + Scale(PADDING);
+			int nTop = nIndex / nColumns * nRow + Scale(PADDING);
 			int nMargin = max(0, min(nRow, (nHeight - nRow) / 2));
 			if (nTop + nRow <= m_nScrollPos - nRow || nTop >= m_nScrollPos + nHeight + nRow) {
 				m_nScrollPos = nTop + (nRow - nHeight) / 2; // far away
@@ -95,8 +140,8 @@ void CThumbnailPanel::RequestThumbnails() {
 		m_pLoader = new CThumbnailLoader(m_hWnd, WM_THUMBNAIL_LOADED);
 	}
 	// first the visible files, then the files below and above
-	int nVisible = PanelRect().Height() / RowHeight() + 2;
-	int nFirst = max(0, min(m_nCount - 1, m_nScrollPos / RowHeight()));
+	int nVisible = (PanelRect().Height() / RowHeight() + 2) * Columns();
+	int nFirst = max(0, min(m_nCount - 1, m_nScrollPos / RowHeight() * Columns()));
 	int nLast = min(m_nCount, nFirst + 2 * nVisible);
 	int nStart = max(0, nFirst - nVisible);
 	std::vector<CThumbnailLoader::File> files, filesAbove;
@@ -116,7 +161,8 @@ int CThumbnailPanel::HitTest(int nX, int nY) {
 		return -1;
 	}
 	int nPos = nY + m_nScrollPos - Scale(PADDING);
-	int nIndex = nPos / RowHeight();
+	int nColumn = (nX - CellRect(0).left) / Scale(COLUMN_WIDTH);
+	int nIndex = nPos / RowHeight() * Columns() + max(0, min(Columns() - 1, nColumn));
 	return (nPos >= 0 && nIndex < m_nCount) ? nIndex : -1;
 }
 
@@ -191,16 +237,15 @@ void CThumbnailPanel::OnPaint(CDC & dc, const CPoint& offset) {
 	CRect rect = PanelRect();
 	int nCurrent = m_pFileList->CurrentIndex();
 	int nRow = RowHeight();
-	int nFirst = max(0, min(m_nCount - 1, (m_nScrollPos - Scale(PADDING)) / nRow));
+	int nFirst = max(0, min(m_nCount - 1, (m_nScrollPos - Scale(PADDING)) / nRow * Columns()));
 	auto iter = std::next(m_pFileList->GetFileList().begin(), nFirst);
 	for (int i = nFirst; i < m_nCount; i++, ++iter) {
-		int nTop = i * nRow + Scale(PADDING) - m_nScrollPos;
-		if (nTop >= rect.bottom) {
+		CRect cellRect = CellRect(i);
+		if (cellRect.top >= rect.bottom) {
 			break;
 		}
-		CRect rowRect(rect.left, nTop, rect.right, nTop + nRow);
-		rowRect.OffsetRect(offset);
-		PaintFile(dc, rowRect, *iter, i == nCurrent, i == m_nHover);
+		cellRect.OffsetRect(offset);
+		PaintFile(dc, cellRect, *iter, i == nCurrent, i == m_nHover);
 	}
 	CRect scrollThumb = ScrollThumbRect();
 	if (!scrollThumb.IsRectEmpty()) {
@@ -210,7 +255,7 @@ void CThumbnailPanel::OnPaint(CDC & dc, const CPoint& offset) {
 	}
 }
 
-void CThumbnailPanel::PaintFile(CDC& dc, const CRect& rowRect, const CFileDesc& file, bool bCurrent, bool bHover) {
+void CThumbnailPanel::PaintFile(CDC& dc, const CRect& cellRect, const CFileDesc& file, bool bCurrent, bool bHover) {
 	const UITheme::Palette& colors = UITheme::Colors();
 	const CThumbnailLoader::Thumbnail* pThumbnail = m_pLoader->Get(GetKey(file));
 	bool bHasPicture = pThumbnail != NULL && pThumbnail->hBitmap != NULL;
@@ -218,8 +263,7 @@ void CThumbnailPanel::PaintFile(CDC& dc, const CRect& rowRect, const CFileDesc& 
 	if (bHasPicture) {
 		size = CSize(min(size.cx, pThumbnail->size.cx), min(size.cy, pThumbnail->size.cy));
 	}
-	int nCenterX = rowRect.left + (rowRect.Width() - Scale(4)) / 2; // the scroll bar is at the right side
-	CRect picture(CPoint(nCenterX - size.cx / 2, rowRect.top + (rowRect.Height() - size.cy) / 2), size);
+	CRect picture(CPoint((cellRect.left + cellRect.right) / 2 - size.cx / 2, cellRect.top + (cellRect.Height() - size.cy) / 2), size);
 
 	if (bCurrent || bHover) {
 		CRect frame(picture);

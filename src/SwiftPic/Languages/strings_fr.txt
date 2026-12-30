@@ -353,3 +353,17 @@ Hold the pause button	Maintenir le bouton pause
 Slow motion, release to stop at this frame	Ralenti, relâcher pour figer l'image
 Open with the last used app	Ouvrir avec la dernière application utilisée
 The file will be deleted permanently, not moved to the Recycle Bin.	Le fichier sera supprimé définitivement, sans passer par la Corbeille.
+Solid line	Trait continu
+Dashed line	Tirets
+Dotted line	Pointillés
+Arrow with one head	Flèche à une pointe
+Arrow with two heads	Flèche à deux pointes
+Dimension arrow with a label, e.g. 10 cm	Flèche de cote avec texte, p. ex. 10 cm
+Text on the arrow	Texte sur la flèche
+Label	Texte
+Wheel on the line width	Molette sur l'épaisseur du trait
+Thicker or thinner lines, while annotating	Traits plus épais ou plus fins pendant l'annotation
+Ctrl+Draw	Ctrl+Dessiner
+Draw on top of an annotation instead of moving it	Dessiner sur une annotation au lieu de la déplacer
+Drag the edge of the thumbnails	Faire glisser le bord des miniatures
+More columns, double-click for one column	Plus de colonnes, double-clic pour une seule

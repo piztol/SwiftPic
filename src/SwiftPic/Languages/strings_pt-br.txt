@@ -353,3 +353,17 @@ Hold the pause button	Segurar o botão de pausa
 Slow motion, release to stop at this frame	Câmera lenta, soltar para parar neste quadro
 Open with the last used app	Abrir com o último aplicativo usado
 The file will be deleted permanently, not moved to the Recycle Bin.	O arquivo será excluído permanentemente, sem ir para a Lixeira.
+Solid line	Linha contínua
+Dashed line	Linha tracejada
+Dotted line	Linha pontilhada
+Arrow with one head	Seta com uma ponta
+Arrow with two heads	Seta com duas pontas
+Dimension arrow with a label, e.g. 10 cm	Seta de cota com texto, ex.: 10 cm
+Text on the arrow	Texto na seta
+Label	Rótulo
+Wheel on the line width	Roda sobre a espessura da linha
+Thicker or thinner lines, while annotating	Linhas mais grossas ou mais finas ao anotar
+Ctrl+Draw	Ctrl+Desenhar
+Draw on top of an annotation instead of moving it	Desenhar sobre uma anotação em vez de movê-la
+Drag the edge of the thumbnails	Arrastar a borda das miniaturas
+More columns, double-click for one column	Mais colunas, clique duplo para uma só

@@ -354,3 +354,17 @@ Hold the pause button	按住暂停按钮
 Slow motion, release to stop at this frame	慢放，松开后停在当前帧
 Open with the last used app	用上次使用的应用打开
 The file will be deleted permanently, not moved to the Recycle Bin.	文件将被永久删除，不会移到回收站。
+Solid line	实线
+Dashed line	虚线
+Dotted line	点线
+Arrow with one head	单向箭头
+Arrow with two heads	双向箭头
+Dimension arrow with a label, e.g. 10 cm	带标签的尺寸箭头，例如 10 cm
+Text on the arrow	箭头上的文字
+Label	标签
+Wheel on the line width	在线宽上滚动滚轮
+Thicker or thinner lines, while annotating	标注时加粗或变细线条
+Ctrl+Draw	Ctrl+绘制
+Draw on top of an annotation instead of moving it	在标注上方绘制，而不是移动它
+Drag the edge of the thumbnails	拖动缩略图栏的边缘
+More columns, double-click for one column	显示更多列，双击恢复一列
