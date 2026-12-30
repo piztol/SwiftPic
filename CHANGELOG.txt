@@ -1,6 +1,9 @@
 SwiftPic Changelog
 ******************
 
+[1.9.3]
+- Removed unused texts from the language files
+
 [1.9.2] 2026-12-30
 - The language "Same as Windows" follows the display language of Windows, no longer its regional format
 - Improved Russian texts by Dimmitrius

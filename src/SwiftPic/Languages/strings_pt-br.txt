@@ -29,7 +29,6 @@ Choose zoom factor	Escolher o nível de zoom
 Copy image	Copiar imagem
 Crop	Cortar
 Crop, rotate and mirror	Cortar, girar e espelhar
-File	Arquivo
 Image information	Informações da imagem
 More commands and settings	Mais comandos e configurações
 Rotate left	Girar para a esquerda
@@ -83,7 +82,6 @@ Renaming file failed!	Não foi possível renomear o arquivo!
 Reset	Redefinir
 Resize Image	Redimensionar imagem
 Right	Direita
-Rotate image 90 deg clockwise	Girar a imagem 90° para a direita
 Saturation	Saturação
 Save	Salvar
 Show grid lines	Mostrar linhas de grade
@@ -115,9 +113,7 @@ Straighten	Endireitar
 Open image	Abrir imagem
 Print image	Imprimir imagem
 Paste image	Colar imagem
-Browse	Navegar
 Resume slideshow	Retomar a apresentação
-View and window	Exibição e janela
 Switch between fit to window and 100%	Alternar entre ajustar à janela e 100%
 Full screen or window	Tela cheia ou janela
 Open settings	Abrir as configurações
@@ -137,7 +133,6 @@ Fit to image	Ajustada à imagem
 Same as last time	Igual à última vez
 Light	Claro
 Dark	Escuro
-Fit	Ajustar
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -160,11 +155,8 @@ Zoom with Ctrl and the mouse wheel	Zoom com Ctrl e a roda do mouse
 Show	Mostrar
 Restore default	Restaurar o padrão
 Open image...	Abrir imagem...
-Save processed image...	Salvar imagem editada...
 Refresh image and folder	Atualizar imagem e pasta
-Open containing folder in Explorer	Abrir a pasta no Explorador de Arquivos
 Print image...	Imprimir imagem...
-Copy to clipboard	Copiar para a área de transferência
 Display order	Ordem de exibição
 Modification date	Data de modificação
 Mirror horizontally	Espelhar na horizontal
@@ -259,7 +251,6 @@ Wheel	Roda
 Drag	Arrastar
 Ctrl+Drag	Ctrl+Arrastar
 Move the enlarged image	Mover a imagem ampliada
-Program	Programa
 Close panel, stop slideshow or exit	Fechar o painel, parar a apresentação ou sair
 Show each image for a shorter time	Mostrar cada imagem por menos tempo
 Show each image for a longer time	Mostrar cada imagem por mais tempo

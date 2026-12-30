@@ -29,7 +29,6 @@ Choose zoom factor	Elegir el nivel de zoom
 Copy image	Copiar imagen
 Crop	Recortar
 Crop, rotate and mirror	Recortar, girar y voltear
-File	Archivo
 Image information	Información de la imagen
 More commands and settings	Más opciones y configuración
 Rotate left	Girar a la izquierda
@@ -83,7 +82,6 @@ Renaming file failed!	¡No se pudo cambiar el nombre del archivo!
 Reset	Restablecer
 Resize Image	Cambiar el tamaño de la imagen
 Right	Derecha
-Rotate image 90 deg clockwise	Girar la imagen 90° a la derecha
 Saturation	Saturación
 Save	Guardar
 Show grid lines	Mostrar la cuadrícula
@@ -115,9 +113,7 @@ Straighten	Enderezar
 Open image	Abrir imagen
 Print image	Imprimir imagen
 Paste image	Pegar imagen
-Browse	Explorar
 Resume slideshow	Reanudar la presentación
-View and window	Vista y ventana
 Switch between fit to window and 100%	Cambiar entre ajuste a la ventana y 100 %
 Full screen or window	Pantalla completa o ventana
 Open settings	Abrir la configuración
@@ -137,7 +133,6 @@ Fit to image	Ajustada a la imagen
 Same as last time	Igual que la última vez
 Light	Claro
 Dark	Oscuro
-Fit	Ajustar
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -160,11 +155,8 @@ Zoom with Ctrl and the mouse wheel	Zoom con Ctrl y la rueda del ratón
 Show	Mostrar
 Restore default	Restablecer el valor predeterminado
 Open image...	Abrir imagen...
-Save processed image...	Guardar la imagen editada...
 Refresh image and folder	Actualizar la imagen y la carpeta
-Open containing folder in Explorer	Abrir la carpeta en el Explorador
 Print image...	Imprimir imagen...
-Copy to clipboard	Copiar al portapapeles
 Display order	Orden de visualización
 Modification date	Fecha de modificación
 Mirror horizontally	Voltear horizontalmente
@@ -259,7 +251,6 @@ Wheel	Rueda
 Drag	Arrastrar
 Ctrl+Drag	Ctrl+Arrastrar
 Move the enlarged image	Mover la imagen ampliada
-Program	Programa
 Close panel, stop slideshow or exit	Cerrar el panel, detener la presentación o salir
 Show each image for a shorter time	Mostrar cada imagen menos tiempo
 Show each image for a longer time	Mostrar cada imagen más tiempo

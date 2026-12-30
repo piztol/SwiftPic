@@ -29,7 +29,6 @@ Choose zoom factor	Выбрать масштаб
 Copy image	Скопировать изображение
 Crop	Обрезка
 Crop, rotate and mirror	Обрезать, повернуть, отразить…
-File	Файл
 Image information	Сведения об изображении
 More commands and settings	Другие команды и настройки
 Rotate left	Повернуть влево на 90°
@@ -83,7 +82,6 @@ Renaming file failed!	Не удалось переименовать файл!
 Reset	Сброс
 Resize Image	Изменить размер изображения
 Right	Вправо
-Rotate image 90 deg clockwise	Повернуть изображение на 90° вправо
 Saturation	Насыщенность
 Save	Сохранить
 Show grid lines	Показывать сетку
@@ -115,9 +113,7 @@ Straighten	Выровнять
 Open image	Открыть изображение
 Print image	Распечатать изображение
 Paste image	Вставить изображение
-Browse	Просмотр
 Resume slideshow	Продолжить слайд-шоу
-View and window	Вид и окно
 Switch between fit to window and 100%	Вписать в окно/масштаб 100%
 Full screen or window	Полноэкранный/оконный режим
 Open settings	Открыть настройки
@@ -137,7 +133,6 @@ Fit to image	По размеру изображения
 Same as last time	Как в прошлый раз
 Light	Светлая
 Dark	Тёмная
-Fit	Вписывать
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -160,11 +155,8 @@ Zoom with Ctrl and the mouse wheel	Масштабирование – колес
 Show	Показать
 Restore default	Восстановить значение по умолчанию
 Open image...	Открыть изображение...
-Save processed image...	Сохранить изменённое изображение...
 Refresh image and folder	Обновить изображение и папку
-Open containing folder in Explorer	Открыть папку в Проводнике
 Print image...	Печать изображения...
-Copy to clipboard	Скопировать в буфер обмена
 Display order	Порядок показа
 Modification date	Дата изменения
 Mirror horizontally	Отразить по горизонтали
@@ -259,7 +251,6 @@ Wheel	Колесо
 Drag	Перетаскивание
 Ctrl+Drag	Ctrl+перетаскивание
 Move the enlarged image	Переместить увеличенное изображение
-Program	Программа
 Close panel, stop slideshow or exit	Закрыть панель, остановить слайд-шоу или выйти
 Show each image for a shorter time	Показывать каждое изображение меньше времени
 Show each image for a longer time	Показывать каждое изображение дольше

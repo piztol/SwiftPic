@@ -29,7 +29,6 @@ Choose zoom factor	Choisir le niveau de zoom
 Copy image	Copier l'image
 Crop	Rogner
 Crop, rotate and mirror	Rogner, pivoter et retourner
-File	Fichier
 Image information	Informations sur l'image
 More commands and settings	Autres commandes et paramètres
 Rotate left	Pivoter à gauche
@@ -83,7 +82,6 @@ Renaming file failed!	Impossible de renommer le fichier !
 Reset	Réinitialiser
 Resize Image	Redimensionner l'image
 Right	Droite
-Rotate image 90 deg clockwise	Pivoter l'image de 90° vers la droite
 Saturation	Saturation
 Save	Enregistrer
 Show grid lines	Afficher la grille
@@ -115,9 +113,7 @@ Straighten	Redresser
 Open image	Ouvrir une image
 Print image	Imprimer l'image
 Paste image	Coller une image
-Browse	Parcourir
 Resume slideshow	Reprendre le diaporama
-View and window	Affichage et fenêtre
 Switch between fit to window and 100%	Basculer entre ajusté à la fenêtre et 100 %
 Full screen or window	Plein écran ou fenêtre
 Open settings	Ouvrir les paramètres
@@ -137,7 +133,6 @@ Fit to image	Ajustée à l'image
 Same as last time	Comme la dernière fois
 Light	Clair
 Dark	Sombre
-Fit	Ajuster
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -160,11 +155,8 @@ Zoom with Ctrl and the mouse wheel	Zoomer avec Ctrl et la molette
 Show	Afficher
 Restore default	Rétablir la valeur par défaut
 Open image...	Ouvrir une image...
-Save processed image...	Enregistrer l'image modifiée...
 Refresh image and folder	Actualiser l'image et le dossier
-Open containing folder in Explorer	Ouvrir le dossier dans l'Explorateur
 Print image...	Imprimer l'image...
-Copy to clipboard	Copier dans le presse-papiers
 Display order	Ordre d'affichage
 Modification date	Date de modification
 Mirror horizontally	Retourner horizontalement
@@ -259,7 +251,6 @@ Wheel	Molette
 Drag	Glisser
 Ctrl+Drag	Ctrl+Glisser
 Move the enlarged image	Déplacer l'image agrandie
-Program	Programme
 Close panel, stop slideshow or exit	Fermer le volet, arrêter le diaporama ou quitter
 Show each image for a shorter time	Afficher chaque image moins longtemps
 Show each image for a longer time	Afficher chaque image plus longtemps

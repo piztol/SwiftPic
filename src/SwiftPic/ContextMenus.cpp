@@ -101,13 +101,13 @@ void CContextMenus::FillMainMenu(HMENU hMenu, int nDeleteCommand, HMENU hOpenWit
 	CopyItem(hMenu, IDM_RELOAD);
 	::AppendMenu(hMenu, MF_POPUP | MF_STRING | (bOpenWithEnabled ? 0 : MF_GRAYED), (UINT_PTR)hOpenWith, CNLS::GetString(_T("Open with")));
 	CMenuPainter::SetSubMenuIcon(hMenu, ::GetMenuItemCount(hMenu) - 1, UITheme::Icon_OpenExternal);
-	CopyItem(hMenu, IDM_EXPLORE, _T("Show in folder"));
+	CopyItem(hMenu, IDM_EXPLORE);
 	CopyItem(hMenu, IDM_PASTE);
 	AddSeparator(hMenu);
-	CopyItem(hMenu, IDM_COPY, _T("Copy image"));
+	CopyItem(hMenu, IDM_COPY);
 	AddItem(hMenu, IDM_RENAME, _T("Rename..."), bHasFile);
 	AddDeleteItem(hMenu, nDeleteCommand);
-	CopyItem(hMenu, IDM_SAVE, _T("Save as..."));
+	CopyItem(hMenu, IDM_SAVE);
 	CopyItem(hMenu, IDM_PRINT);
 	AddSeparator(hMenu);
 
@@ -128,19 +128,14 @@ bool CContextMenus::IsEnabled(UINT nCommand) {
 	return nState != (UINT)-1 && (nState & (MF_GRAYED | MF_DISABLED)) == 0;
 }
 
-void CContextMenus::CopyItem(HMENU hTarget, UINT nCommand, LPCTSTR sText) {
+void CContextMenus::CopyItem(HMENU hTarget, UINT nCommand) {
 	const int TEXT_BUFF_LEN = 256;
 	TCHAR menuText[TEXT_BUFF_LEN];
 	UINT nState = ::GetMenuState(m_hFullMenu, nCommand, MF_BYCOMMAND);
 	if (nState == (UINT)-1 || ::GetMenuString(m_hFullMenu, nCommand, menuText, TEXT_BUFF_LEN, MF_BYCOMMAND) == 0) {
 		return;
 	}
-	CString sNewText(menuText);
-	if (sText != NULL) {
-		int nTab = sNewText.Find(_T('\t'));
-		sNewText = CString(CNLS::GetString(sText)) + ((nTab < 0) ? CString() : sNewText.Mid(nTab));
-	}
-	::AppendMenu(hTarget, MF_STRING | (nState & (MF_GRAYED | MF_DISABLED | MF_CHECKED)), nCommand, sNewText);
+	::AppendMenu(hTarget, MF_STRING | (nState & (MF_GRAYED | MF_DISABLED | MF_CHECKED)), nCommand, menuText);
 }
 
 void CContextMenus::AddItem(HMENU hTarget, UINT nCommand, LPCTSTR sText, bool bEnabled, bool bChecked) {

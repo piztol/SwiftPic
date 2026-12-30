@@ -39,8 +39,8 @@ private:
 	void FillMainMenu(HMENU hMenu, int nDeleteCommand, HMENU hOpenWith, bool bOpenWithEnabled);
 	void AddDeleteItem(HMENU hMenu, int nDeleteCommand);
 
-	// Copies the menu item with the given command to the end of a menu. Optionally replaces the text, must be the English text.
-	void CopyItem(HMENU hTarget, UINT nCommand, LPCTSTR sText = NULL);
+	// Copies the menu item with the given command to the end of a menu.
+	void CopyItem(HMENU hTarget, UINT nCommand);
 	// Adds a new item that is not part of the full menu
 	void AddItem(HMENU hTarget, UINT nCommand, LPCTSTR sText, bool bEnabled, bool bChecked = false);
 	// Moves a submenu to the end of the given menu. Does nothing if the submenu is NULL or has already been moved.

@@ -29,7 +29,6 @@ Choose zoom factor	表示倍率を選択
 Copy image	画像をコピー
 Crop	切り抜き
 Crop, rotate and mirror	切り抜き、回転、反転
-File	ファイル
 Image information	画像の情報
 More commands and settings	その他のコマンドと設定
 Rotate left	左に回転
@@ -83,7 +82,6 @@ Renaming file failed!	ファイル名を変更できませんでした。
 Reset	リセット
 Resize Image	画像サイズの変更
 Right	右
-Rotate image 90 deg clockwise	画像を右に 90° 回転
 Saturation	彩度
 Save	保存
 Show grid lines	グリッド線を表示
@@ -115,9 +113,7 @@ Straighten	傾き補正
 Open image	画像を開く
 Print image	画像を印刷
 Paste image	画像を貼り付け
-Browse	画像の切り替え
 Resume slideshow	スライドショーを再開
-View and window	表示とウィンドウ
 Switch between fit to window and 100%	ウィンドウに合わせると 100% を切り替え
 Full screen or window	全画面またはウィンドウ
 Open settings	設定を開く
@@ -137,7 +133,6 @@ Fit to image	画像に合わせる
 Same as last time	前回と同じ
 Light	ライト
 Dark	ダーク
-Fit	合わせる
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -160,11 +155,8 @@ Zoom with Ctrl and the mouse wheel	Ctrl + マウス ホイールで拡大と縮�
 Show	表示
 Restore default	既定値に戻す
 Open image...	画像を開く...
-Save processed image...	編集した画像を保存...
 Refresh image and folder	画像とフォルダーを更新
-Open containing folder in Explorer	フォルダーをエクスプローラーで開く
 Print image...	画像を印刷...
-Copy to clipboard	クリップボードにコピー
 Display order	表示順
 Modification date	更新日時
 Mirror horizontally	左右に反転
@@ -259,7 +251,6 @@ Wheel	ホイール
 Drag	ドラッグ
 Ctrl+Drag	Ctrl+ドラッグ
 Move the enlarged image	拡大した画像を移動
-Program	プログラム
 Close panel, stop slideshow or exit	パネルを閉じる、スライドショーを停止、または終了
 Show each image for a shorter time	1 枚の表示時間を短くする
 Show each image for a longer time	1 枚の表示時間を長くする

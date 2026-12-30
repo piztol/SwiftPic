@@ -1,52 +1,11 @@
 ﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
-//! LICENSE: This localization file is part of JPEGView <https://github.com/sylikc/jpegview> and distributed under the same license.  See <https://github.com/sylikc/jpegview/blob/master/LICENSE.txt> for more info.
-
-//! Standard  Filename Convention: 'strings_%languagecode%.txt' where %languagecode% is the ISO 639-1 language code e.g. 'en' for English (See <https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes>)
-//! Alternate Filename Convention: 'strings_%languagecode%-%countrycode%.txt' where %countrycode% is the ISO 3166-1 country code e.g. 'US' for United States (See <https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes>)
-//!    Use the alternate filename convention only when the standard filename already exist (e.g. specifying a country-specific dialect for an existing language)
-
-////////////////////
-// ::: Translation Info ::: //
-//: ISO 639-1 code: zh
-//: ISO 3166-1 code:
+//! LICENSE: This file is part of SwiftPic <https://github.com/piztol/SwiftPic>, based on a translation file of JPEGView <https://github.com/sylikc/jpegview>, and distributed under the same license.
+//! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
 //: Language: Chinese, Simplified (简体中文)
-//: Translator(s) - Name <Contact Info/URL>: Based on the traditional Chinese version of 風逸蘭
-//: Last Updated:
-//: Additional Notes:
-//Update:2021/06/28 补全翻译，调整部分原有翻译使其更符合简体中文阅读习惯 by dunkeng
-//Update:2022/10/17 by mowumo
-//Update:2023/02/11 补全翻译，调整部分原有翻译问题 by dunkeng
-////////////////////
+//: Translators: 風逸蘭 (traditional Chinese version), dunkeng, mowumo
 
-////////////////////
-// ::: Instructions / Help ::: (help for translators only, does not need to be translated) //
-
-//? Line Format:    English string<tab>Translated string<newline>
-//? * Lines beginning with "//" (comments) are ignored
-//? * Blank lines are ignored
-//? * Lines without a <tab> are ignored
-//? * Lines with no text after the <tab> are ignored
-//? * Multiple tabs are permitted between English and Translated string, e.g. this is valid:    English string<tab><tab><tab>Translated string<newline>
-
-//? NOTE: %s %d have special meanings in the strings, so make sure they appear somewhere in the translated string!
-
-//? For the strings below which are short and have no context:
-//?   "in"        in context: is shorthand for "inch"
-//?   "cm"        in context: is shorthand for "centimeter"
-//?   "C - R"     in context: is "Cyan Red" colors
-//?   "M - G"     in context: is "Magenta Green" colors
-//?   "Y - B"     in context: is "Yellow Blue" colors
-//?   "yes"/"no"  in context: is for showing EXIF flags
-//?   "on"/"off"  in context: is for showing a setting active or not
-//?   "Filter"    in context: is used in Resize image, "sampling filter"
-//?   "Box"       in context: is used in Resize image sampling filter "Box filter"
-////////////////////
-
-// ::: Program Strings ::: (sorted alphabetically) //
 Actual size of image	图片实际大小
 All Files	所有文件
-Amount	数量
-Applications	应用程序
 Apply	应用
 Select, move or change an annotation	选择、移动或修改标注
 Freehand line	手绘线
@@ -71,7 +30,6 @@ Choose zoom factor	选择缩放比例
 Copy image	复制图片
 Crop	裁剪
 Crop, rotate and mirror	裁剪、旋转和镜像
-File	文件
 Image information	图片信息
 More commands and settings	更多功能和设置
 Rotate left	向左旋转
@@ -85,15 +43,12 @@ Annotations	标注
 Annotate image (lines, arrows, shapes, text, mosaic)	标注图片（线条、箭头、形状、文字、马赛克）
 Ascending	升序
 Blend	混合
-Bottom	下
 Brightness	亮度
 Can't rename file	无法重命名文件
 Cancel	取消
 Clipboard Image	剪贴板的图片
 Close	关闭
-Confirm	确认
 Contrast	对比度
-Current image	当前图片
 Decoding this format requires the Microsoft Visual C++ Redistributable.	解码此格式需要 Microsoft Visual C++ Redistributable。
 Delete	删除
 Delete image file	删除图片文件
@@ -104,21 +59,13 @@ Error	错误
 Error saving file	保存文件错误
 Error while writing the following registry key	写入以下注册表键项出错
 Error writing file to disk!	写入文件到硬盘错误！
-Extension	扩展名
 File name	文件名
 File size	文件大小
-File type	文件类型
 Fit image to screen	图片适应屏幕
 Fit to screen	适合屏幕
 Full screen mode	全屏模式
-Goto next image	下一张图片
 Images	图片
-Keep parameters	保持参数
-Landscape	横
 Left	左
-Local density correction	局部密度校正
-Navigation	导航
-New	新增
 New height:	新的高度：
 New name contains backslash character!	新名中包含反斜线字符！
 New size:	新的大小：
@@ -129,8 +76,6 @@ OK	确定
 Paste from clipboard	从剪贴板粘贴
 Pasting image from clipboard failed!	从剪贴板粘贴图片失败！
 Pixels	像素
-Portrait	竖
-Print	打印
 Random	随机
 Reason:	原因：
 Rename	重命名
@@ -138,37 +83,26 @@ Renaming file failed!	重命名失败！
 Reset	重置
 Resize Image	重新调整图片大小
 Right	右
-Rotate image 90 deg clockwise	顺时针旋转90度
 Saturation	饱和度
 Save	保存
 Show grid lines	显示网格
 Show next image	显示下一张图片
 Show previous image	显示上一张图片
 Software:	软件:
-Source:	纸张来源：
 The directory '%s' does not contain any image files!	目录'%s'没有图片文件！
 The file '%s' could not be read!	无法读取文件'%s'！
 The file '%s' does not contain a list of file names!	文件'%s'不包含文件名列表！
 The file is read-only!	只读文件！
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	新的图片大小太大-宽度或高度大于65536或是总像素数太大！
 The operation failed because not enough memory is available!	操作失败，没有足够的可用内存！
-Top	上
 Transition Effect	过度效果
 Window mode	窗口模式
-cm	厘米
-in	英寸
 no	否
-off	关闭
-on	打开
 yes	是
-
-// Adjust panel
 Lighting	光线
 Detail	细节
 Rename...	重命名...
 New file name:	新文件名：
-
-// Crop panel and bar at the top of the window
 Back to viewing	返回看图
 Mosaic	马赛克
 Move	移动
@@ -177,21 +111,13 @@ Perspective	透视
 Ratio	比例
 Resize	改尺寸
 Straighten	拉直
-
-// Shortcuts page of the settings window
 Open image	打开图片
 Print image	打印图片
 Paste image	粘贴图片
-Browse	浏览
 Resume slideshow	继续播放幻灯片
-View and window	查看和窗口
 Switch between fit to window and 100%	在适应窗口和 100% 之间切换
 Full screen or window	全屏或窗口
 Open settings	打开设置
-About SwiftPic	关于 SwiftPic
-Do nothing	什么都不做
-
-// Settings window
 Settings...	设置...
 After restart	重启后生效
 On	开
@@ -201,22 +127,13 @@ Current window size and position	现在的窗口大小和位置
 Restore the default values of all settings in this window?	把这个窗口里的所有设置恢复为默认值？
 Same as Windows	跟随 Windows
 General	常规
-Advanced	高级
 Full screen	全屏
-Automatic	自动
 Two thirds of the screen	屏幕的三分之二
 Maximized	最大化
 Fit to image	贴合图片
 Same as last time	和上次一样
 Light	浅色
 Dark	深色
-Modern	新样式
-Short	精简
-80%	80%
-100%	100%
-Path	完整路径
-Fit	适应窗口
-Fill	填满窗口
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -227,37 +144,22 @@ Dark gray	深灰
 Gray	灰色
 White	白色
 Language	界面语言
-Windows	窗口数量
 Use only one window	只开一个窗口
 Other images open in the same window	再打开图片时，在已有的窗口里显示
 Restore all defaults	全部恢复默认
 Restore...	恢复...
 Color theme	颜色主题
-Context menu	右键菜单
-Information	信息
-Colors	颜色
 Background around the image	图片四周的背景色
 Mouse	鼠标
 Change the image with the mouse wheel	用滚轮切换图片
 Zoom with Ctrl and the mouse wheel	缩放改用 Ctrl 加滚轮
-Transition effect	过场效果
-Quality	画质
-Restore	恢复
 Show	查看
 Restore default	恢复默认值
-
-// ::: Popup Menu Strings ::: (unsorted to preserve context) //
 Open image...	打开图片...
-Save processed image...	保存处理后的图片...
 Refresh image and folder	刷新图片和文件夹
-Open containing folder in Explorer	打开图片所在文件夹
 Print image...	打印图片...
-Copy to clipboard	复制到剪贴板
 Display order	显示顺序
 Modification date	修改日期
-Fast	快
-Normal	一般
-Movie	视频
 Mirror horizontally	水平翻转
 Mirror vertically	垂直翻转
 Auto correction	自动校正
@@ -268,51 +170,11 @@ Exit	退出
 Copy Selection to Clipboard	复制选区
 Free	自由
 Zoom to Selection	放大到选区
-
-// ::: INFO: Out-of-date Translations [17] ::: (Not in use anymore, safe to delete) //
-//Actual size of image (Space)	图片的实际大小
-//However this will fail if the current user has no administration privileges.	但是，如果当前用户没有管理员权限，本操作将失败。
-//Insufficient rights to remove the restrictions. Continue?	权限不足以移除限制。是否继续？
-//JPEGView can try to remove the restrictions automatically.	JPEGView可以自动尝试移除限制。
-//No file or folder name was provided as command line parameter!	没有提供文件或文件夹名作为命令行参数！
-//PgDn or Right	PgDn或Right
-//PgUp or Left	PgUp或Left
-//Rename:	重命名：
-//Rotate the following file lossless by 270 deg?\n%filename%	您想要以下文件无损旋转270度吗?\n%filename%
-//Rotate the following file lossless by 90 deg?\n%filename%	您想要以下文件无损旋转90度吗?\n%filename%
-//The file '%s' could not be %s.	文件 '%s' 无法是 %s。
-//To use JPEGView, associate JPG, JPEG and BMP files with JPEGView.	要使用JPEGView请将JPG, JPEG, BMP文件与JPEGView关联。
-//Windows 8 blocks JPEGView from changing the default program for these file endings.	Windows8限制JPEGView对这些文件扩展名变更为默认程序。
-//[new entry]	[新增项目]
-//copied	已复制
-//renamed	已重命名
-//up/down	向上/向下
-
-// ::: INFO: Missing Translations [4] ::: (Summary to assist translators: All missing strings which require translation) - Auto-generated by script //
-//! Exif Date Time:
-//! Same as Image
-//! Software:
-//! user-defined
-
-// ::: INFO: Same Translations [2] ::: (Summary to assist translators: All strings which are known not to need translation [String == Translation]) - Auto-generated by script //
-//! Box
-//! Lanczos/Bicubic
-
-// ::: STATUS: Last Checked/Updated by Script ::: 2023-10-07T05:14:21.997746+00:00 //
-//! Translation Progress: 99%
-//! * Total (Strings + Menu) = 429
-//! * Done = 425
-//! * Missing = 4 (1%)
 Save and overwrite the original file	保存并覆盖原文件
 Overwrite the original file? This cannot be undone.	要覆盖原文件吗？此操作无法撤销。
-Unsharp mask	锐化蒙版
-Move to	移动到
-Copy to	复制到
 Info	信息
 Histogram	直方图
-Overwrite the original file	覆盖原文件
 Save as	另存为
-View	视图
 Copy the edited image to the clipboard	把编辑后的图片复制到剪贴板
 The image was copied to the clipboard as shown	已将图片当前的样子复制到剪贴板
 The selected area was copied to the clipboard as shown	已将裁剪框内当前的样子复制到剪贴板
@@ -362,9 +224,6 @@ Reload	重新加载
 Delete this file?	删除这个文件？
 Apply the crop before switching?	切换前要应用裁剪吗？
 Apply the crop before saving?	保存前要应用裁剪吗？
-Sharpen:	锐化：
-Low	低
-Medium	中
 Drag up or down on the image to correct converging lines.	在图片上向上或向下拖动，校正倾斜汇聚的线条。
 Crop black edges	裁掉黑边
 Keep aspect ratio	保持长宽比
@@ -393,7 +252,6 @@ Wheel	滚轮
 Drag	拖动
 Ctrl+Drag	Ctrl+拖动
 Move the enlarged image	移动放大后的图片
-Program	程序
 Close panel, stop slideshow or exit	关闭面板、停止幻灯片或退出
 Show each image for a shorter time	缩短每张图片的显示时间
 Show each image for a longer time	延长每张图片的显示时间

@@ -194,11 +194,11 @@ BEGIN
     BEGIN
         MENUITEM "Stop slideshow\t0xff", IDM_STOP_MOVIE
         MENUITEM "Open image...",               IDM_OPEN
-        MENUITEM "Save processed image...",     IDM_SAVE
+        MENUITEM "Save as...",                 IDM_SAVE
         MENUITEM "Refresh image and folder",                IDM_RELOAD
-        MENUITEM "Open containing folder in Explorer", IDM_EXPLORE
+        MENUITEM "Show in folder",              IDM_EXPLORE
         MENUITEM "Print image...",              IDM_PRINT
-        MENUITEM "Copy to clipboard",           IDM_COPY
+        MENUITEM "Copy image",                  IDM_COPY
         MENUITEM "Paste from clipboard",        IDM_PASTE
         POPUP "Display order"
         BEGIN

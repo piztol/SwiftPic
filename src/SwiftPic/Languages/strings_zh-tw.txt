@@ -1,46 +1,9 @@
 ﻿//! This file must be encoded with UTF-8 (e.g. with Windows Notepad)
-//! LICENSE: This localization file is part of JPEGView <https://github.com/sylikc/jpegview> and distributed under the same license.  See <https://github.com/sylikc/jpegview/blob/master/LICENSE.txt> for more info.
-
-//! Standard  Filename Convention: 'strings_%languagecode%.txt' where %languagecode% is the ISO 639-1 language code e.g. 'en' for English (See <https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes>)
-//! Alternate Filename Convention: 'strings_%languagecode%-%countrycode%.txt' where %countrycode% is the ISO 3166-1 country code e.g. 'US' for United States (See <https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes>)
-//!    Use the alternate filename convention only when the standard filename already exist (e.g. specifying a country-specific dialect for an existing language)
-
-////////////////////
-// ::: Translation Info ::: //
-//: ISO 639-1 code: zh
-//: ISO 3166-1 code: tw
+//! LICENSE: This file is part of SwiftPic <https://github.com/piztol/SwiftPic>, based on a translation file of JPEGView <https://github.com/sylikc/jpegview>, and distributed under the same license.
+//! Line format: English text<tab>translated text. Lines beginning with // are ignored. %s, %d and similar must be kept.
 //: Language: Chinese, Traditional (繁體中文)
-//: Translator(s) - Name <Contact Info/URL>: 風逸蘭
-//: Last Updated:
-//: Additional Notes:
-//Update:2023/03/09 - Based on the simplified Chinese version converted chs -> cht
-////////////////////
+//: Translator: 風逸蘭
 
-////////////////////
-// ::: Instructions / Help ::: (help for translators only, does not need to be translated) //
-
-//? Line Format:    English string<tab>Translated string<newline>
-//? * Lines beginning with "//" (comments) are ignored
-//? * Blank lines are ignored
-//? * Lines without a <tab> are ignored
-//? * Lines with no text after the <tab> are ignored
-//? * Multiple tabs are permitted between English and Translated string, e.g. this is valid:    English string<tab><tab><tab>Translated string<newline>
-
-//? NOTE: %s %d have special meanings in the strings, so make sure they appear somewhere in the translated string!
-
-//? For the strings below which are short and have no context:
-//?   "in"        in context: is shorthand for "inch"
-//?   "cm"        in context: is shorthand for "centimeter"
-//?   "C - R"     in context: is "Cyan Red" colors
-//?   "M - G"     in context: is "Magenta Green" colors
-//?   "Y - B"     in context: is "Yellow Blue" colors
-//?   "yes"/"no"  in context: is for showing EXIF flags
-//?   "on"/"off"  in context: is for showing a setting active or not
-//?   "Filter"    in context: is used in Resize image, "sampling filter"
-//?   "Box"       in context: is used in Resize image sampling filter "Box filter"
-////////////////////
-
-// ::: Program Strings ::: (sorted alphabetically) //
 Adjust	調整
 Adjust brightness, contrast and color	調整亮度、對比度和顏色
 Annotate	標註
@@ -48,7 +11,6 @@ Choose zoom factor	選擇縮放比例
 Copy image	複製圖片
 Crop	裁剪
 Crop, rotate and mirror	裁剪、旋轉和鏡像
-File	檔案
 Image information	圖片資訊
 More commands and settings	更多功能和設定
 Rotate left	向左旋轉
@@ -60,20 +22,15 @@ Zoom in	放大
 Zoom out	縮小
 Actual size of image	圖片實際大小
 All Files	所有文件
-Amount	數量
-Applications	應用程序
 Apply	套用
 Ascending	升序
 Blend	混合
-Bottom	下
 Brightness	亮度
 Can't rename file	無法重命名文件
 Cancel	取消
 Clipboard Image	剪貼板的圖片
 Close	關閉
-Confirm	確認
 Contrast	對比度
-Current image	當前圖片
 Decoding this format requires the Microsoft Visual C++ Redistributable.	解碼此格式需要 Microsoft Visual C++ Redistributable。
 Delete	刪除
 Delete image file	刪除圖片文件
@@ -84,21 +41,13 @@ Error	錯誤
 Error saving file	保存文件錯誤
 Error while writing the following registry key	寫入以下註冊表鍵項出錯
 Error writing file to disk!	寫入文件到硬盤錯誤！
-Extension	擴展名
 File name	文件名
 File size	文件大小
-File type	文件類型
 Fit image to screen	圖片適應屏幕
 Fit to screen	適合屏幕
 Full screen mode	全屏模式
-Goto next image	下一張圖片
 Images	圖片
-Keep parameters	保持參數
-Landscape	橫
 Left	左
-Local density correction	局部密度校正
-Navigation	導航
-New	新增
 New height:	新的高度：
 New name contains backslash character!	新名中包含反斜線字符！
 New size:	新的大小：
@@ -109,8 +58,6 @@ OK	確定
 Paste from clipboard	從剪貼板粘貼
 Pasting image from clipboard failed!	從剪貼板粘貼圖片失敗！
 Pixels	像素
-Portrait	豎
-Print	打印
 Random	隨機
 Reason:	原因：
 Rename	重命名
@@ -118,37 +65,26 @@ Renaming file failed!	重命名失敗！
 Reset	重置
 Resize Image	重新調整圖片大小
 Right	右
-Rotate image 90 deg clockwise	順時針旋轉90度
 Saturation	飽和度
 Save	保存
 Show grid lines	顯示網格
 Show next image	顯示下一張圖片
 Show previous image	顯示上一張圖片
 Software:	軟體:
-Source:	紙張來源：
 The directory '%s' does not contain any image files!	目錄'%s'沒有圖片文件！
 The file '%s' could not be read!	無法讀取文件'%s'！
 The file '%s' does not contain a list of file names!	文件'%s'不包含文件名列表！
 The file is read-only!	只讀文件！
 The new size is too large - width or height is larger than 65535 or total number of pixels is too large!	新的圖片大小太大-寬度或高度大於65536或是總像素數太大！
 The operation failed because not enough memory is available!	操作失敗，沒有足夠的可用內存！
-Top	上
 Transition Effect	過度效果
 Window mode	窗口模式
-cm	厘米
-in	英寸
 no	否
-off	關閉
-on	打開
 yes	是
-
-// Adjust panel
 Lighting	光線
 Detail	細節
 Rename...	重新命名...
 New file name:	新檔名：
-
-// Crop panel and bar at the top of the window
 Back to viewing	返回看圖
 Mosaic	馬賽克
 Move	移動
@@ -157,21 +93,13 @@ Perspective	透視
 Ratio	比例
 Resize	改尺寸
 Straighten	拉直
-
-// Shortcuts page of the settings window
 Open image	開啟圖片
 Print image	列印圖片
 Paste image	貼上圖片
-Browse	瀏覽
 Resume slideshow	繼續播放投影片
-View and window	檢視和視窗
 Switch between fit to window and 100%	在符合視窗和 100% 之間切換
 Full screen or window	全螢幕或視窗
 Open settings	開啟設定
-About SwiftPic	關於 SwiftPic
-Do nothing	不執行任何動作
-
-// Settings window
 Settings...	設定...
 After restart	重新啟動後生效
 On	開
@@ -181,22 +109,13 @@ Current window size and position	現在的視窗大小和位置
 Restore the default values of all settings in this window?	把這個視窗裡的所有設定還原為預設值？
 Same as Windows	跟隨 Windows
 General	常規
-Advanced	進階
 Full screen	全螢幕
-Automatic	自動
 Two thirds of the screen	螢幕的三分之二
 Maximized	最大化
 Fit to image	貼合圖片
 Same as last time	和上次一樣
 Light	淺色
 Dark	深色
-Modern	新樣式
-Short	精簡
-80%	80%
-100%	100%
-Path	完整路徑
-Fit	適應視窗
-Fill	填滿視窗
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -207,37 +126,22 @@ Dark gray	深灰
 Gray	灰色
 White	白色
 Language	介面語言
-Windows	視窗數量
 Use only one window	只開一個視窗
 Other images open in the same window	再開啟圖片時，在已有的視窗裡顯示
 Restore all defaults	全部還原預設
 Restore...	還原...
 Color theme	顏色主題
-Context menu	右鍵選單
-Information	資訊
-Colors	顏色
 Background around the image	圖片四周的背景色
 Mouse	滑鼠
 Change the image with the mouse wheel	用滾輪切換圖片
 Zoom with Ctrl and the mouse wheel	縮放改用 Ctrl 加滾輪
-Transition effect	過場效果
-Quality	畫質
-Restore	還原
 Show	檢視
 Restore default	還原預設值
-
-// ::: Popup Menu Strings ::: (unsorted to preserve context) //
 Open image...	打開圖片...
-Save processed image...	保存處理後的圖片...
 Refresh image and folder	重新整理圖片和資料夾
-Open containing folder in Explorer	打開圖片所在文件夾
 Print image...	打印圖片...
-Copy to clipboard	複製到剪貼板
 Display order	顯示順序
 Modification date	修改日期
-Fast	快
-Normal	一般
-Movie	視頻
 Mirror horizontally	水平翻轉
 Mirror vertically	垂直翻轉
 Auto correction	自動校正
@@ -248,51 +152,11 @@ Exit	退出
 Copy Selection to Clipboard	複製選擇內容到剪貼板
 Free	自由
 Zoom to Selection	縮放到選擇內容
-
-// ::: INFO: Out-of-date Translations [17] ::: (Not in use anymore, safe to delete) //
-//Actual size of image (Space)	圖片的實際大小
-//However this will fail if the current user has no administration privileges.	但是，如果當前用戶沒有管理員權限，本操作將失敗。
-//Insufficient rights to remove the restrictions. Continue?	權限不足以移除限制。是否繼續？
-//JPEGView can try to remove the restrictions automatically.	JPEGView可以自動嘗試移除限制。
-//No file or folder name was provided as command line parameter!	沒有提供文件或文件夾名作為命令行參數！
-//PgDn or Right	PgDn或Right
-//PgUp or Left	PgUp或Left
-//Rename:	重命名：
-//Rotate the following file lossless by 270 deg?\n%filename%	您想要以下文件無損旋轉270度嗎?\n%filename%
-//Rotate the following file lossless by 90 deg?\n%filename%	您想要以下文件無損旋轉90度嗎?\n%filename%
-//The file '%s' could not be %s.	文件 '%s' 無法是 %s。
-//To use JPEGView, associate JPG, JPEG and BMP files with JPEGView.	要使用JPEGView請將JPG, JPEG, BMP文件與JPEGView關聯。
-//Windows 8 blocks JPEGView from changing the default program for these file endings.	Windows8限制JPEGView對這些文件擴展名變更為默認程序。
-//[new entry]	[新增項目]
-//copied	已復制
-//renamed	已重命名
-//up/down	向上/向下
-
-// ::: INFO: Missing Translations [4] ::: (Summary to assist translators: All missing strings which require translation) - Auto-generated by script //
-//! Exif Date Time:
-//! Same as Image
-//! Software:
-//! user-defined
-
-// ::: INFO: Same Translations [2] ::: (Summary to assist translators: All strings which are known not to need translation [String == Translation]) - Auto-generated by script //
-//! Box
-//! Lanczos/Bicubic
-
-// ::: STATUS: Last Checked/Updated by Script ::: 2023-10-07T05:14:21.946511+00:00 //
-//! Translation Progress: 99%
-//! * Total (Strings + Menu) = 429
-//! * Done = 425
-//! * Missing = 4 (1%)
 Save and overwrite the original file	儲存並覆蓋原檔案
 Overwrite the original file? This cannot be undone.	要覆蓋原檔案嗎？此操作無法復原。
-Unsharp mask	銳利化遮色片
-Move to	移動到
-Copy to	複製到
 Info	資訊
 Histogram	直方圖
-Overwrite the original file	覆寫原始檔案
 Save as	另存新檔
-View	檢視
 Copy	複製
 Copy the edited image to the clipboard	把編輯後的圖片複製到剪貼簿
 The image was copied to the clipboard as shown	已將圖片目前的樣子複製到剪貼簿
@@ -343,9 +207,6 @@ Reload	重新載入
 Delete this file?	刪除這個檔案？
 Apply the crop before switching?	切換前要套用裁剪嗎？
 Apply the crop before saving?	儲存前要套用裁剪嗎？
-Sharpen:	銳化：
-Low	低
-Medium	中
 Drag up or down on the image to correct converging lines.	在圖片上向上或向下拖曳，校正傾斜匯聚的線條。
 Crop black edges	裁掉黑邊
 Keep aspect ratio	保持長寬比
@@ -374,7 +235,6 @@ Wheel	滾輪
 Drag	拖曳
 Ctrl+Drag	Ctrl+拖曳
 Move the enlarged image	移動放大後的圖片
-Program	程式
 Close panel, stop slideshow or exit	關閉面板、停止幻燈片或結束
 Show each image for a shorter time	縮短每張圖片的顯示時間
 Show each image for a longer time	延長每張圖片的顯示時間

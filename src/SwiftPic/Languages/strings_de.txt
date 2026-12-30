@@ -29,7 +29,6 @@ Choose zoom factor	Zoomstufe wählen
 Copy image	Bild kopieren
 Crop	Zuschnitt
 Crop, rotate and mirror	Zuschneiden, drehen und spiegeln
-File	Datei
 Image information	Bildinformationen
 More commands and settings	Weitere Befehle und Einstellungen
 Rotate left	Nach links drehen
@@ -83,7 +82,6 @@ Renaming file failed!	Umbenennen der Datei fehlgeschlagen!
 Reset	Zurücksetzen
 Resize Image	Bildgröße ändern
 Right	Rechts
-Rotate image 90 deg clockwise	Bild um 90 Grad nach rechts drehen
 Saturation	Sättigung
 Save	Speichern
 Show grid lines	Gitterlinien anzeigen
@@ -115,9 +113,7 @@ Straighten	Ausrichten
 Open image	Bild öffnen
 Print image	Bild drucken
 Paste image	Bild einfügen
-Browse	Blättern
 Resume slideshow	Diashow fortsetzen
-View and window	Ansicht und Fenster
 Switch between fit to window and 100%	Zwischen Fenstergröße und 100 % wechseln
 Full screen or window	Vollbild oder Fenster
 Open settings	Einstellungen öffnen
@@ -137,7 +133,6 @@ Fit to image	An Bild anpassen
 Same as last time	Wie beim letzten Mal
 Light	Hell
 Dark	Dunkel
-Fit	Einpassen
 JPEG	JPEG
 PNG	PNG
 WebP	WebP
@@ -160,11 +155,8 @@ Zoom with Ctrl and the mouse wheel	Mit Strg und Mausrad zoomen
 Show	Anzeigen
 Restore default	Standard wiederherstellen
 Open image...	Bild öffnen...
-Save processed image...	Bearbeitetes Bild speichern...
 Refresh image and folder	Bild und Ordner aktualisieren
-Open containing folder in Explorer	Ordner im Explorer öffnen
 Print image...	Bild drucken...
-Copy to clipboard	In die Zwischenablage kopieren
 Display order	Reihenfolge
 Modification date	Änderungsdatum
 Mirror horizontally	Horizontal spiegeln
@@ -259,7 +251,6 @@ Wheel	Mausrad
 Drag	Ziehen
 Ctrl+Drag	Strg+Ziehen
 Move the enlarged image	Vergrößertes Bild verschieben
-Program	Programm
 Close panel, stop slideshow or exit	Bereich schließen, Diashow oder Programm beenden
 Show each image for a shorter time	Jedes Bild kürzer anzeigen
 Show each image for a longer time	Jedes Bild länger anzeigen
