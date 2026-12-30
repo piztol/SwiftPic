@@ -1,4 +1,4 @@
-// JPEGView.cpp : main entry point for JPEGView.exe
+// SwiftPic.cpp : main entry point for SwiftPic.exe
 
 #include "stdafx.h"
 #include <locale.h>
@@ -88,7 +88,7 @@ static BOOL GenerateDump(EXCEPTION_POINTERS* pExceptionPointers)
 
 	CString fileName;
 	fileName.Format(_T("%s\\%s-%04d%02d%02d-%02d%02d%02d-%ld-%ld.dmp"),
-		Helpers::JPEGViewAppDataPath(), szAppName,
+		Helpers::AppDataPath(), szAppName,
 		stLocalTime.wYear, stLocalTime.wMonth, stLocalTime.wDay,
 		stLocalTime.wHour, stLocalTime.wMinute, stLocalTime.wSecond,
 		GetCurrentProcessId(), GetCurrentThreadId());
@@ -109,7 +109,7 @@ static LONG WINAPI CrashHandler(EXCEPTION_POINTERS * pExceptionInfo)
 	::EnterCriticalSection(&s_lock);
 	if (GenerateDump(pExceptionInfo))
 	{
-		::MessageBox(NULL, CString(_T("Unhandled exception\nMinidump file written to:\n")) + Helpers::JPEGViewAppDataPath(), _T("Unhandled exception"), MB_OK);
+		::MessageBox(NULL, CString(_T("Unhandled exception\nMinidump file written to:\n")) + Helpers::AppDataPath(), _T("Unhandled exception"), MB_OK);
 	}
 	else
 	{

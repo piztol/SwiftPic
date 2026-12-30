@@ -1,4 +1,4 @@
-# Writes src\JPEGView\res\Licenses.txt, the text that the program shows in About > Licenses.
+# Writes src\SwiftPic\res\Licenses.txt, the text that the program shows in About > Licenses.
 # Run it after build-decoders.ps1 if a library or a license was changed, and update the versions below.
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -70,6 +70,6 @@ foreach ($name in $versions.Keys) {
 }
 Add-Section 'X3F tools and DCB demosaic (part of libraw)' $x3f
 
-$target = "$repo\src\JPEGView\res\Licenses.txt"
+$target = "$repo\src\SwiftPic\res\Licenses.txt"
 [IO.File]::WriteAllText($target, $text.ToString().Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding($false)))
 "$target $((Get-Item $target).Length) bytes"

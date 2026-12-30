@@ -158,8 +158,8 @@ namespace Helpers {
 	// replaces the name, used to run tests without touching the settings of the user.
 	LPCTSTR SettingsName();
 
-	// Gets the path where JPEGView stores its application data, including a trailing backslash
-	LPCTSTR JPEGViewAppDataPath();
+	// Gets the path where SwiftPic stores its application data, including a trailing backslash
+	LPCTSTR AppDataPath();
 
 	// Checks if the given string matches the pattern definition given.
 	// Pattern: * - will be matched by any number of characters

@@ -38,7 +38,7 @@ LPCTSTR SettingsName() {
 	return sName;
 }
 
-LPCTSTR JPEGViewAppDataPath() {
+LPCTSTR AppDataPath() {
 	if (buffAppPath[0] == 0) {
 		::SHGetFolderPath(NULL, CSIDL_APPDATA, NULL, SHGFP_TYPE_CURRENT, buffAppPath);
 		_tcscat_s(buffAppPath, MAX_PATH + 32, CString(_T("\\")) + SettingsName() + _T("\\"));

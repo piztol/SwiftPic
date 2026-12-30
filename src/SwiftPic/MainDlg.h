@@ -1,4 +1,4 @@
-// Main dialog of JPEGView
+// Main dialog of SwiftPic
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -47,7 +47,7 @@ enum EMouseEvent;
 #endif
 
 // The main dialog is a full screen modal dialog with no border and no window title.
-// This dialog is the main window of the JPEGView application.
+// This dialog is the main window of the SwiftPic application.
 class CMainDlg : public CDialogImpl<CMainDlg>
 {
 public:
@@ -388,7 +388,7 @@ private:
 	bool m_bResizeForNewImage;
 	double m_dZoom, m_dRealizedZoom;
 	double m_dStartZoom; // zoom when start zoomin in zoom mode
-	double m_dZoomAtResizeStart; // zoom factor when user started resizing JPEGView main window
+	double m_dZoomAtResizeStart; // zoom factor when user started resizing SwiftPic main window
 	double m_dZoomMult;
 	bool m_bZoomMode;
 	bool m_isUserFitToScreen;

@@ -138,7 +138,7 @@ void CSettingsProvider::ImportOldSettings() {
 		return;
 	}
 
-	CString sFolder = Helpers::JPEGViewAppDataPath();
+	CString sFolder = Helpers::AppDataPath();
 	CString sOldFile = sFolder + _T("SwiftPic.ini");
 	LPCTSTR sSection = _T("SwiftPic");
 	if (::GetFileAttributes(sFolder) == INVALID_FILE_ATTRIBUTES) {

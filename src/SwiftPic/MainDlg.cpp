@@ -511,7 +511,7 @@ void CMainDlg::WaitForImage(HANDLE hFinished) {
 			this->Invalidate(FALSE);
 		}
 		LPCTSTR sFileName = CurrentFileName(true);
-		if (sFileName != NULL) this->SetWindowText(CString(sFileName) + _T(" - ") + JPEGVIEW_TITLE);
+		if (sFileName != NULL) this->SetWindowText(CString(sFileName) + _T(" - ") + SWIFTPIC_TITLE);
 		m_bLockPaint = false;
 		if (bAtStartup) {
 			this->UpdateWindow(); // also paints the hint
@@ -2198,7 +2198,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_RELOAD:
 			if (m_pCurrentImage != NULL && m_pModeBarCtl->HasUnsavedChanges()) {
 				MouseOn();
-				if (IDOK != CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Reload the image?")), CNLS::GetString(_T("Your unsaved changes will be lost.")), _T(JPEGVIEW_TITLE), MB_ICONWARNING,
+				if (IDOK != CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Reload the image?")), CNLS::GetString(_T("Your unsaved changes will be lost.")), _T(SWIFTPIC_TITLE), MB_ICONWARNING,
 					{ { IDOK, CNLS::GetString(_T("Reload")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDOK, IDCANCEL)) {
 					break;
 				}
@@ -2248,7 +2248,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 				bool noConfirmation = nCommand == IDM_MOVE_TO_RECYCLE_BIN ||
 					(nCommand == IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE && CFileList::DriveHasRecycleBin(currentFileName));
 				if (noConfirmation ||
-					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Delete this file?")), currentFileName, _T(JPEGVIEW_TITLE), MB_ICONWARNING,
+					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Delete this file?")), currentFileName, _T(SWIFTPIC_TITLE), MB_ICONWARNING,
 						{ { IDYES, CNLS::GetString(_T("Delete")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDYES, IDCANCEL)) {
 					GotoImage(POS_AwayFromCurrent, NO_REQUEST);
 					if (m_pFileList->DeleteFile(currentFileName)) {
@@ -2609,7 +2609,7 @@ void CMainDlg::OpenWithOtherProgram(int nCommand) {
 	} else if (m_pOpenWith->Open(nCommand - IDM_OPEN_WITH_FIRST, sFileName)) {
 		CSettingsProvider::This().SaveOpenWithProgram(m_pOpenWith->GetId(nCommand - IDM_OPEN_WITH_FIRST));
 	} else {
-		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The app could not be started.")), _T(JPEGVIEW_TITLE), MB_OK | MB_ICONERROR);
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The app could not be started.")), _T(SWIFTPIC_TITLE), MB_OK | MB_ICONERROR);
 	}
 }
 
@@ -2710,7 +2710,6 @@ bool CMainDlg::SaveImage(const Annotations::AnnotationList* pAnnotations, CStrin
 	if (m_pCurrentImage->IsTransparent() && !CSaveImage::SupportsAlpha(Helpers::GetImageFormat(_T("x.") + sExtension))) {
 		sExtension = sProposedExtension = _T("png"); // keeps the transparency
 	}
-	// NOTE: this list is used in the "Edit with" registry entry in JPEGView.Setup, update that when this updates
 	CString sFilter = CString(_T("JPEG (*.jpg;*.jpeg)|*.jpg;*.jpeg|BMP (*.bmp)|*.bmp|PNG (*.png)|*.png|TIFF (*.tiff;*.tif)|*.tiff;*.tif|WEBP (*.webp)|*.webp|WEBP lossless (*.webp)|*.webp|")) +
 		CNLS::GetString(_T("All Files")) + _T("|*.*|");
 	UINT nFilterIndex = 1;
@@ -3818,7 +3817,7 @@ void CMainDlg::UpdateWindowTitle() {
 	LPCTSTR sCurrentFileName = CurrentFileName(!bShowFullPathInTitle);
 
 	if (sCurrentFileName == NULL || m_pCurrentImage == NULL) {
-		this->SetWindowText(_T(JPEGVIEW_TITLE));
+		this->SetWindowText(_T(SWIFTPIC_TITLE));
 	} else {
 		CString sWindowText =  sCurrentFileName;
 		sWindowText += Helpers::GetMultiframeIndex(m_pCurrentImage);
@@ -3843,7 +3842,7 @@ void CMainDlg::UpdateWindowTitle() {
 				sWindowText += " - " + Helpers::SystemTimeToString(pRawMetadata->GetAcquisitionTime());
 			}
 		}
-		sWindowText += " - " + CString(JPEGVIEW_TITLE);
+		sWindowText += " - " + CString(SWIFTPIC_TITLE);
 		this->SetWindowText(sWindowText);
 	}
 }
@@ -4095,7 +4094,7 @@ void CMainDlg::AskToUpdate(int nVersion) {
 	buttons.push_back({ ID_NOTES, CNLS::GetString(_T("What's new")) });
 	buttons.push_back({ ID_SKIP, CNLS::GetString(_T("Skip this version")) });
 	buttons.push_back({ IDCANCEL, CNLS::GetString(_T("Later")) });
-	switch (CMessageDlg::ShowButtons(m_hWnd, sHeading, sText, _T(JPEGVIEW_TITLE), 0, buttons, buttons[0].nID, IDCANCEL)) {
+	switch (CMessageDlg::ShowButtons(m_hWnd, sHeading, sText, _T(SWIFTPIC_TITLE), 0, buttons, buttons[0].nID, IDCANCEL)) {
 	case ID_UPDATE:
 		if (eKind == UpdateCheck::Kind_Unknown) {
 			::ShellExecute(m_hWnd, _T("open"), UpdateCheck::DOWNLOAD_URL, NULL, NULL, SW_SHOWNORMAL);
@@ -4137,14 +4136,14 @@ LRESULT CMainDlg::OnUpdateDownload(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, 
 void CMainDlg::ShowUpdateError() {
 	MouseOn();
 	if (IDOK == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("The update could not be installed")), CNLS::GetString(_T("You can download it from the website instead.")),
-		_T(JPEGVIEW_TITLE), MB_ICONWARNING, { { IDOK, CNLS::GetString(_T("Download page")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDOK, IDCANCEL)) {
+		_T(SWIFTPIC_TITLE), MB_ICONWARNING, { { IDOK, CNLS::GetString(_T("Download page")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDOK, IDCANCEL)) {
 		::ShellExecute(m_hWnd, _T("open"), UpdateCheck::DOWNLOAD_URL, NULL, NULL, SW_SHOWNORMAL);
 	}
 }
 
 void CMainDlg::InstallUpdate() {
 	if (UpdateCheck::AreOtherWindowsOpen()) {
-		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("Close the other SwiftPic windows first.")), _T(JPEGVIEW_TITLE), MB_OK | MB_ICONINFORMATION);
+		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("Close the other SwiftPic windows first.")), _T(SWIFTPIC_TITLE), MB_OK | MB_ICONINFORMATION);
 		return;
 	}
 	if (!UpdateCheck::Prepare()) {

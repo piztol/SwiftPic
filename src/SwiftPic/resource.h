@@ -1,18 +1,17 @@
 //{{NO_DEPENDENCIES}}
 // Microsoft Visual C++ generated include file.
-// Used by JPEGView.RC
+// Used by SwiftPic.rc
 //
 
 // The version of the program, only set here
 #define SWIFTPIC_VERSION_NUMBER 1,9,2,0
 #define SWIFTPIC_VERSION "1.9.2"
 // title for main window and msgbox so it can be change via actions
-#define JPEGVIEW_TITLE "SwiftPic"
+#define SWIFTPIC_TITLE "SwiftPic"
 
 
 #define IDD_ABOUTBOX				100
 #define IDR_MAINFRAME				128
-//#define IDR_JPEGVIEWTYPE	129
 #define IDD_MAINDLG  				129
 #define IDD_SLIDESHOWDLG            130
 // Must be higher than IDR_MAINFRAME, Windows shows the icon with the lowest number for the program
@@ -141,7 +140,7 @@
 #define IDM_ZOOM_MODE		12300
 #define IDM_ENLARGE_SMALL_IMAGES	12510		// small images are enlarged to the size of the window
 #define IDM_ABOUT			12900		// show about box
-#define IDM_EXIT			13000		// exit JPEGView application
+#define IDM_EXIT			13000		// exit SwiftPic application
 #define IDM_HELP			14000
 #define IDM_TOGGLE			14100		// toggle between marked image and current image
 #define IDM_MARK_FOR_TOGGLE			14101		// mark current image for toggling

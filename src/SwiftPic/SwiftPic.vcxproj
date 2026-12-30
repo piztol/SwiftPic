@@ -38,12 +38,12 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>false</MkTypLibCompatible>
       <GenerateStublessProxies>true</GenerateStublessProxies>
-      <TypeLibraryName>$(IntDir)JPEGView.tlb</TypeLibraryName>
-      <HeaderFileName>JPEGView.h</HeaderFileName>
+      <TypeLibraryName>$(IntDir)SwiftPic.tlb</TypeLibraryName>
+      <HeaderFileName>SwiftPic.h</HeaderFileName>
       <DllDataFileName>
       </DllDataFileName>
-      <InterfaceIdentifierFileName>JPEGView_i.c</InterfaceIdentifierFileName>
-      <ProxyFileName>JPEGView_p.c</ProxyFileName>
+      <InterfaceIdentifierFileName>SwiftPic_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>SwiftPic_p.c</ProxyFileName>
     </Midl>
     <ClCompile>
       <Optimization>MaxSpeed</Optimization>
@@ -105,7 +105,7 @@
     <ClCompile Include="JPEGImage.cpp" />
     <ClCompile Include="JPEGLosslessTransform.cpp" />
     <ClCompile Include="JPEGProvider.cpp" />
-    <ClCompile Include="JPEGView.cpp" />
+    <ClCompile Include="SwiftPic.cpp" />
     <ClCompile Include="JXLWrapper.cpp" />
     <ClCompile Include="FileTypesPage.cpp" />
     <ClCompile Include="KeyMap.cpp" />
@@ -303,7 +303,7 @@
     <None Include="res\SwiftPic.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="JPEGView.rc" />
+    <ResourceCompile Include="SwiftPic.rc" />
   </ItemGroup>
   <PropertyGroup>
     <TargetName>SwiftPic</TargetName>

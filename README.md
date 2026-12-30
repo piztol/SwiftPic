@@ -111,7 +111,7 @@ If you depend on one of these, JPEGView is still the better choice for you. You 
 
 English, Chinese (simplified and traditional), French, German, Japanese, Portuguese (Brazil), Russian and Spanish. SwiftPic uses the language of Windows; you can choose another one in the settings.
 
-Most translations were made with AI and not checked by native speakers. If something sounds wrong, please open an [issue](https://github.com/piztol/SwiftPic/issues) or correct the file in [src/JPEGView/Languages](src/JPEGView/Languages).
+Most translations were made with AI and not checked by native speakers. If something sounds wrong, please open an [issue](https://github.com/piztol/SwiftPic/issues) or correct the file in [src/SwiftPic/Languages](src/SwiftPic/Languages).
 
 ## Shortcuts
 
@@ -150,6 +150,6 @@ See [COMPILING.txt](COMPILING.txt). You need Visual Studio 2022 or its Build Too
 
 SwiftPic by Luke W is based on [JPEGView](https://github.com/sylikc/jpegview) 1.3.46 by David Kleiner and Kevin M (sylikc) and its contributors. Many thanks to them. SwiftPic is a separate project; please do not report its problems to the JPEGView authors.
 
-The source code is licensed under the [GNU GPL, version 2 or later](LICENSE.txt). The program contains libraries under the LGPL v3 (libheif, libde265), so the compiled program as a whole can only be passed on under the GPL v3. The licenses of all libraries are in the program, under "About SwiftPic" > "Licenses", and in [Licenses.txt](src/JPEGView/res/Licenses.txt).
+The source code is licensed under the [GNU GPL, version 2 or later](LICENSE.txt). The program contains libraries under the LGPL v3 (libheif, libde265), so the compiled program as a whole can only be passed on under the GPL v3. The licenses of all libraries are in the program, under "About SwiftPic" > "Licenses", and in [Licenses.txt](src/SwiftPic/res/Licenses.txt).
 
 The photos in the screenshots are from [raw.pixls.us](https://raw.pixls.us) (CC0).

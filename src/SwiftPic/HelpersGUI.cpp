@@ -252,7 +252,7 @@ CRect GetImageAreaRect(HWND hMainWnd) {
 						int nCommand;
 						_stscanf(pTab, _T("%x"), &nCommand);
 						if (nCommand == 0xFFFF) {
-							// Exit JPEGView is special
+							// Exit SwiftPic is special
 							CString shortCutExit = pKeyMap->GetKeyStringForCommand(0xFF);
 							if (shortCutExit.IsEmpty()) {
 								shortCutExit = pKeyMap->GetKeyStringForCommand(IDM_EXIT);
