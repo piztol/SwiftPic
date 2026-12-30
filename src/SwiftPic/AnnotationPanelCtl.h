@@ -101,6 +101,7 @@ private:
 	bool m_bFill;
 	bool m_bFillText;
 	int m_nTextSizeIndex;
+	int m_nLabelSizeIndex; // same sizes as for texts
 	Annotations::ELineStyle m_eLineStyle;
 	Annotations::EArrowKind m_eArrowKind;
 	std::wstring m_sLabel; // of the next arrow
@@ -115,6 +116,7 @@ private:
 	bool m_bDragMoved;
 	int m_nDraggedHandle;
 	bool m_bClickThrough; // clicking without moving draws on top of the annotation instead of selecting it
+	int m_nBelowClickThrough; // the annotation on which the last click has added something, else -1
 	bool m_bHoverDelete; // the mouse is on the delete button
 	bool m_bDeletedByClick; // by the last click
 	CRect m_imageRect; // visible part of the image, in client coordinates
@@ -166,7 +168,6 @@ private:
 	double ScreenToImageDistance(double dDistance) const { return dDistance / m_dScaleX; }
 	bool IsOnImage(const Annotations::Annotation& annotation);
 	double GetBaseSize(); // basic line width, depends on the image size
-	double GetLabelSize(); // font size for dimension arrows
 	double GetSize(Annotations::EType eType, int nIndex);
 	double GetSizeForType(Annotations::EType eType); // with the current settings
 	Annotations::Annotation CreateAnnotation(Annotations::EType eType, const Annotations::Point& p);
@@ -183,8 +184,10 @@ private:
 		CHANGE_Font = 8,
 		CHANGE_Style = 16,
 		CHANGE_Kind = 32,
-		CHANGE_Label = 64
+		CHANGE_Label = 64,
+		CHANGE_LabelSize = 128
 	};
+	bool IsForLabel();
 	void ChangeSelected(int nChanges, EMergeKind eMergeKind = MERGE_None);
 	void ReplaceSelected(const Annotations::Annotation& annotation, EMergeKind eMergeKind);
 	const Annotations::Annotation* GetCurrent(); // the selected annotation or the text that is edited, NULL if none
@@ -201,7 +204,7 @@ private:
 	int HitTestDeleteButton(int nX, int nY);
 	void UpdateHover(int nX, int nY);
 	void Delete(int nIndex);
-	void ClickThrough(int nX, int nY);
+	bool ClickThrough(int nX, int nY);
 	bool IsPointOnOtherPanel(int nX, int nY);
 
 	bool IsEditingText() const { return m_edit.m_hWnd != NULL; }

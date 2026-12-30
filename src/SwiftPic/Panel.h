@@ -7,7 +7,10 @@
 static const int SIDE_PANEL_WIDTH = 300;
 // Height of the tabs above and of the buttons below the side panels, only used by the modern style
 static const int SIDE_HEADER_HEIGHT = 60;
-static const int SIDE_FOOTER_HEIGHT = 86;
+static const int SIDE_FOOTER_HEIGHT = 50;
+// Height of the row with undo, redo and reset below the tabs, only while editing
+static const int SIDE_TOOLBAR_HEIGHT = 44;
+static const int SIDE_EDIT_TOP = SIDE_HEADER_HEIGHT + SIDE_TOOLBAR_HEIGHT;
 // Height of the area with a single row of buttons
 static const int SIDE_BUTTONS_HEIGHT = 52;
 

@@ -67,7 +67,7 @@ void CCropPanel::CalculateLayout() {
 	CRect clientRect;
 	::GetClientRect(m_hWnd, &clientRect);
 	auto Scale = [](int nValue) { return HelpersGUI::ScaleToScreen(nValue); };
-	CSize size(Scale(SIDE_PANEL_WIDTH), max(0, clientRect.Height() - Scale(SIDE_HEADER_HEIGHT) - Scale(SIDE_FOOTER_HEIGHT)));
+	CSize size(Scale(SIDE_PANEL_WIDTH), max(0, clientRect.Height() - Scale(SIDE_EDIT_TOP) - Scale(SIDE_FOOTER_HEIGHT)));
 	if (m_bLayoutValid && m_size == size) {
 		return;
 	}

@@ -1,6 +1,13 @@
 SwiftPic Changelog
 ******************
 
+[1.11.0] 2026-12-30
+- Annotate: after drawing an arrow, its label can be typed at once. Del in the empty field deletes the arrow.
+- Annotate: font and size of the label of an arrow, no longer changed by the line width
+- Annotate: texts without background and labels have a thin outline, readable on every image
+- Annotate: a double-click with the text or number tool changes the annotation below, without adding a text or number
+- Undo, redo and Reset are at the top of the edit panels
+
 [1.10.0] 2026-12-30
 - Arrows with one head, two heads or as dimension (e.g. 10 cm). All of them can have a label, typed in the panel.
 - Solid, dashed and dotted lines for pen, line, arrow, ellipse and rectangle

@@ -109,7 +109,7 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	GetBtnFill()->SetOutlined(true);
 	AddUserPaintButton(ID_btnFont, CNLS::GetString(_T("Font")), &PaintFontBtn, NULL, this);
 	AddUserPaintButton(ID_btnTextSize, CNLS::GetString(_T("Text size in pixels of the image")), &PaintTextSizeBtn, NULL, this);
-	ShowTextOptions(false, _T(""), _T(""));
+	ShowTextOptions(false, true, _T(""), _T(""));
 	ShowLineOptions(-1, -1);
 	ShowLabel(false, _T(""));
 	ShowFillChoice(Fill_None, false);
@@ -122,14 +122,14 @@ void CAnnotationPanel::AddGap(int nID, int nGap) {
 CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 	CRect clientRect;
 	::GetClientRect(m_hWnd, &clientRect);
-	CSize size(Scale(SIDE_PANEL_WIDTH), max(0, clientRect.Height() - Scale(SIDE_HEADER_HEIGHT) - Scale(SIDE_FOOTER_HEIGHT)));
+	CSize size(Scale(SIDE_PANEL_WIDTH), max(0, clientRect.Height() - Scale(SIDE_EDIT_TOP) - Scale(SIDE_FOOTER_HEIGHT)));
 	const int nLeft = Scale(PADDING_X), nInnerWidth = size.cx - 2 * nLeft;
 	const int nHeight = Scale(OPTION_HEIGHT);
 	int nGap = Scale(OPTION_GAP), nGroupGap = Scale(GROUP_GAP);
 
 	// Tools: with labels if the window is high enough
 	int nRowsWithLabels = (NUM_TOOLS + TOOL_COLUMNS - 1) / TOOL_COLUMNS;
-	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 5 * nHeight + 4 * nGap + Scale(PADDING_TOP);
+	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 6 * nHeight + 5 * nGap + Scale(PADDING_TOP);
 	bool bLabels = nNeeded <= size.cy;
 	if (!bLabels) {
 		// the rows are closer together in low windows
@@ -137,7 +137,7 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 		nGroupGap /= 2;
 	}
 	int nOptionHeight = nHeight;
-	if (nNeeded - nRowsWithLabels * (Scale(TOOL_HEIGHT) - Scale(TOOL_SIZE_NO_LABEL)) - Scale(TOOL_SIZE_NO_LABEL) - Scale(GROUP_GAP) - 4 * nGap > size.cy) {
+	if (nNeeded - nRowsWithLabels * (Scale(TOOL_HEIGHT) - Scale(TOOL_SIZE_NO_LABEL)) - Scale(TOOL_SIZE_NO_LABEL) - Scale(GROUP_GAP) - 5 * nGap > size.cy) {
 		// very low window
 		nGap /= 2;
 		nOptionHeight = Scale(OPTION_HEIGHT - 4);
@@ -155,7 +155,6 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 	int nY = Scale(PADDING_TOP) + ((NUM_TOOLS + nColumns - 1) / nColumns) * nToolHeight + nGroupGap;
 
 	// Options: colors, line width, line style, outline or filled. Rows that are not needed take no space, the common ones are at the top.
-	// Below them the button to delete the selected annotation.
 	int nColorWidth = nInnerWidth / NUM_COLORS;
 	for (int i = 0; i < NUM_COLORS; i++) {
 		positions[ID_btnColor + i] = CRect(CPoint(nLeft + i * nColorWidth, nY), CSize(nColorWidth, nOptionHeight));
@@ -169,16 +168,14 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 			positions[nFirstID + i] = CRect(nLeft + nStart, nY, nLeft + nEnd, nY + nOptionHeight);
 		}
 	};
-	PlaceRow(ID_btnWidth, NUM_WIDTHS);
-	int nSizeWidth = Scale(84);
-	positions[ID_btnFont] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth - nSizeWidth - nButtonGap, nOptionHeight));
-	positions[ID_btnTextSize] = CRect(CPoint(nLeft + nInnerWidth - nSizeWidth, nY), CSize(nSizeWidth, nOptionHeight));
-	nY += nOptionHeight + nGap;
-	static const struct { int ID; int Count; } ROWS[] = { { ID_btnStyle, NUM_STYLES }, { ID_btnKind, NUM_KINDS }, { ID_btnLabel, 1 }, { ID_btnOutline, 2 } };
+	static const struct { int ID; int Count; } ROWS[] = { { ID_btnWidth, NUM_WIDTHS }, { ID_btnStyle, NUM_STYLES }, { ID_btnKind, NUM_KINDS }, { ID_btnLabel, 1 }, { ID_btnFont, 2 }, { ID_btnOutline, 2 } };
 	for (int i = 0; i < _countof(ROWS); i++) {
 		PlaceRow(ROWS[i].ID, ROWS[i].Count);
 		if (GetControl(ROWS[i].ID)->IsShown()) nY += nOptionHeight + nGap;
 	}
+	// the names of fonts are longer than the sizes
+	positions[ID_btnTextSize].left = nLeft + nInnerWidth - Scale(84);
+	positions[ID_btnFont].right = positions[ID_btnTextSize].left - nButtonGap;
 	return size;
 }
 
@@ -193,13 +190,13 @@ void CAnnotationPanel::ShowFillChoice(EFillKind eKind, bool bFilled) {
 	GetBtnFill()->SetActive(bFilled);
 }
 
-void CAnnotationPanel::ShowTextOptions(bool bShow, LPCTSTR sFont, LPCTSTR sSize) {
+void CAnnotationPanel::ShowTextOptions(bool bShow, bool bShowWidths, LPCTSTR sFont, LPCTSTR sSize) {
 	m_sFont = sFont;
 	m_sTextSize = sSize;
 	GetControl(ID_btnFont)->SetShow(bShow);
 	GetControl(ID_btnTextSize)->SetShow(bShow);
 	for (int i = 0; i < NUM_WIDTHS; i++) {
-		GetBtnWidth(i)->SetShow(!bShow);
+		GetBtnWidth(i)->SetShow(bShowWidths);
 	}
 }
 

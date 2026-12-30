@@ -559,8 +559,6 @@ void CButtonCtrl::DrawModern(CDC & dc, CRect position) {
 	} else if (m_bFlat) {
 		if (m_bHighlight && !m_bGrayed) {
 			UITheme::FillRoundRect(dc, position, fRadius, bPressed ? colors.Pressed : colors.Hover, bPressed ? colors.Pressed : colors.Hover);
-		} else if (!m_bGrayed) {
-			textColor = colors.TextDim;
 		}
 	} else {
 		bool bHover = m_bHighlight && !m_bGrayed;

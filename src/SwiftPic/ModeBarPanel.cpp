@@ -22,12 +22,6 @@ CModeBarPanel::CModeBarPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCaptur
 	m_segmentRect = CRect(0, 0, 0, 0);
 
 	if (bFooter) {
-		AddIconButton(ID_btnUndo, UITheme::Icon_Undo, NULL, _T("Undo"));
-		AddIconButton(ID_btnRedo, UITheme::Icon_Redo, NULL, _T("Redo"));
-		AddIconButton(ID_btnCompare, UITheme::Icon_Eye, NULL, _T("Hold to see the original image"));
-		AddButton(ID_btnReset, CNLS::GetString(_T("Reset")));
-		GetButton(ID_btnReset)->SetFlat(true);
-		GetButton(ID_btnReset)->SetTooltip(CNLS::GetString(_T("Reset"))); // the text can be too long for the button
 		AddButton(ID_btnCopy, CNLS::GetString(_T("Copy")));
 		GetButton(ID_btnCopy)->SetTooltip(CNLS::GetString(_T("Copy the edited image to the clipboard")));
 		AddButton(ID_btnOverwrite, CNLS::GetString(_T("Save")));
@@ -50,6 +44,12 @@ CModeBarPanel::CModeBarPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCaptur
 			GetButton(nID)->SetLabel((LPCTSTR)m_labels[nID]);
 			GetButton(nID)->SetLabelBelow(true);
 		}
+		AddIconButton(ID_btnUndo, UITheme::Icon_Undo, NULL, _T("Undo"));
+		AddIconButton(ID_btnRedo, UITheme::Icon_Redo, NULL, _T("Redo"));
+		AddIconButton(ID_btnCompare, UITheme::Icon_Eye, NULL, _T("Hold to see the original image"));
+		AddButton(ID_btnReset, CNLS::GetString(_T("Reset")));
+		GetButton(ID_btnReset)->SetFlat(true);
+		GetButton(ID_btnReset)->SetTooltip(CNLS::GetString(_T("Reset"))); // the text can be too long for the button
 	}
 }
 
@@ -66,8 +66,16 @@ CRect CModeBarPanel::PanelRect() {
 	CRect clientRect;
 	::GetClientRect(m_hWnd, &clientRect);
 	int nLeft = clientRect.right - Scale(SIDE_PANEL_WIDTH);
-	int nTop = m_bFooter ? clientRect.bottom - m_nHeight : 0;
-	return CRect(nLeft, nTop, clientRect.right, nTop + m_nHeight);
+	if (m_bFooter) {
+		return CRect(nLeft, clientRect.bottom - m_nHeight, clientRect.right, clientRect.bottom);
+	}
+	return CRect(nLeft, 0, clientRect.right, m_nHeight + (GetButton(ID_btnUndo)->IsShown() ? Scale(SIDE_TOOLBAR_HEIGHT) : 0));
+}
+
+void CModeBarPanel::ShowToolbar(bool bShow) {
+	for (int nID = ID_btnUndo; nID <= ID_btnReset; nID++) {
+		GetButton(nID)->SetShow(bShow, false);
+	}
 }
 
 void CModeBarPanel::RepositionAll() {
@@ -75,22 +83,8 @@ void CModeBarPanel::RepositionAll() {
 	int nPadding = Scale(BAR_PADDING), nGap = Scale(4), nButtonHeight = Scale(BUTTON_HEIGHT);
 
 	if (m_bFooter) {
-		// first row: undo and redo, reset
-		int nTop = panelRect.top + Scale(4);
-		int nIconWidth = Scale(32);
-		int nX = panelRect.left + nPadding;
-		for (int nID = ID_btnUndo; nID <= ID_btnRedo; nID++) {
-			GetButton(nID)->SetPosition(CRect(nX, nTop, nX + nIconWidth, nTop + nButtonHeight));
-			nX += nIconWidth + Scale(2);
-		}
-		int nRight = panelRect.right - nPadding;
-		int nResetWidth = min(GetButton(ID_btnReset)->GetMinSize().cx, nRight - nX - nIconWidth);
-		GetButton(ID_btnReset)->SetPosition(CRect(nRight - nResetWidth, nTop, nRight, nTop + nButtonHeight));
-		nRight -= nResetWidth + Scale(2);
-		GetButton(ID_btnCompare)->SetPosition(CRect(nRight - nIconWidth, nTop, nRight, nTop + nButtonHeight));
-
-		// second row: copy, save, save as over the full width
-		nTop = panelRect.bottom - nPadding - nButtonHeight - Scale(2);
+		// copy, save, save as over the full width
+		int nTop = panelRect.bottom - nPadding - nButtonHeight - Scale(2);
 		int nWidth = panelRect.Width() - 2 * nPadding - 2 * nGap;
 		int nMinWidth = 0;
 		for (int nID = ID_btnCopy; nID <= ID_btnSave; nID++) {
@@ -100,7 +94,7 @@ void CModeBarPanel::RepositionAll() {
 		for (int nID = ID_btnCopy; nID <= ID_btnSave; nID++) {
 			bEqual = bEqual && GetButton(nID)->GetMinSize().cx <= nWidth / 3;
 		}
-		nX = panelRect.left + nPadding;
+		int nX = panelRect.left + nPadding;
 		for (int nID = ID_btnCopy; nID <= ID_btnSave; nID++) {
 			int nButtonWidth = bEqual ? nWidth / 3 : ::MulDiv(GetButton(nID)->GetMinSize().cx, nWidth, nMinWidth);
 			int nEnd = (nID == ID_btnSave) ? panelRect.right - nPadding : nX + nButtonWidth;
@@ -109,9 +103,9 @@ void CModeBarPanel::RepositionAll() {
 		}
 	} else {
 		int nTabHeight = Scale(TAB_HEIGHT), nSegmentPadding = Scale(SEGMENT_PADDING);
-		int nTop = panelRect.top + (panelRect.Height() - nTabHeight) / 2;
+		int nTop = panelRect.top + (m_nHeight - nTabHeight) / 2;
 		int nRight = panelRect.right - nPadding;
-		int nCloseSize = Scale(CLOSE_SIZE), nCloseTop = panelRect.top + (panelRect.Height() - nCloseSize) / 2;
+		int nCloseSize = Scale(CLOSE_SIZE), nCloseTop = panelRect.top + (m_nHeight - nCloseSize) / 2;
 		GetButton(ID_btnBack)->SetPosition(CRect(nRight - nCloseSize, nCloseTop, nRight, nCloseTop + nCloseSize));
 		nRight -= nCloseSize + nPadding;
 		int nX = panelRect.left + nPadding;
@@ -126,6 +120,20 @@ void CModeBarPanel::RepositionAll() {
 		if (!GetButton(ID_btnAdjust)->IsShown()) {
 			m_segmentRect.right = m_segmentRect.left + nTabWidth + 2 * nSegmentPadding; // only the information
 		}
+
+		// below the tabs: undo and redo, reset
+		nTop = panelRect.top + m_nHeight;
+		int nIconWidth = Scale(32);
+		nX = panelRect.left + nPadding;
+		for (int nID = ID_btnUndo; nID <= ID_btnRedo; nID++) {
+			GetButton(nID)->SetPosition(CRect(nX, nTop, nX + nIconWidth, nTop + nButtonHeight));
+			nX += nIconWidth + Scale(2);
+		}
+		nRight = panelRect.right - nPadding;
+		int nResetWidth = min(GetButton(ID_btnReset)->GetMinSize().cx, nRight - nX - nIconWidth);
+		GetButton(ID_btnReset)->SetPosition(CRect(nRight - nResetWidth, nTop, nRight, nTop + nButtonHeight));
+		nRight -= nResetWidth + Scale(2);
+		GetButton(ID_btnCompare)->SetPosition(CRect(nRight - nIconWidth, nTop, nRight, nTop + nButtonHeight));
 	}
 }
 
@@ -139,6 +147,13 @@ void CModeBarPanel::OnPaint(CDC & dc, const CPoint& offset) {
 		segmentRect.OffsetRect(offset);
 		COLORREF trackColor = UITheme::IsDark() ? colors.Field : colors.Hover;
 		UITheme::FillRoundRect(dc, segmentRect, (float)Scale(9), trackColor, trackColor);
+
+		if (GetButton(ID_btnUndo)->IsShown()) {
+			// separates the buttons from the tools, to avoid clicking them by accident
+			CRect panelRect = PanelRect();
+			panelRect.OffsetRect(offset);
+			dc.FillSolidRect(panelRect.left + Scale(BAR_PADDING), panelRect.bottom - Scale(1), panelRect.Width() - 2 * Scale(BAR_PADDING), Scale(1), colors.Border);
+		}
 	}
 
 	for (ControlsIterator iter = m_controls.begin(); iter != m_controls.end(); iter++) {

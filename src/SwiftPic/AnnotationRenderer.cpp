@@ -14,8 +14,8 @@ static Gdiplus::Color ToGdiplusColor(unsigned int nColor, BYTE nAlpha) {
 	return Gdiplus::Color(nAlpha, (nColor >> 16) & 0xFF, (nColor >> 8) & 0xFF, nColor & 0xFF);
 }
 
-static bool IsLightColor(unsigned int nColor) {
-	return 0.299 * ((nColor >> 16) & 0xFF) + 0.587 * ((nColor >> 8) & 0xFF) + 0.114 * (nColor & 0xFF) > 150;
+static bool IsLightColor(unsigned int nColor, double dThreshold = 150) {
+	return 0.299 * ((nColor >> 16) & 0xFF) + 0.587 * ((nColor >> 8) & 0xFF) + 0.114 * (nColor & 0xFF) > dThreshold;
 }
 
 static Gdiplus::PointF ToGdiplusPoint(const Point& p) {
@@ -31,6 +31,21 @@ static Gdiplus::Font* CreateTextFont(const Annotation& annotation) {
 		pFont = new Gdiplus::Font(Gdiplus::FontFamily::GenericSansSerif(), fSize, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
 	}
 	return pFont;
+}
+
+// Text with a thin outline that makes it readable on every image
+static void DrawOutlinedText(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::PointF& pos, const Gdiplus::StringFormat& format) {
+	std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
+	Gdiplus::FontFamily family;
+	pFont->GetFamily(&family);
+	Gdiplus::GraphicsPath path;
+	path.AddString(annotation.text.c_str(), -1, &family, pFont->GetStyle(), pFont->GetSize(), pos, &format);
+	// black or white, whatever has the higher contrast to the text
+	Gdiplus::Pen pen(ToGdiplusColor(IsLightColor(annotation.color, 120) ? 0x1C1C1C : 0xFFFFFF, 255), (Gdiplus::REAL)(2 * TEXT_OUTLINE * annotation.FontSize()));
+	pen.SetLineJoin(Gdiplus::LineJoinRound);
+	graphics.DrawPath(&pen, &path);
+	Gdiplus::SolidBrush brush(ToGdiplusColor(annotation.color, 255));
+	graphics.FillPath(&brush, &path); // DrawString() moves the letters by a part of a pixel
 }
 
 // Gets the pixels of the target covered by the given rectangle (in original image coordinates), clipped to the target
@@ -199,14 +214,13 @@ static void DrawArrow(Gdiplus::Graphics& graphics, const Annotation& annotation,
 		}
 	}
 	if (!annotation.text.empty()) {
-		std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
 		Gdiplus::StringFormat format(Gdiplus::StringFormat::GenericTypographic());
 		format.SetAlignment(Gdiplus::StringAlignmentCenter);
 		format.SetLineAlignment(Gdiplus::StringAlignmentCenter);
 		Gdiplus::GraphicsState state = graphics.Save();
 		graphics.TranslateTransform((Gdiplus::REAL)layout.labelCenter.x, (Gdiplus::REAL)layout.labelCenter.y);
 		graphics.RotateTransform((Gdiplus::REAL)layout.labelAngle);
-		graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), Gdiplus::PointF(0, 0), &format, &brush);
+		DrawOutlinedText(graphics, annotation, Gdiplus::PointF(0, 0), format);
 		graphics.Restore(state);
 	}
 }
@@ -323,19 +337,19 @@ void CAnnotationRenderer::Render(const CTarget& target, const Annotation& annota
 		break;
 	case TYPE_Text:
 		{
-			std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
-			unsigned int nTextColor = annotation.color;
 			if (annotation.filled) {
+				std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
 				Rect box = annotation.GetBounds();
 				Gdiplus::GraphicsPath path;
 				AddRoundRect(path, box, annotation.width * 0.2);
 				Gdiplus::SolidBrush backBrush(ToGdiplusColor(annotation.color, 255));
 				graphics.FillPath(&backBrush, &path);
-				nTextColor = IsLightColor(annotation.color) ? 0x000000 : 0xFFFFFF;
+				Gdiplus::SolidBrush brush(ToGdiplusColor(IsLightColor(annotation.color) ? 0x000000 : 0xFFFFFF, 255));
+				graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), ToGdiplusPoint(annotation.points[0]),
+					Gdiplus::StringFormat::GenericTypographic(), &brush);
+			} else {
+				DrawOutlinedText(graphics, annotation, ToGdiplusPoint(annotation.points[0]), *Gdiplus::StringFormat::GenericTypographic());
 			}
-			Gdiplus::SolidBrush brush(ToGdiplusColor(nTextColor, 255));
-			graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), ToGdiplusPoint(annotation.points[0]),
-				Gdiplus::StringFormat::GenericTypographic(), &brush);
 		}
 		break;
 	case TYPE_Number:

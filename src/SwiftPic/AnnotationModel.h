@@ -29,6 +29,9 @@ namespace Annotations {
 		void Union(const Rect& r);
 	};
 
+	// Thickness of the outline around the letters, relative to the font size
+	static const double TEXT_OUTLINE = 0.05;
+
 	enum EType {
 		TYPE_Pen,
 		TYPE_Highlighter,
@@ -63,8 +66,8 @@ namespace Annotations {
 		ELineStyle lineStyle;      // for pen, line, arrow, rectangle and ellipse
 		EArrowKind arrowKind;      // for arrow only
 		double labelSize;          // for arrows only: font size of the label
-		std::wstring text;         // for text, number and the label of a dimension arrow
-		std::wstring fontName;     // for text only
+		std::wstring text;         // for text, number and the label of an arrow
+		std::wstring fontName;     // for text and the label of an arrow
 		double textWidth;          // for text and label only: measured size of text
 		double textHeight;
 
@@ -155,6 +158,8 @@ namespace Annotations {
 		bool CanRedo() const { return !m_redo.empty(); }
 		bool Undo();
 		bool Redo();
+		// Undoes the last change without being able to redo it
+		void TakeBack() { if (Undo()) m_redo.pop_back(); }
 
 		// Tracks if there are annotations that are not saved. An empty model never has unsaved annotations.
 		void SetSaved() { m_nSavedId = m_current.id; }

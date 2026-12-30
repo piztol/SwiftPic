@@ -295,7 +295,7 @@ void CAdjustPanel::AddInlineSlider(int nID, LPCTSTR sName, double* pdValue, bool
 CRect CAdjustPanel::PanelRect() {
 	CRect clientRect;
 	::GetClientRect(m_hWnd, &clientRect);
-	int nTop = Scale(SIDE_HEADER_HEIGHT);
+	int nTop = Scale(SIDE_EDIT_TOP);
 	int nBottom = Scale(SIDE_FOOTER_HEIGHT);
 	return CRect(clientRect.right - m_nWidth, nTop, clientRect.right, max(nTop, clientRect.bottom - nBottom));
 }

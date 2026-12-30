@@ -1500,7 +1500,7 @@ LRESULT CMainDlg::OnLButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, B
 	m_bClickOnImage = false;
 	::ReleaseCapture();
 	if (IsAdjustPanelOpen()) {
-		this->InvalidateRect(m_pModeBarCtl->FooterRect(), FALSE); // a change of a slider can be undone now
+		m_pModeBarCtl->InvalidateButtons(); // a change of a slider can be undone now
 	}
 	return 0;
 }
@@ -3636,7 +3636,7 @@ void CMainDlg::EndAdjustingByWheel() {
 	if (m_bAdjustingByWheel) {
 		m_bAdjustingByWheel = false;
 		if (IsAdjustPanelOpen()) {
-			this->InvalidateRect(m_pModeBarCtl->FooterRect(), FALSE); // the change can be undone now
+			m_pModeBarCtl->InvalidateButtons(); // the change can be undone now
 		}
 	}
 }

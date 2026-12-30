@@ -54,7 +54,7 @@ public:
 	// Undo or redo of the last step in the current mode, this can be a step that was made in another mode
 	bool CanUndo(bool bRedo);
 	void Undo(bool bRedo);
-	CRect FooterRect();
+	void InvalidateButtons(); // to be called when a change can be undone now
 
 	// Enters the mode that has been used last, does nothing if already in an edit mode
 	void EnterLastMode();

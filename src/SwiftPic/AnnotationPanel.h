@@ -63,12 +63,12 @@ public:
 	};
 	void ShowFillChoice(EFillKind eKind, bool bFilled);
 
-	// Shows the font and its size instead of the line width
-	void ShowTextOptions(bool bShow, LPCTSTR sFont, LPCTSTR sSize);
+	// Shows the font and its size, for texts instead of the line width
+	void ShowTextOptions(bool bShow, bool bShowWidths, LPCTSTR sFont, LPCTSTR sSize);
 
 	// Shows the buttons for the line style and the kind of arrow, with the selected one. -1 to hide them.
 	void ShowLineOptions(int nStyle, int nArrowKind);
-	// Shows the field for the label of a dimension arrow
+	// Shows the field for the label of an arrow
 	void ShowLabel(bool bShow, LPCTSTR sLabel);
 	static CRect GetLabelFieldRect(CDC& dc, const CRect& rowRect); // the part of the row that can be edited
 	CRect GetLabelTextRect(); // in client coordinates

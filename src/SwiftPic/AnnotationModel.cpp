@@ -91,6 +91,8 @@ Rect Annotation::GetBounds() const {
 			rect.right += width * 0.35;
 			rect.top -= width * 0.12;
 			rect.bottom += width * 0.12;
+		} else {
+			rect.Inflate(width * TEXT_OUTLINE);
 		}
 		break;
 	case TYPE_Mosaic:
@@ -111,7 +113,8 @@ Rect Annotation::GetBounds() const {
 			if (!text.empty()) {
 				ArrowLayout layout(*this);
 				for (int i = 0; i < 4; i++) {
-					double dAlong = (i & 1) ? textWidth / 2 : -textWidth / 2, dAcross = (i & 2) ? textHeight / 2 : -textHeight / 2;
+					double dHalfWidth = textWidth / 2 + labelSize * TEXT_OUTLINE, dHalfHeight = textHeight / 2 + labelSize * TEXT_OUTLINE;
+					double dAlong = (i & 1) ? dHalfWidth : -dHalfWidth, dAcross = (i & 2) ? dHalfHeight : -dHalfHeight;
 					rect.Union(Point(layout.labelCenter.x + dAlong * layout.directionX - dAcross * layout.directionY,
 						layout.labelCenter.y + dAlong * layout.directionY + dAcross * layout.directionX));
 				}

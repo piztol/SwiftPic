@@ -22,12 +22,12 @@ public:
 		NUM_BUTTONS
 	};
 
-	// The tabs at the top of the side panel, or with bFooter the buttons at its bottom
+	// The tabs at the top of the side panel, with undo, redo and reset below them while editing. With bFooter the buttons at the bottom.
 	CModeBarPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, bool bFooter);
 
 	CButtonCtrl* GetButton(int nID) { return GetControl<CButtonCtrl*>(nID); }
 
-	int Height() const { return m_nHeight; }
+	void ShowToolbar(bool bShow);
 
 	virtual CRect PanelRect();
 	virtual void RequestRepositioning() { RepositionAll(); }

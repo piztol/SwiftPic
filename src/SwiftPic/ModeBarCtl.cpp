@@ -49,10 +49,10 @@ CModeBarCtl::CModeBarCtl(CMainDlg* pMainDlg) : CPanelController(pMainDlg, false)
 	m_pFooterPanel = new CModeBarPanel(pMainDlg->GetHWND(), pFooterCtl, true);
 	pFooterCtl->SetPanel(m_pFooterPanel);
 	for (int nID = 0; nID < CModeBarPanel::NUM_BUTTONS; nID++) {
-		CModeBarPanel* pPanel = (nID < CModeBarPanel::ID_btnUndo) ? m_pModeBarPanel : m_pFooterPanel;
+		CModeBarPanel* pPanel = (nID < CModeBarPanel::ID_btnCopy) ? m_pModeBarPanel : m_pFooterPanel;
 		pPanel->GetButton(nID)->SetButtonPressedHandler(&OnButton, this, nID);
 	}
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetHoldHandler(&OnCompare);
+	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetHoldHandler(&OnCompare);
 }
 
 CModeBarCtl::~CModeBarCtl() {
@@ -237,6 +237,8 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	for (int nID = CModeBarPanel::ID_btnAdjust; nID <= CModeBarPanel::ID_btnAnnotate; nID++) {
 		m_pModeBarPanel->GetButton(nID)->SetShow(IsEditingAllowed(), false);
 	}
+	bool bToolbar = eMode != Mode_Info && !m_pMainDlg->GetTiltCorrectionPanelCtl()->IsVisible(); // this panel has its own buttons
+	m_pModeBarPanel->ShowToolbar(bToolbar);
 	if (eMode == Mode_Info) {
 		m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAdjust)->SetActive(false);
 		m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCrop)->SetActive(false);
@@ -252,12 +254,12 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAdjust)->SetActive(eMode == Mode_Adjust);
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCrop)->SetActive(eMode == Mode_Crop);
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAnnotate)->SetActive(eMode == Mode_Annotate);
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetShow(eMode == Mode_Adjust, false);
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnUndo)->SetGrayed(!CanUndo(false));
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnRedo)->SetGrayed(!CanUndo(true));
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnReset)->SetGrayed((eMode == Mode_Crop) ? !m_pMainDlg->GetCropPanelCtl()->CanReset() :
+	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetShow(bToolbar && eMode == Mode_Adjust, false);
+	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnUndo)->SetGrayed(!CanUndo(false));
+	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnRedo)->SetGrayed(!CanUndo(true));
+	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnReset)->SetGrayed((eMode == Mode_Crop) ? !m_pMainDlg->GetCropPanelCtl()->CanReset() :
 		(eMode == Mode_Annotate) ? !m_pMainDlg->GetAnnotationPanelCtl()->HasAnnotations() : !m_pMainDlg->AreAdjustmentsChanged());
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetGrayed(!m_pMainDlg->AreAdjustmentsChanged() && !m_pMainDlg->IsAutoContrast());
+	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetGrayed(!m_pMainDlg->AreAdjustmentsChanged() && !m_pMainDlg->IsAutoContrast());
 }
 
 bool CModeBarCtl::IsEditingAllowed() {
@@ -424,8 +426,9 @@ void CModeBarCtl::Undo(bool bRedo) {
 	}
 }
 
-CRect CModeBarCtl::FooterRect() {
-	return m_pFooterCtl->PanelRect();
+void CModeBarCtl::InvalidateButtons() {
+	m_pMainDlg->InvalidateRect(PanelRect(), FALSE);
+	m_pMainDlg->InvalidateRect(m_pFooterCtl->PanelRect(), FALSE);
 }
 
 void CModeBarCtl::Reset() {
