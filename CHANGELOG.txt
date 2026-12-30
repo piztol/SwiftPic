@@ -5,9 +5,9 @@ SwiftPic Changelog
 - Arrows with one head, two heads or as dimension with a label (e.g. 10 cm) that is typed in the panel
 - Solid, dashed and dotted lines for pen, line, arrow, ellipse and rectangle
 - Annotations can be moved with every tool except pen and highlighter. Hold Ctrl to draw on top of them.
-- Small button at the annotation below the mouse to delete it
+- Small button at the selected annotation to delete it
 - Texts and numbers can be resized at their corners
-- The mouse wheel on the line widths or the text size in the panel changes them
+- The mouse wheel changes the line width or the text size of the selected annotation, with Ctrl it zooms
 - The thumbnail panel can be made wider and then shows several columns, double-click its edge for one column
 
 [1.9.3] 2026-12-30

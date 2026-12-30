@@ -361,8 +361,7 @@ Arrow with two heads	両方向の矢印
 Dimension arrow with a label, e.g. 10 cm	ラベル付きの寸法矢印（例: 10 cm）
 Text on the arrow	矢印の文字
 Label	ラベル
-Wheel on the line width	線の太さの上でホイール
-Thicker or thinner lines, while annotating	注釈中に線を太く、または細くする
+Thicker or thinner, while an annotation is selected	注釈を選択中に太く、または細くする
 Ctrl+Draw	Ctrl+描画
 Draw on top of an annotation instead of moving it	注釈を移動せず、その上に描く
 Drag the edge of the thumbnails	サムネイルの端をドラッグ

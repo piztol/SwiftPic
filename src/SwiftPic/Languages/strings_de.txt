@@ -361,8 +361,7 @@ Arrow with two heads	Pfeil mit zwei Spitzen
 Dimension arrow with a label, e.g. 10 cm	Maßpfeil mit Beschriftung, z. B. 10 cm
 Text on the arrow	Text auf dem Pfeil
 Label	Beschriftung
-Wheel on the line width	Mausrad auf der Linienstärke
-Thicker or thinner lines, while annotating	Dickere oder dünnere Linien beim Beschriften
+Thicker or thinner, while an annotation is selected	Dicker oder dünner, wenn eine Anmerkung ausgewählt ist
 Ctrl+Draw	Strg+Zeichnen
 Draw on top of an annotation instead of moving it	Über eine Anmerkung zeichnen, statt sie zu verschieben
 Drag the edge of the thumbnails	Rand der Miniaturansichten ziehen

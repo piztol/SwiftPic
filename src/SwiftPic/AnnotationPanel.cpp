@@ -224,19 +224,22 @@ void CAnnotationPanel::ShowLabel(bool bShow, LPCTSTR sLabel) {
 	GetControl(ID_btnLabel)->SetShow(bShow);
 }
 
-CRect CAnnotationPanel::GetLabelTextRect() {
-	CRect rect = GetControl(ID_btnLabel)->GetPosition();
-	rect.DeflateRect(HelpersGUI::ScaleToScreen(10), HelpersGUI::ScaleToScreen(5));
+CRect CAnnotationPanel::GetLabelFieldRect(CDC& dc, const CRect& rowRect) {
+	CRect rect(rowRect);
+	CSize size;
+	CString sLabel = CString(CNLS::GetString(_T("Label"))) + _T(":");
+	dc.GetTextExtent(sLabel, sLabel.GetLength(), &size);
+	rect.left += size.cx + HelpersGUI::ScaleToScreen(8);
 	return rect;
 }
 
-CRect CAnnotationPanel::GetSizeRect() {
-	CRect rect(0, 0, 0, 0);
-	if (GetBtnWidth(0)->IsShown()) {
-		rect.UnionRect(GetBtnWidth(0)->GetPosition(), GetBtnWidth(NUM_WIDTHS - 1)->GetPosition());
-	} else if (GetControl(ID_btnTextSize)->IsShown()) {
-		rect = GetControl(ID_btnTextSize)->GetPosition();
-	}
+CRect CAnnotationPanel::GetLabelTextRect() {
+	CClientDC dc(m_hWnd);
+	CFontHandle oldFont = dc.GetCurrentFont();
+	HelpersGUI::SelectDefaultGUIFont(dc);
+	CRect rect = GetLabelFieldRect(dc, GetControl(ID_btnLabel)->GetPosition());
+	dc.SelectFont(oldFont);
+	rect.DeflateRect(HelpersGUI::ScaleToScreen(10), HelpersGUI::ScaleToScreen(5));
 	return rect;
 }
 
@@ -465,14 +468,14 @@ void CAnnotationPanel::PaintLabelBtn(void* pContext, const CRect& rect, CDC& dc)
 	// looks like an edit field, the edit control is placed on it when it is clicked
 	CAnnotationPanel* pThis = (CAnnotationPanel*)pContext;
 	const UITheme::Palette& colors = UITheme::Colors();
-	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(6), colors.Field, pThis->GetControl(ID_btnLabel)->IsHighlighted() ? colors.TextDim : colors.Control);
-	CRect textRect(rect);
-	textRect.DeflateRect(HelpersGUI::ScaleToScreen(10), 0);
-	bool bEmpty = pThis->m_sLabel.IsEmpty();
-	CString sText = bEmpty ? CString(CNLS::GetString(_T("Label"))) : pThis->m_sLabel;
+	CRect fieldRect = GetLabelFieldRect(dc, rect), textRect(rect);
+	UITheme::FillRoundRect(dc, fieldRect, (float)HelpersGUI::ScaleToScreen(6), colors.Field, pThis->GetControl(ID_btnLabel)->IsHighlighted() ? colors.TextDim : colors.Control);
+	CString sLabel = CString(CNLS::GetString(_T("Label"))) + _T(":");
 	dc.SetBkMode(TRANSPARENT);
-	dc.SetTextColor(bEmpty ? colors.TextDim : colors.Text);
-	dc.DrawText(sText, sText.GetLength(), &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+	dc.SetTextColor(colors.Text);
+	dc.DrawText(sLabel, sLabel.GetLength(), &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	fieldRect.DeflateRect(HelpersGUI::ScaleToScreen(10), 0);
+	dc.DrawText(pThis->m_sLabel, pThis->m_sLabel.GetLength(), &fieldRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
 }
 
 void CAnnotationPanel::PaintOutlineBtn(void* pContext, const CRect& rect, CDC& dc) {

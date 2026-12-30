@@ -362,8 +362,7 @@ Arrow with two heads	雙向箭頭
 Dimension arrow with a label, e.g. 10 cm	帶標籤的尺寸箭頭，例如 10 cm
 Text on the arrow	箭頭上的文字
 Label	標籤
-Wheel on the line width	在線寬上捲動滾輪
-Thicker or thinner lines, while annotating	標註時加粗或變細線條
+Thicker or thinner, while an annotation is selected	選取標註時，加粗或變細
 Ctrl+Draw	Ctrl+繪製
 Draw on top of an annotation instead of moving it	在標註上方繪製，而不是移動它
 Drag the edge of the thumbnails	拖曳縮圖欄的邊緣

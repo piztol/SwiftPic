@@ -361,8 +361,7 @@ Arrow with two heads	Flecha con dos puntas
 Dimension arrow with a label, e.g. 10 cm	Flecha de cota con texto, p. ej. 10 cm
 Text on the arrow	Texto en la flecha
 Label	Etiqueta
-Wheel on the line width	Rueda sobre el grosor de línea
-Thicker or thinner lines, while annotating	Líneas más gruesas o más finas al anotar
+Thicker or thinner, while an annotation is selected	Más grueso o más fino, con una anotación seleccionada
 Ctrl+Draw	Ctrl+Dibujar
 Draw on top of an annotation instead of moving it	Dibujar sobre una anotación en lugar de moverla
 Drag the edge of the thumbnails	Arrastrar el borde de las miniaturas

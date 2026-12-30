@@ -361,8 +361,7 @@ Arrow with two heads	Seta com duas pontas
 Dimension arrow with a label, e.g. 10 cm	Seta de cota com texto, ex.: 10 cm
 Text on the arrow	Texto na seta
 Label	Rótulo
-Wheel on the line width	Roda sobre a espessura da linha
-Thicker or thinner lines, while annotating	Linhas mais grossas ou mais finas ao anotar
+Thicker or thinner, while an annotation is selected	Mais grosso ou mais fino, com uma anotação selecionada
 Ctrl+Draw	Ctrl+Desenhar
 Draw on top of an annotation instead of moving it	Desenhar sobre uma anotação em vez de movê-la
 Drag the edge of the thumbnails	Arrastar a borda das miniaturas

@@ -32,7 +32,7 @@ public:
 	virtual bool OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY);
 	virtual bool OnMouseMove(int nX, int nY);
 	virtual bool MouseCursorCaptured();
-	void OnMouseWheel(int nDelta, CPoint mousePos); // over the panel
+	bool OnMouseWheel(int nDelta); // changes the size of the selected annotation, returns false if none is selected
 	virtual bool OnKeyDown(unsigned int nVirtualKey, bool bShift, bool bAlt, bool bCtrl);
 
 	// If there are unsaved annotations, asks the user to save them.
@@ -114,8 +114,8 @@ private:
 	bool m_bDragMoved;
 	int m_nDraggedHandle;
 	bool m_bClickThrough; // clicking without moving draws on top of the annotation instead of selecting it
-	int m_nHover; // annotation below the mouse that can be moved, -1 if none
 	bool m_bHoverDelete; // the mouse is on the delete button
+	bool m_bDeletedByClick; // by the last click
 	CRect m_imageRect; // visible part of the image, in client coordinates
 
 	// Similar changes one after the other are one step to undo
@@ -166,7 +166,8 @@ private:
 	bool IsOnImage(const Annotations::Annotation& annotation);
 	double GetBaseSize(); // basic line width, depends on the image size
 	double GetLabelSize(); // font size for dimension arrows
-	double GetSizeForType(Annotations::EType eType);
+	double GetSize(Annotations::EType eType, int nIndex);
+	double GetSizeForType(Annotations::EType eType); // with the current settings
 	Annotations::Annotation CreateAnnotation(Annotations::EType eType, const Annotations::Point& p);
 
 	void StartPanel();
@@ -196,7 +197,6 @@ private:
 	bool CanMoveAnnotations(); // with the current tool
 	int HitTestMovable(int nX, int nY);
 	int GetDeleteButton(CPoint& center); // index of the annotation that has the button, -1 if none
-	bool GetDeleteButtonPos(int nIndex, CPoint& center);
 	int HitTestDeleteButton(int nX, int nY);
 	void UpdateHover(int nX, int nY);
 	void Delete(int nIndex);
@@ -212,6 +212,7 @@ private:
 	void EndTextEdit(bool bAccept);
 	static LRESULT APIENTRY EditSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
+	std::wstring GetLabel(); // of the selected arrow or the next one
 	void StartLabelEdit();
 	void EndLabelEdit(bool bAccept = true);
 	void OnLabelChanged();

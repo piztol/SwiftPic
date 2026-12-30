@@ -73,10 +73,8 @@ public:
 	void ShowLineOptions(int nStyle, int nArrowKind);
 	// Shows the field for the label of a dimension arrow
 	void ShowLabel(bool bShow, LPCTSTR sLabel);
+	static CRect GetLabelFieldRect(CDC& dc, const CRect& rowRect); // the part of the row that can be edited
 	CRect GetLabelTextRect(); // in client coordinates
-
-	// Gets the rectangle around all line widths or the text size, empty if not visible
-	CRect GetSizeRect();
 
 	// Color format is 0x00RRGGBB
 	unsigned int GetColor(int nIndex) const { return m_colors[nIndex]; }

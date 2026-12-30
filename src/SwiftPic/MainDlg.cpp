@@ -1679,7 +1679,9 @@ LRESULT CMainDlg::OnMouseWheel(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL
 	}
 	if (IsPointInDockedPanel(mousePos)) {
 		if (m_pCropPanelCtl->IsPointInPanel(mousePos)) m_pCropPanelCtl->OnMouseWheel(nDelta);
-		if (m_pAnnotationPanelCtl->IsPointInPanel(mousePos)) m_pAnnotationPanelCtl->OnMouseWheel(nDelta, mousePos);
+		return 0;
+	}
+	if (!bCtrl && m_pAnnotationPanelCtl->OnMouseWheel(nDelta)) {
 		return 0;
 	}
 	if (!bCtrl && CSettingsProvider::This().NavigateWithMouseWheel() && !IsEditing() && !m_pPanelMgr->IsModalPanelShown()) {

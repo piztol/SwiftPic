@@ -361,8 +361,7 @@ Arrow with two heads	Стрелка с двумя концами
 Dimension arrow with a label, e.g. 10 cm	Размерная стрелка с подписью, например 10 см
 Text on the arrow	Текст на стрелке
 Label	Подпись
-Wheel on the line width	Колесо на толщине линии
-Thicker or thinner lines, while annotating	Толще или тоньше линии при рисовании пометок
+Thicker or thinner, while an annotation is selected	Толще или тоньше, если выбрана пометка
 Ctrl+Draw	Ctrl+Рисование
 Draw on top of an annotation instead of moving it	Рисовать поверх пометки, а не перемещать её
 Drag the edge of the thumbnails	Тянуть край миниатюр

@@ -76,6 +76,7 @@ bool CThumbnailPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY)
 	if (eMouseEvent != MouseEvent_BtnUp && IsOnEdge(nX, nY)) {
 		if (eMouseEvent == MouseEvent_BtnDblClk) {
 			SetColumns(1);
+			m_pThumbnailPanel->SetWantedColumns(1); // also if there is no space for more at the moment
 			CSettingsProvider::This().SaveThumbnailColumns(1);
 		} else {
 			m_bDraggingEdge = true;

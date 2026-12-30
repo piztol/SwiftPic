@@ -50,7 +50,6 @@ static const double MIN_MOSAIC_SIZE = 8.0;
 static const double MIN_TEXT_SIZE = 8.0;
 static const int DELETE_BUTTON_RADIUS = 9;
 static const int DELETE_BUTTON_DISTANCE = 13; // from the corner to its center, in both directions
-static const int DELETE_BUTTON_NEAR = 26; // the button stays visible while the mouse is closer than this
 static const DWORD MERGE_TIMEOUT = 1000; // moving with the arrow keys or turning the wheel is one step to undo until there is a pause of this many milliseconds
 static const double MIN_NUMBER_SIZE = 14.0;
 
@@ -94,8 +93,7 @@ CAnnotationPanelCtl::CAnnotationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	m_eArrowKind = ARROW_OneHead;
 	m_origLabelProc = NULL;
 	m_bClickThrough = false;
-	m_nHover = -1;
-	m_bHoverDelete = false;
+	m_bHoverDelete = m_bDeletedByClick = false;
 	m_imageRect = CRect(0, 0, 0, 0);
 	m_eMergeKind = MERGE_None;
 	m_nMergeState = -1;
@@ -211,6 +209,11 @@ bool CAnnotationPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY
 	EndTextEdit(true);
 
 	bool bDblClick = eMouseEvent == MouseEvent_BtnDblClk;
+	bool bAfterDelete = m_bDeletedByClick;
+	m_bDeletedByClick = false;
+	if (bDblClick && bAfterDelete) {
+		return true; // a double click on the delete button must not draw anything
+	}
 	if (bDblClick) {
 		// Two fast clicks on a button or two short lines are not a double click, treat as button down.
 		::SetCapture(m_pMainDlg->GetHWND());
@@ -225,6 +228,7 @@ bool CAnnotationPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY
 	int nDelete = HitTestDeleteButton(nX, nY);
 	if (nDelete >= 0) {
 		Delete(nDelete);
+		m_bDeletedByClick = true;
 		return true;
 	}
 
@@ -318,39 +322,33 @@ bool CAnnotationPanelCtl::MouseCursorCaptured() {
 	return true; // mouse cursor is set in OnMouseMove
 }
 
-void CAnnotationPanelCtl::OnMouseWheel(int nDelta, CPoint mousePos) {
-	CRect rect = m_pAnnotationPanel->GetSizeRect();
-	rect.InflateRect(0, HelpersGUI::ScaleToScreen(4));
-	if (!rect.PtInRect(mousePos)) {
+bool CAnnotationPanelCtl::OnMouseWheel(int nDelta) {
+	if (!m_bVisible || m_nSelected < 0 || m_eDragMode != DRAG_None) {
 		m_nWheelDelta = 0;
-		return;
+		return false;
 	}
 	if ((nDelta > 0) != (m_nWheelDelta > 0)) {
 		m_nWheelDelta = 0; // other direction
 	}
 	m_nWheelDelta += nDelta;
-	int nSteps = m_nWheelDelta / WHEEL_DELTA;
-	m_nWheelDelta -= nSteps * WHEEL_DELTA;
-	if (nSteps == 0) {
-		return;
+	if (abs(m_nWheelDelta) < WHEEL_DELTA) {
+		return true;
 	}
-	if (m_pAnnotationPanel->GetBtnWidth(0)->IsShown()) {
-		int nIndex = max(0, min(CAnnotationPanel::NUM_WIDTHS - 1, m_nWidthIndex + nSteps));
-		if (nIndex != m_nWidthIndex) SelectWidth(nIndex, MERGE_Wheel);
-	} else {
-		// the next size of the list
-		const Annotation* pCurrent = GetCurrent();
-		double dSize = (pCurrent != NULL) ? pCurrent->width : GetTextSize(m_nTextSizeIndex);
-		int nIndex = -1;
-		for (int i = 0; i < _countof(TEXT_SIZE_FACTORS); i++) {
-			if (nSteps > 0 && nIndex < 0 && GetTextSize(i) > dSize + 0.5) nIndex = i;
-			if (nSteps < 0 && GetTextSize(i) < dSize - 0.5) nIndex = i;
-		}
-		if (nIndex >= 0) {
-			m_nTextSizeIndex = nIndex;
-			ChangeSelected(CHANGE_Width, MERGE_Wheel);
-		}
+	m_nWheelDelta %= WHEEL_DELTA;
+	// the next size, starting from the size of the annotation
+	const Annotation* pCurrent = GetCurrent();
+	bool bText = pCurrent->type == TYPE_Text;
+	int nNewIndex = -1;
+	for (int i = 0; i < (bText ? _countof(TEXT_SIZE_FACTORS) : CAnnotationPanel::NUM_WIDTHS); i++) {
+		double dSize = GetSize(pCurrent->type, i);
+		if (nDelta > 0 && nNewIndex < 0 && dSize > pCurrent->width * 1.01) nNewIndex = i;
+		if (nDelta < 0 && dSize < pCurrent->width * 0.99) nNewIndex = i;
 	}
+	if (nNewIndex >= 0) {
+		(bText ? m_nTextSizeIndex : m_nWidthIndex) = nNewIndex;
+		ChangeSelected(CHANGE_Width, MERGE_Wheel);
+	}
+	return true;
 }
 
 bool CAnnotationPanelCtl::OnKeyDown(unsigned int nVirtualKey, bool bShift, bool bAlt, bool bCtrl) {
@@ -372,7 +370,6 @@ bool CAnnotationPanelCtl::OnKeyDown(unsigned int nVirtualKey, bool bShift, bool 
 	}
 	if (nVirtualKey == VK_CONTROL) {
 		// allows to draw on top of other annotations
-		UpdateHover(m_pMainDlg->GetMousePos().x, m_pMainDlg->GetMousePos().y);
 		SetMouseCursor(m_pMainDlg->GetMousePos().x, m_pMainDlg->GetMousePos().y);
 		return true;
 	}
@@ -538,7 +535,7 @@ void CAnnotationPanelCtl::StartPanel() {
 		return;
 	}
 	m_model.Reset();
-	m_nSelected = m_nHover = -1;
+	m_nSelected = -1;
 	m_eDragMode = DRAG_None;
 	m_bReloadRequired = false;
 	m_bOldShowNavPanel = m_pMainDlg->PrepareForModalPanel();
@@ -553,7 +550,7 @@ void CAnnotationPanelCtl::TerminatePanel() {
 	m_eDragMode = DRAG_None;
 	m_bVisible = false;
 	m_model.Reset();
-	m_nSelected = m_nHover = -1;
+	m_nSelected = -1;
 	delete[] (char*)m_pDIB;
 	m_pDIB = NULL;
 	m_nDIBSize = 0;
@@ -646,19 +643,23 @@ double CAnnotationPanelCtl::GetTextSize(int nIndex) {
 	return floor(dSize / dStep + 0.5) * dStep;
 }
 
-double CAnnotationPanelCtl::GetSizeForType(EType eType) {
+double CAnnotationPanelCtl::GetSize(EType eType, int nIndex) {
 	switch (eType) {
 	case TYPE_Text:
-		return GetTextSize(m_nTextSizeIndex);
+		return GetTextSize(nIndex);
 	case TYPE_Mosaic:
-		return max(MIN_MOSAIC_SIZE, GetBaseSize() * MOSAIC_SIZE_FACTORS[m_nWidthIndex]);
+		return max(MIN_MOSAIC_SIZE, GetBaseSize() * MOSAIC_SIZE_FACTORS[nIndex]);
 	case TYPE_Number:
-		return max(MIN_NUMBER_SIZE + 4 * m_nWidthIndex, GetBaseSize() * NUMBER_SIZE_FACTORS[m_nWidthIndex]);
+		return max(MIN_NUMBER_SIZE + 4 * nIndex, GetBaseSize() * NUMBER_SIZE_FACTORS[nIndex]);
 	case TYPE_Highlighter:
-		return GetBaseSize() * HIGHLIGHTER_FACTORS[m_nWidthIndex];
+		return GetBaseSize() * HIGHLIGHTER_FACTORS[nIndex];
 	default:
-		return GetBaseSize() * LINE_WIDTH_FACTORS[m_nWidthIndex];
+		return GetBaseSize() * LINE_WIDTH_FACTORS[nIndex];
 	}
+}
+
+double CAnnotationPanelCtl::GetSizeForType(EType eType) {
+	return GetSize(eType, (eType == TYPE_Text) ? m_nTextSizeIndex : m_nWidthIndex);
 }
 
 double CAnnotationPanelCtl::GetLabelSize() {
@@ -707,7 +708,6 @@ void CAnnotationPanelCtl::StartDragging(EDragMode eMode, int nX, int nY) {
 	m_dragStart = ScreenToImage(nX, nY);
 	m_dragStartScreen = CPoint(nX, nY);
 	m_bDragMoved = false;
-	m_nHover = -1;
 	if (eMode == DRAG_Draw) {
 		m_nSelected = -1;
 		m_dragged = CreateAnnotation(ToolToType(m_eTool), m_dragStart);
@@ -812,25 +812,17 @@ int CAnnotationPanelCtl::HitTestMovable(int nX, int nY) {
 		m_model.HitTest(ScreenToImage(nX, nY), ScreenToImageDistance(HelpersGUI::ScaleToScreen(HIT_TOLERANCE)), m_eTool != CAnnotationPanel::TOOL_Select);
 }
 
-bool CAnnotationPanelCtl::GetDeleteButtonPos(int nIndex, CPoint& center) {
-	if (nIndex < 0 || nIndex >= m_model.Count() || m_imageRect.IsRectEmpty()) {
-		return false;
+int CAnnotationPanelCtl::GetDeleteButton(CPoint& center) {
+	if (m_eDragMode != DRAG_None || IsEditingText() || m_nSelected < 0 || m_imageRect.IsRectEmpty()) {
+		return -1;
 	}
-	Point corner = m_model.GetAnnotations()[nIndex]->GetTopRightPoint();
+	Point corner = m_model.GetAnnotations()[m_nSelected]->GetTopRightPoint();
 	int nDistance = HelpersGUI::ScaleToScreen(DELETE_BUTTON_DISTANCE), nRadius = HelpersGUI::ScaleToScreen(DELETE_BUTTON_RADIUS) + 1;
 	double dX = m_dOriginX + corner.x * m_dScaleX + nDistance, dY = m_dOriginY + corner.y * m_dScaleY - nDistance;
 	// always on the visible part of the image
 	center.x = (int)max((double)m_imageRect.left + nRadius, min((double)m_imageRect.right - nRadius, dX));
 	center.y = (int)min((double)m_imageRect.bottom - nRadius, max((double)m_imageRect.top + nRadius, dY));
-	return true;
-}
-
-int CAnnotationPanelCtl::GetDeleteButton(CPoint& center) {
-	if (m_eDragMode != DRAG_None || IsEditingText()) {
-		return -1;
-	}
-	int nIndex = (m_nHover >= 0) ? m_nHover : m_nSelected;
-	return GetDeleteButtonPos(nIndex, center) ? nIndex : -1;
+	return m_nSelected;
 }
 
 static bool IsNear(const CPoint& center, int nX, int nY, int nDistance) {
@@ -844,19 +836,8 @@ int CAnnotationPanelCtl::HitTestDeleteButton(int nX, int nY) {
 }
 
 void CAnnotationPanelCtl::UpdateHover(int nX, int nY) {
-	int nHover = -1;
-	bool bHoverDelete = false;
-	if (m_eDragMode == DRAG_None && !IsEditingText() && !m_pAnnotationPanel->PanelRect().PtInRect(CPoint(nX, nY)) && !IsPointOnOtherPanel(nX, nY)) {
-		int nDelete = HitTestDeleteButton(nX, nY);
-		bHoverDelete = nDelete >= 0;
-		nHover = bHoverDelete ? nDelete : HitTestMovable(nX, nY);
-		CPoint center;
-		if (nHover < 0 && CanMoveAnnotations() && GetDeleteButtonPos(m_nHover, center) && IsNear(center, nX, nY, HelpersGUI::ScaleToScreen(DELETE_BUTTON_NEAR))) {
-			nHover = m_nHover; // on the way to the button
-		}
-	}
-	if (nHover != m_nHover || bHoverDelete != m_bHoverDelete) {
-		m_nHover = nHover;
+	bool bHoverDelete = !m_pAnnotationPanel->PanelRect().PtInRect(CPoint(nX, nY)) && !IsPointOnOtherPanel(nX, nY) && HitTestDeleteButton(nX, nY) >= 0;
+	if (bHoverDelete != m_bHoverDelete) {
 		m_bHoverDelete = bHoverDelete;
 		InvalidateMainDlg();
 	}
@@ -928,12 +909,16 @@ CRect CAnnotationPanelCtl::GetLabelEditRect() {
 	return rect;
 }
 
+std::wstring CAnnotationPanelCtl::GetLabel() {
+	const Annotation* pCurrent = GetCurrent();
+	return (pCurrent != NULL && pCurrent->IsDimension()) ? pCurrent->text : m_sLabel;
+}
+
 void CAnnotationPanelCtl::StartLabelEdit() {
 	if (m_labelEdit.m_hWnd != NULL) {
 		return;
 	}
-	const Annotation* pCurrent = GetCurrent();
-	m_sLabelBeforeEdit = (pCurrent != NULL && pCurrent->IsDimension()) ? pCurrent->text : m_sLabel;
+	m_sLabelBeforeEdit = GetLabel();
 	CRect rect = GetLabelEditRect();
 	HWND hWndMain = m_pMainDlg->GetHWND();
 	::SetWindowLongPtr(hWndMain, GWL_STYLE, ::GetWindowLongPtr(hWndMain, GWL_STYLE) | WS_CLIPCHILDREN); // the image is painted while the edit control is visible
@@ -966,7 +951,7 @@ void CAnnotationPanelCtl::EndLabelEdit(bool bAccept) {
 	if (m_labelFont.m_hFont != NULL) m_labelFont.DeleteObject();
 	if (bHadFocus) ::SetFocus(hWndMain);
 	::SetWindowLongPtr(hWndMain, GWL_STYLE, ::GetWindowLongPtr(hWndMain, GWL_STYLE) & ~WS_CLIPCHILDREN);
-	if (!bAccept && m_sLabel != m_sLabelBeforeEdit) {
+	if (!bAccept && GetLabel() != m_sLabelBeforeEdit) {
 		m_sLabel = m_sLabelBeforeEdit;
 		ChangeSelected(CHANGE_Label, MERGE_Label);
 	}
@@ -982,9 +967,8 @@ void CAnnotationPanelCtl::OnLabelChanged() {
 	int nLength = m_labelEdit.GetWindowTextLength();
 	m_labelEdit.GetWindowText(sText.GetBuffer(nLength + 1), nLength + 1);
 	sText.ReleaseBuffer();
-	const Annotation* pCurrent = GetCurrent();
 	std::wstring sNew = (LPCTSTR)sText;
-	if (sNew != ((pCurrent != NULL && pCurrent->IsDimension()) ? pCurrent->text : m_sLabel)) {
+	if (sNew != GetLabel()) {
 		m_sLabel = sNew;
 		ChangeSelected(CHANGE_Label, MERGE_Label);
 	}
@@ -1002,6 +986,7 @@ LRESULT APIENTRY CAnnotationPanelCtl::LabelSubclassProc(HWND hWnd, UINT uMsg, WP
 	case WM_KEYDOWN:
 		if (wParam == VK_RETURN || wParam == VK_ESCAPE) {
 			pThis->EndLabelEdit(wParam == VK_RETURN);
+			if (wParam == VK_RETURN) pThis->Select(-1); // finished, the settings are for the next annotation
 			return 0;
 		}
 		if ((::GetKeyState(VK_CONTROL) & 0x8000) != 0 && (wParam == 'Z' || wParam == 'Y') && !::SendMessage(hWnd, EM_CANUNDO, 0, 0)) {
@@ -1295,10 +1280,10 @@ void CAnnotationPanelCtl::UpdateButtons() {
 	for (int i = 0; i < CAnnotationPanel::NUM_COLORS; i++) {
 		m_pAnnotationPanel->GetBtnColor(i)->SetActive(i == m_nColorIndex);
 	}
-	for (int i = 0; i < CAnnotationPanel::NUM_WIDTHS; i++) {
-		m_pAnnotationPanel->GetBtnWidth(i)->SetActive(i == m_nWidthIndex);
-	}
 	const Annotation* pCurrent = GetCurrent();
+	for (int i = 0; i < CAnnotationPanel::NUM_WIDTHS; i++) {
+		m_pAnnotationPanel->GetBtnWidth(i)->SetActive((pCurrent != NULL) ? fabs(GetSize(pCurrent->type, i) - pCurrent->width) < 0.01 * pCurrent->width : i == m_nWidthIndex);
+	}
 	EType eType = (pCurrent != NULL) ? pCurrent->type : ToolToType(m_eTool);
 	bool bText = eType == TYPE_Text && (pCurrent != NULL || m_eTool == CAnnotationPanel::TOOL_Text);
 	CString sSize;
@@ -1321,7 +1306,6 @@ void CAnnotationPanelCtl::UpdateButtons() {
 
 void CAnnotationPanelCtl::SetTool(CAnnotationPanel::ETool eTool) {
 	EndLabelEdit();
-	m_nHover = -1;
 	m_eTool = eTool;
 	if (eTool != CAnnotationPanel::TOOL_Select) {
 		m_nSelected = -1; // the settings are for the next annotation
@@ -1373,7 +1357,7 @@ void CAnnotationPanelCtl::ChangeSelected(int nChanges, EMergeKind eMergeKind) {
 		if (annotation.type == TYPE_Arrow) {
 			if (nChanges & CHANGE_Kind) {
 				annotation.arrowKind = m_eArrowKind;
-				annotation.text = annotation.IsDimension() ? m_sLabel : L"";
+				if (annotation.text.empty()) annotation.text = m_sLabel; // only shown at dimension arrows
 			}
 			if ((nChanges & CHANGE_Label) && annotation.IsDimension()) {
 				annotation.text = m_sLabel;
@@ -1401,7 +1385,7 @@ void CAnnotationPanelCtl::ChangeSelected(int nChanges, EMergeKind eMergeKind) {
 
 void CAnnotationPanelCtl::Undo() {
 	EndTextEdit(true);
-	m_nSelected = m_nHover = -1; // the index may not be valid anymore
+	m_nSelected = -1; // the index may not be valid anymore
 	m_model.Undo();
 	UpdateButtons();
 	InvalidateMainDlg();
@@ -1413,7 +1397,7 @@ void CAnnotationPanelCtl::UndoImage(bool bRedo) {
 		return;
 	}
 	// annotations that can be restored do not fit to the other image
-	m_nSelected = m_nHover = -1;
+	m_nSelected = -1;
 	m_model.Reset();
 	m_pMainDlg->UndoEdit(bRedo);
 	UpdateButtons();
@@ -1421,7 +1405,7 @@ void CAnnotationPanelCtl::UndoImage(bool bRedo) {
 
 void CAnnotationPanelCtl::Redo() {
 	EndTextEdit(true);
-	m_nSelected = m_nHover = -1;
+	m_nSelected = -1;
 	m_model.Redo();
 	UpdateButtons();
 	InvalidateMainDlg();
@@ -1433,7 +1417,6 @@ void CAnnotationPanelCtl::DeleteSelected() {
 
 void CAnnotationPanelCtl::Delete(int nIndex) {
 	EndLabelEdit();
-	m_nHover = -1;
 	m_bHoverDelete = false;
 	m_model.Remove(nIndex);
 	Select(-1);

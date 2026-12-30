@@ -12,7 +12,7 @@
 #include <shlobj.h>
 #include <algorithm>
 
-static const size_t MAX_THUMBNAILS = 600;
+static const size_t MAX_THUMBNAILS = 1200; // must be more than CThumbnailPanel requests at once
 
 CThumbnailLoader::CThumbnailLoader(HWND hWnd, UINT nMessage) {
 	m_hWnd = hWnd;

@@ -361,8 +361,7 @@ Arrow with two heads	Flèche à deux pointes
 Dimension arrow with a label, e.g. 10 cm	Flèche de cote avec texte, p. ex. 10 cm
 Text on the arrow	Texte sur la flèche
 Label	Texte
-Wheel on the line width	Molette sur l'épaisseur du trait
-Thicker or thinner lines, while annotating	Traits plus épais ou plus fins pendant l'annotation
+Thicker or thinner, while an annotation is selected	Plus épais ou plus fin, si une annotation est sélectionnée
 Ctrl+Draw	Ctrl+Dessiner
 Draw on top of an annotation instead of moving it	Dessiner sur une annotation au lieu de la déplacer
 Drag the edge of the thumbnails	Faire glisser le bord des miniatures
