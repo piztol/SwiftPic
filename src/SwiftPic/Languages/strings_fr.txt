@@ -19,7 +19,6 @@ User defined color...	Couleur personnalisée...
 Color	Couleur
 Undo	Annuler
 Redo	Rétablir
-Delete selected annotation	Supprimer l'annotation sélectionnée
 Copy	Copier
 Do you want to save the annotated image?	Voulez-vous enregistrer l'image annotée ?
 Adjust	Régler

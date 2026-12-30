@@ -40,9 +40,7 @@ public:
 		ID_btnOutline,
 		ID_btnFill,
 		ID_btnFont,
-		ID_btnTextSize,
-		ID_gap3,
-		ID_btnDelete
+		ID_btnTextSize
 	};
 public:
 	// The panel is on the given window, centered above the image processing panel or on top of the window
@@ -55,7 +53,6 @@ public:
 	CButtonCtrl* GetBtnKind(int nIndex) { return GetControl<CButtonCtrl*>(ID_btnKind + nIndex); }
 	CButtonCtrl* GetBtnOutline() { return GetControl<CButtonCtrl*>(ID_btnOutline); }
 	CButtonCtrl* GetBtnFill() { return GetControl<CButtonCtrl*>(ID_btnFill); }
-	CButtonCtrl* GetBtnDelete() { return GetControl<CButtonCtrl*>(ID_btnDelete); }
 
 	// Shows the choice between outline and filled for the given kind of shape
 	enum EFillKind {
@@ -97,7 +94,6 @@ private:
 
 	// Modern style: Panel at the right side of the window, the tools are above the options
 	CString m_toolLabels[NUM_TOOLS];
-	CString m_sDelete;
 	EFillKind m_eFillKind; // shape shown on the buttons for outline and filled
 	CString m_sFont, m_sTextSize, m_sLabel;
 	bool m_bUserColorSet;
@@ -128,5 +124,4 @@ private:
 	static void PaintFillBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintFontBtn(void* pContext, const CRect& rect, CDC& dc);
 	static void PaintTextSizeBtn(void* pContext, const CRect& rect, CDC& dc);
-	static void PaintDeleteBtn(void* pContext, const CRect& rect, CDC& dc);
 };

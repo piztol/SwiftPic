@@ -47,7 +47,7 @@ public:
 	double Contrast() { return 0.0; }
 	double Gamma() { return 1.0; }
 	double Saturation() { return 1.0; }
-	double Sharpen() { return 0.3; }
+	double Sharpen() { return m_dSharpen; } // of images shown at a reduced size
 	double CyanRed() { return 0.0; }
 	double MagentaGreen() { return 0.0; }
 	double YellowBlue() { return 0.0; }
@@ -177,6 +177,7 @@ private:
 	bool m_bShowThumbnails;
 	int m_nThumbnailColumns;
 	bool m_bShowInfoLine;
+	double m_dSharpen;
 	COLORREF m_colorBackground;
 	Helpers::ESorting m_eSorting;
 	bool m_bIsSortedAscending;

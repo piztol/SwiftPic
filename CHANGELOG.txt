@@ -2,13 +2,15 @@ SwiftPic Changelog
 ******************
 
 [1.10.0] 2026-12-30
-- Arrows with one head, two heads or as dimension with a label (e.g. 10 cm) that is typed in the panel
+- Arrows with one head, two heads or as dimension (e.g. 10 cm). All of them can have a label, typed in the panel.
 - Solid, dashed and dotted lines for pen, line, arrow, ellipse and rectangle
 - Annotations can be moved with every tool except pen and highlighter. Hold Ctrl to draw on top of them.
 - Small button at the selected annotation to delete it
 - Texts and numbers can be resized at their corners
 - The mouse wheel changes the line width or the text size of the selected annotation, with Ctrl it zooms
 - The thumbnail panel can be made wider and then shows several columns, double-click its edge for one column
+- The mouse pointer is no longer moved when the thumbnails are opened or closed
+- The sharpening of images shown at a reduced size can be changed with the value "Sharpen" in the settings
 
 [1.9.3] 2026-12-30
 - Photos with XMP data before the camera data: camera data is shown, and the photo is no longer upside down

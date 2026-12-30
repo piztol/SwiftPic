@@ -130,7 +130,7 @@ CAnnotationPanelCtl::CAnnotationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	for (int i = 0; i < CAnnotationPanel::NUM_KINDS; i++) {
 		m_pAnnotationPanel->GetBtnKind(i)->SetButtonPressedHandler(&OnKind, this, i);
 	}
-	static const int COMMAND_BUTTONS[] = { CAnnotationPanel::ID_btnLabel, CAnnotationPanel::ID_btnFont, CAnnotationPanel::ID_btnTextSize, CAnnotationPanel::ID_btnOutline, CAnnotationPanel::ID_btnFill, CAnnotationPanel::ID_btnDelete };
+	static const int COMMAND_BUTTONS[] = { CAnnotationPanel::ID_btnLabel, CAnnotationPanel::ID_btnFont, CAnnotationPanel::ID_btnTextSize, CAnnotationPanel::ID_btnOutline, CAnnotationPanel::ID_btnFill };
 	for (int i = 0; i < sizeof(COMMAND_BUTTONS) / sizeof(COMMAND_BUTTONS[0]); i++) {
 		m_pAnnotationPanel->GetControl<CButtonCtrl*>(COMMAND_BUTTONS[i])->SetButtonPressedHandler(&OnCommand, this, COMMAND_BUTTONS[i]);
 	}
@@ -249,7 +249,7 @@ bool CAnnotationPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY
 			EType eHitType = m_model.GetAnnotations()[nHit]->type;
 			if (bDblClick && eHitType == TYPE_Text) {
 				StartTextEdit(*m_model.GetAnnotations()[nHit], nHit);
-			} else if (bDblClick && m_model.GetAnnotations()[nHit]->IsDimension()) {
+			} else if (bDblClick && eHitType == TYPE_Arrow) {
 				StartLabelEdit();
 			} else {
 				// texts and numbers are often placed on other annotations
@@ -678,8 +678,8 @@ Annotation CAnnotationPanelCtl::CreateAnnotation(EType eType, const Point& p) {
 	if (annotation.HasLineStyle()) annotation.lineStyle = m_eLineStyle;
 	if (eType == TYPE_Arrow) {
 		annotation.arrowKind = m_eArrowKind;
+		annotation.labelSize = GetLabelSize();
 		if (m_eArrowKind == ARROW_Dimension) {
-			annotation.labelSize = GetLabelSize();
 			annotation.text = m_sLabel;
 			CAnnotationRenderer::MeasureText(annotation);
 		}
@@ -911,7 +911,7 @@ CRect CAnnotationPanelCtl::GetLabelEditRect() {
 
 std::wstring CAnnotationPanelCtl::GetLabel() {
 	const Annotation* pCurrent = GetCurrent();
-	return (pCurrent != NULL && pCurrent->IsDimension()) ? pCurrent->text : m_sLabel;
+	return (pCurrent != NULL && pCurrent->type == TYPE_Arrow) ? pCurrent->text : m_sLabel;
 }
 
 void CAnnotationPanelCtl::StartLabelEdit() {
@@ -1296,12 +1296,10 @@ void CAnnotationPanelCtl::UpdateButtons() {
 		(pCurrent != NULL) ? pCurrent->filled : bText ? m_bFillText : m_bFill);
 	m_pAnnotationPanel->ShowLineOptions((bShape && HasLineStyle(eType)) ? ((pCurrent != NULL) ? pCurrent->lineStyle : m_eLineStyle) : -1,
 		(bShape && eType == TYPE_Arrow) ? ((pCurrent != NULL) ? pCurrent->arrowKind : m_eArrowKind) : -1);
-	m_pAnnotationPanel->ShowLabel(bShape && eType == TYPE_Arrow && ((pCurrent != NULL) ? pCurrent->arrowKind : m_eArrowKind) == ARROW_Dimension,
+	// only dimension arrows get the last label at once, the others when they are selected
+	m_pAnnotationPanel->ShowLabel(bShape && eType == TYPE_Arrow && (pCurrent != NULL || m_eArrowKind == ARROW_Dimension),
 		(pCurrent != NULL) ? pCurrent->text.c_str() : m_sLabel.c_str());
 	m_pAnnotationPanel->RequestRepositioning(); // only the visible rows take space
-	// with the other tools, there is the small button at the annotation
-	m_pAnnotationPanel->GetBtnDelete()->SetShow(m_eTool == CAnnotationPanel::TOOL_Select);
-	m_pAnnotationPanel->GetBtnDelete()->SetGrayed(m_nSelected < 0);
 }
 
 void CAnnotationPanelCtl::SetTool(CAnnotationPanel::ETool eTool) {
@@ -1357,15 +1355,11 @@ void CAnnotationPanelCtl::ChangeSelected(int nChanges, EMergeKind eMergeKind) {
 		if (annotation.type == TYPE_Arrow) {
 			if (nChanges & CHANGE_Kind) {
 				annotation.arrowKind = m_eArrowKind;
-				if (annotation.text.empty()) annotation.text = m_sLabel; // only shown at dimension arrows
+				if (annotation.IsDimension() && annotation.text.empty()) annotation.text = m_sLabel;
 			}
-			if ((nChanges & CHANGE_Label) && annotation.IsDimension()) {
-				annotation.text = m_sLabel;
-			}
-			if (annotation.IsDimension()) {
-				if (nChanges & (CHANGE_Width | CHANGE_Kind)) annotation.labelSize = GetLabelSize();
-				CAnnotationRenderer::MeasureText(annotation);
-			}
+			if (nChanges & CHANGE_Label) annotation.text = m_sLabel;
+			if (nChanges & CHANGE_Width) annotation.labelSize = GetLabelSize();
+			CAnnotationRenderer::MeasureText(annotation);
 		}
 		if (IsEditingText()) {
 			m_editedText = annotation; // the text itself is set when editing ends
@@ -1560,9 +1554,6 @@ void CAnnotationPanelCtl::OnCommand(void* pContext, int nParameter, CButtonCtrl 
 		break;
 	case CAnnotationPanel::ID_btnTextSize:
 		pThis->SelectTextSize();
-		break;
-	case CAnnotationPanel::ID_btnDelete:
-		pThis->DeleteSelected();
 		break;
 	}
 }

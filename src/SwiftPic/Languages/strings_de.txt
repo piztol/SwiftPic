@@ -19,7 +19,6 @@ User defined color...	Eigene Farbe...
 Color	Farbe
 Undo	Rückgängig
 Redo	Wiederholen
-Delete selected annotation	Ausgewählte Anmerkung löschen
 Copy	Kopieren
 Do you want to save the annotated image?	Möchten Sie das Bild mit den Anmerkungen speichern?
 Adjust	Anpassen

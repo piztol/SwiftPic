@@ -19,7 +19,6 @@ User defined color...	色を指定...
 Color	色
 Undo	元に戻す
 Redo	やり直し
-Delete selected annotation	選択した注釈を削除
 Copy	コピー
 Do you want to save the annotated image?	注釈を付けた画像を保存しますか？
 Adjust	調整

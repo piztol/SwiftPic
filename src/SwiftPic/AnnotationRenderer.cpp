@@ -166,7 +166,7 @@ static void DrawStyledLine(Gdiplus::Graphics& graphics, const Gdiplus::Color& co
 
 static void DrawArrow(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::Color& color) {
 	Gdiplus::SolidBrush brush(color);
-	if (annotation.arrowKind == ARROW_OneHead && annotation.lineStyle == LINE_Solid) {
+	if (annotation.arrowKind == ARROW_OneHead && annotation.lineStyle == LINE_Solid && annotation.text.empty()) {
 		FillOutline(graphics, brush, GetArrowOutline(annotation.points[0], annotation.points[1], annotation.width));
 		return;
 	}
@@ -197,17 +197,17 @@ static void DrawArrow(Gdiplus::Graphics& graphics, const Annotation& annotation,
 		for (double dPos : { 0.0, layout.length }) {
 			graphics.DrawLine(&barPen, ToGdiplusPoint(layout.At(annotation, dPos, -dHalf)), ToGdiplusPoint(layout.At(annotation, dPos, dHalf)));
 		}
-		if (!annotation.text.empty()) {
-			std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
-			Gdiplus::StringFormat format(Gdiplus::StringFormat::GenericTypographic());
-			format.SetAlignment(Gdiplus::StringAlignmentCenter);
-			format.SetLineAlignment(Gdiplus::StringAlignmentCenter);
-			Gdiplus::GraphicsState state = graphics.Save();
-			graphics.TranslateTransform((Gdiplus::REAL)layout.labelCenter.x, (Gdiplus::REAL)layout.labelCenter.y);
-			graphics.RotateTransform((Gdiplus::REAL)layout.labelAngle);
-			graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), Gdiplus::PointF(0, 0), &format, &brush);
-			graphics.Restore(state);
-		}
+	}
+	if (!annotation.text.empty()) {
+		std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
+		Gdiplus::StringFormat format(Gdiplus::StringFormat::GenericTypographic());
+		format.SetAlignment(Gdiplus::StringAlignmentCenter);
+		format.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+		Gdiplus::GraphicsState state = graphics.Save();
+		graphics.TranslateTransform((Gdiplus::REAL)layout.labelCenter.x, (Gdiplus::REAL)layout.labelCenter.y);
+		graphics.RotateTransform((Gdiplus::REAL)layout.labelAngle);
+		graphics.DrawString(annotation.text.c_str(), -1, pFont.get(), Gdiplus::PointF(0, 0), &format, &brush);
+		graphics.Restore(state);
 	}
 }
 

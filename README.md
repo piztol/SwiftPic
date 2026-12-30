@@ -23,7 +23,7 @@ One program file, with or without installation.
 **Edit**, in one panel at the side
 - Adjust: brightness, contrast, highlights, shadows, saturation, temperature, tint, sharpness
 - Crop: fixed ratios, straighten, rotate, flip, correct perspective, resize
-- Annotate: arrows, dimension arrows with a label, solid, dashed or dotted lines, shapes, pen, highlighter, text, numbered steps, mosaic
+- Annotate: arrows and dimension arrows with a label, solid, dashed or dotted lines, shapes, pen, highlighter, text, numbered steps, mosaic
 - Undo and redo for every step
 
 **Save**
@@ -76,7 +76,7 @@ To open images with SwiftPic by default: Settings > File types.
 Needs 64-bit Windows 10 or 11. The program is not code signed, so Windows may show a SmartScreen warning at the first start.
 New versions: once a day, SwiftPic asks GitHub for the number of the newest version and shows a small button if there is one. It only downloads and installs it when you click, and checks the file first. GitHub sees your IP address, as with any website; SwiftPic sends nothing about you or your pictures. You can turn this off in Settings > About > "Check automatically".
 
-Settings are stored in the registry, in `HKEY_CURRENT_USER\Software\SwiftPic`, or in `SwiftPic.ini` in the program folder if you choose this for the portable version.
+Settings are stored in the registry, in `HKEY_CURRENT_USER\Software\SwiftPic`, or in `SwiftPic.ini` in the program folder if you choose this for the portable version. One value is only there and not in the settings window: `Sharpen`, a text from `0` (off) to `0.5`, is the light sharpening of images shown at a reduced size. The default is `0.3`.
 
 ## Coming from JPEGView?
 

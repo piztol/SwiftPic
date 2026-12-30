@@ -62,7 +62,7 @@ namespace Annotations {
 		bool filled;               // for rectangle, ellipse and text (the text then has a background)
 		ELineStyle lineStyle;      // for pen, line, arrow, rectangle and ellipse
 		EArrowKind arrowKind;      // for arrow only
-		double labelSize;          // for dimension arrows only: font size of the label
+		double labelSize;          // for arrows only: font size of the label
 		std::wstring text;         // for text, number and the label of a dimension arrow
 		std::wstring fontName;     // for text only
 		double textWidth;          // for text and label only: measured size of text

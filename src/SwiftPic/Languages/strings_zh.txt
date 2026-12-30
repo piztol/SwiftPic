@@ -20,7 +20,6 @@ User defined color...	自定义颜色...
 Color	颜色
 Undo	撤销
 Redo	重做
-Delete selected annotation	删除选中的标注
 Copy	复制
 Do you want to save the annotated image?	要保存标注后的图片吗？
 Adjust	调整

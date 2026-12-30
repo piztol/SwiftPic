@@ -19,10 +19,9 @@ User defined color...	Свой цвет...
 Color	Цвет
 Undo	Отменить
 Redo	Повторить
-Delete selected annotation	Удалить выбранную пометку
 Copy	Скопировать
 Do you want to save the annotated image?	Сохранить изображение с пометками?
-Adjust	Коррекция
+Adjust	Правка
 Adjust brightness, contrast and color	Настроить яркость, контрастность, цвет…
 Annotate	Пометки
 Choose zoom factor	Выбрать масштаб

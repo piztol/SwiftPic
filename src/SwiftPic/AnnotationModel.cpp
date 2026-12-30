@@ -107,12 +107,13 @@ Rect Annotation::GetBounds() const {
 				for (int i = 0; i < 4; i++) {
 					rect.Union(layout.At(*this, (i & 1) ? layout.length : 0, (i & 2) ? dHalf : -dHalf));
 				}
-				if (arrowKind == ARROW_Dimension && !text.empty()) {
-					for (int i = 0; i < 4; i++) {
-						double dAlong = (i & 1) ? textWidth / 2 : -textWidth / 2, dAcross = (i & 2) ? textHeight / 2 : -textHeight / 2;
-						rect.Union(Point(layout.labelCenter.x + dAlong * layout.directionX - dAcross * layout.directionY,
-							layout.labelCenter.y + dAlong * layout.directionY + dAcross * layout.directionX));
-					}
+			}
+			if (!text.empty()) {
+				ArrowLayout layout(*this);
+				for (int i = 0; i < 4; i++) {
+					double dAlong = (i & 1) ? textWidth / 2 : -textWidth / 2, dAcross = (i & 2) ? textHeight / 2 : -textHeight / 2;
+					rect.Union(Point(layout.labelCenter.x + dAlong * layout.directionX - dAcross * layout.directionY,
+						layout.labelCenter.y + dAlong * layout.directionY + dAcross * layout.directionX));
 				}
 			}
 		}
@@ -156,6 +157,14 @@ bool Annotation::HitTest(const Point& p, double dTolerance) const {
 		if (DistanceToSegment(p, points[0], points[1]) <= dMaxDistance) {
 			return true;
 		}
+		if (!text.empty()) {
+			ArrowLayout layout(*this);
+			double dX = p.x - layout.labelCenter.x, dY = p.y - layout.labelCenter.y;
+			if (std::fabs(dX * layout.directionX + dY * layout.directionY) <= textWidth / 2 + dTolerance &&
+				std::fabs(dY * layout.directionX - dX * layout.directionY) <= textHeight / 2 + dTolerance) {
+				return true;
+			}
+		}
 		if (arrowKind != ARROW_OneHead) {
 			ArrowLayout layout(*this);
 			double dX = p.x - points[0].x, dY = p.y - points[0].y;
@@ -164,16 +173,7 @@ bool Annotation::HitTest(const Point& p, double dTolerance) const {
 			if (dFromEnd >= -dTolerance && dFromEnd <= 6.55 * layout.unit + dTolerance && dAcross <= 2.32 * layout.unit + dTolerance) {
 				return true;
 			}
-			if (arrowKind == ARROW_Dimension) {
-				if (std::fabs(dFromEnd) <= layout.unit + dTolerance && dAcross <= layout.BarHeight() / 2 + dTolerance) {
-					return true;
-				}
-				dX = p.x - layout.labelCenter.x;
-				dY = p.y - layout.labelCenter.y;
-				return !text.empty() && std::fabs(dX * layout.directionX + dY * layout.directionY) <= textWidth / 2 + dTolerance &&
-					std::fabs(dY * layout.directionX - dX * layout.directionY) <= textHeight / 2 + dTolerance;
-			}
-			return false;
+			return arrowKind == ARROW_Dimension && std::fabs(dFromEnd) <= layout.unit + dTolerance && dAcross <= layout.BarHeight() / 2 + dTolerance;
 		}
 		std::vector<Point> outline = GetArrowOutline(points[0], points[1], width);
 		bool bInside = false;
@@ -386,7 +386,7 @@ ArrowLayout::ArrowLayout(const Annotation& annotation) {
 	bool bTurned = labelAngle > 89.9 || labelAngle < -90.1;
 	if (bTurned) labelAngle += 180;
 	double dAcross = 0;
-	if (annotation.arrowKind == ARROW_Dimension && !annotation.text.empty()) {
+	if (!annotation.text.empty()) {
 		double dGap = annotation.textWidth + 0.7 * annotation.labelSize;
 		labelInGap = dGap <= length - 2 * (tipDistance + 6.55 * unit) - 0.7 * annotation.labelSize;
 		if (labelInGap) {

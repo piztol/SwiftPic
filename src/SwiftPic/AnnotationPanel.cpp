@@ -22,11 +22,10 @@ static const int TOOL_HEIGHT = 50;
 static const int TOOL_SIZE_NO_LABEL = 36;
 static const int TOOL_COLUMNS = 4;
 static const int TOOL_COLUMNS_COMPACT = 5;
-static const int DELETE_HEIGHT = 36;
 // Order of the tools on the panel
 static const CAnnotationPanel::ETool TOOLS_MODERN[CAnnotationPanel::NUM_TOOLS] = {
-	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Line, CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Ellipse,
-	CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Mosaic, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Text
+	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Mosaic, CAnnotationPanel::TOOL_Line,
+	CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Ellipse, CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Text
 };
 
 static const unsigned int DEFAULT_COLORS[CAnnotationPanel::NUM_COLORS] = {
@@ -44,7 +43,6 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	OnDPIScaleChanged();
 	m_eFillKind = Fill_None;
 	m_bUserColorSet = false;
-	m_sDelete = CNLS::GetString(_T("Delete"));
 	memcpy(m_colors, DEFAULT_COLORS, sizeof(m_colors));
 
 	struct {
@@ -114,8 +112,6 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 	ShowLineOptions(-1, -1);
 	ShowLabel(false, _T(""));
 	ShowFillChoice(Fill_None, false);
-	AddGap(ID_gap3, ANNOTATION_PANEL_GAPGROUPS);
-	AddUserPaintButton(ID_btnDelete, (LPCTSTR)(CString(CNLS::GetString(_T("Delete selected annotation"))) + _T(" (Del)")), &PaintDeleteBtn, NULL, this);
 }
 
 void CAnnotationPanel::AddGap(int nID, int nGap) {
@@ -132,7 +128,7 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 
 	// Tools: with labels if the window is high enough
 	int nRowsWithLabels = (NUM_TOOLS + TOOL_COLUMNS - 1) / TOOL_COLUMNS;
-	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 5 * nHeight + 4 * nGap + Scale(GROUP_GAP) + Scale(DELETE_HEIGHT) + Scale(PADDING_TOP);
+	int nNeeded = Scale(PADDING_TOP) + nRowsWithLabels * Scale(TOOL_HEIGHT) + Scale(GROUP_GAP) + 5 * nHeight + 4 * nGap + Scale(PADDING_TOP);
 	bool bLabels = nNeeded <= size.cy;
 	if (!bLabels) {
 		// the rows are closer together in low windows
@@ -182,8 +178,6 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 		PlaceRow(ROWS[i].ID, ROWS[i].Count);
 		if (GetControl(ROWS[i].ID)->IsShown()) nY += nOptionHeight + nGap;
 	}
-	nY += nGroupGap - nGap;
-	positions[ID_btnDelete] = CRect(CPoint(nLeft, nY), CSize(nInnerWidth, Scale(DELETE_HEIGHT)));
 	return size;
 }
 
@@ -502,24 +496,3 @@ void CAnnotationPanel::PaintFillBtn(void* pContext, const CRect& rect, CDC& dc) 
 	CRect inner((int)(fCenterX - 8 * fUnit + 0.5f), (int)(fCenterY - 6 * fUnit + 0.5f), (int)(fCenterX + 8 * fUnit + 0.5f), (int)(fCenterY + 6 * fUnit + 0.5f));
 	UITheme::FillRoundRect(dc, inner, ((CAnnotationPanel*)pContext)->m_eFillKind == Fill_Ellipse ? inner.Height() * 0.5f : fUnit * 1.5f, color, color);
 }
-
-void CAnnotationPanel::PaintDeleteBtn(void* pContext, const CRect& rect, CDC& dc) {
-	// a wide button with a border: icon and text, centered
-	CButtonCtrl* pButton = ((CAnnotationPanel*)pContext)->GetBtnDelete();
-	const CString& sText = ((CAnnotationPanel*)pContext)->m_sDelete;
-	const UITheme::Palette& colors = UITheme::Colors();
-	COLORREF textColor = dc.GetTextColor();
-	COLORREF fillColor = (pButton->IsHighlighted() && !pButton->IsGrayed()) ? colors.Hover : colors.Field;
-	UITheme::FillRoundRect(dc, rect, (float)HelpersGUI::ScaleToScreen(7), fillColor, colors.Control);
-	CSize textSize;
-	dc.GetTextExtent(sText, sText.GetLength(), &textSize);
-	int nIconSize = rect.Height(), nGap = HelpersGUI::ScaleToScreen(3);
-	int nLeft = rect.left + (rect.Width() - (nIconSize - nGap + textSize.cx)) / 2 - nGap;
-	UITheme::DrawIcon(dc, UITheme::Icon_Delete, CRect(CPoint(nLeft, rect.top), CSize(nIconSize, nIconSize)), textColor);
-	CRect textRect(nLeft + nIconSize - nGap, rect.top, rect.right, rect.bottom);
-	dc.SetBkMode(TRANSPARENT);
-	dc.SetTextColor(textColor);
-	dc.DrawText(sText, sText.GetLength(), &textRect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-	return;
-}
-

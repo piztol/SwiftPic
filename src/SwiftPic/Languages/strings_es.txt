@@ -19,7 +19,6 @@ User defined color...	Color personalizado...
 Color	Color
 Undo	Deshacer
 Redo	Rehacer
-Delete selected annotation	Eliminar la anotación seleccionada
 Copy	Copiar
 Do you want to save the annotated image?	¿Quiere guardar la imagen con las anotaciones?
 Adjust	Ajustar
