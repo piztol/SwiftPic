@@ -3,6 +3,8 @@
 #include "HelpersGUI.h"
 #include "UITheme.h"
 #include "NLS.h"
+#include "resource.h"
+#include "KeyMap.h"
 
 // All sizes are for a screen scaling of 100 %
 static const int BUTTON_HEIGHT = 32;
@@ -39,6 +41,10 @@ CModeBarPanel::CModeBarPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCaptur
 		AddIconButton(ID_btnCrop, UITheme::Icon_Crop, _T("Crop"), _T("Crop, rotate and mirror"));
 		AddIconButton(ID_btnAnnotate, UITheme::Icon_Annotate, _T("Annotate"), _T("Annotate image (lines, arrows, shapes, text, mosaic)"));
 		AddIconButton(ID_btnInfo, UITheme::Icon_Info, _T("Info"), _T("Image information"));
+		CKeyMap keyMap;
+		GetButton(ID_btnCrop)->SetTooltip(CString(CNLS::GetString(_T("Crop, rotate and mirror"))) + _T(" (") + keyMap.GetKeyStringForCommand(IDM_CROP_MODE) + _T(")"));
+		GetButton(ID_btnAnnotate)->SetTooltip(CString(CNLS::GetString(_T("Annotate image (lines, arrows, shapes, text, mosaic)"))) + _T(" (") + keyMap.GetKeyStringForCommand(IDM_ANNOTATE) + _T(")"));
+		GetButton(ID_btnInfo)->SetTooltip(CString(CNLS::GetString(_T("Image information"))) + _T(" (") + keyMap.GetKeyStringForCommand(IDM_TOGGLE_INFO) + _T(")"));
 		for (int nID = ID_btnAdjust; nID <= ID_btnInfo; nID++) {
 			GetButton(nID)->SetSegment(true);
 			GetButton(nID)->SetLabel((LPCTSTR)m_labels[nID]);

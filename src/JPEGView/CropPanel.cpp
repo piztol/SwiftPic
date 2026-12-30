@@ -3,6 +3,8 @@
 #include "HelpersGUI.h"
 #include "UITheme.h"
 #include "NLS.h"
+#include "resource.h"
+#include "KeyMap.h"
 
 // All sizes are for a screen scaling of 100 %
 static const int RATIO_HEIGHT = 32;
@@ -50,6 +52,7 @@ CCropPanel::CCropPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouseCapture, dou
 		m_labels[button.nID] = CNLS::GetString(button.sLabel);
 		AddUserPaintButton(button.nID, CNLS::GetString(button.sTooltip), &PaintIconBtn, NULL, &s_icons[button.nID]);
 	}
+	GetButton(ID_btnResize)->SetTooltip(CString(CNLS::GetString(_T("Resize"))) + _T(" (") + CKeyMap().GetKeyStringForCommand(IDM_CHANGESIZE) + _T(")"));
 	AddButton(ID_btnApply, CNLS::GetString(_T("Apply crop")));
 	GetButton(ID_btnApply)->SetShow(false, false);
 }

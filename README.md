@@ -129,6 +129,11 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
 | I | Image information, in full screen as a line over the image |
+| E | Open with the last used app |
+| W | Show the file in its folder |
+| X | Crop |
+| D | Annotate |
+| Ctrl+R | Resize |
 | F2 | Rename the file |
 | F5 | Refresh the image and the folder |
 | Ctrl+Z, Ctrl+Y | Undo, redo |

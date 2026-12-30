@@ -360,3 +360,4 @@ Pause animation, hold for slow motion	Приостановить анимаци�
 Play animation, hold for slow motion	Воспроизвести анимацию, удерживать для замедления
 Hold the pause button	Удерживать кнопку паузы
 Slow motion, release to stop at this frame	Замедление, отпустите для остановки
+Open with the last used app	Открыть в последнем использованном приложении

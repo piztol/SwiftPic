@@ -2084,7 +2084,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 		bool bCanOpen = CanOpenWith();
 		if (bCanOpen) {
 			LoadOpenWith();
-			m_pOpenWith->FillMenu(hMenuOpenWith, CNLS::GetString(_T("Choose another app...")));
+			m_pOpenWith->FillMenu(hMenuOpenWith, GetLastOpenWith(), m_pKeyMap->GetKeyStringForCommand(IDM_OPEN_WITH), CNLS::GetString(_T("Choose another app...")));
 		}
 		hMenuShown = menus.CreateMainMenu(hMenuOpenWith, bCanOpen);
 	}
@@ -2157,7 +2157,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		m_pModeBarCtl->ShowEditingNotAllowed();
 		return;
 	}
-	if (nCommand == IDM_OPEN_WITH_CHOOSE || (nCommand >= IDM_OPEN_WITH_FIRST && nCommand <= IDM_OPEN_WITH_LAST)) {
+	if (nCommand == IDM_OPEN_WITH || nCommand == IDM_OPEN_WITH_CHOOSE || (nCommand >= IDM_OPEN_WITH_FIRST && nCommand <= IDM_OPEN_WITH_LAST)) {
 		OpenWithOtherProgram(nCommand);
 		return;
 	}
@@ -2345,7 +2345,7 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			}
 			break;
 		case IDM_CHANGESIZE:
-			if (m_pCurrentImage != NULL) {
+			if (m_pCurrentImage != NULL && !m_bMovieMode) { // the slideshow would change the image while the window is shown
 				MouseOn();
 				CResizeDlg dlgResize(m_pCurrentImage->OrigSize());
 				if (dlgResize.DoModal(m_hWnd) == IDOK) {
@@ -2572,23 +2572,51 @@ void CMainDlg::LoadOpenWith() {
 	m_pOpenWith->Load(CurrentFileName(false), HelpersGUI::ScaleToScreen(CMenuPainter::ICON_SIZE));
 }
 
+int CMainDlg::GetLastOpenWith() {
+	return m_pOpenWith->Find(CSettingsProvider::This().GetOpenWithProgram());
+}
+
 void CMainDlg::OpenWithOtherProgram(int nCommand) {
 	if (!CanOpenWith()) {
 		return;
 	}
+	if (nCommand == IDM_OPEN_WITH) {
+		LoadOpenWith();
+		int nLastUsed = GetLastOpenWith();
+		if (nLastUsed >= 0) {
+			nCommand = IDM_OPEN_WITH_FIRST + nLastUsed;
+		} else {
+			// let the user select the program
+			MouseOn();
+			HMENU hMenu = ::CreatePopupMenu();
+			m_pOpenWith->FillMenu(hMenu, -1, _T(""), CNLS::GetString(_T("Choose another app...")));
+			CPoint pos(m_nMouseX, m_nMouseY);
+			if (!m_clientRect.PtInRect(pos)) {
+				pos = m_clientRect.CenterPoint();
+			}
+			this->ClientToScreen(&pos);
+			nCommand = TrackPopupMenu(pos, hMenu);
+			::DestroyMenu(hMenu);
+		}
+	}
 	// the other program only gets the file, without the changes that are not saved
-	if (!QueryUnsavedChanges()) {
+	if (nCommand == 0 || !QueryUnsavedChanges()) {
 		return;
 	}
 	CString sFileName(CurrentFileName(false));
 	if (nCommand == IDM_OPEN_WITH_CHOOSE) {
 		COpenWith::ChooseProgram(m_hWnd, sFileName);
-	} else if (!m_pOpenWith->Open(nCommand - IDM_OPEN_WITH_FIRST, sFileName)) {
+	} else if (m_pOpenWith->Open(nCommand - IDM_OPEN_WITH_FIRST, sFileName)) {
+		CSettingsProvider::This().SaveOpenWithProgram(m_pOpenWith->GetId(nCommand - IDM_OPEN_WITH_FIRST));
+	} else {
 		CMessageDlg::Show(m_hWnd, CNLS::GetString(_T("The app could not be started.")), _T(JPEGVIEW_TITLE), MB_OK | MB_ICONERROR);
 	}
 }
 
 void CMainDlg::ExploreFile() {
+	if (CurrentFileName(false) == NULL) {
+		return;
+	}
 	ITEMIDLIST* pidl = ILCreateFromPath(CurrentFileName(false));
 	if (pidl) {
 		// https://docs.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shopenfolderandselectitems

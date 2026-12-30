@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.9.1] 2026-12-30
+- More keys, the same as in FastStone Image Viewer: E opens the file with the last used app, X crops, D annotates, Ctrl+R resizes
+- The key W shows the file in its folder
+- Ctrl+R no longer refreshes the image, use F5
+
 [1.9.0] 2026-12-29
 - Very large JPEG files (more than 537 megapixels) open at a reduced size, for viewing only
 - Full screen: the key I shows or hides a line with the position in the folder, the file name and the shooting data

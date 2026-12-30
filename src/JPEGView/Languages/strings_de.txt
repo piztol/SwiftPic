@@ -360,3 +360,4 @@ Pause animation, hold for slow motion	Animation anhalten, gedrückt halten für 
 Play animation, hold for slow motion	Animation abspielen, gedrückt halten für Zeitlupe
 Hold the pause button	Pause-Taste gedrückt halten
 Slow motion, release to stop at this frame	Zeitlupe, beim Loslassen hält das Bild an
+Open with the last used app	Mit der zuletzt verwendeten App öffnen

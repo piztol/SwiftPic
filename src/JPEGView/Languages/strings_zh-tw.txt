@@ -492,3 +492,4 @@ Pause animation, hold for slow motion	暫停動畫，按住可慢速播放
 Play animation, hold for slow motion	播放動畫，按住可慢速播放
 Hold the pause button	按住暫停按鈕
 Slow motion, release to stop at this frame	慢速播放，放開後停在目前影格
+Open with the last used app	用上次使用的應用程式開啟

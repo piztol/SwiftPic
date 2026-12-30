@@ -360,3 +360,4 @@ Pause animation, hold for slow motion	Pausar la animación, mantener pulsado par
 Play animation, hold for slow motion	Reproducir la animación, mantener pulsado para cámara lenta
 Hold the pause button	Mantener el botón de pausa
 Slow motion, release to stop at this frame	Cámara lenta, soltar para detener la imagen
+Open with the last used app	Abrir con la última aplicación usada

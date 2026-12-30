@@ -15,7 +15,7 @@ struct Shortcut {
 
 // The first key of a command is shown in menus and tooltips.
 // F1 (help) and the key for the lens are handled by the main window.
-// Only common commands have a key. Commands that change the image are in the edit panel, without a key.
+// Only common commands have a key. Commands that change the image at once are in the edit panel, without a key.
 const Shortcut SHORTCUTS[] = {
 	{ VK_RIGHT, Mod_None, IDM_NEXT, _T("Right") },
 	{ VK_DOWN, Mod_None, IDM_NEXT, _T("Down") },
@@ -43,7 +43,11 @@ const Shortcut SHORTCUTS[] = {
 	{ 'Z', Mod_Ctrl | Mod_Shift, IDM_REDO, NULL },
 	{ 'P', Mod_Ctrl, IDM_PRINT, _T("P") },
 	{ VK_F5, Mod_None, IDM_RELOAD, _T("F5") },
-	{ 'R', Mod_Ctrl, IDM_RELOAD, NULL },
+	{ 'E', Mod_None, IDM_OPEN_WITH, _T("E") },
+	{ 'W', Mod_None, IDM_EXPLORE, _T("W") },
+	{ 'X', Mod_None, IDM_CROP_MODE, _T("X") },
+	{ 'D', Mod_None, IDM_ANNOTATE, _T("D") },
+	{ 'R', Mod_Ctrl, IDM_CHANGESIZE, _T("R") },
 	{ VK_DELETE, Mod_None, IDM_MOVE_TO_RECYCLE_BIN_CONFIRM, _T("Del") },
 	{ VK_F2, Mod_None, IDM_RENAME, _T("F2") },
 	{ VK_OEM_COMMA, Mod_Ctrl, IDM_SETTINGS, _T(",") },

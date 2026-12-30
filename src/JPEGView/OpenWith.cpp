@@ -105,12 +105,15 @@ void COpenWith::Load(LPCTSTR sFileName, int nIconSize) {
 	}
 }
 
-void COpenWith::FillMenu(HMENU hMenu, LPCTSTR sChooseText) {
+void COpenWith::FillMenu(HMENU hMenu, int nShortcutIndex, LPCTSTR sShortcut, LPCTSTR sChooseText) {
 	for (int i = 0; i < (int)m_programs.size(); i++) {
 		std::wstring sText;
 		for (wchar_t c : m_programs[i]->Name) {
 			sText += c;
 			if (c == L'&') sText += c; // else it marks the access key
+		}
+		if (i == nShortcutIndex) {
+			sText += std::wstring(L"\t") + sShortcut;
 		}
 		::AppendMenu(hMenu, MF_STRING, IDM_OPEN_WITH_FIRST + i, sText.c_str());
 		MENUITEMINFO info{ 0 };
@@ -123,6 +126,17 @@ void COpenWith::FillMenu(HMENU hMenu, LPCTSTR sChooseText) {
 		::AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
 	}
 	::AppendMenu(hMenu, MF_STRING, IDM_OPEN_WITH_CHOOSE, sChooseText);
+}
+
+int COpenWith::Find(LPCTSTR sId) const {
+	for (int i = 0; i < (int)m_programs.size(); i++) {
+		if (_tcsicmp(m_programs[i]->Id.c_str(), sId) == 0) return i;
+	}
+	return -1;
+}
+
+LPCTSTR COpenWith::GetId(int nIndex) const {
+	return m_programs[nIndex]->Id.c_str();
 }
 
 bool COpenWith::Open(int nIndex, LPCTSTR sFileName) {

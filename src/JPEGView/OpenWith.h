@@ -14,8 +14,12 @@ public:
 	void Load(LPCTSTR sFileName, int nIconSize);
 
 	// Adds the programs, with the commands starting with IDM_OPEN_WITH_FIRST, and the command to choose another program.
-	// The icons belong to this class.
-	void FillMenu(HMENU hMenu, LPCTSTR sChooseText);
+	// The shortcut is shown for the program with the given index, -1 for none. The icons belong to this class.
+	void FillMenu(HMENU hMenu, int nShortcutIndex, LPCTSTR sShortcut, LPCTSTR sChooseText);
+
+	// The identifier of a program stays the same for all types of files. Find() returns -1 if there is no such program for the current type.
+	LPCTSTR GetId(int nIndex) const;
+	int Find(LPCTSTR sId) const;
 
 	// Starts a program
 	bool Open(int nIndex, LPCTSTR sFileName);

@@ -133,6 +133,8 @@ public:
 	void SaveSlideshowSeconds(int nSeconds);
 	void SaveShowThumbnails(bool bShow);
 	void SaveShowInfoLine(bool bShow);
+	CString GetOpenWithProgram() { return GetString(_T("OpenWithProgram"), _T("")); }
+	void SaveOpenWithProgram(LPCTSTR sProgram) { ChangeSetting(_T("OpenWithProgram"), sProgram); }
 	// The random order is only used until the program is closed
 	void SaveSorting(Helpers::ESorting eSorting, bool bAscending);
 	void SaveAutoZoomMode(Helpers::EAutoZoomMode eMode);

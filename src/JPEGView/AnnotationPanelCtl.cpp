@@ -326,6 +326,8 @@ bool CAnnotationPanelCtl::OnKeyDown(unsigned int nVirtualKey, bool bShift, bool 
 		m_pMainDlg->GetModeBarCtl()->Overwrite();
 	} else if (nCommand == IDM_SAVE) {
 		Save();
+	} else if (nCommand == IDM_ANNOTATE) {
+		m_pMainDlg->GetModeBarCtl()->SwitchToView();
 	} else if ((nCommand == IDM_CROP_MODE || nCommand == IDM_ADJUST_PANEL)) {
 		m_pMainDlg->GetModeBarCtl()->SwitchTo((nCommand == IDM_CROP_MODE) ? CModeBarCtl::Mode_Crop : CModeBarCtl::Mode_Adjust);
 	}
