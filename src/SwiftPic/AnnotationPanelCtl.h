@@ -55,7 +55,8 @@ public:
 	void Reset(); // removes all annotations, can be undone
 	void UndoImage(bool bRedo); // for changes made before annotating
 	void DeleteSelected();
-	void Copy();
+	void Copy(); // the image, and the selected annotation for Paste()
+	void Paste(); // adds the annotation that was copied last
 	bool Save();
 	// For overwriting the original file: ends a text input and returns the annotations to draw into the file
 	const Annotations::AnnotationList* PrepareOverwrite() { EndTextEdit(true); return &(m_model.GetAnnotations()); }
@@ -93,6 +94,7 @@ private:
 
 	Annotations::Model m_model;
 	int m_nSelected; // index of selected annotation, -1 if none
+	Annotations::AnnotationPtr m_pCopied; // NULL if none
 
 	// Current drawing settings
 	CAnnotationPanel::ETool m_eTool;
@@ -100,6 +102,7 @@ private:
 	int m_nWidthIndex;
 	bool m_bFill;
 	bool m_bFillText;
+	bool m_bHighlighterBox;
 	int m_nTextSizeIndex;
 	int m_nLabelSizeIndex; // same sizes as for texts
 	Annotations::ELineStyle m_eLineStyle;

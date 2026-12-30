@@ -58,11 +58,11 @@ namespace Annotations {
 
 	struct Annotation {
 		EType type;
-		std::vector<Point> points; // Pen and highlighter: all points, text: top left corner, number: center, all others: start and end point of drag operation
+		std::vector<Point> points; // Freehand: all points, text: top left corner, number: center, all others: start and end point of drag operation
 		unsigned int color;        // 0x00RRGGBB
 		double width;              // line width, block size for mosaic, font size for text, diameter for number
 		double cornerRadius;       // for rectangle only, smaller for small rectangles
-		bool filled;               // for rectangle, ellipse and text (the text then has a background)
+		bool filled;               // for rectangle, ellipse, text (the text then has a background) and highlighter (a box instead of a freehand line)
 		ELineStyle lineStyle;      // for pen, line, arrow, rectangle and ellipse
 		EArrowKind arrowKind;      // for arrow only
 		double labelSize;          // for arrows only: font size of the label
@@ -73,12 +73,13 @@ namespace Annotations {
 
 		Annotation() : type(TYPE_Line), color(0xFF0000), width(1), cornerRadius(0), filled(false), lineStyle(LINE_Solid), arrowKind(ARROW_OneHead), labelSize(0), textWidth(0), textHeight(0) {}
 
-		// Gets if start and end point define the shape
-		bool IsFreehand() const { return type == TYPE_Pen || type == TYPE_Highlighter; }
+		bool IsHighlighterBox() const { return type == TYPE_Highlighter && filled; }
+		bool IsFreehand() const { return type == TYPE_Pen || (type == TYPE_Highlighter && !filled); }
 		bool IsDimension() const { return type == TYPE_Arrow && arrowKind == ARROW_Dimension; }
 		bool HasLineStyle() const { return type == TYPE_Pen || type == TYPE_Line || type == TYPE_Arrow || type == TYPE_Rectangle || type == TYPE_Ellipse; }
 		double FontSize() const { return (type == TYPE_Arrow) ? labelSize : width; }
-		bool IsTwoPointShape() const { return type != TYPE_Pen && type != TYPE_Highlighter && type != TYPE_Text && type != TYPE_Number; }
+		// Gets if start and end point define the shape
+		bool IsTwoPointShape() const { return !IsFreehand() && type != TYPE_Text && type != TYPE_Number; }
 		// Gets if the annotation is large enough to be useful. Avoids invisible annotations created by accidental clicks.
 		bool IsValid(double dMinSize) const;
 		// Gets the bounding rectangle of all pixels touched by this annotation

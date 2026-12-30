@@ -365,3 +365,7 @@ Ctrl+Draw	Ctrl+描画
 Draw on top of an annotation instead of moving it	注釈を移動せず、その上に描く
 Drag the edge of the thumbnails	サムネイルの端をドラッグ
 More columns, double-click for one column	列を増やす、ダブルクリックで 1 列に戻す
+Free draw	フリーハンド
+Box	四角形
+The image was copied. Ctrl+V duplicates the selected annotation.	画像をコピーしました。Ctrl+V で選択中の注釈を複製します。
+Copy and paste the selected annotation	選択した注釈をコピーして貼り付け

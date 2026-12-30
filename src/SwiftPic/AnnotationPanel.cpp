@@ -182,7 +182,11 @@ CSize CAnnotationPanel::CalculateLayoutModern(std::map<int, CRect>& positions) {
 void CAnnotationPanel::ShowFillChoice(EFillKind eKind, bool bFilled) {
 	if (eKind != Fill_None) {
 		m_eFillKind = eKind;
-		GetBtnOutline()->SetLabel(CNLS::GetString((eKind == Fill_Text) ? _T("Plain") : _T("Outline")));
+		bool bHighlighter = eKind == Fill_Highlighter;
+		GetBtnOutline()->SetLabel(CNLS::GetString(bHighlighter ? _T("Free draw") : (eKind == Fill_Text) ? _T("Plain") : _T("Outline")));
+		GetBtnFill()->SetLabel(CNLS::GetString(bHighlighter ? _T("Box") : _T("Filled")));
+		GetBtnOutline()->SetTooltip(CNLS::GetString(bHighlighter ? _T("Freehand line") : _T("Without background")));
+		GetBtnFill()->SetTooltip(CNLS::GetString(bHighlighter ? _T("Rectangle") : _T("With background in the selected color")));
 	}
 	GetBtnOutline()->SetShow(eKind != Fill_None);
 	GetBtnFill()->SetShow(eKind != Fill_None);
@@ -472,7 +476,7 @@ void CAnnotationPanel::PaintLabelBtn(void* pContext, const CRect& rect, CDC& dc)
 
 void CAnnotationPanel::PaintOutlineBtn(void* pContext, const CRect& rect, CDC& dc) {
 	EFillKind eKind = ((CAnnotationPanel*)pContext)->m_eFillKind;
-	UITheme::DrawIcon(dc, (eKind == Fill_Text) ? UITheme::Icon_Text : (eKind == Fill_Ellipse) ? UITheme::Icon_Ellipse : UITheme::Icon_Rectangle, rect, dc.GetTextColor());
+	UITheme::DrawIcon(dc, (eKind == Fill_Text) ? UITheme::Icon_Text : (eKind == Fill_Highlighter) ? UITheme::Icon_Pen : (eKind == Fill_Ellipse) ? UITheme::Icon_Ellipse : UITheme::Icon_Rectangle, rect, dc.GetTextColor());
 }
 
 void CAnnotationPanel::PaintFillBtn(void* pContext, const CRect& rect, CDC& dc) {
@@ -487,7 +491,11 @@ void CAnnotationPanel::PaintFillBtn(void* pContext, const CRect& rect, CDC& dc) 
 		UITheme::DrawIcon(dc, UITheme::Icon_Text, letterRect, UITheme::Colors().Panel);
 		return;
 	}
-	PaintOutlineBtn(pContext, rect, dc);
+	if (((CAnnotationPanel*)pContext)->m_eFillKind == Fill_Highlighter) {
+		UITheme::DrawIcon(dc, UITheme::Icon_Rectangle, rect, color);
+	} else {
+		PaintOutlineBtn(pContext, rect, dc);
+	}
 	float fCenterX = (rect.left + rect.right) * 0.5f, fCenterY = (rect.top + rect.bottom) * 0.5f;
 	float fUnit = min(rect.Width(), rect.Height()) * 0.58f / 24;
 	// covers the inner part of the icons

@@ -39,6 +39,7 @@ static const double LINE_WIDTH_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 0.7, 1.
 static const double TEXT_SIZE_FACTORS[] = { 2.5, 3.5, 5.0, 6.5, 8.0, 11.0, 14.0, 18.0, 24.0, 32.0 };
 static const double MOSAIC_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 2.0, 3.0, 5.0, 9.0, 15.0 };
 // the thickest one covers a line of text like a box
+static const int PASTE_OFFSET = 16; // on the screen
 static const double HIGHLIGHTER_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 6.0, 10.0, 16.0, 26.0, 42.0 };
 static const double CORNER_RADIUS_FACTOR = 3.0;
 // diameter of the circle
@@ -85,6 +86,7 @@ CAnnotationPanelCtl::CAnnotationPanelCtl(CMainDlg* pMainDlg, CPanel* pImageProcP
 	m_nWidthIndex = 2;
 	m_bFill = false;
 	m_bFillText = false;
+	m_bHighlighterBox = false;
 	m_bEditedChanged = false;
 	m_nTextSizeIndex = 4;
 	m_nLabelSizeIndex = 4;
@@ -335,7 +337,7 @@ bool CAnnotationPanelCtl::MouseCursorCaptured() {
 }
 
 bool CAnnotationPanelCtl::OnMouseWheel(int nDelta) {
-	if (!m_bVisible || m_nSelected < 0 || m_eDragMode != DRAG_None) {
+	if (!m_bVisible || m_nSelected < 0 || m_eDragMode != DRAG_None || GetCurrent()->IsHighlighterBox()) {
 		m_nWheelDelta = 0;
 		return false;
 	}
@@ -405,6 +407,9 @@ bool CAnnotationPanelCtl::OnKeyDown(unsigned int nVirtualKey, bool bShift, bool 
 			return true;
 		case 'C':
 			Copy();
+			return true;
+		case 'V':
+			Paste();
 			return true;
 		}
 	} else if (!bAlt && !bShift) {
@@ -621,9 +626,33 @@ void CAnnotationPanelCtl::Copy() {
 		CClipboard::CopyFullImageToClipboard(m_pMainDlg->GetHWND(), CurrentImage(), *m_pMainDlg->GetImageProcessingParams(),
 			m_pMainDlg->CreateDefaultProcessingFlags(), NULL, &(m_model.GetAnnotations()));
 		::SetCursor(hOldCursor);
-		m_pMainDlg->ShowCopyToast(nSequenceNumber, false);
+		bool bCopied = m_pMainDlg->ShowCopyToast(nSequenceNumber, false);
+		if (m_nSelected >= 0) {
+			m_pCopied = m_model.GetAnnotations()[m_nSelected];
+			if (bCopied) m_pMainDlg->ShowToast(CNLS::GetString(_T("The image was copied. Ctrl+V duplicates the selected annotation.")));
+		}
 		InvalidateMainDlg();
 	}
+}
+
+void CAnnotationPanelCtl::Paste() {
+	EndTextEdit(true);
+	if (m_pCopied == NULL || CurrentImage() == NULL) {
+		return;
+	}
+	Annotation annotation = *m_pCopied;
+	double dOffset = ScreenToImageDistance(HelpersGUI::ScaleToScreen(PASTE_OFFSET));
+	annotation.Move(dOffset, dOffset);
+	Rect bounds = annotation.GetBounds();
+	double dCenterX = (bounds.left + bounds.right) / 2, dCenterY = (bounds.top + bounds.bottom) / 2;
+	if (dCenterX >= CurrentImage()->OrigWidth() || dCenterY >= CurrentImage()->OrigHeight()) {
+		// at the border or copied from a larger image
+		annotation.Move(CurrentImage()->OrigWidth() / 2 - dCenterX, CurrentImage()->OrigHeight() / 2 - dCenterY);
+	}
+	if (annotation.type == TYPE_Number) annotation.text = std::to_wstring(m_model.GetNextNumber());
+	int nIndex = m_model.Add(annotation);
+	m_pCopied = m_model.GetAnnotations()[nIndex]; // the next one is placed beside this one
+	Select(nIndex);
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -680,7 +709,7 @@ Annotation CAnnotationPanelCtl::CreateAnnotation(EType eType, const Point& p) {
 	annotation.color = m_pAnnotationPanel->GetColor(m_nColorIndex);
 	annotation.width = GetSizeForType(eType);
 	if (eType == TYPE_Rectangle) annotation.cornerRadius = GetBaseSize() * CORNER_RADIUS_FACTOR;
-	annotation.filled = (eType == TYPE_Text) ? m_bFillText : m_bFill && (eType == TYPE_Rectangle || eType == TYPE_Ellipse);
+	annotation.filled = (eType == TYPE_Text) ? m_bFillText : (eType == TYPE_Highlighter) ? m_bHighlighterBox : m_bFill && (eType == TYPE_Rectangle || eType == TYPE_Ellipse);
 	if (eType == TYPE_Text) annotation.fontName = (LPCTSTR)m_sFontName;
 	if (eType == TYPE_Number) annotation.text = std::to_wstring(m_model.GetNextNumber());
 	if (annotation.HasLineStyle()) annotation.lineStyle = m_eLineStyle;
@@ -812,7 +841,7 @@ void CAnnotationPanelCtl::CancelDragging() {
 // Annotations can be moved with all tools except those for freehand lines - these lines often touch each other. Ctrl allows to draw on top.
 bool CAnnotationPanelCtl::CanMoveAnnotations() {
 	return m_eTool == CAnnotationPanel::TOOL_Select ||
-		(m_eTool != CAnnotationPanel::TOOL_Pen && m_eTool != CAnnotationPanel::TOOL_Highlighter && (::GetKeyState(VK_CONTROL) & 0x8000) == 0);
+		(m_eTool != CAnnotationPanel::TOOL_Pen && (m_eTool != CAnnotationPanel::TOOL_Highlighter || m_bHighlighterBox) && (::GetKeyState(VK_CONTROL) & 0x8000) == 0);
 }
 
 int CAnnotationPanelCtl::HitTestMovable(int nX, int nY) {
@@ -1007,7 +1036,8 @@ LRESULT APIENTRY CAnnotationPanelCtl::LabelSubclassProc(HWND hWnd, UINT uMsg, WP
 			bool bAlt = (::GetKeyState(VK_MENU) & 0x8000) != 0;
 			DWORD nSelStart = 0, nSelEnd = 0;
 			::SendMessage(hWnd, EM_GETSEL, (WPARAM)&nSelStart, (LPARAM)&nSelEnd);
-			if (wParam == 'S' || (!bAlt && wParam == 'C' && nSelStart == nSelEnd) || (!bAlt && (wParam == 'Z' || wParam == 'Y') && !::SendMessage(hWnd, EM_CANUNDO, 0, 0))) {
+			if (wParam == 'S' || (!bAlt && wParam == 'C' && nSelStart == nSelEnd) || (!bAlt && (wParam == 'Z' || wParam == 'Y') && !::SendMessage(hWnd, EM_CANUNDO, 0, 0)) ||
+				(!bAlt && wParam == 'V' && !::IsClipboardFormatAvailable(CF_UNICODETEXT))) {
 				pThis->EndLabelEdit();
 				pThis->OnKeyDown((unsigned int)wParam, (::GetKeyState(VK_SHIFT) & 0x8000) != 0, bAlt, true);
 				return 0;
@@ -1307,12 +1337,14 @@ void CAnnotationPanelCtl::UpdateButtons() {
 	bool bLabel = IsForLabel();
 	CString sSize;
 	sSize.Format(_T("%.0f px"), (pCurrent != NULL) ? pCurrent->FontSize() : GetTextSize(bLabel ? m_nLabelSizeIndex : m_nTextSizeIndex));
-	m_pAnnotationPanel->ShowTextOptions(bText || bLabel, !bText, (pCurrent != NULL && !pCurrent->fontName.empty()) ? pCurrent->fontName.c_str() : (LPCTSTR)m_sFontName, sSize);
+	bool bBox = eType == TYPE_Highlighter && ((pCurrent != NULL) ? pCurrent->filled : m_bHighlighterBox);
+	m_pAnnotationPanel->ShowTextOptions(bText || bLabel, !bText && !bBox, (pCurrent != NULL && !pCurrent->fontName.empty()) ? pCurrent->fontName.c_str() : (LPCTSTR)m_sFontName, sSize);
 	// only rectangles, ellipses and texts can be filled
 	bool bShape = pCurrent != NULL || m_eTool != CAnnotationPanel::TOOL_Select;
 	m_pAnnotationPanel->ShowFillChoice(bText ? CAnnotationPanel::Fill_Text : (bShape && eType == TYPE_Ellipse) ? CAnnotationPanel::Fill_Ellipse :
-		(bShape && eType == TYPE_Rectangle) ? CAnnotationPanel::Fill_Rectangle : CAnnotationPanel::Fill_None,
-		(pCurrent != NULL) ? pCurrent->filled : bText ? m_bFillText : m_bFill);
+		(bShape && eType == TYPE_Rectangle) ? CAnnotationPanel::Fill_Rectangle :
+		(m_eTool == CAnnotationPanel::TOOL_Highlighter && eType == TYPE_Highlighter) ? CAnnotationPanel::Fill_Highlighter : CAnnotationPanel::Fill_None,
+		(eType == TYPE_Highlighter) ? m_bHighlighterBox : (pCurrent != NULL) ? pCurrent->filled : bText ? m_bFillText : m_bFill);
 	m_pAnnotationPanel->ShowLineOptions((bShape && HasLineStyle(eType)) ? ((pCurrent != NULL) ? pCurrent->lineStyle : m_eLineStyle) : -1,
 		(bShape && eType == TYPE_Arrow) ? ((pCurrent != NULL) ? pCurrent->arrowKind : m_eArrowKind) : -1);
 	m_pAnnotationPanel->ShowLabel(bShape && eType == TYPE_Arrow,
@@ -1477,6 +1509,11 @@ void CAnnotationPanelCtl::SelectKind(int nIndex) {
 
 void CAnnotationPanelCtl::SelectFill(bool bFill) {
 	const Annotation* pCurrent = GetCurrent();
+	if ((pCurrent != NULL) ? pCurrent->type == TYPE_Highlighter : m_eTool == CAnnotationPanel::TOOL_Highlighter) {
+		m_bHighlighterBox = bFill;
+		Select(-1); // a line cannot be changed to a box, this is for the next annotation
+		return;
+	}
 	if ((pCurrent != NULL) ? pCurrent->type == TYPE_Text : m_eTool == CAnnotationPanel::TOOL_Text) {
 		m_bFillText = bFill;
 	} else {

@@ -901,11 +901,12 @@ void CMainDlg::ShowToast(LPCTSTR sText) {
 	this->Invalidate(FALSE);
 }
 
-void CMainDlg::ShowCopyToast(DWORD nSequenceNumberBefore, bool bSelection) {
+bool CMainDlg::ShowCopyToast(DWORD nSequenceNumberBefore, bool bSelection) {
 	bool bCopied = ::GetClipboardSequenceNumber() != nSequenceNumberBefore && ::IsClipboardFormatAvailable(CF_DIB);
 	ShowToast(!bCopied ? CNLS::GetString(_T("The image could not be copied to the clipboard")) :
 		bSelection ? CNLS::GetString(_T("The selected area was copied to the clipboard as shown")) :
 		CNLS::GetString(_T("The image was copied to the clipboard as shown")));
+	return bCopied;
 }
 
 void CMainDlg::PaintToast(CDC& dc) {
@@ -1560,7 +1561,9 @@ LRESULT CMainDlg::OnLButtonDblClk(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lPara
 			return 0;
 		}
 	}
-	if (!m_pCropCtl->IsCropping() && m_pCurrentImage != NULL) {
+	if (!IsEditing()) {
+		ExecuteCommand(IDM_TOGGLE_INFO);
+	} else if (!m_pCropCtl->IsCropping() && m_pCurrentImage != NULL) {
 		double dZoom = -1.0;
 		CSize sizeAutoZoom = Helpers::GetVirtualImageSize(m_pCurrentImage->OrigSize(),
 			m_clientRect.Size(), IsAdjustWindowToImage() ? Helpers::ZM_FitToScreenNoZoom : Helpers::ZM_FitToScreen, dZoom);

@@ -124,13 +124,14 @@ Most translations were made with AI and not checked by native speakers. If somet
 | Hold the left mouse button | Magnifier lens, while the whole image is visible |
 | Hold Z | Magnifier lens, also when zoomed in |
 | Hold the left mouse button in Adjust | Original image |
+| Ctrl+C, Ctrl+V in Annotate | Duplicate the selected annotation |
 | Shift with the highlighter | Straight line |
 | Arrow keys in Annotate | Move the selected annotation, with Shift in larger steps |
 | Mouse wheel in Annotate | Line width or text size of the selected annotation, with Ctrl zoom |
 | Mouse wheel on a slider | Change the value in steps of 3, with Shift in steps of 10 |
 | Space | Switch between fit and 100 % |
 | F11 | Full screen |
-| I | Image information, in full screen as a line over the image |
+| I, double-click | Image information, in full screen as a line over the image |
 | E | Open with the last used app |
 | W | Show the file in its folder |
 | X | Crop |

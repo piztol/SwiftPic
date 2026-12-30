@@ -366,3 +366,7 @@ Ctrl+Draw	Ctrl+绘制
 Draw on top of an annotation instead of moving it	在标注上方绘制，而不是移动它
 Drag the edge of the thumbnails	拖动缩略图栏的边缘
 More columns, double-click for one column	显示更多列，双击恢复一列
+Free draw	手绘
+Box	方框
+The image was copied. Ctrl+V duplicates the selected annotation.	图片已复制。按 Ctrl+V 可复制一份选中的标注。
+Copy and paste the selected annotation	复制并粘贴选中的标注

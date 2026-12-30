@@ -1,6 +1,11 @@
 SwiftPic Changelog
 ******************
 
+[1.12.0] 2026-12-31
+- Annotate: the highlighter can draw a filled box or a freehand line
+- Annotate: Ctrl+C and Ctrl+V duplicate the selected annotation
+- A double-click on the image shows or hides the image information. Space still switches between fit to window and 100%.
+
 [1.11.0] 2026-12-30
 - Annotate: after drawing an arrow, its label can be typed at once. Del in the empty field deletes the arrow.
 - Annotate: font and size of the label of an arrow, no longer changed by the line width

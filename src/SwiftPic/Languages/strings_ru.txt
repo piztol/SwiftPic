@@ -365,3 +365,7 @@ Ctrl+Draw	Ctrl+Рисование
 Draw on top of an annotation instead of moving it	Рисовать поверх пометки, а не перемещать её
 Drag the edge of the thumbnails	Тянуть край миниатюр
 More columns, double-click for one column	Больше столбцов, двойной щелчок – один
+Free draw	От руки
+Box	Область
+The image was copied. Ctrl+V duplicates the selected annotation.	Изображение скопировано. Ctrl+V дублирует выбранную пометку.
+Copy and paste the selected annotation	Скопировать и вставить выбранную пометку

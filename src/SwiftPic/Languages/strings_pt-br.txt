@@ -365,3 +365,7 @@ Ctrl+Draw	Ctrl+Desenhar
 Draw on top of an annotation instead of moving it	Desenhar sobre uma anotação em vez de movê-la
 Drag the edge of the thumbnails	Arrastar a borda das miniaturas
 More columns, double-click for one column	Mais colunas, clique duplo para uma só
+Free draw	À mão livre
+Box	Caixa
+The image was copied. Ctrl+V duplicates the selected annotation.	Imagem copiada. Ctrl+V duplica a anotação selecionada.
+Copy and paste the selected annotation	Copiar e colar a anotação selecionada

@@ -59,7 +59,8 @@ public:
 		Fill_None, // no choice
 		Fill_Rectangle,
 		Fill_Ellipse,
-		Fill_Text // plain text or text with a background
+		Fill_Text, // plain text or text with a background
+		Fill_Highlighter // freehand line or box
 	};
 	void ShowFillChoice(EFillKind eKind, bool bFilled);
 

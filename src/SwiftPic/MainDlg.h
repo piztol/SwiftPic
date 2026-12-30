@@ -216,7 +216,7 @@ public:
 	void OnDisplayedFileMissing(); // the file has been deleted or renamed by another program
 	void ShowToast(LPCTSTR sText);
 	// Tells if copying an image to the clipboard has worked. Pass ::GetClipboardSequenceNumber() from before copying.
-	void ShowCopyToast(DWORD nSequenceNumberBefore, bool bSelection);
+	bool ShowCopyToast(DWORD nSequenceNumberBefore, bool bSelection);
 	bool IsPanMouseCursorSet() { return m_bPanMouseCursorSet; }
 	bool IsMouseOn() { return m_bMouseOn; }
 	bool IsAlwaysOnTop() { return m_bAlwaysOnTop; }

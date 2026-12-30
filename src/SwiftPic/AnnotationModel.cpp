@@ -58,11 +58,10 @@ void Rect::Union(const Rect& r) {
 ///////////////////////////////////////////////////////////////////////////////////
 
 bool Annotation::IsValid(double dMinSize) const {
-	switch (type) {
-	case TYPE_Pen:
-	case TYPE_Highlighter:
-	case TYPE_Number:
+	if (IsFreehand() || type == TYPE_Number) {
 		return !points.empty(); // a single click creates a dot
+	}
+	switch (type) {
 	case TYPE_Text:
 		return !points.empty() && !text.empty();
 	case TYPE_Line:
@@ -123,7 +122,7 @@ Rect Annotation::GetBounds() const {
 		rect.Inflate(width / 2);
 		break;
 	default:
-		rect.Inflate(width / 2);
+		if (!IsHighlighterBox()) rect.Inflate(width / 2);
 	}
 	return rect;
 }
@@ -131,6 +130,9 @@ Rect Annotation::GetBounds() const {
 bool Annotation::HitTest(const Point& p, double dTolerance) const {
 	if (points.empty() || !GetBounds().Contains(p, dTolerance)) {
 		return false;
+	}
+	if (IsHighlighterBox()) {
+		return true;
 	}
 	double dMaxDistance = width / 2 + dTolerance;
 	switch (type) {

@@ -333,7 +333,13 @@ void CAnnotationRenderer::Render(const CTarget& target, const Annotation& annota
 		DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, 255), false);
 		break;
 	case TYPE_Highlighter:
-		DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, HIGHLIGHTER_ALPHA), true);
+		if (annotation.IsHighlighterBox()) {
+			Rect box = annotation.GetBounds();
+			Gdiplus::SolidBrush brush(ToGdiplusColor(annotation.color, HIGHLIGHTER_ALPHA));
+			graphics.FillRectangle(&brush, (Gdiplus::REAL)box.left, (Gdiplus::REAL)box.top, (Gdiplus::REAL)box.Width(), (Gdiplus::REAL)box.Height());
+		} else {
+			DrawFreehand(graphics, annotation, ToGdiplusColor(annotation.color, HIGHLIGHTER_ALPHA), true);
+		}
 		break;
 	case TYPE_Text:
 		{

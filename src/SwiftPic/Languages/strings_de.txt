@@ -365,3 +365,7 @@ Ctrl+Draw	Strg+Zeichnen
 Draw on top of an annotation instead of moving it	Über eine Anmerkung zeichnen, statt sie zu verschieben
 Drag the edge of the thumbnails	Rand der Miniaturansichten ziehen
 More columns, double-click for one column	Mehr Spalten, Doppelklick für eine Spalte
+Free draw	Freihand
+Box	Rechteck
+The image was copied. Ctrl+V duplicates the selected annotation.	Das Bild wurde kopiert. Strg+V dupliziert die ausgewählte Anmerkung.
+Copy and paste the selected annotation	Ausgewählte Anmerkung kopieren und einfügen
