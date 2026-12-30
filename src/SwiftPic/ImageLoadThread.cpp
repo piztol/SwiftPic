@@ -535,6 +535,7 @@ void CImageLoadThread::ProcessReadJPEGRequest(CRequest * request) {
 					Helpers::CalculateJPEGFileHash(pBuffer, nFileSize), IF_JPEG, false, 0, 1, 0);
 				request->Image->SetJPEGComment(Helpers::GetJPEGComment(pBuffer, nFileSize));
 				request->Image->SetJPEGChromoSampling(eChromoSubSampling);
+				request->Image->ReadJPEGDensity(pBuffer, (int)nFileSize);
 			} else if (bOutOfMemory) {
 				int nFullWidth, nFullHeight;
 				pPixelData = TurboJpeg::ReadTooLargeImage(nWidth, nHeight, nFullWidth, nFullHeight, pBuffer, (int)nFileSize);

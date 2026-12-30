@@ -453,7 +453,8 @@ private:
 	int m_nLastAnimationOffset;
 	int m_nExpectedNextAnimationTickCount;
 	int m_nMonitor;
-	WINDOWPLACEMENT m_storedWindowPlacement;
+	WINDOWPLACEMENT m_storedWindowPlacement; // before full screen, if the window was maximized
+	bool m_bMaximizedBeforeFullScreen;
 	CRect m_monitorRect;
 	CRect m_clientRect;
 	CRect m_windowRectOnClose;

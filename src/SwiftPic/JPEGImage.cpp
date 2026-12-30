@@ -157,6 +157,15 @@ CJPEGImage::CJPEGImage(int nWidth, int nHeight, void* pPixels, void* pEXIFData, 
 	m_TargetOffset = CPoint(0, 0);
 	m_dRotationLQ = 0.0;
 	m_bTrapezoidValid = false;
+	m_nDensityUnit = 0;
+	m_density = CSize(0, 0);
+
+	// The orientations 2, 4, 5 and 7 are mirrored: mirror first, GetRotationFromEXIF() returns the rotation that must follow
+	int nOrientation = GetEXIFOrientation();
+	if (nOrientation == 2 || nOrientation == 4 || nOrientation == 5 || nOrientation == 7) {
+		MirrorOriginalInPlace();
+		m_bFileMirrored = true;
+	}
 
 	// Create the LDC object on the image
 	m_pLDC = (pLDC == NULL) ? (new CLocalDensityCorr(*this, true)) : pLDC;
@@ -1638,36 +1647,55 @@ CJPEGImage::EResizeType CJPEGImage::GetResizeType(CSize targetSize, CSize source
 	}
 }
 
+int CJPEGImage::GetEXIFOrientation() const {
+	if (m_pEXIFReader == NULL || !m_pEXIFReader->ImageOrientationPresent() || !CSettingsProvider::This().AutoRotateEXIF()) {
+		return 0;
+	}
+	// Some tools rotate the pixel data but do not reset the EXIF orientation flag.
+	// In this case the EXIF thumbnail is normally also not rotated.
+	// So check if the thumbnail orientation is the same as the image orientation.
+	// If not, it can be assumed that someone touched the pixels and we ignore the EXIF
+	// orientation.
+	if (m_pEXIFReader->GetThumbnailWidth() > 0 && m_pEXIFReader->GetThumbnailHeight() > 0) {
+		bool bWHOrig = m_nInitOrigWidth > m_nInitOrigHeight;
+		bool bWHThumb = m_pEXIFReader->GetThumbnailWidth() > m_pEXIFReader->GetThumbnailHeight();
+		if (bWHOrig != bWHThumb) {
+			return 0;
+		}
+	}
+	int nOrientation = m_pEXIFReader->GetImageOrientation();
+	return (nOrientation <= 8) ? nOrientation : 0;
+}
+
+void CJPEGImage::MirrorOriginalInPlace() {
+	size_t nLineSize = (m_nOriginalChannels == 4) ? (size_t)m_nOrigWidth * 4 : Helpers::DoPadding(m_nOrigWidth * 3, 4);
+	for (int y = 0; y < m_nOrigHeight; y++) {
+		uint8* pLeft = (uint8*)m_pOrigPixels + y * nLineSize;
+		uint8* pRight = pLeft + (size_t)(m_nOrigWidth - 1) * m_nOriginalChannels;
+		for (; pLeft < pRight; pLeft += m_nOriginalChannels, pRight -= m_nOriginalChannels) {
+			std::swap_ranges(pLeft, pLeft + m_nOriginalChannels, pRight);
+		}
+	}
+}
+
+void CJPEGImage::ReadJPEGDensity(const void* pJPEGStream, int nStreamLength) {
+	const uint8* pStream = (const uint8*)pJPEGStream;
+	if (nStreamLength >= 18 && pStream[2] == 0xFF && pStream[3] == 0xE0 && memcmp(pStream + 6, "JFIF", 5) == 0) {
+		CSize density(pStream[14] * 256 + pStream[15], pStream[16] * 256 + pStream[17]);
+		if ((pStream[13] == 1 || pStream[13] == 2) && density.cx > 0 && density.cy > 0) {
+			m_nDensityUnit = pStream[13];
+			m_density = density;
+		}
+	}
+}
+
 int CJPEGImage::GetRotationFromEXIF(int nOrigRotation) {
-	if (m_pEXIFReader != NULL && m_pEXIFReader->ImageOrientationPresent() && CSettingsProvider::This().AutoRotateEXIF()) {
-
-		// Some tools rotate the pixel data but do not reset the EXIF orientation flag.
-		// In this case the EXIF thumbnail is normally also not rotated.
-		// So check if the thumbnail orientation is the same as the image orientation.
-		// If not, it can be assumed that someone touched the pixels and we ignore the EXIF
-		// orientation.
-		if (m_pEXIFReader->GetThumbnailWidth() > 0 && m_pEXIFReader->GetThumbnailHeight() > 0) {
-			bool bWHOrig = m_nInitOrigWidth > m_nInitOrigHeight;
-			bool bWHThumb = m_pEXIFReader->GetThumbnailWidth() > m_pEXIFReader->GetThumbnailHeight();
-			if (bWHOrig != bWHThumb) {
-				return nOrigRotation;
-			}
-		}
-
-		switch (m_pEXIFReader->GetImageOrientation()) {
-			case 1:
-				m_bRotationByEXIF = true;
-				return 0;
-			case 3:
-				m_bRotationByEXIF = true;
-				return 180;
-			case 6:
-				m_bRotationByEXIF = true;
-				return 90;
-			case 8:
-				m_bRotationByEXIF = true;
-				return 270;
-		}
+	int nOrientation = GetEXIFOrientation();
+	if (nOrientation > 0) {
+		// mirrored orientations: the pixels are already mirrored horizontally
+		static const int ROTATIONS[8] = { 0, 0, 180, 180, 270, 90, 90, 270 };
+		m_bRotationByEXIF = true;
+		return ROTATIONS[nOrientation - 1];
 	}
 
 	if (m_pRawMetadata != NULL && CSettingsProvider::This().AutoRotateEXIF()) {

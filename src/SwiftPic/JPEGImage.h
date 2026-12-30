@@ -359,6 +359,12 @@ public:
 	void SetJPEGComment(LPCTSTR sComment) { m_sJPEGComment = CString(sComment); }
 	LPCTSTR GetJPEGComment() { return m_sJPEGComment; }
 
+	// Print resolution in the JFIF block of the JPEG file, unit is 1 for dots per inch, 2 for dots per cm and 0 if not known
+	void ReadJPEGDensity(const void* pJPEGStream, int nStreamLength);
+	int GetDensityUnit() const { return m_nDensityUnit; }
+	// Resolution of the image as it is now, thus after rotating it
+	CSize GetDensity() const { return (m_nFileRotation % 180 != 0) ? CSize(m_density.cy, m_density.cx) : m_density; }
+
 	// Gets the metadata for RAW camera images, NULL if none
 	CRawMetadata* GetRawMetadata() { return m_pRawMetadata; }
 
@@ -400,6 +406,8 @@ private:
 	int m_nEXIFSize;
 	CEXIFReader* m_pEXIFReader;
 	CString m_sJPEGComment;
+	int m_nDensityUnit;
+	CSize m_density;
 	int m_nOrigWidth, m_nOrigHeight; // these may changes by rotation
 	int m_nInitOrigWidth, m_nInitOrigHeight; // original width of image when constructed (before any rotation and crop)
 	int m_nOriginalChannels;
@@ -563,6 +571,12 @@ private:
 
 	// Gets the rotation from EXIF if available
 	int GetRotationFromEXIF(int nOrigRotation);
+
+	// Orientation given by EXIF (1 to 8), 0 if there is none or if it must be ignored
+	int GetEXIFOrientation() const;
+
+	// Mirrors the original pixels horizontally without allocating memory
+	void MirrorOriginalInPlace();
 
 	// Sets the m_bIsDestructivelyProcessed flag to true and resets rotation
 	void MarkAsDestructivelyProcessed();

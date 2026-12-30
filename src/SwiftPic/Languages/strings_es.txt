@@ -352,3 +352,4 @@ Play animation, hold for slow motion	Reproducir la animación, mantener pulsado 
 Hold the pause button	Mantener el botón de pausa
 Slow motion, release to stop at this frame	Cámara lenta, soltar para detener la imagen
 Open with the last used app	Abrir con la última aplicación usada
+The file will be deleted permanently, not moved to the Recycle Bin.	El archivo se eliminará definitivamente, sin pasar por la Papelera de reciclaje.

@@ -27,7 +27,16 @@ public:
 		TCHAR sTempFileName[MAX_PATH];
 		if (sFolder.GetLength() < MAX_PATH - 14 && ::GetTempFileName(sFolder, _T("jpv"), 0, sTempFileName) != 0) {
 			m_sTempFileName = sTempFileName;
-		} // else: no new files can be created in this folder (or path is too long), write directly to the target file
+		} else if (sFolder.GetLength() >= MAX_PATH - 14) {
+			// GetTempFileName() does not support long paths
+			CString sTempFile;
+			sTempFile.Format(_T("%sjpv%08X.tmp"), (LPCTSTR)sFolder, ::GetTickCount() ^ ::GetCurrentProcessId());
+			HANDLE hFile = ::CreateFile(sTempFile, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+			if (hFile != INVALID_HANDLE_VALUE) {
+				::CloseHandle(hFile);
+				m_sTempFileName = sTempFile;
+			}
+		} // else: no new files can be created in this folder, write directly to the target file
 	}
 
 	~CSafeFileReplacer() {
@@ -221,12 +230,23 @@ static bool CompressToJPEG(CJPEGImage * pImage, void* pData, int nWidth, int nHe
 		return false;
 	}
 
-	// If EXIF data is present, replace any JFIF block by this EXIF block to preserve the EXIF information
+	// Keep the print resolution
+	int nJFIFLength = GetJFIFBlockLength(pCompressed);
+	bool bHasDensity = pImage->GetDensityUnit() != 0 && nJFIFLength >= 16;
+	if (bHasDensity) {
+		CSize density = pImage->GetDensity();
+		pCompressed[13] = (uint8)pImage->GetDensityUnit();
+		pCompressed[14] = (uint8)(density.cx >> 8);
+		pCompressed[15] = (uint8)density.cx;
+		pCompressed[16] = (uint8)(density.cy >> 8);
+		pCompressed[17] = (uint8)density.cy;
+	}
+
+	// If EXIF data is present, add it. The JFIF block is only needed for the print resolution.
 	if (pImage->GetEXIFData() != NULL) {
 		std::vector<uint8> exifBlock;
 		CreateEXIFBlock(pImage, bDeleteThumbnail, bAnnotated, exifBlock);
-		int nJFIFLength = GetJFIFBlockLength(pCompressed);
-		stream.assign(pCompressed, pCompressed + 2); // SOI
+		stream.assign(pCompressed, pCompressed + 2 + (bHasDensity ? nJFIFLength : 0)); // SOI
 		stream.insert(stream.end(), exifBlock.begin(), exifBlock.end());
 		stream.insert(stream.end(), pCompressed + 2 + nJFIFLength, pCompressed + nJPEGStreamLen);
 	} else {
@@ -280,12 +300,17 @@ static int GetEncoderClsid(const WCHAR* format, CLSID* pClsid) {
 }
 
 // Saves the given 24 bpp DIB data (32 bpp if there is an alpha channel) to the file name given using GDI+
-static bool SaveGDIPlus(LPCTSTR sFileName, EImageFormat eFileFormat, void* pData, int nWidth, int nHeight, bool bHasAlpha) {
+static bool SaveGDIPlus(CJPEGImage * pImage, LPCTSTR sFileName, EImageFormat eFileFormat, void* pData, int nWidth, int nHeight, bool bHasAlpha) {
 	Gdiplus::Bitmap* pBitmap = new Gdiplus::Bitmap(nWidth, nHeight, bHasAlpha ? nWidth*4 : Helpers::DoPadding(nWidth*3, 4),
 		bHasAlpha ? PixelFormat32bppARGB : PixelFormat24bppRGB, (BYTE*)pData);
 	if (pBitmap->GetLastStatus() != Gdiplus::Ok) {
 		delete pBitmap;
 		return false;
+	}
+
+	if (pImage->GetDensityUnit() != 0) {
+		float fUnitsPerInch = (pImage->GetDensityUnit() == 2) ? 2.54f : 1.0f;
+		pBitmap->SetResolution(pImage->GetDensity().cx * fUnitsPerInch, pImage->GetDensity().cy * fUnitsPerInch);
 	}
 
 	const wchar_t* sMIMEType = NULL;
@@ -466,7 +491,7 @@ bool CSaveImage::SaveImage(LPCTSTR sFileName, CJPEGImage * pImage, const CImageP
 			if (eFileFormat == IF_WEBP) {
 				bSuccess = SaveWebP(sFileToWrite, pDIB, imageSize.cx, imageSize.cy, bKeepAlpha, nQuality, bUseLosslessWEBP);
 			} else {
-				bSuccess = SaveGDIPlus(sFileToWrite, eFileFormat, pDIB, imageSize.cx, imageSize.cy, bKeepAlpha);
+				bSuccess = SaveGDIPlus(pImage, sFileToWrite, eFileFormat, pDIB, imageSize.cx, imageSize.cy, bKeepAlpha);
 			}
 		}
 		bSuccess = bSuccess && targetFile.Commit();

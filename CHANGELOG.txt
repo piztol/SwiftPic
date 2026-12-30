@@ -2,6 +2,14 @@ SwiftPic Changelog
 ******************
 
 [1.9.3]
+- Photos with XMP data before the camera data: camera data is shown, and the photo is no longer upside down
+- Mirrored photos (EXIF orientations 2, 4, 5 and 7) are shown the right way round
+- Saving a JPEG keeps its print resolution (DPI)
+- A maximized window is maximized again after full screen
+- Paths longer than 260 characters, if Windows allows them
+- The question before deleting says so if the file cannot be moved to the Recycle Bin
+- .hif photos are found when browsing and can be associated
+- Location and exposure data are also shown if the photo has them in an unusual place
 - Removed unused texts from the language files
 
 [1.9.2] 2026-12-30

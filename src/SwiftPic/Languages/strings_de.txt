@@ -352,3 +352,4 @@ Play animation, hold for slow motion	Animation abspielen, gedrückt halten für 
 Hold the pause button	Pause-Taste gedrückt halten
 Slow motion, release to stop at this frame	Zeitlupe, beim Loslassen hält das Bild an
 Open with the last used app	Mit der zuletzt verwendeten App öffnen
+The file will be deleted permanently, not moved to the Recycle Bin.	Die Datei wird endgültig gelöscht und nicht in den Papierkorb verschoben.

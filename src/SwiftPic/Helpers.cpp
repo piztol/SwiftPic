@@ -406,19 +406,31 @@ void* FindJPEGMarker(void* pJPEGStream, int nStreamLength, unsigned char nMarker
 
 void* FindEXIFBlock(void* pJPEGStream, int nStreamLength) {
 	const int EXIF_HEADER_SIZE = 10; // marker, block length and "Exif\0\0"
-	uint8* pEXIFBlock = (uint8*)Helpers::FindJPEGMarker(pJPEGStream, nStreamLength, 0xE1);
-	if (pEXIFBlock == NULL) {
-		return NULL;
+	uint8* pStream = (uint8*)pJPEGStream;
+	if (pStream == NULL || nStreamLength < 2 || pStream[0] != 0xFF || pStream[1] != 0xD8) {
+		return NULL; // not a JPEG
 	}
-	int nBytesLeft = nStreamLength - (int)(pEXIFBlock - (uint8*)pJPEGStream);
-	if (nBytesLeft < EXIF_HEADER_SIZE || strncmp((const char*)(pEXIFBlock + 4), "Exif", 4) != 0) {
-		return NULL;
+	// XMP data uses the same marker and can come first
+	int nIndex = 2;
+	while (nStreamLength - nIndex >= EXIF_HEADER_SIZE && pStream[nIndex] == 0xFF) {
+		uint8 nMarker = pStream[nIndex + 1];
+		if (nMarker == 0xFF) {
+			nIndex++; // padding
+			continue;
+		}
+		if (nMarker == 0 || nMarker == 0xD9 || nMarker == 0xDA) {
+			break; // end of the header
+		}
+		int nBlockSize = pStream[nIndex + 2] * 256 + pStream[nIndex + 3] + 2;
+		if (nBlockSize < 4 || nBlockSize > nStreamLength - nIndex) {
+			break; // truncated or corrupt
+		}
+		if (nMarker == 0xE1 && nBlockSize >= EXIF_HEADER_SIZE && memcmp(pStream + nIndex + 4, "Exif", 4) == 0) {
+			return pStream + nIndex;
+		}
+		nIndex += nBlockSize;
 	}
-	int nBlockSize = pEXIFBlock[2] * 256 + pEXIFBlock[3] + 2;
-	if (nBlockSize < EXIF_HEADER_SIZE || nBlockSize > nBytesLeft) {
-		return NULL; // truncated or corrupt
-	}
-	return pEXIFBlock;
+	return NULL;
 }
 
 __int64 CalculateJPEGFileHash(void* pJPEGStream, int nStreamLength) {

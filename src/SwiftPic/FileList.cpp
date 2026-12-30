@@ -16,13 +16,17 @@
 Helpers::ESorting CFileDesc::sm_eSorting = Helpers::FS_LastModTime;
 bool CFileDesc::sm_bSortAscending = true;
 
-// Helper to add the current file of filefind object to the list
-static void AddToFileList(std::list<CFileDesc> & fileList, CFindFile & fileFind) {
-	if (!fileFind.IsDirectory()) {
-		FILETIME lastWriteTime;
-		fileFind.GetLastWriteTime(&lastWriteTime);
-		CFileDesc thisFile(fileFind.GetFilePath(), &lastWriteTime, fileFind.GetFileSize());
-		fileList.push_back(thisFile);
+// Helper to add a file to the list if it exists
+static void AddToFileList(std::list<CFileDesc> & fileList, const CString& sPath) {
+	WIN32_FIND_DATA data;
+	HANDLE hFind = ::FindFirstFile(sPath, &data);
+	if (hFind == INVALID_HANDLE_VALUE) {
+		return;
+	}
+	::FindClose(hFind);
+	if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
+		fileList.push_back(CFileDesc(sPath.Left(sPath.ReverseFind(_T('\\')) + 1) + data.cFileName, &data.ftLastWriteTime,
+			((__int64)data.nFileSizeHigh << 32) + data.nFileSizeLow));
 	}
 }
 
@@ -103,9 +107,9 @@ void CFileDesc::SetName(LPCTSTR sNewName) {
 ///////////////////////////////////////////////////////////////////////////////////
 
 // image file types supported internally, the endings of RAW files are added
-static const int cnNumEndingsInternal = 16;
+static const int cnNumEndingsInternal = 17;
 static const TCHAR* csFileEndingsInternal[cnNumEndingsInternal] = {_T("jpg"), _T("jpeg"), _T("jfif"), _T("bmp"), _T("png"),
-	_T("tif"), _T("tiff"), _T("gif"), _T("webp"), _T("jxl"), _T("avif"), _T("heif"), _T("heic"), _T("psd"), _T("psb"), _T("ico") };
+	_T("tif"), _T("tiff"), _T("gif"), _T("webp"), _T("jxl"), _T("avif"), _T("heif"), _T("heic"), _T("hif"), _T("psd"), _T("psb"), _T("ico") };
 // supported camera RAW formats
 static const TCHAR* csFileEndingsRAW = _T("*.pef;*.dng;*.crw;*.nef;*.cr2;*.mrw;*.rw2;*.orf;*.x3f;*.arw;*.kdc;*.nrw;*.dcr;*.sr2;*.raf");
 
@@ -181,10 +185,7 @@ CFileList::CFileList(const CString & sInitialFile, CDirectoryWatcher & directory
 			m_iter = FindFile(sInitialFile);
 		} else {
 			// neither image file nor directory nor list of file names - try to read anyway but normally will fail
-			CFindFile fileFind;
-			if (fileFind.FindFile(sInitialFile)) {
-				AddToFileList(m_fileList, fileFind);
-			}
+			AddToFileList(m_fileList, sInitialFile);
 			m_iter = m_fileList.begin();
 		}
 	} else {
@@ -270,6 +271,7 @@ bool CFileList::CurrentFileExists() const {
 bool CFileList::DriveHasRecycleBin(LPCTSTR filePath) {
 	TCHAR driveLetter[3];
 	if (_tcslen(filePath) < 3) return false;
+	if (_tcslen(filePath) >= MAX_PATH) return false; // not supported by the recycle bin, Windows deletes the file permanently
 	driveLetter[0] = filePath[0];
 	driveLetter[1] = filePath[1];
 	driveLetter[2] = 0;
@@ -735,11 +737,7 @@ bool CFileList::TryReadingSlideShowList(const CString & sSlideShowFile) {
 				pEnd++;
 			}
 			*pEnd = 0;
-			CFindFile fileFind;
-			CString sPath = bRelativePath ? (m_sDirectory + _T('\\') + pStart) : pStart;
-			if (fileFind.FindFile(sPath)) {
-				AddToFileList(m_fileList, fileFind);
-			}
+			AddToFileList(m_fileList, bRelativePath ? (m_sDirectory + _T('\\') + pStart) : pStart);
 		}
 	} while (nTotalChars < nRealFileSizeChars);
 

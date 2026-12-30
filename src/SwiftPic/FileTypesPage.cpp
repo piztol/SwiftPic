@@ -15,7 +15,7 @@ static const int GROUP_RAW = NUM_GROUPS - 1;
 
 static const struct { LPCTSTR Extension; int Group; } TYPES[] = {
 	{ _T(".jpg"), 0 }, { _T(".jpeg"), 0 }, { _T(".png"), 0 }, { _T(".gif"), 0 }, { _T(".bmp"), 0 }, { _T(".jfif"), 0 }, { _T(".tif"), 0 }, { _T(".tiff"), 0 },
-	{ _T(".webp"), 1 }, { _T(".avif"), 1 }, { _T(".heic"), 1 }, { _T(".heif"), 1 }, { _T(".jxl"), 1 },
+	{ _T(".webp"), 1 }, { _T(".avif"), 1 }, { _T(".heic"), 1 }, { _T(".heif"), 1 }, { _T(".hif"), 1 }, { _T(".jxl"), 1 },
 	{ _T(".psd"), 2 }, { _T(".psb"), 2 }, { _T(".ico"), 2 }
 };
 

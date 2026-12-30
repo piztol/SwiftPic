@@ -369,6 +369,7 @@ CRect GetImageAreaRect(HWND hMainWnd) {
 				if (_tcsicmp(sEnding, _T("JXL")) == 0 ||
 					_tcsicmp(sEnding, _T("HEIF")) == 0 ||
 					_tcsicmp(sEnding, _T("HEIC")) == 0 ||
+					_tcsicmp(sEnding, _T("HIF")) == 0 ||
 					_tcsicmp(sEnding, _T("AVIF")) == 0) {
 
 					if (bExceptionError) {

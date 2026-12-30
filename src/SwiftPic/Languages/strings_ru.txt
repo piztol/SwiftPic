@@ -352,3 +352,4 @@ Play animation, hold for slow motion	Воспроизвести анимацию
 Hold the pause button	Удерживать кнопку паузы
 Slow motion, release to stop at this frame	Замедление, отпустите для остановки на этом кадре
 Open with the last used app	Открыть в последнем использованном приложении
+The file will be deleted permanently, not moved to the Recycle Bin.	Файл будет удалён безвозвратно, минуя корзину.

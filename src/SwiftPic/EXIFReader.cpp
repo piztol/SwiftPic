@@ -337,57 +337,54 @@ CEXIFReader::CEXIFReader(void* pApp1Block, EImageFormat eImageFormat)
 	ReadStringTag(sModDate, pTagModDate, pTIFFHeader, bLittleEndian);
 	ParseDateString(m_dateTime, sModDate);
 
-	uint8* pTagEXIFIFD = FindTag(pIFD0, pLastIFD0, 0x8769);
-	if (pTagEXIFIFD == NULL) {
-		return;
-	}
-
 	uint8* pTagGPSIFD = FindTag(pIFD0, pLastIFD0, 0x8825);
 	if (pTagGPSIFD != NULL) {
 		ReadGPSData(pTIFFHeader, pTagGPSIFD, bLittleEndian);
 	}
 
 	// Read EXIF IFD
-	uint32 nOffsetEXIF = ReadLongTag(pTagEXIFIFD, bLittleEndian);
-	if (nOffsetEXIF == 0) {
+	uint32 nOffsetEXIF = ReadLongTag(FindTag(pIFD0, pLastIFD0, 0x8769), bLittleEndian);
+	uint8* pEXIFIFD = NULL;
+	uint8* pLastEXIF = NULL;
+	if (nOffsetEXIF != 0 && !FindIFD(nOffsetEXIF, 0, pEXIFIFD, pLastEXIF)) {
 		return;
 	}
-	uint8* pEXIFIFD;
-	uint8* pLastEXIF;
-	if (!FindIFD(nOffsetEXIF, 0, pEXIFIFD, pLastEXIF)) {
-		return;
-	}
+	// Some phones write the exposure data to IFD0
+	auto FindEXIFTag = [&](uint16 nTag) {
+		uint8* pTag = FindTag(pEXIFIFD, pLastEXIF, nTag);
+		return (pTag != NULL) ? pTag : FindTag(pIFD0, pLastIFD0, nTag);
+	};
 	m_pTagMakerNote = FindTag(pEXIFIFD, pLastEXIF, 0x927C);
-	uint8* pTagAcquisitionDate = FindTag(pEXIFIFD, pLastEXIF, 0x9003);
+	uint8* pTagAcquisitionDate = FindEXIFTag(0x9003);
 	CString sAcqDate;
 	ReadStringTag(sAcqDate, pTagAcquisitionDate, pTIFFHeader, bLittleEndian);
 	ParseDateString(m_acqDate, sAcqDate);
 
-	uint8* pTagExposureTime = FindTag(pEXIFIFD, pLastEXIF, 0x829A);
+	uint8* pTagExposureTime = FindEXIFTag(0x829A);
 	ReadRationalTag(m_exposureTime, pTagExposureTime, pTIFFHeader, bLittleEndian);
 
-	uint8* pTagExposureBias = FindTag(pEXIFIFD, pLastEXIF, 0x9204);
+	uint8* pTagExposureBias = FindEXIFTag(0x9204);
 	m_dExposureBias = ReadDoubleTag(pTagExposureBias, pTIFFHeader, bLittleEndian);
 
-	uint8* pTagFlash = FindTag(pEXIFIFD, pLastEXIF, 0x9209);
+	uint8* pTagFlash = FindEXIFTag(0x9209);
 	uint16 nFlash = ReadShortTag(pTagFlash, bLittleEndian);
 	m_bFlashFired = (nFlash & 1) != 0;
 	m_bFlashFlagPresent = pTagFlash != NULL;
 
-	uint8* pTagFocalLength = FindTag(pEXIFIFD, pLastEXIF, 0x920A);
+	uint8* pTagFocalLength = FindEXIFTag(0x920A);
 	m_dFocalLength = ReadDoubleTag(pTagFocalLength, pTIFFHeader, bLittleEndian);
 
-	uint8* pTagFNumber = FindTag(pEXIFIFD, pLastEXIF, 0x829D);
+	uint8* pTagFNumber = FindEXIFTag(0x829D);
 	m_dFNumber = ReadDoubleTag(pTagFNumber, pTIFFHeader, bLittleEndian);
 
-	uint8* pTagISOSpeed = FindTag(pEXIFIFD, pLastEXIF, 0x8827);
+	uint8* pTagISOSpeed = FindEXIFTag(0x8827);
 
-	uint8* pTagISOSpeed2 = FindTag(pEXIFIFD, pLastEXIF, 0x8833);
+	uint8* pTagISOSpeed2 = FindEXIFTag(0x8833);
 
 	m_nISOSpeed = (pTagISOSpeed != NULL) ? ReadShortTag(pTagISOSpeed, bLittleEndian) :
 		ReadLongTag(pTagISOSpeed2, bLittleEndian);
 
-	uint8* pTagLens = FindTag(pEXIFIFD, pLastEXIF, 0xA434);
+	uint8* pTagLens = FindEXIFTag(0xA434);
 	ReadStringTag(m_sLens, pTagLens, pTIFFHeader, bLittleEndian, true, 256);
 
 	uint8* pTagUserComment = FindTag(pEXIFIFD, pLastEXIF, 0x9286);

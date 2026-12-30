@@ -270,6 +270,7 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 	m_bShowZoomFactor = false;
 	m_bPanMouseCursorSet = false;
 	m_storedWindowPlacement.length = sizeof(WINDOWPLACEMENT);
+	m_bMaximizedBeforeFullScreen = false;
 	m_nMonitor = 0;
 	m_monitorRect = CRect(0, 0, 0, 0);
 	m_windowRectOnClose = CRect(0, 0, 0, 0);
@@ -2245,11 +2246,15 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 			MouseOn();
 			if (m_pCurrentImage != NULL && m_pFileList != NULL && !m_pCurrentImage->IsClipboardImage() && sp.AllowFileDeletion()) {
 				LPCTSTR currentFileName = CurrentFileName(false);
-				bool noConfirmation = nCommand == IDM_MOVE_TO_RECYCLE_BIN ||
-					(nCommand == IDM_MOVE_TO_RECYCLE_BIN_CONFIRM_PERMANENT_DELETE && CFileList::DriveHasRecycleBin(currentFileName));
+				bool hasRecycleBin = CFileList::DriveHasRecycleBin(currentFileName);
+				bool noConfirmation = hasRecycleBin && nCommand != IDM_MOVE_TO_RECYCLE_BIN_CONFIRM;
+				CString sDetails(currentFileName);
+				if (!hasRecycleBin) {
+					sDetails += CString(_T("\n\n")) + CNLS::GetString(_T("The file will be deleted permanently, not moved to the Recycle Bin."));
+				}
 				if (noConfirmation ||
-					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Delete this file?")), currentFileName, _T(SWIFTPIC_TITLE), MB_ICONWARNING,
-						{ { IDYES, CNLS::GetString(_T("Delete")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, IDYES, IDCANCEL)) {
+					IDYES == CMessageDlg::ShowButtons(m_hWnd, CNLS::GetString(_T("Delete this file?")), sDetails, _T(SWIFTPIC_TITLE), MB_ICONWARNING,
+						{ { IDYES, CNLS::GetString(_T("Delete")) }, { IDCANCEL, CNLS::GetString(_T("Cancel")) } }, hasRecycleBin ? IDYES : IDCANCEL, IDCANCEL)) {
 					GotoImage(POS_AwayFromCurrent, NO_REQUEST);
 					if (m_pFileList->DeleteFile(currentFileName)) {
 						m_pFileList->Reload();
@@ -2427,9 +2432,15 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 						CSize(MIN_WND_WIDTH, MIN_WND_HEIGHT),
 						defaultWindowRect.Size(),
 						dZoom, m_pCurrentImage, false, true);
-				this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+				if (m_bMaximizedBeforeFullScreen) {
+					m_storedWindowPlacement.showCmd = SW_SHOWMAXIMIZED;
+					this->SetWindowPlacement(&m_storedWindowPlacement);
+				} else {
+					this->SetWindowPos(HWND_TOP, windowRect.left, windowRect.top, windowRect.Width(), windowRect.Height(), SWP_NOZORDER | SWP_NOCOPYBITS);
+				}
 				this->MouseOn();
 			} else {
+				m_bMaximizedBeforeFullScreen = IsZoomed() && GetWindowPlacement(&m_storedWindowPlacement);
 				if (!IsZoomed() && (sp.ExplicitWindowRect() || !m_bAutoFitWndToImage)) {
 					// Save the old window rect to be able to restore it
 					CRect rect;
@@ -2625,14 +2636,16 @@ void CMainDlg::ExploreFile() {
 	}
 }
 
+static const int MAX_LONG_PATH = 32768; // including the terminating zero
+
 bool CMainDlg::OpenFileWithDialog(bool bFullScreen, bool bAfterStartup) {
 	StopMovieMode();
 	StopAnimation();
 	MouseOn();
 	CString sFilter = CString(CNLS::GetString(_T("Images"))) + _T("|") + CFileList::GetSupportedFileEndings() + _T("|") + CNLS::GetString(_T("All Files")) + _T("|*.*|");
-	TCHAR sFileName[MAX_PATH];
-	if (OpenFileDialog(m_hWnd, m_pFileList->Current(), sFilter, sFileName, MAX_PATH)) {
-		OpenFile(sFileName, bAfterStartup);
+	std::vector<TCHAR> fileName(MAX_LONG_PATH);
+	if (OpenFileDialog(m_hWnd, m_pFileList->Current(), sFilter, fileName.data(), fileName.size())) {
+		OpenFile(fileName.data(), bAfterStartup);
 		return true;
 	}
 	return false;
@@ -2722,7 +2735,8 @@ bool CMainDlg::SaveImage(const Annotations::AnnotationList* pAnnotations, CStrin
 	} else if (sExtension.CompareNoCase(_T("webp")) == 0) {
 		nFilterIndex = m_bUseLosslessWEBP ? 6 : 5;
 	}
-	TCHAR sNewFileName[MAX_PATH];
+	std::vector<TCHAR> newFileName(MAX_LONG_PATH);
+	TCHAR* sNewFileName = newFileName.data();
 	HCURSOR hOldCursor = ::SetCursor(::LoadCursor(NULL, IDC_WAIT));
 	EProcessingFlags eFlags = CreateDefaultProcessingFlags();
 	__int64 nLosslessSize = 0;
@@ -2735,7 +2749,7 @@ bool CMainDlg::SaveImage(const Annotations::AnnotationList* pAnnotations, CStrin
 	CSaveOptions options(m_pCurrentImage, savedRect, *m_pImageProcParams, eFlags, pAnnotations, m_nSaveQuality, nLosslessSize);
 	this->Invalidate(FALSE); // the samples have replaced the pixels processed for the screen, they are used to fade the toolbar
 	::SetCursor(hOldCursor);
-	if (SaveFileDialog(m_hWnd, NULL, sCurrentFile, sExtension, sFilter, nFilterIndex, sNewFileName, MAX_PATH, &options)) {
+	if (SaveFileDialog(m_hWnd, NULL, sCurrentFile, sExtension, sFilter, nFilterIndex, sNewFileName, newFileName.size(), &options)) {
 		m_nSaveQuality = options.Quality;
 		m_sSaveDirectory = sNewFileName;
 		m_bUseLosslessWEBP = nFilterIndex == 6;

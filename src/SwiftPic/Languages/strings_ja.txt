@@ -352,3 +352,4 @@ Play animation, hold for slow motion	アニメーションを再生、長押し�
 Hold the pause button	一時停止ボタンを長押し
 Slow motion, release to stop at this frame	スロー再生、離すとそのフレームで停止
 Open with the last used app	最後に使用したアプリで開く
+The file will be deleted permanently, not moved to the Recycle Bin.	ファイルはごみ箱に移動されず、完全に削除されます。
