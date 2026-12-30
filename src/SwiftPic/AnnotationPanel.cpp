@@ -100,6 +100,7 @@ CAnnotationPanel::CAnnotationPanel(HWND hWnd, INotifiyMouseCapture* pNotifyMouse
 		GetBtnKind(i)->SetOutlined(true);
 	}
 	AddUserPaintButton(ID_btnLabel, CNLS::GetString(_T("Text on the arrow")), &PaintLabelBtn, NULL, this);
+	GetControl<CButtonCtrl*>(ID_btnLabel)->SetSegment(true); // no background, only the border of the field changes below the mouse
 	AddUserPaintButton(ID_btnOutline, CNLS::GetString(_T("Without background")), &PaintOutlineBtn, NULL, this);
 	GetBtnOutline()->SetLabel(CNLS::GetString(_T("Outline")));
 	AddUserPaintButton(ID_btnFill, CNLS::GetString(_T("With background in the selected color")), &PaintFillBtn, NULL, this);
