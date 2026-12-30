@@ -35,7 +35,7 @@ static const int HIT_TOLERANCE = 5;
 static const int MIN_DRAG_DISTANCE = 3;
 
 // Factors relative to the base size, for the three selectable widths
-static const double LINE_WIDTH_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 0.45, 0.7, 1.0, 2.2, 5.0 };
+static const double LINE_WIDTH_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 0.7, 1.1, 1.7, 3.0, 5.0 };
 static const double TEXT_SIZE_FACTORS[] = { 2.5, 3.5, 5.0, 6.5, 8.0, 11.0, 14.0, 18.0, 24.0, 32.0 };
 static const double MOSAIC_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 2.0, 3.0, 5.0, 9.0, 15.0 };
 // the thickest one covers a line of text like a box
