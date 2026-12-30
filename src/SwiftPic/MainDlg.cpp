@@ -1710,6 +1710,8 @@ LRESULT CMainDlg::OnKeyDown(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOO
 	} else if (wParam == VK_F1) {
 		bHandled = true;
 		ExecuteCommand(IDM_HELP);
+	} else if ((wParam == VK_UP || wParam == VK_DOWN) && !bAlt && !bCtrl && !bShift && m_pThumbnailPanelCtl->GotoRow(wParam == VK_DOWN)) {
+		bHandled = true;
 	} else {
 		int nCommand = m_pKeyMap->GetCommandIdForKey((int)wParam, bAlt, bCtrl, bShift);
 		if (nCommand > 0) {

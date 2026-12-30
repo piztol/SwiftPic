@@ -112,6 +112,24 @@ bool CThumbnailPanelCtl::OnMouseMove(int nX, int nY) {
 	return true;
 }
 
+bool CThumbnailPanelCtl::GotoRow(bool bDown) {
+	int nColumns = m_pThumbnailPanel->Columns();
+	if (!IsVisible() || nColumns < 2) {
+		return false;
+	}
+	CFileList* pFileList = m_pMainDlg->GetFileList();
+	int nIndex = pFileList->CurrentIndex(), nLast = pFileList->Size() - 1;
+	if (nIndex < 0) {
+		return false;
+	}
+	if (bDown ? nIndex / nColumns < nLast / nColumns : nIndex >= nColumns) {
+		// the last row can be shorter
+		nIndex = bDown ? min(nIndex + nColumns, nLast) : nIndex - nColumns;
+		m_pMainDlg->GotoFile(std::next(pFileList->GetFileList().begin(), nIndex)->GetName());
+	}
+	return true;
+}
+
 void CThumbnailPanelCtl::OnFileSelected(void* pContext, LPCTSTR sFileName) {
 	((CThumbnailPanelCtl*)pContext)->m_pMainDlg->GotoFile(sFileName);
 }

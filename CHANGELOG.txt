@@ -9,6 +9,7 @@ SwiftPic Changelog
 - Texts and numbers can be resized at their corners
 - The mouse wheel changes the line width or the text size of the selected annotation, with Ctrl it zooms
 - The thumbnail panel can be made wider and then shows several columns, double-click its edge for one column
+- With several columns, the Up and Down keys go to the image above or below
 - The mouse pointer is no longer moved when the thumbnails are opened or closed
 - The sharpening of images shown at a reduced size can be changed with the value "Sharpen" in the settings
 

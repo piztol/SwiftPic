@@ -25,6 +25,8 @@ public:
 	bool IsPointInPanel(CPoint pt) { return IsVisible() && PanelRect().PtInRect(pt); }
 	void OnMouseWheel(int nDelta);
 	void OnThumbnailLoaded();
+	// Shows the image above or below the current one. Returns false if there is only one column.
+	bool GotoRow(bool bDown);
 
 	virtual void OnPrePaintMainDlg(HDC hPaintDC);
 	virtual bool OnMouseMove(int nX, int nY);

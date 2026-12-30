@@ -24,8 +24,8 @@ static const int TOOL_COLUMNS = 4;
 static const int TOOL_COLUMNS_COMPACT = 5;
 // Order of the tools on the panel
 static const CAnnotationPanel::ETool TOOLS_MODERN[CAnnotationPanel::NUM_TOOLS] = {
-	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Mosaic, CAnnotationPanel::TOOL_Line,
-	CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Ellipse, CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Text
+	CAnnotationPanel::TOOL_Select, CAnnotationPanel::TOOL_Pen, CAnnotationPanel::TOOL_Text, CAnnotationPanel::TOOL_Highlighter, CAnnotationPanel::TOOL_Line,
+	CAnnotationPanel::TOOL_Arrow, CAnnotationPanel::TOOL_Rectangle, CAnnotationPanel::TOOL_Ellipse, CAnnotationPanel::TOOL_Number, CAnnotationPanel::TOOL_Mosaic
 };
 
 static const unsigned int DEFAULT_COLORS[CAnnotationPanel::NUM_COLORS] = {

@@ -283,10 +283,6 @@ Point Annotation::GetTopRightPoint() const {
 		return best;
 	}
 	Rect rect = GetBounds();
-	if (type == TYPE_Ellipse) {
-		const double PART = 0.5 - 0.5 / std::sqrt(2.0);
-		return Point(rect.right - rect.Width() * PART, rect.top + rect.Height() * PART);
-	}
 	return Point(rect.right, rect.top);
 }
 
