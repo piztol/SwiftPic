@@ -6,6 +6,8 @@ SwiftPic Changelog
 - Solid, dashed and dotted lines for pen, line, arrow, ellipse and rectangle
 - Annotations can be moved with every tool except pen and highlighter. Hold Ctrl to draw on top of them.
 - Small button at the selected annotation to delete it
+- Reset in the Annotate panel removes all annotations, can be undone
+- The thinnest line is thicker, and so is the thickest one
 - Texts and numbers can be resized at their corners
 - The mouse wheel changes the line width or the text size of the selected annotation, with Ctrl it zooms
 - The thumbnail panel can be made wider and then shows several columns, double-click its edge for one column

@@ -35,12 +35,12 @@ static const int HIT_TOLERANCE = 5;
 static const int MIN_DRAG_DISTANCE = 3;
 
 // Factors relative to the base size, for the three selectable widths
-static const double LINE_WIDTH_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 0.25, 0.5, 1.0, 2.0, 3.5 };
+static const double LINE_WIDTH_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 0.45, 0.7, 1.0, 2.2, 5.0 };
 static const double TEXT_SIZE_FACTORS[] = { 2.5, 3.5, 5.0, 6.5, 8.0, 11.0, 14.0, 18.0, 24.0, 32.0 };
 static const double MOSAIC_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 2.0, 3.0, 5.0, 9.0, 15.0 };
 // the thickest one covers a line of text like a box
 static const double HIGHLIGHTER_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 6.0, 10.0, 16.0, 26.0, 42.0 };
-// text of dimension arrows
+// labels of arrows
 static const double LABEL_SIZE_FACTORS[CAnnotationPanel::NUM_WIDTHS] = { 5.0, 6.0, 7.5, 10.0, 15.0 };
 static const double CORNER_RADIUS_FACTOR = 3.0;
 // diameter of the circle
@@ -679,10 +679,8 @@ Annotation CAnnotationPanelCtl::CreateAnnotation(EType eType, const Point& p) {
 	if (eType == TYPE_Arrow) {
 		annotation.arrowKind = m_eArrowKind;
 		annotation.labelSize = GetLabelSize();
-		if (m_eArrowKind == ARROW_Dimension) {
-			annotation.text = m_sLabel;
-			CAnnotationRenderer::MeasureText(annotation);
-		}
+		annotation.text = m_sLabel;
+		CAnnotationRenderer::MeasureText(annotation);
 	}
 	annotation.points.push_back(p);
 	if (annotation.IsTwoPointShape()) {
@@ -770,10 +768,11 @@ void CAnnotationPanelCtl::EndDragging() {
 	if (eMode == DRAG_Draw) {
 		if (bOk) {
 			int nIndex = m_model.Add(m_dragged);
-			if (m_dragged.IsDimension()) {
-				// the label can be typed at once
+			if (m_dragged.type == TYPE_Arrow) {
+				// a label can be added at once, dimensions normally have one
+				m_sLabel.clear();
 				Select(nIndex);
-				StartLabelEdit();
+				if (m_dragged.IsDimension()) StartLabelEdit();
 				return;
 			}
 		}
@@ -1296,8 +1295,7 @@ void CAnnotationPanelCtl::UpdateButtons() {
 		(pCurrent != NULL) ? pCurrent->filled : bText ? m_bFillText : m_bFill);
 	m_pAnnotationPanel->ShowLineOptions((bShape && HasLineStyle(eType)) ? ((pCurrent != NULL) ? pCurrent->lineStyle : m_eLineStyle) : -1,
 		(bShape && eType == TYPE_Arrow) ? ((pCurrent != NULL) ? pCurrent->arrowKind : m_eArrowKind) : -1);
-	// only dimension arrows get the last label at once, the others when they are selected
-	m_pAnnotationPanel->ShowLabel(bShape && eType == TYPE_Arrow && (pCurrent != NULL || m_eArrowKind == ARROW_Dimension),
+	m_pAnnotationPanel->ShowLabel(bShape && eType == TYPE_Arrow,
 		(pCurrent != NULL) ? pCurrent->text.c_str() : m_sLabel.c_str());
 	m_pAnnotationPanel->RequestRepositioning(); // only the visible rows take space
 }
@@ -1353,11 +1351,11 @@ void CAnnotationPanelCtl::ChangeSelected(int nChanges, EMergeKind eMergeKind) {
 			annotation.lineStyle = m_eLineStyle;
 		}
 		if (annotation.type == TYPE_Arrow) {
-			if (nChanges & CHANGE_Kind) {
-				annotation.arrowKind = m_eArrowKind;
-				if (annotation.IsDimension() && annotation.text.empty()) annotation.text = m_sLabel;
+			if (nChanges & CHANGE_Kind) annotation.arrowKind = m_eArrowKind;
+			if (nChanges & CHANGE_Label) {
+				annotation.text = m_sLabel;
+				m_sLabel.clear(); // not for the next arrow
 			}
-			if (nChanges & CHANGE_Label) annotation.text = m_sLabel;
 			if (nChanges & CHANGE_Width) annotation.labelSize = GetLabelSize();
 			CAnnotationRenderer::MeasureText(annotation);
 		}
@@ -1413,6 +1411,13 @@ void CAnnotationPanelCtl::Delete(int nIndex) {
 	EndLabelEdit();
 	m_bHoverDelete = false;
 	m_model.Remove(nIndex);
+	Select(-1);
+}
+
+void CAnnotationPanelCtl::Reset() {
+	EndTextEdit(true);
+	m_bHoverDelete = false;
+	m_model.RemoveAll();
 	Select(-1);
 }
 

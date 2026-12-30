@@ -447,6 +447,13 @@ void Model::Remove(int nIndex) {
 	}
 }
 
+void Model::RemoveAll() {
+	if (!IsEmpty()) {
+		BeginChange();
+		m_current.list.clear();
+	}
+}
+
 int Model::GetNextNumber() const {
 	int nHighest = 0;
 	for (int i = 0; i < Count(); i++) {

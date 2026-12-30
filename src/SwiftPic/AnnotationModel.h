@@ -140,6 +140,7 @@ namespace Annotations {
 		int Add(const Annotation& annotation); // returns index of added annotation
 		void Replace(int nIndex, const Annotation& annotation, bool bSameStep = false); // bSameStep: is undone together with the last change
 		void Remove(int nIndex);
+		void RemoveAll();
 
 		// Gets the number following the highest number used, thus undoing or deleting the last number makes it available again
 		int GetNextNumber() const;

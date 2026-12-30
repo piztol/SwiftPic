@@ -252,11 +252,11 @@ void CModeBarCtl::OnPrePaintMainDlg(HDC hPaintDC) {
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAdjust)->SetActive(eMode == Mode_Adjust);
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnCrop)->SetActive(eMode == Mode_Crop);
 	m_pModeBarPanel->GetButton(CModeBarPanel::ID_btnAnnotate)->SetActive(eMode == Mode_Annotate);
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnReset)->SetShow(eMode != Mode_Annotate, false);
 	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetShow(eMode == Mode_Adjust, false);
 	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnUndo)->SetGrayed(!CanUndo(false));
 	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnRedo)->SetGrayed(!CanUndo(true));
-	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnReset)->SetGrayed((eMode == Mode_Crop) ? !m_pMainDlg->GetCropPanelCtl()->CanReset() : !m_pMainDlg->AreAdjustmentsChanged());
+	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnReset)->SetGrayed((eMode == Mode_Crop) ? !m_pMainDlg->GetCropPanelCtl()->CanReset() :
+		(eMode == Mode_Annotate) ? !m_pMainDlg->GetAnnotationPanelCtl()->HasAnnotations() : !m_pMainDlg->AreAdjustmentsChanged());
 	m_pFooterPanel->GetButton(CModeBarPanel::ID_btnCompare)->SetGrayed(!m_pMainDlg->AreAdjustmentsChanged() && !m_pMainDlg->IsAutoContrast());
 }
 
@@ -435,6 +435,9 @@ void CModeBarCtl::Reset() {
 		break;
 	case Mode_Crop:
 		m_pMainDlg->GetCropPanelCtl()->Reset();
+		break;
+	case Mode_Annotate:
+		m_pMainDlg->GetAnnotationPanelCtl()->Reset();
 		break;
 	}
 }

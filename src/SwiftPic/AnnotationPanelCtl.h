@@ -52,6 +52,7 @@ public:
 	// Commands of the panel, also used by the bar at the top of the window
 	void Undo();
 	void Redo();
+	void Reset(); // removes all annotations, can be undone
 	void UndoImage(bool bRedo); // for changes made before annotating
 	void DeleteSelected();
 	void Copy();
@@ -102,7 +103,7 @@ private:
 	int m_nTextSizeIndex;
 	Annotations::ELineStyle m_eLineStyle;
 	Annotations::EArrowKind m_eArrowKind;
-	std::wstring m_sLabel; // of the next dimension arrow
+	std::wstring m_sLabel; // of the next arrow
 	CString m_sFontName;
 
 	// Drawing or changing an annotation with the mouse. The annotation is added to the model at the end of the operation.
