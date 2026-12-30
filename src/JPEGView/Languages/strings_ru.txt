@@ -7,7 +7,7 @@ Actual size of image	Реальный размер
 All Files	Все файлы
 Apply	Применить
 Select, move or change an annotation	Выбрать, переместить или изменить пометку
-Freehand line	Произвольная линия
+Freehand line	Линия от руки
 Highlighter	Маркер
 Line	Линия
 Arrow	Стрелка
@@ -23,24 +23,24 @@ Delete selected annotation	Удалить выбранную пометку
 Copy	Скопировать
 Do you want to save the annotated image?	Сохранить изображение с пометками?
 Adjust	Коррекция
-Adjust brightness, contrast and color	Настроить яркость, контраст и цвет
+Adjust brightness, contrast and color	Настроить яркость, контрастность, цвет…
 Annotate	Пометки
 Choose zoom factor	Выбрать масштаб
 Copy image	Скопировать изображение
 Crop	Обрезка
-Crop, rotate and mirror	Обрезать, повернуть и отразить
+Crop, rotate and mirror	Обрезать, повернуть, отразить…
 File	Файл
 Image information	Сведения об изображении
 More commands and settings	Другие команды и настройки
-Rotate left	Повернуть влево
-Rotate right	Повернуть вправо
+Rotate left	Повернуть влево на 90°
+Rotate right	Повернуть вправо на 90°
 Save as...	Сохранить как...
 Settings	Настройки
 Show in folder	Показать в папке
 Zoom in	Увеличить
 Zoom out	Уменьшить
 Annotations	Пометки
-Annotate image (lines, arrows, shapes, text, mosaic)	Добавить пометки (линии, стрелки, фигуры, текст, мозаика)
+Annotate image (lines, arrows, shapes, text, mosaic)	Добавить пометки (линии, стрелки, фигуры, текст, мозаику)
 Ascending	По возрастанию
 Blend	Растворение
 Brightness	Яркость
@@ -113,16 +113,16 @@ Ratio	Пропорции
 Resize	Размер
 Straighten	Выровнять
 Open image	Открыть изображение
-Print image	Печать изображения
+Print image	Распечатать изображение
 Paste image	Вставить изображение
 Browse	Просмотр
 Resume slideshow	Продолжить слайд-шоу
 View and window	Вид и окно
-Switch between fit to window and 100%	Переключение между вписыванием в окно и 100%
+Switch between fit to window and 100%	Вписать в окно/масштаб 100%
 Full screen or window	Полноэкранный/оконный режим
 Open settings	Открыть настройки
 Settings...	Настройки...
-After restart	После перезапуска
+After restart	после перезапуска
 On	да
 Off	нет
 Choose color...	Выбрать цвет...
@@ -150,13 +150,13 @@ White	Белый
 Language	Язык
 Use only one window	Использовать только одно окно
 Other images open in the same window	Другие изображения открываются в том же окне
-Restore all defaults	Восстановить все значения
+Restore all defaults	Восстановить все значения по умолчанию
 Restore...	Восстановить...
 Color theme	Цветовая тема
 Background around the image	Фон вокруг изображения
 Mouse	Мышь
-Change the image with the mouse wheel	Листать изображения колесом мыши
-Zoom with Ctrl and the mouse wheel	Масштаб с помощью Ctrl и колеса мыши
+Change the image with the mouse wheel	Смена изображений колесом мыши
+Zoom with Ctrl and the mouse wheel	Масштабирование – колесом мыши с нажатым Ctrl
 Show	Показать
 Restore default	Восстановить значение по умолчанию
 Open image...	Открыть изображение...
@@ -186,23 +186,23 @@ Copy the edited image to the clipboard	Скопировать изменённо
 The image was copied to the clipboard as shown	Изображение скопировано в буфер обмена в показанном виде
 The selected area was copied to the clipboard as shown	Выделенная область скопирована в буфер обмена в показанном виде
 The image could not be copied to the clipboard	Не удалось скопировать изображение в буфер обмена
-Do you want to save the changes to this image?	Сохранить изменения этого изображения?
+Do you want to save the changes to this image?	Сохранить изменения в этом изображении?
 "Save" overwrites the original file. This cannot be undone.	«Сохранить» заменяет исходный файл. Это действие нельзя отменить.
 Current size:	Текущий размер:
 Select Color	Выбор цвета
-Select an area to copy it or to zoom into it	Выделите область, чтобы скопировать или увеличить её
+Select an area to copy it or to zoom into it	Выделить область для копирования или увеличения
 The settings cannot be saved.	Не удаётся сохранить настройки.
-Changes are saved immediately.	Изменения сохраняются сразу.
+Changes are saved immediately.	* Изменения сохраняются сразу!
 Hold to see the original image	Удерживайте, чтобы увидеть исходное изображение
 Outline	Контур
 Filled	Заливка
 Original	Исходн.
 More	Ещё
-Click again to swap width and height	Нажмите ещё раз, чтобы поменять ширину и высоту местами
+Click again to swap width and height	Нажмите ещё раз, чтобы поменять местами ширину и высоту
 Turn left	Влево
 Turn right	Вправо
-Flip H	По гориз.
-Flip V	По верт.
+Flip H	⇔
+Flip V	⇕
 Rotate and flip	Поворот и отражение
 Apply crop	Обрезать
 Highlights	Света
@@ -267,7 +267,7 @@ Show each image for a longer time	Показывать каждое изобра
 Quality:	Качество:
 default	по умолчанию
 Show the images in this folder	Показать изображения в этой папке
-SwiftPic is a small and fast image viewer and editor.	SwiftPic — небольшая быстрая программа для просмотра и правки изображений.
+SwiftPic is a small and fast image viewer and editor.	SwiftPic – небольшая быстрая программа для просмотра и правки изображений.
 Stop slideshow	Остановить слайд-шоу
 Slide	Сдвиг
 Edit: adjust, crop and annotate	Правка: коррекция, обрезка и пометки
@@ -279,12 +279,12 @@ Common formats	Распространённые форматы
 Newer formats	Новые форматы
 Other formats	Другие форматы
 Camera RAW	RAW-форматы камер
-%d of %d open with SwiftPic	Открываются в SwiftPic: %d из %d
-In the Windows settings, click the program below %s and choose SwiftPic.	В параметрах Windows нажмите программу под %s и выберите SwiftPic.
+%d of %d open with SwiftPic	Связано с SwiftPic: %d из %d
+In the Windows settings, click the program below %s and choose SwiftPic.	В настройках Windows нажмите программу под %s и выберите SwiftPic.
 Rename file	Переименовать файл
 Animated images can't be edited	Анимированные изображения нельзя редактировать
 About	О программе
-A small, fast image viewer with basic editing: crop, adjust and annotate	Быстрая программа просмотра изображений с правкой (обрезка, коррекция, пометки)
+A small, fast image viewer with basic editing: crop, adjust and annotate	Быстрая программа просмотра изображений с функциями редактирования (обрезка, коррекция, пометки)
 Updates	Обновления
 Check now	Проверить
 Checking...	Проверка...
@@ -295,10 +295,10 @@ Download page	Страница загрузки
 Website	Сайт
 Open	Открыть
 Feedback	Обратная связь
-Report a problem or suggest something	Сообщить о проблеме или предложить идею
+Report a problem or suggest something	Сообщить о проблеме, предложить идею
 GitHub issues	GitHub Issues
 File types are not changed	Типы файлов не изменяются
-SwiftPic and the libraries it contains	SwiftPic и входящие в него библиотеки
+SwiftPic and the libraries it contains	SwiftPic и входящих в него библиотек
 Open with	Открыть с помощью
 Choose another app...	Выбрать другое приложение...
 The app could not be started.	Не удалось запустить приложение.
@@ -306,23 +306,23 @@ Wheel on a slider	Колесо на ползунке
 Change the value in steps of 3, with Shift in steps of 10	Изменить значение шагами по 3, с Shift шагами по 10
 Portable mode	Портативный режим
 Settings are stored in Windows	Настройки хранятся в Windows
-Settings are stored in SwiftPic.ini next to the program	Настройки в SwiftPic.ini рядом с программой
+Settings are stored in SwiftPic.ini next to the program	Настройки – в файле SwiftPic.ini рядом с программой
 The program folder is write-protected. Move SwiftPic to another folder, for example on a USB stick.	Папка программы защищена от записи. Переместите SwiftPic в другую папку, например на USB-накопитель.
 This is a %s file named .%s	Это файл %s с расширением .%s
 Rename to .%s	Переименовать в .%s
-Magnifier lens, while the key is pressed	Лупа, пока клавиша нажата
+Magnifier lens, while the key is pressed	Лупа (пока нажата клавиша)
 Hold the button	Удерживать кнопку
-Magnifier lens, while the whole image is visible	Лупа, когда видно всё изображение
-Original image, while adjusting	Исходное изображение, во время коррекции
+Magnifier lens, while the whole image is visible	Лупа (когда видно всё изображение)
+Original image, while adjusting	Исходное изображение (при коррекции)
 Numbers, each click adds the next one	Номера, каждый щелчок добавляет следующий
 Number	Номер
 Arrow keys	Клавиши со стрелками
-Move the selected annotation, with Shift in larger steps	Переместить пометку, с Shift — большими шагами
+Move the selected annotation, with Shift in larger steps	Переместить пометку, с Shift – большими шагами
 Do you want to save the pasted image?	Сохранить вставленное изображение?
 Window at startup	Окно при запуске
-Check automatically	Проверять автоматически
-Once a day. Nothing is installed without your click.	Раз в день. Без вашего щелчка ничего не устанавливается.
-Checks GitHub for a new version	Проверяет наличие новой версии на GitHub
+Check automatically	Проверять автоматически раз в день
+Once a day. Nothing is installed without your click.	Без вашего ведома ничего не устанавливается
+Checks GitHub for a new version	Проверка наличия новой версии на GitHub
 New version %s	Новая версия %s
 Downloading %d %%	Загрузка %d %%
 Restart to update	Перезапустить и обновить
@@ -331,33 +331,33 @@ You have version %s. Your settings are kept.	У вас версия %s. Ваши
 Update it with this command:	Обновите этой командой:
 Windows will ask for administrator rights.	Windows запросит права администратора.
 Update now	Обновить
-What's new	Что нового
+What's new	Что нового?
 Skip this version	Пропустить версию
 Later	Позже
 Update...	Обновить...
 The update could not be installed	Не удалось установить обновление
 You can download it from the website instead.	Вы можете загрузить его с сайта.
 Close the other SwiftPic windows first.	Сначала закройте другие окна SwiftPic.
-Drop an image here	Перетащите изображение сюда
+Drop an image here	Перетащите сюда изображение
 Paste	Вставить
 Set	Выбрать
 Default Apps Settings	Параметры приложений по умолчанию
 Windows asks you to confirm the common types	Для распространённых типов Windows запросит подтверждение
 Help	Справка
 Keyboard	Клавиатура
-Previous or next image	Предыдущее или следующее изображение
-First or last image	Первое или последнее изображение
-Zoom out or in	Уменьшить или увеличить
-Undo or redo	Отменить или повторить
-Show or hide the toolbar in full screen	Показать или скрыть панель в полноэкранном режиме
+Previous or next image	Предыдущее/следующее изображение
+First or last image	Первое/последнее изображение
+Zoom out or in	Уменьшить/увеличить
+Undo or redo	Отменить/повторить
+Show or hide the toolbar in full screen	Показать/скрыть панель в полноэкранном режиме
 Estimated size:	Примерный размер:
 This image is too large to edit or save	Это изображение слишком большое для редактирования или сохранения
 Shown at a reduced size, for viewing only	Показано в уменьшенном виде, только для просмотра
-Image information, in full screen as a line over the image	Информация об изображении, в полноэкранном режиме — строкой поверх изображения
+Image information, in full screen as a line over the image	Информация об изображении, в полноэкранном режиме – строка поверх
 Enlarge small images	Увеличивать маленькие изображения
 Loading	Загрузка
 Pause animation, hold for slow motion	Приостановить анимацию, удерживать для замедления
 Play animation, hold for slow motion	Воспроизвести анимацию, удерживать для замедления
 Hold the pause button	Удерживать кнопку паузы
-Slow motion, release to stop at this frame	Замедление, отпустите для остановки
+Slow motion, release to stop at this frame	Замедление, отпустите для остановки на этом кадре
 Open with the last used app	Открыть в последнем использованном приложении

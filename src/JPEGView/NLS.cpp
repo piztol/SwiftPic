@@ -77,9 +77,10 @@ void CNLS::ReadStringTable(LPCTSTR sLanguageCode) {
 	std::string sUtf8;
 	if (_tcsicmp(sLanguageCode, _T("auto")) == 0) {
 		TCHAR sLanguage[16], sCountry[16];
-		LCID threadLocale = ::GetThreadLocale();
-		::GetLocaleInfo(threadLocale, LOCALE_SISO639LANGNAME, sLanguage, _countof(sLanguage));
-		::GetLocaleInfo(threadLocale, LOCALE_SISO3166CTRYNAME, sCountry, _countof(sCountry));
+		// the language Windows is displayed in, not the format for dates and numbers
+		LCID displayLocale = MAKELCID(::GetUserDefaultUILanguage(), SORT_DEFAULT);
+		::GetLocaleInfo(displayLocale, LOCALE_SISO639LANGNAME, sLanguage, _countof(sLanguage));
+		::GetLocaleInfo(displayLocale, LOCALE_SISO3166CTRYNAME, sCountry, _countof(sCountry));
 		if (!ReadTranslation(CString(sLanguage) + _T("-") + sCountry, sUtf8) && !ReadTranslation(sLanguage, sUtf8) &&
 			// the only Portuguese translation is the Brazilian one
 			(_tcsicmp(sLanguage, _T("pt")) != 0 || !ReadTranslation(_T("pt-br"), sUtf8))) {
