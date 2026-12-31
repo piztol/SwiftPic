@@ -71,6 +71,9 @@ STRINGS_ZH       TRANSLATION "Languages\\strings_zh.txt"
 // Licenses of the program and its libraries, written by extras\scripts\make-licenses.ps1
 LICENSES         LICENSETEXT "res\\Licenses.txt"
 
+// Font for annotations, see CAnnotationRenderer::EMBEDDED_FONT
+ANNOTATION_FONT  RCDATA "res\\DarumadropOne-Regular.ttf"
+
 
 
 /////////////////////////////////////////////////////////////////////////////

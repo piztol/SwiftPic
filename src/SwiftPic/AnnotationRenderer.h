@@ -7,6 +7,9 @@
 class CAnnotationRenderer
 {
 public:
+	// Name of the font that is part of the program. It has no Cyrillic and no Chinese characters.
+	static constexpr LPCWSTR EMBEDDED_FONT = L"Darumadrop One";
+
 	// Describes the image to draw on.
 	// Position of annotation in this image = Origin + position in original image * Scale
 	struct CTarget {

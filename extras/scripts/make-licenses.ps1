@@ -56,6 +56,7 @@ function Add-Section($title, $content) {
 [void]$text.Append("Contents:`n- GNU General Public License, version 2`n")
 foreach ($name in $versions.Keys) { [void]$text.Append("- $name $($versions[$name])`n") }
 [void]$text.Append("- X3F tools and DCB demosaic (part of libraw)`n")
+[void]$text.Append("- Darumadrop One (font)`n")
 
 Add-Section 'GNU General Public License, version 2' ([IO.File]::ReadAllText("$repo\COPYING.txt"))
 foreach ($name in $versions.Keys) {
@@ -69,6 +70,7 @@ foreach ($name in $versions.Keys) {
 	Add-Section "$name $($versions[$name])" $content
 }
 Add-Section 'X3F tools and DCB demosaic (part of libraw)' $x3f
+Add-Section 'Darumadrop One (font)' ([IO.File]::ReadAllText("$repo\src\SwiftPic\res\DarumadropOne-OFL.txt"))
 
 $target = "$repo\src\SwiftPic\res\Licenses.txt"
 [IO.File]::WriteAllText($target, $text.ToString().Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding($false)))

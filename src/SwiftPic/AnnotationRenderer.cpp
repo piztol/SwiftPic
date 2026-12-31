@@ -22,9 +22,26 @@ static Gdiplus::PointF ToGdiplusPoint(const Point& p) {
 	return Gdiplus::PointF((Gdiplus::REAL)p.x, (Gdiplus::REAL)p.y);
 }
 
+// The font family in the resources, NULL if the annotation uses another one or on errors.
+// GDI+ drops a memory font when any family object of it is deleted: keep this one, and never call Font::GetFamily() for it.
+static const Gdiplus::FontFamily* GetEmbeddedFamily(const Annotation& annotation) {
+	if (annotation.fontName != CAnnotationRenderer::EMBEDDED_FONT) return NULL;
+	static const Gdiplus::FontFamily* s_pFamily = []() {
+		Gdiplus::PrivateFontCollection* pFonts = new Gdiplus::PrivateFontCollection();
+		HMODULE hModule = ::GetModuleHandle(NULL);
+		HRSRC hResource = ::FindResource(hModule, _T("ANNOTATION_FONT"), RT_RCDATA);
+		HGLOBAL hData = (hResource == NULL) ? NULL : ::LoadResource(hModule, hResource);
+		if (hData != NULL) pFonts->AddMemoryFont(::LockResource(hData), (INT)::SizeofResource(hModule, hResource));
+		return new Gdiplus::FontFamily(CAnnotationRenderer::EMBEDDED_FONT, pFonts);
+	}();
+	return s_pFamily->IsAvailable() ? s_pFamily : NULL;
+}
+
 // The font size of text annotations is in pixels of the original image
 static Gdiplus::Font* CreateTextFont(const Annotation& annotation) {
 	Gdiplus::REAL fSize = (Gdiplus::REAL)max(1.0, annotation.FontSize());
+	const Gdiplus::FontFamily* pEmbedded = GetEmbeddedFamily(annotation);
+	if (pEmbedded != NULL) return new Gdiplus::Font(pEmbedded, fSize, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
 	Gdiplus::Font* pFont = new Gdiplus::Font(annotation.fontName.empty() ? TEXT_FONT : annotation.fontName.c_str(), fSize, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
 	if (!pFont->IsAvailable()) {
 		delete pFont;
@@ -37,9 +54,13 @@ static Gdiplus::Font* CreateTextFont(const Annotation& annotation) {
 static void DrawOutlinedText(Gdiplus::Graphics& graphics, const Annotation& annotation, const Gdiplus::PointF& pos, const Gdiplus::StringFormat& format) {
 	std::unique_ptr<Gdiplus::Font> pFont(CreateTextFont(annotation));
 	Gdiplus::FontFamily family;
-	pFont->GetFamily(&family);
+	const Gdiplus::FontFamily* pFamily = GetEmbeddedFamily(annotation);
+	if (pFamily == NULL) {
+		pFont->GetFamily(&family);
+		pFamily = &family;
+	}
 	Gdiplus::GraphicsPath path;
-	path.AddString(annotation.text.c_str(), -1, &family, pFont->GetStyle(), pFont->GetSize(), pos, &format);
+	path.AddString(annotation.text.c_str(), -1, pFamily, pFont->GetStyle(), pFont->GetSize(), pos, &format);
 	// black or white, whatever has the higher contrast to the text
 	Gdiplus::Pen pen(ToGdiplusColor(IsLightColor(annotation.color, 120) ? 0x1C1C1C : 0xFFFFFF, 255), (Gdiplus::REAL)(2 * TEXT_OUTLINE * annotation.FontSize()));
 	pen.SetLineJoin(Gdiplus::LineJoinRound);

@@ -5,6 +5,7 @@ SwiftPic Changelog
 - Ctrl+V opens an image file or folder that was copied in the Explorer
 - Menus have round corners (Windows 11) and a softer frame
 - Annotate: new, less glaring default colors
+- Annotate: the playful font Darumadrop One is part of the program
 - More space above undo, redo and Reset in the edit panels
 
 [1.12.0] 2026-12-31

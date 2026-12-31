@@ -1543,7 +1543,7 @@ static int SelectFromMenu(CMainDlg* pMainDlg, const CRect& buttonRect, const std
 void CAnnotationPanelCtl::SelectFont() {
 	// common fonts with a different look, only the installed ones are offered
 	static const LPCTSTR FONTS[] = {
-		_T("Segoe UI"), _T("Arial"), _T("Calibri"), _T("Verdana"), _T("Georgia"), _T("Times New Roman"), _T("Consolas"), _T("Comic Sans MS"), _T("Segoe Print"), _T("Impact"),
+		_T("Segoe UI"), _T("Arial"), _T("Calibri"), _T("Verdana"), _T("Georgia"), _T("Times New Roman"), _T("Consolas"), _T("Comic Sans MS"), _T("Segoe Print"), CAnnotationRenderer::EMBEDDED_FONT, _T("Impact"),
 		_T("Microsoft YaHei"), _T("SimSun"), _T("KaiTi"), _T("Microsoft JhengHei"), _T("Yu Gothic"), _T("Malgun Gothic")
 	};
 	const Annotation* pCurrent = GetCurrent();
@@ -1557,7 +1557,7 @@ void CAnnotationPanelCtl::SelectFont() {
 		_tcscpy_s(logFont.lfFaceName, sFont);
 		CString sName;
 		::EnumFontFamiliesEx(dc, &logFont, (FONTENUMPROC)&FontFoundProc, (LPARAM)&sName, 0);
-		if (!sName.IsEmpty()) {
+		if (!sName.IsEmpty() || _tcscmp(sFont, CAnnotationRenderer::EMBEDDED_FONT) == 0) {
 			if (sCurrent == sFont) nChecked = (int)names.size();
 			names.push_back(sFont);
 		}
