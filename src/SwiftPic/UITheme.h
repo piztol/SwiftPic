@@ -61,6 +61,8 @@ namespace UITheme {
 	void ApplyToTitleBar(HWND hWnd);
 	// Rounds the corners of a popup window and removes the old shadow from its window class. Needs Windows 11, does nothing on older versions.
 	bool RoundCorners(HWND hWnd); // false before Windows 11
+	// A cloaked window is painted as usual but not visible on the screen
+	void Cloak(HWND hWnd, bool bCloak);
 	// Uses dark or light colors for the standard controls and scroll bars in the given window. The text colors must be set by the window.
 	void ApplyToControls(HWND hWnd);
 

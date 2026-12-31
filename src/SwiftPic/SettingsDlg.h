@@ -57,14 +57,19 @@ private:
 // List of values. Does not change the value with the mouse wheel but scrolls the page.
 class CSettingsCombo : public CWindowImpl<CSettingsCombo, CComboBox> {
 public:
+	static const UINT WM_UNCLOAK_LIST = WM_APP + 1;
+
 	CSettingsCombo() : m_pStyle(NULL), m_bHot(false) {}
 	void SetStyle(CSettingsStyle* pStyle) { m_pStyle = pStyle; }
 	// Heights and rounded corners of the list, to be called after creating the window
 	void InitLook();
+	// To be called for CBN_DROPDOWN
+	void SkipAnimation();
 	// Paints an entry of the opened list
 	void DrawItem(const DRAWITEMSTRUCT& draw);
 
 	BEGIN_MSG_MAP(CSettingsCombo)
+		MESSAGE_HANDLER(WM_UNCLOAK_LIST, OnUncloakList)
 		MESSAGE_HANDLER(WM_MOUSEWHEEL, OnMouseWheel)
 		MESSAGE_HANDLER(WM_PAINT, OnPaint)
 		MESSAGE_HANDLER(WM_PRINTCLIENT, OnPrintClient)
@@ -92,6 +97,7 @@ private:
 	bool m_bHot;
 
 	void Paint(HDC hDC);
+	LRESULT OnUncloakList(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnPrintClient(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled);
 	LRESULT OnEraseBackground(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bHandled) { return 1; }

@@ -457,6 +457,11 @@ void ApplyToTitleBar(HWND hWnd) {
 	}
 }
 
+void Cloak(HWND hWnd, bool bCloak) {
+	const DWORD CLOAK = 13;
+	SetDwmAttribute(hWnd, CLOAK, bCloak);
+}
+
 bool RoundCorners(HWND hWnd) {
 	const DWORD WINDOW_CORNER_PREFERENCE = 33, ROUND = 2; // 3 is the small radius of standard menus
 	if (FAILED(SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND))) return false;

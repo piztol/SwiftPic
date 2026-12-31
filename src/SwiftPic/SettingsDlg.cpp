@@ -257,6 +257,28 @@ void CSettingsCombo::InitLook() {
 	if (GetComboBoxInfo(&info)) UITheme::RoundCorners(info.hwndList);
 }
 
+// Windows slides in the entries, but the frame and shadow of a round window are complete at once. It does not animate
+// a window that is already visible. Windows sets the right position after CBN_DROPDOWN, the list is cloaked until then.
+void CSettingsCombo::SkipAnimation() {
+	COMBOBOXINFO info{ 0 };
+	info.cbSize = sizeof(info);
+	if (GetComboBoxInfo(&info)) {
+		UITheme::Cloak(info.hwndList, true);
+		::SetWindowPos(info.hwndList, NULL, -32000, -32000, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+		PostMessage(WM_UNCLOAK_LIST);
+	}
+}
+
+LRESULT CSettingsCombo::OnUncloakList(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
+	COMBOBOXINFO info{ 0 };
+	info.cbSize = sizeof(info);
+	if (GetComboBoxInfo(&info)) {
+		::UpdateWindow(info.hwndList);
+		UITheme::Cloak(info.hwndList, false);
+	}
+	return 0;
+}
+
 void CSettingsCombo::Paint(HDC hDC) {
 	const UITheme::Palette& colors = UITheme::Colors();
 	CRect rect;
@@ -1006,6 +1028,8 @@ LRESULT CSettingsPage::OnCommand(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BO
 		case Type_Color:
 			if (nCode == CBN_SETFOCUS) {
 				MakeVisible(pRow);
+			} else if (nCode == CBN_DROPDOWN) {
+				pRow->cbValues.SkipAnimation();
 			} else if (nCode == CBN_SELCHANGE && pRow->cbValues.GetDroppedState()) {
 				break; // wait until the list is closed
 			} else if (nCode == CBN_SELENDCANCEL) {
