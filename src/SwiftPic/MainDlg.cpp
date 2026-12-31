@@ -699,6 +699,9 @@ LRESULT CMainDlg::OnPaint(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, B
 		CSize clippedSize(min(m_clientRect.Width(), newSize.cx), min(m_clientRect.Height(), newSize.cy));
 		CPoint offsetsInImage = m_pCurrentImage->ConvertOffset(newSize, clippedSize, m_offsets);
 
+		// a setting and no edit, also for images that were loaded before it was changed
+		m_pImageProcParams->Sharpen = CSettingsProvider::This().Sharpen();
+
 		void* pDIBData;
 		if (m_pTiltCorrectionPanelCtl->IsVisible()) {
 			pDIBData = m_pTiltCorrectionPanelCtl->GetDIBForPreview(newSize, clippedSize, offsetsInImage, 
@@ -3589,7 +3592,7 @@ bool CMainDlg::AreAdjustmentsChanged() {
 	}
 	const CImageProcessingParams& a = *m_pImageProcParams;
 	const CImageProcessingParams& b = *m_pImageProcParamsLoaded;
-	const double values[][2] = { { a.Contrast, b.Contrast }, { a.Gamma, b.Gamma }, { a.Saturation, b.Saturation }, { a.Sharpen, b.Sharpen },
+	const double values[][2] = { { a.Contrast, b.Contrast }, { a.Gamma, b.Gamma }, { a.Saturation, b.Saturation },
 		{ a.ColorCorrectionFactor, b.ColorCorrectionFactor }, { a.ContrastCorrectionFactor, b.ContrastCorrectionFactor },
 		// not used without this flag
 		{ m_bLDC ? a.LightenShadows : 0, m_bLDC ? b.LightenShadows : 0 }, { m_bLDC ? a.DarkenHighlights : 0, m_bLDC ? b.DarkenHighlights : 0 },
@@ -3607,10 +3610,10 @@ bool CMainDlg::AreAdjustmentsChanged() {
 CString CMainDlg::GetEditSignature() {
 	const CImageProcessingParams& p = *m_pImageProcParams;
 	CString sSignature;
-	sSignature.Format(_T("%p %d %d %d %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f"), (void*)m_pCurrentImage,
+	sSignature.Format(_T("%p %d %d %d %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f"), (void*)m_pCurrentImage,
 		(m_pCurrentImage == NULL) ? 0 : m_pCurrentImage->GetEditId(), m_nRotation % 360,
 		(int)(CreateDefaultProcessingFlags() & (PFLAG_AutoContrast | PFLAG_LDC)),
-		p.Contrast, p.Gamma, p.Saturation, p.Sharpen, p.ColorCorrectionFactor, p.ContrastCorrectionFactor,
+		p.Contrast, p.Gamma, p.Saturation, p.ColorCorrectionFactor, p.ContrastCorrectionFactor,
 		p.LightenShadows, p.DarkenHighlights, p.LightenShadowSteepness, p.CyanRed, p.MagentaGreen, p.YellowBlue,
 		p.UnsharpAmount, p.UnsharpRadius, p.UnsharpThreshold);
 	return sSignature;

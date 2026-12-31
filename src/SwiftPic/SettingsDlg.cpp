@@ -531,9 +531,9 @@ void CSettingsPage::FillValues(Row* pRow) {
 		}
 	}
 
-	// Colors and window sizes that have no name are shown as they are. Other unknown values are of earlier versions, the default is used.
+	// Colors, window sizes and numbers that have no name are shown as they are. Other unknown values are of earlier versions, the default is used.
 	CString sValue = CSettingsDlg::GetValue(item);
-	bool bShowUnknown = item.Type == Type_Color || _tcscmp(item.Key, _T("DefaultWindowRect")) == 0;
+	bool bShowUnknown = item.Type == Type_Color || _tcscmp(item.Key, _T("DefaultWindowRect")) == 0 || _tcscmp(item.Key, _T("Sharpen")) == 0;
 	int nSelected = -1;
 	for (size_t i = 0; i < pRow->values.size() && nSelected < 0; i++) {
 		if (CSettingsDlg::AreValuesEqual(item, sValue, pRow->values[i])) nSelected = (int)i;

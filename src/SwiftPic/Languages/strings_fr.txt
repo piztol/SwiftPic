@@ -148,6 +148,11 @@ Restore all defaults	Rétablir toutes les valeurs par défaut
 Restore...	Rétablir...
 Color theme	Thème de couleurs
 Background around the image	Arrière-plan autour de l'image
+Sharpen reduced images	Netteté des images réduites
+Slight	Légère
+Medium	Moyenne
+Strong	Forte
+Only changes the view, not the file	Modifie seulement l'affichage
 Mouse	Souris
 Change the image with the mouse wheel	Changer d'image avec la molette
 Zoom with Ctrl and the mouse wheel	Zoomer avec Ctrl et la molette

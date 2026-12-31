@@ -38,6 +38,14 @@ static const Option OPT_BACKGROUND[] = {
 	{ NULL, NULL }
 };
 
+static const Option OPT_SHARPEN[] = {
+	{ _T("0"), _T("Off") },
+	{ _T("0.1"), _T("Slight") },
+	{ _T("0.2"), _T("Medium") },
+	{ _T("0.3"), _T("Strong") },
+	{ NULL, NULL }
+};
+
 static const Item ITEMS[] = {
 	{ 0, Type_Choice, _T("Language"), _T("auto"),
 		_T("Language"),
@@ -51,6 +59,10 @@ static const Item ITEMS[] = {
 		_T("Background around the image"),
 		NULL,
 		OPT_BACKGROUND, 0, 0, false, 0, NULL },
+	{ 0, Type_Choice, _T("Sharpen"), _T("0.1"),
+		_T("Sharpen reduced images"),
+		_T("Only changes the view, not the file"),
+		OPT_SHARPEN, 0, 0, false, 0, NULL },
 	{ 0, Type_Choice, _T("DefaultWindowRect"), _T("image"),
 		_T("Window at startup"),
 		NULL,

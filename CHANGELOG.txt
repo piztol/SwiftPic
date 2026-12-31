@@ -4,6 +4,7 @@ SwiftPic Changelog
 [1.13.0] 2026-12-31
 - Ctrl+V opens an image file or folder that was copied in the Explorer
 - Menus have round corners (Windows 11) and a softer frame
+- Images shown at a reduced size are sharpened less. The new setting "Sharpen reduced images" offers off, slight (default), medium and strong (as before).
 - Annotate: new, less glaring default colors
 - Annotate: the playful font Darumadrop One is part of the program
 - More space above undo, redo and Reset in the edit panels

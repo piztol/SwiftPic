@@ -149,6 +149,11 @@ Restore all defaults	全部恢复默认
 Restore...	恢复...
 Color theme	颜色主题
 Background around the image	图片四周的背景色
+Sharpen reduced images	缩小显示时锐化
+Slight	轻微
+Medium	中等
+Strong	强
+Only changes the view, not the file	只影响显示，不会更改文件
 Mouse	鼠标
 Change the image with the mouse wheel	用滚轮切换图片
 Zoom with Ctrl and the mouse wheel	缩放改用 Ctrl 加滚轮

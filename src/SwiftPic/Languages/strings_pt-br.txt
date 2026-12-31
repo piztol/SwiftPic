@@ -148,6 +148,11 @@ Restore all defaults	Restaurar todos os padrões
 Restore...	Restaurar...
 Color theme	Tema de cores
 Background around the image	Fundo ao redor da imagem
+Sharpen reduced images	Nitidez de imagens reduzidas
+Slight	Leve
+Medium	Média
+Strong	Forte
+Only changes the view, not the file	Muda só a exibição, não o arquivo
 Mouse	Mouse
 Change the image with the mouse wheel	Trocar de imagem com a roda do mouse
 Zoom with Ctrl and the mouse wheel	Zoom com Ctrl e a roda do mouse

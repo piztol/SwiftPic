@@ -148,6 +148,11 @@ Restore all defaults	Восстановить все значения по ум�
 Restore...	Восстановить...
 Color theme	Цветовая тема
 Background around the image	Фон вокруг изображения
+Sharpen reduced images	Резкость при уменьшении
+Slight	Слабая
+Medium	Средняя
+Strong	Сильная
+Only changes the view, not the file	Файл не изменяется
 Mouse	Мышь
 Change the image with the mouse wheel	Смена изображений колесом мыши
 Zoom with Ctrl and the mouse wheel	Масштабирование – колесом мыши с нажатым Ctrl

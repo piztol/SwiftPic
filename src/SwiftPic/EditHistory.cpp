@@ -8,7 +8,7 @@ static const size_t MAX_STEPS = 200;
 bool CEditHistory::Adjustments::IsEqual(const Adjustments& other) const {
 	const CImageProcessingParams& a = params;
 	const CImageProcessingParams& b = other.params;
-	const double values[][2] = { { a.Contrast, b.Contrast }, { a.Gamma, b.Gamma }, { a.Saturation, b.Saturation }, { a.Sharpen, b.Sharpen },
+	const double values[][2] = { { a.Contrast, b.Contrast }, { a.Gamma, b.Gamma }, { a.Saturation, b.Saturation },
 		{ a.ColorCorrectionFactor, b.ColorCorrectionFactor }, { a.ContrastCorrectionFactor, b.ContrastCorrectionFactor },
 		{ a.LightenShadows, b.LightenShadows }, { a.DarkenHighlights, b.DarkenHighlights },
 		{ a.UnsharpAmount, b.UnsharpAmount },

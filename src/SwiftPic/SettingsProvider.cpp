@@ -95,7 +95,7 @@ void CSettingsProvider::ReadSettings() {
 		(sEffect.CompareNoCase(_T("Slide")) == 0) ? Helpers::TE_Slide : Helpers::TE_Blend;
 	m_bShowThumbnails = GetBool(_T("ShowThumbnails"), false);
 	m_nThumbnailColumns = min(8, max(1, _ttoi(GetString(_T("ThumbnailColumns"), _T("1")))));
-	m_dSharpen = min(max(_tstof(GetString(_T("Sharpen"), _T("0.3"))), 0.0), 0.5); // not in the settings window
+	m_dSharpen = min(max(_tstof(GetString(_T("Sharpen"), _T("0.1"))), 0.0), 0.5);
 	m_bShowInfoLine = GetBool(_T("ShowInfoLine"), false);
 	m_bIsSortedAscending = GetBool(_T("FileSortAscending"), true);
 	m_bNavigateMouseWheel = GetBool(_T("NavigateWithMouseWheel"), false);

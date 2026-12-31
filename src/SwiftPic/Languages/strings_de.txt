@@ -148,6 +148,11 @@ Restore all defaults	Alle Standardwerte wiederherstellen
 Restore...	Zurücksetzen...
 Color theme	Farbschema
 Background around the image	Hintergrund um das Bild
+Sharpen reduced images	Verkleinerte Bilder schärfen
+Slight	Leicht
+Medium	Mittel
+Strong	Stark
+Only changes the view, not the file	Ändert nur die Anzeige
 Mouse	Maus
 Change the image with the mouse wheel	Bild mit dem Mausrad wechseln
 Zoom with Ctrl and the mouse wheel	Mit Strg und Mausrad zoomen

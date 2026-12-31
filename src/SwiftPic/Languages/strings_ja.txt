@@ -148,6 +148,11 @@ Restore all defaults	すべて既定値に戻す
 Restore...	既定値に戻す...
 Color theme	配色テーマ
 Background around the image	画像の周りの背景色
+Sharpen reduced images	縮小表示時のシャープ
+Slight	弱
+Medium	中
+Strong	強
+Only changes the view, not the file	ファイルは変更されません
 Mouse	マウス
 Change the image with the mouse wheel	マウス ホイールで画像を切り替え
 Zoom with Ctrl and the mouse wheel	Ctrl + マウス ホイールで拡大と縮小
