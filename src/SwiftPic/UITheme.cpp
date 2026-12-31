@@ -458,8 +458,8 @@ void ApplyToTitleBar(HWND hWnd) {
 }
 
 bool RoundCorners(HWND hWnd) {
-	const DWORD WINDOW_CORNER_PREFERENCE = 33, ROUND_SMALL = 3;
-	return SUCCEEDED(SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND_SMALL));
+	const DWORD WINDOW_CORNER_PREFERENCE = 33, ROUND = 2; // 3 is the small radius of standard menus
+	return SUCCEEDED(SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND));
 }
 
 static BOOL CALLBACK ApplyToControl(HWND hWnd, LPARAM /*lParam*/) {

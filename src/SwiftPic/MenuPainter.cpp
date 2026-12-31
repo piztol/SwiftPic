@@ -12,6 +12,7 @@ using namespace UITheme;
 // Layout for a screen with 96 DPI
 static const int ITEM_HEIGHT = 28;
 static const int SEPARATOR_HEIGHT = 9;
+static const int MENU_PADDING = 4;
 static const int ICON_COLUMN_WIDTH = 38;
 static const int SHORTCUT_GAP = 28;
 static const int RIGHT_MARGIN = 14;
@@ -144,7 +145,9 @@ CMenuPainter::~CMenuPainter() {
 }
 
 // Windows draws a hard gray frame around the menu. Windows 11 adds its own thin frame to round corners.
-static void PaintMenuFrame(HWND hWndMenu) {
+// Not possible in OnDrawItem(): a menu that is faded in is painted into a bitmap first, without a window.
+void CMenuPainter::OnMenuShown(HWND hWndMenu) {
+	if (m_hMenu == NULL) return;
 	COLORREF color = RoundCorners(hWndMenu) ? Colors().Panel : Colors().Border;
 	CRect rect;
 	::GetWindowRect(hWndMenu, &rect);
@@ -181,7 +184,7 @@ bool CMenuPainter::OnMeasureItem(HWND hWnd, MEASUREITEMSTRUCT* pMeasureItem) {
 		nWidth += HelpersGUI::ScaleToScreen(SHORTCUT_GAP) + shortcutRect.Width();
 	}
 	pMeasureItem->itemWidth = nWidth;
-	pMeasureItem->itemHeight = max(m_nTextHeight + HelpersGUI::ScaleToScreen(8), HelpersGUI::ScaleToScreen(ITEM_HEIGHT));
+	pMeasureItem->itemHeight = max(m_nTextHeight + HelpersGUI::ScaleToScreen(8), HelpersGUI::ScaleToScreen(ITEM_HEIGHT)) + pItem->TopPadding + pItem->BottomPadding;
 	return true;
 }
 
@@ -189,12 +192,11 @@ bool CMenuPainter::OnDrawItem(DRAWITEMSTRUCT* pDrawItem) {
 	const Item* pItem = (pDrawItem->CtlType == ODT_MENU) ? FindItem(pDrawItem->itemData) : NULL;
 	if (pItem == NULL) return false;
 	HDC hDC = pDrawItem->hDC;
-	const CRect rect(pDrawItem->rcItem);
+	const CRect itemRect(pDrawItem->rcItem);
+	const CRect rect(itemRect.left, itemRect.top + pItem->TopPadding, itemRect.right, itemRect.bottom - pItem->BottomPadding);
 	const Palette& colors = Colors();
-	HWND hWndMenu = ::WindowFromDC(hDC);
-	if (hWndMenu != NULL) PaintMenuFrame(hWndMenu);
 	int nSavedDC = ::SaveDC(hDC);
-	::FillRect(hDC, &rect, m_hBackground);
+	::FillRect(hDC, &itemRect, m_hBackground);
 
 	if (pItem->IsSeparator) {
 		int nLineWidth = max(1, (int)HelpersGUI::ScreenScaling);
@@ -282,6 +284,8 @@ void CMenuPainter::Prepare(HMENU hMenu) {
 		pItem->IsSeparator = (info.fType & MFT_SEPARATOR) != 0;
 		pItem->IsRadio = (info.fType & MFT_RADIOCHECK) != 0;
 		pItem->IsSubMenu = info.hSubMenu != NULL;
+		pItem->TopPadding = (i == 0) ? HelpersGUI::ScaleToScreen(MENU_PADDING) : 0;
+		pItem->BottomPadding = (i == nCount - 1) ? HelpersGUI::ScaleToScreen(MENU_PADDING) : 0;
 		pItem->Icon = !pItem->IsSubMenu ? GetCommandIcon(info.wID) : (info.dwItemData < Icon_Count) ? (EIcon)info.dwItemData : Icon_None;
 
 		MENUITEMINFO newInfo{ 0 };

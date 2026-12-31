@@ -2121,6 +2121,12 @@ LRESULT CMainDlg::OnDrawItem(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM lParam, BO
 	return bHandled;
 }
 
+LRESULT CMainDlg::OnEnterIdle(UINT /*uMsg*/, WPARAM wParam, LPARAM lParam, BOOL& bHandled) {
+	if (wParam == MSGF_MENU && m_pMenuPainter != NULL) m_pMenuPainter->OnMenuShown((HWND)lParam);
+	bHandled = FALSE;
+	return 0;
+}
+
 LRESULT CMainDlg::OnSystemColorsChanged(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL& bHandled) {
 	if (UITheme::Refresh()) {
 		UITheme::ApplyToTitleBar(m_hWnd);

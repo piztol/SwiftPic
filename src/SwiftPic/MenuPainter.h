@@ -19,6 +19,9 @@ public:
 	bool OnMeasureItem(HWND hWnd, MEASUREITEMSTRUCT* pMeasureItem);
 	bool OnDrawItem(DRAWITEMSTRUCT* pDrawItem);
 
+	// To be called with the window of the menu or submenu when WM_ENTERIDLE is received
+	void OnMenuShown(HWND hWndMenu);
+
 	// Sets the icon for a submenu, commands get their icon automatically. Must be called before creating the painter.
 	static void SetSubMenuIcon(HMENU hMenu, int nPos, UITheme::EIcon icon);
 
@@ -31,6 +34,8 @@ private:
 		bool IsSeparator;
 		bool IsSubMenu;
 		bool IsRadio;
+		int TopPadding;   // space above the first and below the last item of a menu
+		int BottomPadding;
 	};
 
 	HMENU m_hMenu;
