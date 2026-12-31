@@ -219,9 +219,6 @@ CMainDlg::CMainDlg(bool bForceFullScreen) {
 
 	m_pFileList = NULL;
 	m_pThumbnailPanelCtl = NULL;
-	m_nThumbnailsAddedWidth = -1;
-	m_nThumbnailsAddedLeft = 0;
-	m_nThumbnailsOpenedWidth = 0;
 	m_bKeepRightSide = false;
 	m_bBufferPaint = false;
 	m_pEditHistory = NULL;
@@ -1251,17 +1248,9 @@ void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWi
 			// at the right side only if there is no space at the left side
 			int nMissing = nPanelWidth - (oldRect.left - rect.left);
 			rect.right = min(rect.right + nMissing, max(rect.right, monitorInfo.rcWork.right));
-			m_nThumbnailsAddedWidth = rect.Width() - oldRect.Width();
-			m_nThumbnailsOpenedWidth = nPanelWidth;
-			m_nThumbnailsAddedLeft = oldRect.left - rect.left;
 		} else {
-			bool bKnown = m_nThumbnailsAddedWidth >= 0 && nPanelWidth == m_nThumbnailsOpenedWidth; // the user may have changed the columns
-			int nAdded = bKnown ? m_nThumbnailsAddedWidth : nPanelWidth;
-			nAdded = max(0, min(nAdded, rect.Width() - (int)CSettingsProvider::This().MinimalWindowSize().cx));
-			int nAddedLeft = bKnown ? min(nAdded, m_nThumbnailsAddedLeft) : nAdded;
-			rect.left += nAddedLeft;
-			rect.right -= nAdded - nAddedLeft;
-			m_nThumbnailsAddedWidth = -1;
+			// always at the left side, even if the window got wider at the right side when opening: the image must not move
+			rect.left += max(0, min(nPanelWidth, rect.Width() - (int)CSettingsProvider::This().MinimalWindowSize().cx));
 		}
 		m_bKeepRightSide = rect.right == oldRect.right;
 		if (m_bKeepRightSide && rect.left != oldRect.left) {

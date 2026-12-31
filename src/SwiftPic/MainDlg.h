@@ -360,9 +360,6 @@ private:
 	EProcessingFlags m_eProcessingFlagsLoaded;
 	int m_nRotationLoaded;
 	CThumbnailPanelCtl* m_pThumbnailPanelCtl;
-	int m_nThumbnailsAddedWidth; // by which the window got wider when the thumbnails were opened, -1 if not known
-	int m_nThumbnailsAddedLeft; // part of this width that was added at the left side
-	int m_nThumbnailsOpenedWidth; // width of the panel at that time
 	bool m_bBufferPaint; // paint the window in one step
 	bool m_bKeepRightSide; // while the left side of the window is moved
 	// Starts to load the current file. For big images that are not yet loaded, a preview is painted until the image has been requested.

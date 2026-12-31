@@ -4,6 +4,7 @@ SwiftPic Changelog
 [1.13.1] 2026-12-31
 - Menus and drop-down lists have clearly round corners and a soft shadow (Windows 11), menus have some space above the first and below the last item
 - Settings: no dark frame around an open drop-down list, small gap between the box and its list, the list opens at once
+- Hiding the thumbnail panel never moves the image, also if the window was at the left edge of the screen before
 
 [1.13.0] 2026-12-31
 - Ctrl+V opens an image file or folder that was copied in the Explorer
