@@ -110,6 +110,12 @@ void CMenuPainter::SetSubMenuIcon(HMENU hMenu, int nPos, EIcon icon) {
 CMenuPainter::CMenuPainter(HMENU hMenu) : m_hMenu(NULL), m_hBackground(NULL), m_hFont(NULL), m_nTextHeight(0) {
 	if (!IsUsed()) return;
 	SetDarkMenuFrame(IsDark());
+	// The old shadow must be removed before the first menu is shown
+	HWND hWndMenuClass = ::CreateWindow(_T("#32768"), NULL, WS_POPUP, 0, 0, 0, 0, NULL, NULL, NULL, NULL);
+	if (hWndMenuClass != NULL) {
+		RoundCorners(hWndMenuClass);
+		::DestroyWindow(hWndMenuClass);
+	}
 
 	NONCLIENTMETRICS metrics{ 0 };
 	if (HelpersGUI::GetNonClientMetricsForScreen(metrics)) {

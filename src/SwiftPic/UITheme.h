@@ -59,7 +59,7 @@ namespace UITheme {
 	bool Refresh();
 	// Uses a dark or light title bar for the given window, depending on the theme. Needs Windows 10, does nothing on older versions.
 	void ApplyToTitleBar(HWND hWnd);
-	// Rounds the corners of a popup window. Needs Windows 11, does nothing on older versions.
+	// Rounds the corners of a popup window and removes the old shadow from its window class. Needs Windows 11, does nothing on older versions.
 	bool RoundCorners(HWND hWnd); // false before Windows 11
 	// Uses dark or light colors for the standard controls and scroll bars in the given window. The text colors must be set by the window.
 	void ApplyToControls(HWND hWnd);

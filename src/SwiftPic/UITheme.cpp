@@ -459,7 +459,10 @@ void ApplyToTitleBar(HWND hWnd) {
 
 bool RoundCorners(HWND hWnd) {
 	const DWORD WINDOW_CORNER_PREFERENCE = 33, ROUND = 2; // 3 is the small radius of standard menus
-	return SUCCEEDED(SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND));
+	if (FAILED(SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND))) return false;
+	// Windows 11 gives round windows a soft shadow, the old one has a sharp corner
+	::SetClassLongPtr(hWnd, GCL_STYLE, ::GetClassLongPtr(hWnd, GCL_STYLE) & ~CS_DROPSHADOW);
+	return true;
 }
 
 static BOOL CALLBACK ApplyToControl(HWND hWnd, LPARAM /*lParam*/) {

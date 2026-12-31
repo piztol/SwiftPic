@@ -2,7 +2,7 @@ SwiftPic Changelog
 ******************
 
 [1.13.1] 2026-12-31
-- Menus and drop-down lists have clearly round corners (Windows 11), menus have some space above the first and below the last item
+- Menus and drop-down lists have clearly round corners and a soft shadow (Windows 11), menus have some space above the first and below the last item
 
 [1.13.0] 2026-12-31
 - Ctrl+V opens an image file or folder that was copied in the Explorer
