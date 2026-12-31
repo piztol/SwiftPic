@@ -39,11 +39,11 @@ Light and dark theme. [Nine languages](#languages).
 
 ## Performance
 
-Measured on one PC with SwiftPic 1.4.1 and Windows Photos 2608.1401:
+Measured on one PC with Windows Photos 2608.1401 and SwiftPic: the size with version 1.13.0, times and memory with version 1.4.1.
 
 | | SwiftPic | Windows Photos |
 |---|---|---|
-| Size on disk | **9.1 MB**, 1 file | 527 MB, 479 files |
+| Size on disk | **9.7 MB**, 1 file | 527 MB, 479 files |
 | Time to open a 12-megapixel JPEG | **0.32 s** | 1.72 s (0.87 s if still in the background) |
 | Time to open a 24-megapixel JPEG | **0.42 s** | 1.72 s (0.86 s if still in the background) |
 | Memory with the 12-megapixel JPEG | **126 MB** | 231 MB |
@@ -155,4 +155,4 @@ SwiftPic by Luke W is based on [JPEGView](https://github.com/sylikc/jpegview) 1.
 
 The source code is licensed under the [GNU GPL, version 2 or later](LICENSE.txt). The program contains libraries under the LGPL v3 (libheif, libde265), so the compiled program as a whole can only be passed on under the GPL v3. The licenses of all libraries are in the program, under "About SwiftPic" > "Licenses", and in [Licenses.txt](src/SwiftPic/res/Licenses.txt).
 
-The photos in the screenshots are from [raw.pixls.us](https://raw.pixls.us) (CC0).
+Photos in the screenshots: cat in the flowers by Maiken Ingvordsen ([Unsplash](https://unsplash.com/photos/xPjL34cxtk8)), two cats on a blanket by JOGphotos ([Unsplash](https://unsplash.com/photos/C7NUfm0SY14)), the ginger cat is our own, the nature photos are from [raw.pixls.us](https://raw.pixls.us) (CC0).
