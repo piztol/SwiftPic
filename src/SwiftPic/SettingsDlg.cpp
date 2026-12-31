@@ -15,6 +15,7 @@
 using namespace SettingsItems;
 
 static const UINT_PTR TIMER_COMMIT_NUMBER = 1;
+static const int COMBO_GAP = 4; // space above and below the visible box, separates it from the opened list
 static const int COMMIT_DELAY_MS = 700;
 
 // Values of list entries that are not stored
@@ -250,7 +251,7 @@ void CSettingsCombo::InitLook() {
 	// Windows adds its own border to the height of the closed list
 	CRect rect;
 	GetWindowRect(&rect);
-	SetItemHeight(-1, GetItemHeight(-1) + m_pStyle->TextHeight + Scale(14) - rect.Height());
+	SetItemHeight(-1, GetItemHeight(-1) + m_pStyle->TextHeight + Scale(14) + 2 * Scale(COMBO_GAP) - rect.Height());
 	COMBOBOXINFO info{ 0 };
 	info.cbSize = sizeof(info);
 	if (GetComboBoxInfo(&info)) UITheme::RoundCorners(info.hwndList);
@@ -268,7 +269,9 @@ void CSettingsCombo::Paint(HDC hDC) {
 	dc.FillRect(&rect, m_pStyle->CardBrush);
 	bool bEnabled = IsWindowEnabled() != FALSE;
 	bool bFocus = ::GetFocus() == m_hWnd && (SendMessage(WM_QUERYUISTATE) & UISF_HIDEFOCUS) == 0;
-	UITheme::FillRoundRect(dc, rect, (float)Scale(7), (m_bHot && bEnabled) ? colors.Hover : colors.Field, (bFocus || GetDroppedState()) ? m_pStyle->Accent : colors.Control);
+	CRect boxRect(rect);
+	boxRect.DeflateRect(0, Scale(COMBO_GAP));
+	UITheme::FillRoundRect(dc, boxRect, (float)Scale(7), (m_bHot && bEnabled) ? colors.Hover : colors.Field, (bFocus && !GetDroppedState()) ? m_pStyle->Accent : colors.Control);
 
 	CRect iconRect(rect.right - Scale(28), (rect.Height() - Scale(22)) / 2, rect.right - Scale(6), (rect.Height() - Scale(22)) / 2 + Scale(22));
 	UITheme::DrawIcon(dc, UITheme::Icon_ChevronDown, iconRect, bEnabled ? m_pStyle->TextDim : colors.TextDisabled);
@@ -693,7 +696,7 @@ void CSettingsPage::Layout() {
 		Row* pRow = m_rows[i];
 		const Item& item = *pRow->pItem;
 		// Size of the control
-		int nWidth = nControlWidth, nControlHeight = m_pStyle->TextHeight + Scale(12);
+		int nWidth = nControlWidth, nControlHeight = m_pStyle->TextHeight + Scale(12), nGaps = 0;
 		if (item.Type == Type_Bool) {
 			nWidth = Scale(110);
 		} else if (item.Type == Type_Int) {
@@ -706,6 +709,7 @@ void CSettingsPage::Layout() {
 			CRect rectCombo;
 			pRow->cbValues.GetWindowRect(&rectCombo);
 			nControlHeight = rectCombo.Height();
+			nGaps = 2 * Scale(COMBO_GAP);
 		}
 		int nResetWidth = Scale(28);
 		int nTextRight = nRight - nPadX - nWidth - Scale(12) - ((item.Key != NULL) ? nResetWidth : 0) - ((item.Type == Type_Color) ? Scale(30) : 0);
@@ -723,7 +727,7 @@ void CSettingsPage::Layout() {
 		bool bTagOnSameLine = nTagWidth == 0 || nLabelWidth + Scale(10) + nTagWidth <= nTextWidth;
 		int nHelpHeight = pRow->sHelp.IsEmpty() ? 0 : MeasureText(pRow->sHelp, m_pStyle->Font, nTextWidth) + Scale(2);
 		int nTextHeight = nLabelHeight + nHelpHeight + (bTagOnSameLine ? 0 : nTagHeight + Scale(2));
-		int nCardHeight = max(max(nTextHeight, nControlHeight) + 2 * nPadY, Scale(48));
+		int nCardHeight = max(max(nTextHeight, nControlHeight - nGaps) + 2 * nPadY, Scale(48));
 
 		pRow->rectCard = CRect(nLeft, nY, nRight, nY + nCardHeight);
 		int nTextY = nY + (nCardHeight - nTextHeight) / 2;
