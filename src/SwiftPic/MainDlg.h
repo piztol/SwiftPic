@@ -310,7 +310,6 @@ public:
 	// Applies changed settings to the running application, pass the names of the changed settings
 	void ApplyChangedSettings(const std::vector<LPCTSTR>& keys);
 	// Gets the window rectangle when not in full screen mode, empty if not known
-	CRect GetNormalWindowRect();
 	void RenameCurrentFile(LPCTSTR sNewFileTitle);
 	// Shows the file save dialog and saves the current image, including the annotations if there are any.
 	// Returns false if not saved. The name of the saved file is returned in pSavedFileName if not NULL.

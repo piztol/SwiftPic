@@ -121,7 +121,7 @@ After restart	после перезапуска
 On	да
 Off	нет
 Choose color...	Выбрать цвет...
-Current window size and position	Текущие размер и положение окна
+Fixed size and position	Фиксированные размер и положение
 Restore the default values of all settings in this window?	Восстановить значения по умолчанию для всех настроек в этом окне?
 Same as Windows	Как в Windows
 General	Общие
@@ -129,7 +129,7 @@ Full screen	Во весь экран
 Two thirds of the screen	Две трети экрана
 Maximized	Развёрнуто
 Fit to image	По размеру изображения
-Same as last time	Как в прошлый раз
+Last size and position	Последние размер и положение
 Light	Светлая
 Dark	Тёмная
 JPEG	JPEG

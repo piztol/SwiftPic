@@ -121,7 +121,7 @@ After restart	再起動後に有効
 On	オン
 Off	オフ
 Choose color...	色を選択...
-Current window size and position	現在のウィンドウのサイズと位置
+Fixed size and position	固定のサイズと位置
 Restore the default values of all settings in this window?	このウィンドウのすべての設定を既定値に戻しますか？
 Same as Windows	Windows と同じ
 General	全般
@@ -129,7 +129,7 @@ Full screen	全画面
 Two thirds of the screen	画面の 3 分の 2
 Maximized	最大化
 Fit to image	画像に合わせる
-Same as last time	前回と同じ
+Last size and position	前回のサイズと位置
 Light	ライト
 Dark	ダーク
 JPEG	JPEG

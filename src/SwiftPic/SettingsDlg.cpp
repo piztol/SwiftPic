@@ -530,15 +530,6 @@ void CSettingsPage::FillValues(Row* pRow) {
 			pRow->values.push_back(pOption->Value);
 			labels.push_back(CNLS::GetString(pOption->Label));
 		}
-		if (_tcscmp(item.Key, _T("DefaultWindowRect")) == 0) {
-			CRect rect = m_pParent->GetMainDlg()->GetNormalWindowRect();
-			if (!rect.IsRectEmpty()) {
-				CString sRect;
-				sRect.Format(_T("%d %d %d %d"), rect.left, rect.top, rect.right, rect.bottom);
-				pRow->values.push_back(sRect);
-				labels.push_back(CNLS::GetString(_T("Current window size and position")));
-			}
-		}
 	} else if (_tcscmp(item.Key, _T("Language")) == 0) {
 		pRow->values.push_back(_T("auto"));
 		labels.push_back(CNLS::GetString(_T("Same as Windows")));
@@ -556,9 +547,10 @@ void CSettingsPage::FillValues(Row* pRow) {
 		}
 	}
 
-	// Colors, window sizes and numbers that have no name are shown as they are. Other unknown values are of earlier versions, the default is used.
+	// Colors and numbers that have no name are shown as they are, a window rectangle could be chosen up to version 1.13.0. Other unknown values are of earlier versions, the default is used.
 	CString sValue = CSettingsDlg::GetValue(item);
-	bool bShowUnknown = item.Type == Type_Color || _tcscmp(item.Key, _T("DefaultWindowRect")) == 0 || _tcscmp(item.Key, _T("Sharpen")) == 0;
+	bool bWindowRect = _tcscmp(item.Key, _T("DefaultWindowRect")) == 0;
+	bool bShowUnknown = item.Type == Type_Color || bWindowRect || _tcscmp(item.Key, _T("Sharpen")) == 0;
 	int nSelected = -1;
 	for (size_t i = 0; i < pRow->values.size() && nSelected < 0; i++) {
 		if (CSettingsDlg::AreValuesEqual(item, sValue, pRow->values[i])) nSelected = (int)i;
@@ -569,7 +561,7 @@ void CSettingsPage::FillValues(Row* pRow) {
 	if (nSelected < 0) {
 		nSelected = (int)pRow->values.size();
 		pRow->values.push_back(sValue);
-		labels.push_back(sValue);
+		labels.push_back(bWindowRect ? CString(CNLS::GetString(_T("Fixed size and position"))) : sValue);
 	}
 	if (item.Type == Type_Color) {
 		pRow->values.push_back(VALUE_CHOOSE_COLOR);

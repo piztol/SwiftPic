@@ -121,7 +121,7 @@ After restart	Nach Neustart
 On	Ein
 Off	Aus
 Choose color...	Farbe wählen...
-Current window size and position	Aktuelle Fenstergröße und -position
+Fixed size and position	Feste Größe und Position
 Restore the default values of all settings in this window?	Alle Einstellungen in diesem Fenster auf die Standardwerte zurücksetzen?
 Same as Windows	Wie Windows
 General	Allgemein
@@ -129,7 +129,7 @@ Full screen	Vollbild
 Two thirds of the screen	Zwei Drittel des Bildschirms
 Maximized	Maximiert
 Fit to image	An Bild anpassen
-Same as last time	Wie beim letzten Mal
+Last size and position	Letzte Größe und Position
 Light	Hell
 Dark	Dunkel
 JPEG	JPEG

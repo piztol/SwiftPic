@@ -121,7 +121,7 @@ After restart	Après redémarrage
 On	Oui
 Off	Non
 Choose color...	Choisir une couleur...
-Current window size and position	Taille et position actuelles de la fenêtre
+Fixed size and position	Taille et position fixes
 Restore the default values of all settings in this window?	Rétablir les valeurs par défaut de tous les paramètres de cette fenêtre ?
 Same as Windows	Comme Windows
 General	Général
@@ -129,7 +129,7 @@ Full screen	Plein écran
 Two thirds of the screen	Deux tiers de l'écran
 Maximized	Agrandie
 Fit to image	Ajustée à l'image
-Same as last time	Comme la dernière fois
+Last size and position	Dernière taille et position
 Light	Clair
 Dark	Sombre
 JPEG	JPEG

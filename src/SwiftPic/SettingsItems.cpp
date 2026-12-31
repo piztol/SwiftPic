@@ -18,7 +18,7 @@ static const Option OPT_WINDOWRECT[] = {
 	{ _T("image"), _T("Fit to image") },
 	{ _T("auto"), _T("Two thirds of the screen") },
 	{ _T("max"), _T("Maximized") },
-	{ _T("sticky"), _T("Same as last time") },
+	{ _T("sticky"), _T("Last size and position") },
 	{ _T("full"), _T("Full screen") },
 	{ NULL, NULL }
 };

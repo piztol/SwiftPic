@@ -1236,7 +1236,7 @@ private:
 void CMainDlg::AfterThumbnailsToggled(bool bOpen, bool bWasVisible, int nPanelWidth) {
 	m_bBufferPaint = true; // the whole window is painted in one step, without flashing
 	std::unique_ptr<CStillImage> pStillImage;
-	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && !IsAdjustWindowToImage() && (bOpen || bWasVisible)) {
+	if (m_pCurrentImage != NULL && !m_bFullScreenMode && !IsZoomed() && !IsIconic() && (bOpen || bWasVisible)) {
 		// The window gets wider or narrower at its left side, the image keeps its size and its place on the screen
 		CRect rect;
 		GetWindowRect(&rect);
@@ -3805,14 +3805,6 @@ void CMainDlg::ShowSettings(int nPage) {
 	MouseOn();
 	CSettingsDlg dlgSettings(this, nPage);
 	dlgSettings.DoModal(m_hWnd);
-}
-
-CRect CMainDlg::GetNormalWindowRect() {
-	CRect rect(0, 0, 0, 0);
-	if (!m_bFullScreenMode && !IsZoomed() && !IsIconic()) {
-		GetWindowRect(&rect);
-	}
-	return rect;
 }
 
 void CMainDlg::ApplyChangedSettings(const std::vector<LPCTSTR>& keys) {

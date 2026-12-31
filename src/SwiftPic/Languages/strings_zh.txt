@@ -122,7 +122,7 @@ After restart	重启后生效
 On	开
 Off	关
 Choose color...	选择颜色...
-Current window size and position	现在的窗口大小和位置
+Fixed size and position	固定的大小和位置
 Restore the default values of all settings in this window?	把这个窗口里的所有设置恢复为默认值？
 Same as Windows	跟随 Windows
 General	常规
@@ -130,7 +130,7 @@ Full screen	全屏
 Two thirds of the screen	屏幕的三分之二
 Maximized	最大化
 Fit to image	贴合图片
-Same as last time	和上次一样
+Last size and position	上次关闭时的大小和位置
 Light	浅色
 Dark	深色
 JPEG	JPEG

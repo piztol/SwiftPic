@@ -105,7 +105,7 @@ After restart	重新啟動後生效
 On	開
 Off	關
 Choose color...	選擇顏色...
-Current window size and position	現在的視窗大小和位置
+Fixed size and position	固定的大小和位置
 Restore the default values of all settings in this window?	把這個視窗裡的所有設定還原為預設值？
 Same as Windows	跟隨 Windows
 General	常規
@@ -113,7 +113,7 @@ Full screen	全螢幕
 Two thirds of the screen	螢幕的三分之二
 Maximized	最大化
 Fit to image	貼合圖片
-Same as last time	和上次一樣
+Last size and position	上次關閉時的大小和位置
 Light	淺色
 Dark	深色
 JPEG	JPEG
