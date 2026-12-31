@@ -20,6 +20,9 @@ public:
 	// Returns false if the text could not be copied
 	static bool CopyText(HWND hWnd, LPCTSTR sText);
 
+	// An image or a file, e.g. copied in the Explorer
+	static bool CanPaste() { return ::IsClipboardFormatAvailable(CF_DIB) || ::IsClipboardFormatAvailable(CF_HDROP); }
+
 	// Paste image from clipboard. Returns NULL if paste failed. The caller gets ownership of the returned image.
 	static CJPEGImage* PasteImageFromClipboard(HWND hWnd, const CImageProcessingParams& procParams, EProcessingFlags eFlags);
 

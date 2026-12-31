@@ -6,6 +6,7 @@
 #include "HelpersGUI.h"
 #include "KeyMap.h"
 #include "UITheme.h"
+#include "Clipboard.h"
 #include "NLS.h"
 
 static const int ICON_SIZE = 40;
@@ -125,7 +126,7 @@ bool CStartPanelCtl::OnMouseMove(int nX, int nY) {
 		return false;
 	}
 	// The clipboard may have changed while another program was used
-	if (m_pStartPanel->GetBtnPaste()->IsGrayed() != !::IsClipboardFormatAvailable(CF_DIB)) {
+	if (m_pStartPanel->GetBtnPaste()->IsGrayed() != !CClipboard::CanPaste()) {
 		::InvalidateRect(m_pMainDlg->GetHWND(), &PanelRect(), FALSE);
 	}
 	return CPanelController::OnMouseMove(nX, nY);
@@ -143,7 +144,7 @@ bool CStartPanelCtl::OnMouseLButton(EMouseEvent eMouseEvent, int nX, int nY) {
 }
 
 void CStartPanelCtl::OnPrePaintMainDlg(HDC hPaintDC) {
-	m_pStartPanel->GetBtnPaste()->SetGrayed(!::IsClipboardFormatAvailable(CF_DIB));
+	m_pStartPanel->GetBtnPaste()->SetGrayed(!CClipboard::CanPaste());
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////

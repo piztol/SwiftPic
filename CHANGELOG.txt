@@ -1,6 +1,12 @@
 SwiftPic Changelog
 ******************
 
+[1.13.0] 2026-12-31
+- Ctrl+V opens an image file or folder that was copied in the Explorer
+- Menus have round corners (Windows 11) and a softer frame
+- Annotate: new, less glaring default colors
+- More space above undo, redo and Reset in the edit panels
+
 [1.12.0] 2026-12-31
 - Annotate: the highlighter can draw a filled box or a freehand line
 - Annotate: Ctrl+C and Ctrl+V duplicate the selected annotation

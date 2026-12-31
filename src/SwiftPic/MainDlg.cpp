@@ -1859,23 +1859,30 @@ void CMainDlg::OnDisplayedFileMissing() {
 	}
 }
 
+// Empty if there is no file, folders end with a backslash
+static CString GetFirstFile(HDROP hDrop) {
+	CString sFileName;
+	UINT nLength = (hDrop == NULL) ? 0 : ::DragQueryFile(hDrop, 0, NULL, 0);
+	if (nLength > 0) {
+		::DragQueryFile(hDrop, 0, sFileName.GetBuffer(nLength + 1), nLength + 1);
+		sFileName.ReleaseBuffer();
+		DWORD nAttributes = ::GetFileAttributes(sFileName);
+		if (nAttributes != INVALID_FILE_ATTRIBUTES && (nAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+			sFileName += _T('\\');
+		}
+	}
+	return sFileName;
+}
+
 LRESULT CMainDlg::OnDropFiles(UINT /*uMsg*/, WPARAM wParam, LPARAM /*lParam*/, BOOL& /*bHandled*/) {
 	HDROP hDrop = (HDROP) wParam;
 	if (hDrop != NULL) {
 		CString sFileName;
 		if (!m_pPanelMgr->IsModalPanelShown()) {
-			UINT nLength = ::DragQueryFile(hDrop, 0, NULL, 0);
-			if (nLength > 0) {
-				::DragQueryFile(hDrop, 0, sFileName.GetBuffer(nLength + 1), nLength + 1);
-				sFileName.ReleaseBuffer();
-			}
+			sFileName = GetFirstFile(hDrop);
 		}
 		::DragFinish(hDrop);
 		if (!sFileName.IsEmpty()) {
-			DWORD nAttributes = ::GetFileAttributes(sFileName);
-			if (nAttributes != INVALID_FILE_ATTRIBUTES && (nAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-				sFileName += _T('\\');
-			}
 			OpenFile(sFileName, false);
 		}
 	}
@@ -2051,8 +2058,7 @@ void CMainDlg::ShowMenu(EMenu eMenu, CPoint pos, const CRect* pExcludeRect) {
 	if (m_bAlwaysOnTop) ::CheckMenuItem(hMenuTrackPopup, IDM_ALWAYS_ON_TOP, MF_CHECKED);
 	if (CSettingsProvider::This().AutoZoomMode() == Helpers::ZM_FitToScreen) ::CheckMenuItem(hMenuTrackPopup, IDM_ENLARGE_SMALL_IMAGES, MF_CHECKED);
 
-	bool bCanPaste = ::IsClipboardFormatAvailable(CF_DIB);
-	if (!bCanPaste) ::EnableMenuItem(hMenuTrackPopup, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
+	if (!CClipboard::CanPaste()) ::EnableMenuItem(hMenuTrackPopup, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
 
 	if (m_pCurrentImage == NULL) {
 		::EnableMenuItem(hMenuTrackPopup, IDM_SAVE, MF_BYCOMMAND | MF_GRAYED);
@@ -2236,6 +2242,10 @@ void CMainDlg::ExecuteCommand(int nCommand) {
 		case IDM_PASTE:
 			if (::IsClipboardFormatAvailable(CF_DIB)) {
 				GotoImage(POS_Clipboard);
+			} else if (::IsClipboardFormatAvailable(CF_HDROP) && ::OpenClipboard(m_hWnd)) {
+				CString sFile = GetFirstFile((HDROP)::GetClipboardData(CF_HDROP));
+				::CloseClipboard();
+				if (!sFile.IsEmpty()) OpenFile(sFile, false);
 			}
 			break;
 		case IDM_RENAME:

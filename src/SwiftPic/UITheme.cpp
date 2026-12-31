@@ -457,9 +457,9 @@ void ApplyToTitleBar(HWND hWnd) {
 	}
 }
 
-void RoundCorners(HWND hWnd) {
+bool RoundCorners(HWND hWnd) {
 	const DWORD WINDOW_CORNER_PREFERENCE = 33, ROUND_SMALL = 3;
-	SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND_SMALL);
+	return SUCCEEDED(SetDwmAttribute(hWnd, WINDOW_CORNER_PREFERENCE, ROUND_SMALL));
 }
 
 static BOOL CALLBACK ApplyToControl(HWND hWnd, LPARAM /*lParam*/) {

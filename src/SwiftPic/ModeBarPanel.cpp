@@ -122,7 +122,7 @@ void CModeBarPanel::RepositionAll() {
 		}
 
 		// below the tabs: undo and redo, reset
-		nTop = panelRect.top + m_nHeight;
+		nTop = panelRect.top + m_nHeight + Scale(8);
 		int nIconWidth = Scale(32);
 		nX = panelRect.left + nPadding;
 		for (int nID = ID_btnUndo; nID <= ID_btnRedo; nID++) {

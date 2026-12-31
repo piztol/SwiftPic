@@ -29,7 +29,7 @@ static const CAnnotationPanel::ETool TOOLS_MODERN[CAnnotationPanel::NUM_TOOLS] =
 };
 
 static const unsigned int DEFAULT_COLORS[CAnnotationPanel::NUM_COLORS] = {
-	0xE81224, 0xFFC800, 0x16C60C, 0x0078D7, 0xB146C2, 0x000000, 0xFFFFFF, 0xB146C2
+	0xE5383B, 0xFFCA28, 0x2FA866, 0x2F7FE0, 0x8F5BD9, 0x1F2328, 0xFFFFFF, 0x8F5BD9
 };
 
 /////////////////////////////////////////////////////////////////////////////////////////////

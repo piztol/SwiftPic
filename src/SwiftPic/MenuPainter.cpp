@@ -143,6 +143,19 @@ CMenuPainter::~CMenuPainter() {
 	if (m_hFont != NULL) ::DeleteObject(m_hFont);
 }
 
+// Windows draws a hard gray frame around the menu. Windows 11 adds its own thin frame to round corners.
+static void PaintMenuFrame(HWND hWndMenu) {
+	COLORREF color = RoundCorners(hWndMenu) ? Colors().Panel : Colors().Border;
+	CRect rect;
+	::GetWindowRect(hWndMenu, &rect);
+	rect.OffsetRect(-rect.TopLeft());
+	HDC hDC = ::GetWindowDC(hWndMenu);
+	HBRUSH hBrush = ::CreateSolidBrush(color);
+	::FrameRect(hDC, &rect, hBrush);
+	::DeleteObject(hBrush);
+	::ReleaseDC(hWndMenu, hDC);
+}
+
 bool CMenuPainter::OnMeasureItem(HWND hWnd, MEASUREITEMSTRUCT* pMeasureItem) {
 	const Item* pItem = (pMeasureItem->CtlType == ODT_MENU) ? FindItem(pMeasureItem->itemData) : NULL;
 	if (pItem == NULL) return false;
@@ -178,6 +191,8 @@ bool CMenuPainter::OnDrawItem(DRAWITEMSTRUCT* pDrawItem) {
 	HDC hDC = pDrawItem->hDC;
 	const CRect rect(pDrawItem->rcItem);
 	const Palette& colors = Colors();
+	HWND hWndMenu = ::WindowFromDC(hDC);
+	if (hWndMenu != NULL) PaintMenuFrame(hWndMenu);
 	int nSavedDC = ::SaveDC(hDC);
 	::FillRect(hDC, &rect, m_hBackground);
 
