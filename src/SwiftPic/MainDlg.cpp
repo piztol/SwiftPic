@@ -4051,6 +4051,9 @@ static CString Today() {
 }
 
 void CMainDlg::LookForNewVersion() {
+	if (*Helpers::StoreAppId() != 0) {
+		return; // updated by the Store
+	}
 	UpdateCheck::RemoveOldFiles();
 	CSettingsProvider& sp = CSettingsProvider::This();
 	if (sp.CheckUpdates()) {

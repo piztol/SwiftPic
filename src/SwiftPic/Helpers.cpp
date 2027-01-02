@@ -38,6 +38,28 @@ LPCTSTR SettingsName() {
 	return sName;
 }
 
+LPCTSTR StoreAppId() {
+	static const CString sAppId = []() -> CString {
+		// Not declared in the headers for the WINVER that is used
+		typedef LONG (WINAPI *PackageFunction)(UINT32*, PWSTR);
+		HMODULE hKernel = ::GetModuleHandle(_T("kernel32.dll"));
+		PackageFunction getPath = (PackageFunction)::GetProcAddress(hKernel, "GetCurrentPackagePath");
+		PackageFunction getAppId = (PackageFunction)::GetProcAddress(hKernel, "GetCurrentApplicationUserModelId");
+		WCHAR sPath[MAX_PATH], sId[256];
+		TCHAR sExe[MAX_PATH];
+		UINT32 nPath = MAX_PATH, nId = 256;
+		DWORD nExe = ::GetModuleFileName(NULL, sExe, MAX_PATH);
+		if (getPath == NULL || getAppId == NULL || getPath(&nPath, sPath) != ERROR_SUCCESS || getAppId(&nId, sId) != ERROR_SUCCESS ||
+			nExe == 0 || nExe >= MAX_PATH) {
+			return CString();
+		}
+		// A program started by a Store app gets the identity of that app, so the folder is compared, too
+		CString sFolder = CString(sPath) + _T("\\");
+		return (_tcsnicmp(sExe, sFolder, sFolder.GetLength()) == 0) ? CString(sId) : CString();
+	}();
+	return sAppId;
+}
+
 LPCTSTR AppDataPath() {
 	if (buffAppPath[0] == 0) {
 		::SHGetFolderPath(NULL, CSIDL_APPDATA, NULL, SHGFP_TYPE_CURRENT, buffAppPath);

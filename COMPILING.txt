@@ -15,3 +15,4 @@ You need Visual Studio 2022 or its Build Tools (C++ and ATL), Git, and 64-bit Wi
 The program is src\SwiftPic\bin\x64\Release\SwiftPic.exe. It needs no other files.
 
 The installer is built with Inno Setup 7 from extras\installer\SwiftPic.iss, see the first lines of that file.
+The package for the Microsoft Store is built with extras\store\make-package.ps1.

@@ -177,7 +177,7 @@ bool CSettingsProvider::HasPortableFile() {
 }
 
 bool CSettingsProvider::CanBePortable() {
-	if (m_sPortableFile.IsEmpty()) {
+	if (m_sPortableFile.IsEmpty() || *Helpers::StoreAppId() != 0) {
 		return false;
 	}
 	CString sFolder = m_sPortableFile.Left(m_sPortableFile.ReverseFind(_T('\\')) + 1);

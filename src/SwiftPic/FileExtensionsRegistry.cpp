@@ -102,6 +102,9 @@ bool CFileExtensionsRegistration::IsRegisteredForAllUsers() {
 }
 
 bool CFileExtensionsRegistration::Register(bool allUsers) {
+	if (*Helpers::StoreAppId() != 0) {
+		return true; // declared in the package
+	}
 	if (!allUsers && IsRegisteredForAllUsers()) {
 		return true; // done by the installer
 	}
@@ -152,8 +155,15 @@ bool CFileExtensionsRegistration::Register(bool allUsers) {
 CString CFileExtensionsRegistration::GetProgram(LPCTSTR extension, bool& isSwiftPic) {
 	TCHAR text[MAX_PATH] = { 0 };
 	DWORD size = MAX_PATH;
-	isSwiftPic = SUCCEEDED(::AssocQueryString(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_EXECUTABLE, extension, NULL, text, &size)) &&
-		_tcsicmp(::PathFindFileName(text), _T("SwiftPic.exe")) == 0;
+	LPCTSTR storeAppId = Helpers::StoreAppId();
+	if (*storeAppId != 0) {
+		const ASSOCSTR ASSOCSTR_APPID_ = (ASSOCSTR)21; // not defined in the headers for the WINVER that is used
+		isSwiftPic = SUCCEEDED(::AssocQueryString(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_APPID_, extension, NULL, text, &size)) &&
+			_tcsicmp(text, storeAppId) == 0;
+	} else {
+		isSwiftPic = SUCCEEDED(::AssocQueryString(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_EXECUTABLE, extension, NULL, text, &size)) &&
+			_tcsicmp(::PathFindFileName(text), _T("SwiftPic.exe")) == 0;
+	}
 	if (isSwiftPic) {
 		return _T("SwiftPic");
 	}
@@ -166,6 +176,9 @@ CString CFileExtensionsRegistration::GetProgram(LPCTSTR extension, bool& isSwift
 static const LPCTSTR PREVIOUS_PROGID = _T("SwiftPic.Previous");
 
 bool CFileExtensionsRegistration::SetProgram(LPCTSTR extension) {
+	if (*Helpers::StoreAppId() != 0) {
+		return false; // Windows keeps registry changes of Store apps private
+	}
 	CString choiceKey = CString(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\")) + extension + _T("\\UserChoice");
 	if (ExistsAndHasStringValue(HKEY_CURRENT_USER, choiceKey, _T("ProgId"), NULL)) {
 		return false;
@@ -201,7 +214,8 @@ public:
 void CFileExtensionsRegistration::LaunchApplicationAssociationDialog() {
 	const GUID CLSID_ApplicationAssociationRegistrationUI_ = { 0x1968106d, 0xf3b5, 0x44cf, { 0x89, 0x0e, 0x11, 0x6f, 0xcb, 0x9e, 0xce, 0xf1 } };
 
-	LPCTSTR settingsPage = IsRegisteredForAllUsers() ? _T("ms-settings:defaultapps?registeredAppMachine=SwiftPic") : _T("ms-settings:defaultapps?registeredAppUser=SwiftPic");
+	CString settingsPage = (*Helpers::StoreAppId() != 0) ? CString(_T("ms-settings:defaultapps?registeredAUMID=")) + Helpers::StoreAppId() :
+		IsRegisteredForAllUsers() ? _T("ms-settings:defaultapps?registeredAppMachine=SwiftPic") : _T("ms-settings:defaultapps?registeredAppUser=SwiftPic");
 	if ((INT_PTR)::ShellExecute(NULL, _T("open"), settingsPage, NULL, NULL, SW_SHOWNORMAL) > 32) {
 		return;
 	}

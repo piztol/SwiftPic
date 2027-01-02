@@ -428,6 +428,8 @@ void CSettingsPage::ShowItems(int nPage) {
 	for (int i = 0; i < NUM_ITEMS; i++) {
 		const Item& item = GetItem(i);
 		if (item.Page != nPage || (item.Command == Command_Portable && !CSettingsProvider::This().CanBePortable())) continue;
+		bool bUpdates = item.Command == Command_CheckUpdates || (item.Key != NULL && _tcscmp(item.Key, _T("CheckUpdates")) == 0);
+		if (bUpdates && *Helpers::StoreAppId() != 0) continue;
 		CreateRow(i);
 	}
 

@@ -158,6 +158,10 @@ namespace Helpers {
 	// replaces the name, used to run tests without touching the settings of the user.
 	LPCTSTR SettingsName();
 
+	// Identifies this program in Windows if it was installed from the Microsoft Store, else empty.
+	// The Store updates the program and registers its file types.
+	LPCTSTR StoreAppId();
+
 	// Gets the path where SwiftPic stores its application data, including a trailing backslash
 	LPCTSTR AppDataPath();
 
