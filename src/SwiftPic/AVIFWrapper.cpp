@@ -64,6 +64,7 @@ void* AvifReader::ReadImage(int& width,
 	}
 	
 	if (cache.decoder->image->width > MAX_IMAGE_DIMENSION || cache.decoder->image->height > MAX_IMAGE_DIMENSION) {
+		outOfMemory = true;
 		DeleteCache();
 		return NULL;
 	}

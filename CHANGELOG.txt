@@ -1,6 +1,10 @@
 SwiftPic Changelog
 ******************
 
+[1.13.2] 2027-01-02
+- Very large TIFF files (more than 537 megapixels, or wider or higher than 65535 pixels) open at a reduced size, for viewing only
+- If an image cannot be opened because it is too large, the message says so for all formats with such a limit
+
 [1.13.1] 2026-12-31
 - Menus and drop-down lists have clearly round corners and a soft shadow (Windows 11), menus have some space above the first and below the last item
 - Settings: no dark frame around an open drop-down list, small gap between the box and its list, the list opens at once

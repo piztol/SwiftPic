@@ -2,6 +2,7 @@
 #include "StdAfx.h"
 #include "ImageLoadThread.h"
 #include <gdiplus.h>
+#include <wincodec.h>
 #include <vector>
 #include "JPEGImage.h"
 #include "MessageDef.h"
@@ -114,6 +115,100 @@ static EImageFormat GetBitmapFormat(Gdiplus::Bitmap * pBitmap) {
 	}
 }
 
+static bool IsTooLarge(UINT nWidth, UINT nHeight) {
+	return max(nWidth, nHeight) > MAX_IMAGE_DIMENSION || (double)nWidth * nHeight > MAX_IMAGE_PIXELS;
+}
+
+// Reads an image that is too large for us at a reduced size, for viewing only. It is read in strips, so the full image is never in memory.
+// Returns NULL if the image is not too large or cannot be read.
+static CJPEGImage* ReadTooLargeImage(LPCTSTR sFileName, int nFrameIndex, EImageFormat eImageFormat) {
+	const double MAX_REDUCED_PIXELS = 150e6;
+	const UINT MAX_FULL_DIMENSION = 4000000; // the sizes below must fit into 32 bits
+	CComPtr<IWICImagingFactory> pFactory;
+	CComPtr<IWICBitmapDecoder> pDecoder;
+	CComPtr<IWICBitmapFrameDecode> pFrame;
+	CComPtr<IWICFormatConverter> pConverter;
+	UINT nFrameCount, nFullWidth, nFullHeight;
+	if (FAILED(pFactory.CoCreateInstance(CLSID_WICImagingFactory)) ||
+		FAILED(pFactory->CreateDecoderFromFilename(sFileName, NULL, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &pDecoder)) ||
+		FAILED(pDecoder->GetFrameCount(&nFrameCount)) || nFrameCount == 0) {
+		return NULL;
+	}
+	nFrameIndex = max(0, min((int)nFrameCount - 1, nFrameIndex));
+	if (FAILED(pDecoder->GetFrame(nFrameIndex, &pFrame)) || FAILED(pFrame->GetSize(&nFullWidth, &nFullHeight)) ||
+		!IsTooLarge(nFullWidth, nFullHeight) || max(nFullWidth, nFullHeight) > MAX_FULL_DIMENSION) {
+		return NULL;
+	}
+	UINT nDenominator = 2;
+	while (max(nFullWidth, nFullHeight) / nDenominator >= MAX_IMAGE_DIMENSION ||
+		(double)nFullWidth * nFullHeight / nDenominator / nDenominator > MAX_REDUCED_PIXELS) nDenominator *= 2;
+	UINT nWidth = nFullWidth / nDenominator, nHeight = nFullHeight / nDenominator;
+	if (nWidth == 0 || nHeight == 0) {
+		return NULL;
+	}
+
+	WICPixelFormatGUID format;
+	CComPtr<IWICComponentInfo> pInfo;
+	CComPtr<IWICPixelFormatInfo2> pFormatInfo;
+	BOOL bHasAlphaChannel = FALSE;
+	if (SUCCEEDED(pFrame->GetPixelFormat(&format)) && SUCCEEDED(pFactory->CreateComponentInfo(format, &pInfo)) && SUCCEEDED(pInfo.QueryInterface(&pFormatInfo))) {
+		pFormatInfo->SupportsTransparency(&bHasAlphaChannel);
+	}
+
+	// Large strips, because a compressed file may be decoded from its start again for each of them
+	const UINT STRIP_SIZE = 64 * 1024 * 1024;
+	UINT nStride = nFullWidth * 4;
+	UINT nRowsPerStrip = min(nHeight, max(1u, STRIP_SIZE / nStride / nDenominator)); // rows of the reduced image
+	std::unique_ptr<unsigned char[]> pPixels(new(std::nothrow) unsigned char[(size_t)nWidth * nHeight * 4]);
+	std::unique_ptr<unsigned char[]> pStrip(new(std::nothrow) unsigned char[(size_t)nStride * nDenominator * nRowsPerStrip]);
+	if (pPixels == NULL || pStrip == NULL || FAILED(pFactory->CreateFormatConverter(&pConverter)) ||
+		FAILED(pConverter->Initialize(pFrame, GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, NULL, 0, WICBitmapPaletteTypeCustom))) {
+		return NULL;
+	}
+	// Average of nDenominator x nDenominator pixels. Not with IWICBitmapScaler, it returns black pixels for very wide images.
+	unsigned char* pTarget = pPixels.get();
+	for (UINT nRow = 0; nRow < nHeight; nRow++) {
+		if (nRow % nRowsPerStrip == 0) {
+			UINT nRows = min(nRowsPerStrip, nHeight - nRow) * nDenominator;
+			WICRect rect = { 0, (INT)(nRow * nDenominator), (INT)nFullWidth, (INT)nRows };
+			if (FAILED(pConverter->CopyPixels(&rect, nStride, nStride * nRows, pStrip.get()))) {
+				return NULL;
+			}
+		}
+		const unsigned char* pSource = pStrip.get() + (size_t)nStride * nDenominator * (nRow % nRowsPerStrip);
+		for (UINT nColumn = 0; nColumn < nWidth; nColumn++, pSource += nDenominator * 4) {
+			for (int nChannel = 0; nChannel < 4; nChannel++) {
+				UINT nSum = 0;
+				for (UINT y = 0; y < nDenominator; y++) {
+					for (UINT x = 0; x < nDenominator; x++) nSum += pSource[(size_t)y * nStride + x * 4 + nChannel];
+				}
+				*pTarget++ = (unsigned char)(nSum / (nDenominator * nDenominator));
+			}
+		}
+	}
+	pStrip.reset();
+
+	// convert the colors of the embedded profile to sRGB
+	CComPtr<IWICColorContext> pProfile;
+	UINT nProfiles = 0, nProfileSize = 0;
+	if (SUCCEEDED(pFactory->CreateColorContext(&pProfile)) && SUCCEEDED(pFrame->GetColorContexts(1, &pProfile.p, &nProfiles)) && nProfiles > 0 &&
+		SUCCEEDED(pProfile->GetProfileBytes(0, NULL, &nProfileSize)) && nProfileSize > 0) {
+		std::vector<BYTE> profile(nProfileSize);
+		if (SUCCEEDED(pProfile->GetProfileBytes(nProfileSize, profile.data(), &nProfileSize))) {
+			void* transform = ICCProfileTransform::CreateTransform(profile.data(), nProfileSize, ICCProfileTransform::FORMAT_BGRA);
+			ICCProfileTransform::DoTransform(transform, pPixels.get(), pPixels.get(), nWidth, nHeight);
+			ICCProfileTransform::DeleteTransform(transform);
+		}
+	}
+
+	bool bTransparent = bHasAlphaChannel && CBasicProcessing::PremultiplyAlpha(nWidth, nHeight, pPixels.get());
+	CJPEGImage* pImage = new CJPEGImage(nWidth, nHeight, pPixels.get(), NULL, 4, 0, eImageFormat, false, nFrameIndex, nFrameCount, 0);
+	pPixels.release();
+	pImage->SetTransparent(bTransparent);
+	pImage->SetReducedFrom(CSize(nFullWidth, nFullHeight));
+	return pImage;
+}
+
 static CJPEGImage* ConvertGDIPlusBitmapToJPEGImage(Gdiplus::Bitmap* pBitmap, int nFrameIndex, void* pEXIFData, 
 	__int64 nJPEGHash, bool &isOutOfMemory, bool &isAnimatedGIF) {
 
@@ -125,12 +220,7 @@ static CJPEGImage* ConvertGDIPlusBitmapToJPEGImage(Gdiplus::Bitmap* pBitmap, int
 		return NULL;
 	}
 
-	if (pBitmap->GetWidth() > MAX_IMAGE_DIMENSION || pBitmap->GetHeight() > MAX_IMAGE_DIMENSION)
-	{
-		return NULL;
-	}
-	if ((double)pBitmap->GetWidth() * pBitmap->GetHeight() > MAX_IMAGE_PIXELS)
-	{
+	if (IsTooLarge(pBitmap->GetWidth(), pBitmap->GetHeight())) {
 		isOutOfMemory = true;
 		return NULL;
 	}
@@ -975,10 +1065,14 @@ void CImageLoadThread::ProcessReadGDIPlusRequest(CRequest * request) {
 	}
 	bool isOutOfMemory, isAnimatedGIF;
 	request->Image = ConvertGDIPlusBitmapToJPEGImage(pBitmap, request->FrameIndex, NULL, 0, isOutOfMemory, isAnimatedGIF);
-	request->OutOfMemory = request->Image == NULL && isOutOfMemory;
+	EImageFormat eImageFormat = GetBitmapFormat(pBitmap);
 	if (!isAnimatedGIF) {
 		DeleteCachedGDIBitmap();
 	}
+	if (request->Image == NULL && isOutOfMemory) {
+		request->Image = ReadTooLargeImage(request->FileName, request->FrameIndex, eImageFormat);
+	}
+	request->OutOfMemory = request->Image == NULL && isOutOfMemory;
 }
 
 bool CImageLoadThread::ProcessImageAfterLoad(CRequest * request) {
