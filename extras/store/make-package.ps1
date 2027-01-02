@@ -1,6 +1,6 @@
 # Builds the package for the Microsoft Store from the compiled program. It is not signed, the Store does that.
-# Name, Publisher and PublisherName of the real package are shown in Partner Center, "Product identity".
-param([Parameter(Mandatory)][string]$Out, [string]$Name='SwiftPic.Test', [string]$Publisher='CN=SwiftPic Test', [string]$PublisherName='Luke W')
+# Name, Publisher and PublisherName are given by Partner Center, "Product identity".
+param([Parameter(Mandatory)][string]$Out, [string]$Name='LukeW.SwiftPic', [string]$Publisher='CN=9E8E8198-3D10-459F-9152-5B50999C0C3E', [string]$PublisherName='Luke W')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $src=(Resolve-Path "$PSScriptRoot\..\..\src\SwiftPic").Path; $exe="$src\bin\x64\Release\SwiftPic.exe"
